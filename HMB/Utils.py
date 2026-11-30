@@ -1228,6 +1228,13 @@ class NumpyEncoder(json.JSONEncoder):
 
 
 class Logger():
+  r'''
+  A custom logger class that wraps around Python's built-in logging module.
+  It provides additional features such as optional console printing, file logging, and custom log level icons.
+  The Logger class allows you to easily log messages at different levels
+  (info, warning, error, critical, success, question) with optional formatting and output destinations.
+  '''
+
   def __init__(
     self,
     name=__name__,
@@ -1251,25 +1258,25 @@ class Logger():
     --------
     .. code-block:: python
 
-    from HMB.Utils import Logger
+      from HMB.Utils import Logger
 
-    # Create a logger instance with default settings.
-    logger = Logger(
-      name="MyLogger",
-      format="%(asctime)s - %(levelname)s - %(message)s",
-      doPrint=True,
-      saveLogToFile=True,
-      logFilePath="logs/my_log.log"
-    )
+      # Create a logger instance with default settings.
+      logger = Logger(
+        name="MyLogger",
+        format="%(asctime)s - %(levelname)s - %(message)s",
+        doPrint=True,
+        saveLogToFile=True,
+        logFilePath="logs/my_log.log"
+      )
 
-    # Log messages at different levels.
-    logger.info("This is an informational message.")
-    logger.warning("This is a warning message.")
-    logger.error("This is an error message.")
-    logger.critical("This is a critical error message.")
-    logger.success("This is a success message.")
-    logger.question("This is a question message.")
-    logger.log("info", "Custom log message with default level.")
+      # Log messages at different levels.
+      logger.info("This is an informational message.")
+      logger.warning("This is a warning message.")
+      logger.error("This is an error message.")
+      logger.critical("This is a critical error message.")
+      logger.success("This is a success message.")
+      logger.question("This is a question message.")
+      logger.log("info", "Custom log message with default level.")
     '''
 
     # Assign the name parameter to the instance variable.
