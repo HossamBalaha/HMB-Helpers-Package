@@ -3,3 +3,7 @@ recursive-include HMB/Examples *
 
 # Include top-level README and other important metadata files
 include README.md LICENSE CHANGELOG.md CONTRIBUTING.md
+
+# Exclude compiled Python files and cache directories from source distributions
+global-exclude *.pyc
+global-exclude __pycache__

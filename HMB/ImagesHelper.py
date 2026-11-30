@@ -2532,7 +2532,6 @@ class MultiChannelFeatureExtractor():
     import cv2
     from skimage.feature import local_binary_pattern
 
-
     # Convert the RGB image to grayscale for texture analysis.
     grayscaleImage = cv2.cvtColor(inputRgbImage, cv2.COLOR_RGB2GRAY)
     # Compute the Local Binary Patterns for the grayscale image.
@@ -3469,3 +3468,129 @@ class MultiChannelFeatureExtractor():
     plt.close()
     # Print a confirmation message for the visualization save.
     print("The visualization image has been successfully saved to:", visualizationPath)
+
+
+def ExploreImageMetadata(imagePath: str) -> dict:
+  r'''
+  Explores and extracts comprehensive metadata and properties from an image file.
+
+  Parameters:
+    imagePath (str): The file path to the image to be explored.
+
+  Returns:
+    dict: A dictionary containing the image metadata and properties.
+  '''
+
+  from pathlib import Path
+
+  # Convert the input path to a Path object.
+  filePath = Path(imagePath)
+  # Initialize a dictionary to store the image properties.
+  imageProperties = {}
+
+  # Store the absolute file path.
+  imageProperties["FilePath"] = str(filePath.resolve())
+  # Store the file name.
+  imageProperties["FileName"] = filePath.name
+  # Store the file extension.
+  imageProperties["FileExtension"] = filePath.suffix
+
+  # Get the file size in bytes.
+  fileSizeBytes = filePath.stat().st_size
+  # Store the file size in bytes.
+  imageProperties["FileSizeBytes"] = fileSizeBytes
+  # Store the file size in kilobytes.
+  imageProperties["FileSizeKB"] = round(fileSizeBytes / 1024, 2)
+  # Store the file size in megabytes.
+  imageProperties["FileSizeMB"] = round(fileSizeBytes / (1024 * 1024), 2)
+
+  # Open the image using the PIL library.
+  with Image.open(filePath) as img:
+    # Store the image format.
+    imageProperties["ImageFormat"] = img.format
+    # Store the image mode.
+    imageProperties["ImageMode"] = img.mode
+    # Store the image width.
+    imageProperties["Width"] = img.width
+    # Store the image height.
+    imageProperties["Height"] = img.height
+    # Store the image size as a tuple.
+    imageProperties["Size"] = img.size
+
+    # Convert the image to a numpy array for data analysis.
+    imageData = np.array(img)
+    # Store the numpy data type.
+    imageProperties["DataType"] = str(imageData.dtype)
+    # Store the number of dimensions.
+    imageProperties["Dimensions"] = imageData.ndim
+    # Store the shape of the array.
+    imageProperties["Shape"] = imageData.shape
+
+    # Store the minimum pixel value.
+    imageProperties["MinPixelValue"] = int(np.min(imageData))
+    # Store the maximum pixel value.
+    imageProperties["MaxPixelValue"] = int(np.max(imageData))
+    # Store the mean pixel value.
+    imageProperties["MeanPixelValue"] = float(np.mean(imageData))
+
+    # Check if EXIF data exists in the image info.
+    if (img.info.get("exif") is not None):
+      # Store the presence of EXIF data.
+      imageProperties["HasExifData"] = True
+    else:
+      # Store the absence of EXIF data.
+      imageProperties["HasExifData"] = False
+
+  # Calculate the total number of pixels in the image.
+  imageProperties["TotalPixels"] = imageProperties["Width"] * imageProperties["Height"]
+  # Calculate the aspect ratio of the image.
+  imageProperties["AspectRatio"] = round(imageProperties["Width"] / imageProperties["Height"], 4)
+
+  try:
+    import pyvips
+    # Load the image using pyvips to extract deep metadata.
+    vipsImage = pyvips.Image.new_from_file(str(filePath), access="sequential")
+    # Store the number of bands or channels.
+    imageProperties["NumberOfBands"] = vipsImage.bands
+    # Store the pyvips band format (e.g., uchar, ushort).
+    imageProperties["VipsBandFormat"] = vipsImage.format
+    # Store the pyvips coding type (e.g., none, jpeg).
+    imageProperties["VipsCoding"] = vipsImage.coding
+    # Store the pyvips color interpretation (e.g., srgb, b-w).
+    imageProperties["VipsInterpretation"] = vipsImage.interpretation
+    # Store the horizontal resolution in pixels per millimeter.
+    imageProperties["VipsXResolution"] = vipsImage.xres
+    # Store the vertical resolution in pixels per millimeter.
+    imageProperties["VipsYResolution"] = vipsImage.yres
+    # Check if the image has an alpha channel.
+    imageProperties["HasAlphaChannel"] = vipsImage.hasalpha()
+    # Check if the image has an ICC profile.
+    imageProperties["HasIccProfile"] = vipsImage.get_typeof("icc-profile-data") != 0
+
+    # Check if the image has multiple pages (e.g., pyramidal TIFF).
+    if (vipsImage.get_typeof("n-pages") != 0):
+      # Store the total number of pages.
+      imageProperties["VipsNumberOfPages"] = vipsImage.get("n-pages")
+    else:
+      # Store a default value for single-page images.
+      imageProperties["VipsNumberOfPages"] = 1
+
+    # Check if the image has a specific page height defined.
+    if (vipsImage.get_typeof("page-height") != 0):
+      # Store the page height for multi-page images.
+      imageProperties["VipsPageHeight"] = vipsImage.get("page-height")
+    else:
+      # Store the full image height if no page height is defined.
+      imageProperties["VipsPageHeight"] = imageProperties["Height"]
+  except ImportError:
+    fprint("`pyvips` library is not installed. Skipping deep metadata extraction.")
+
+  # Print the exploration results header.
+  fprint(f"Exploration results for {filePath.name}:")
+  # Iterate through the properties to print them.
+  for key, value in imageProperties.items():
+    # Print each property key and value.
+    fprint(f"  {key}: {value}")
+
+  # Return the collected properties' dictionary.
+  return imageProperties

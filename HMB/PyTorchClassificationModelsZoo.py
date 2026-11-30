@@ -1,18 +1,20 @@
 import clip  # Import the clip library for CLIP models.
-import timm  # Import the timm library for Swin Transformer.
 import numpy  # Import the numpy module for numerical operations.
-import time  # Import the time module for timing operations.
-import torch  # Import the torch module for deep learning.
-import torchvision  # Import the torchvision module for models and datasets.
-import torch.nn  # Import the neural network module from torch.
-import torch.optim  # Import the optim module from torch.
-from tqdm import tqdm  # Import tqdm for progress bars.
-from pathlib import Path  # Import the Path class from pathlib.
-import torch.nn.functional as F  # Import the functional module from torch.
-from sklearn.metrics import *  # Import metric functions from sklearn.
 import pennylane as qml  # Import the PennyLane library for quantum machine learning.
+import time  # Import the time module for timing operations.
+import timm  # Import the timm library for Swin Transformer.
+import torch  # Import the torch module for deep learning.
+import torch.nn  # Import the neural network module from torch.
+import torch.nn.functional as F  # Import the functional module from torch.
+import torch.optim  # Import the optim module from torch.
+import torchvision  # Import the torchvision module for models and datasets.
+from pathlib import Path  # Import the Path class from pathlib.
 from pennylane import numpy as qNumpy  # Import PennyLane's numpy for quantum operations.
-from typing import Any, Dict, List, Optional, Tuple, Union
+from sklearn.metrics import *  # Import metric functions from sklearn.
+from tqdm import tqdm  # Import tqdm for progress bars.
+from typing import Any, Dict, List, Optional, Tuple, Union  # Import type hints for function signatures.
+
+from HMB.PyTorchHelper import LoadPretrainedViTWeights
 
 
 class KANLayer(torch.nn.Module):
@@ -2583,7 +2585,7 @@ def BuildViTModel(
   # Check if the model is SwinTransformerV2.
   elif (modelName == "SwinTransformerV2"):
     # SwinV2 requires 256x256 input. Override imageSize for this model.
-    model = CreateTimmModel("hf-hub:timm/swinv2_base_window12to16_192to256_22kft1k", numClasses)
+    model = CreateTimmModel("hf-hub:timm/swinv2_base_window12to16_192to256.ms_in22k_ft_in1k", numClasses)
     # Return the model and None for the secondary model.
     return model, None
 

@@ -1,5 +1,12 @@
+import nltk
 import unittest
 from HMB.TextHelper import CleanText
+
+# Ensure required NLTK data is available
+try:
+  nltk.data.find("corpora/stopwords")
+except LookupError:
+  nltk.download("stopwords", quiet=True)
 
 
 class TestTextHelper(unittest.TestCase):

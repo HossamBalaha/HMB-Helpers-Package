@@ -1,0 +1,35 @@
+# Dependabot configuration for the HMB Helpers Package.
+# Dependabot runs on GitHub servers; this file only declares what to scan and how often.
+version: 2
+updates:
+  # Watch the main Python dependency manifests in the repository root.
+  - package-ecosystem: "pip"
+    directory: "/"
+    # Check for dependency updates once every week.
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    # Keep the pull request backlog small and reviewable.
+    open-pull-requests-limit: 5
+    # Assign the repository owner as the default reviewer.
+    reviewers:
+      - "HossamBalaha"
+    # Label dependency pull requests consistently.
+    labels:
+      - "dependencies"
+    # Consolidate patch and minor updates to reduce noise.
+    groups:
+      minor-and-patch:
+        update-types:
+          - "patch"
+          - "minor"
+    # The CUDA-pinned PyTorch stack is managed by hand; keep it out of automation.
+    ignore:
+      - dependency-name: "torch"
+      - dependency-name: "torchvision"
+      - dependency-name: "torchaudio"
+  # Enable this block when GitHub Actions workflows are added under .github/workflows/.
+  # - package-ecosystem: "github-actions"
+  #   directory: "/"
+  #   schedule:
+  #     interval: "weekly"

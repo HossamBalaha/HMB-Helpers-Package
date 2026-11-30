@@ -2,18 +2,24 @@
 from setuptools import setup, find_packages
 # Import Path helper for reading long description file.
 from pathlib import Path
+# Import the regular expression module for parsing the version module contents.
+import re
 
 # Compute the project root directory for reading files.
 this_directory = Path(__file__).parent
 # Read the long description from README.md to be used on PyPI.
 long_description = (this_directory / "README.md").read_text(encoding="utf-8")
+# Read the version module contents to locate the single-source version string.
+versionContents = (this_directory / "HMB" / "version.py").read_text(encoding="utf-8")
+# Extract the declared version value from the version module contents.
+packageVersion = re.search(r"^__version__\s*=\s*[\"\']([^\"\']+)[\"\']", versionContents, re.MULTILINE).group(1)
 
 # Invoke setup() to declare package metadata and installation options.
 setup(
   # Distribution name used on PyPI.
   name="hmb-helpers",
-  # Current package version.
-  version="0.4.0",
+  # Current package version, single-sourced from HMB/version.py.
+  version=packageVersion,
   # Author's display name.
   author="Hossam Magdy Balaha",
   # Author contact email.
@@ -306,7 +312,6 @@ setup(
     "Development Status :: 3 - Alpha",
     "Intended Audience :: Developers",
     "Intended Audience :: Science/Research",
-    "License :: OSI Approved :: MIT License",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.8",
     "Programming Language :: Python :: 3.9",

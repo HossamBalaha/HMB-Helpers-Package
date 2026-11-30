@@ -1,8 +1,9 @@
-import unittest
 import os
-import tempfile
 import shutil
 import tarfile
+import tempfile
+import unittest
+import warnings
 import zipfile
 from HMB.CompressionsHelper import CompressionsHelper
 
@@ -43,9 +44,12 @@ class TestCompressionsHelper(unittest.TestCase):
 
     # Create TAR archive
     cls.tarPath = os.path.join(cls.archivesDir, "test.tar")
-    with tarfile.open(cls.tarPath, "w") as t:
-      for rel in cls.sampleFiles.keys():
-        t.add(os.path.join(cls.payloadDir, rel), arcname=rel)
+    # Suppress deprecation warning during creation in test setup
+    with warnings.catch_warnings():
+      warnings.simplefilter("ignore", DeprecationWarning)
+      with tarfile.open(cls.tarPath, "w") as t:
+        for rel in cls.sampleFiles.keys():
+          t.add(os.path.join(cls.payloadDir, rel), arcname=rel)
 
     # Create corrupted ZIP
     cls.badZipPath = os.path.join(cls.archivesDir, "bad.zip")
@@ -114,9 +118,12 @@ class TestCompressionsHelper(unittest.TestCase):
     '''Extract tar.gz using tarfile mode variations if supported.'''
     # Create tar.gz
     tgz = os.path.join(self.archivesDir, "test.tar.gz")
-    with tarfile.open(tgz, "w:gz") as t:
-      for rel in self.sampleFiles.keys():
-        t.add(os.path.join(self.payloadDir, rel), arcname=rel)
+    # Suppress deprecation warning during creation in test
+    with warnings.catch_warnings():
+      warnings.simplefilter("ignore", DeprecationWarning)
+      with tarfile.open(tgz, "w:gz") as t:
+        for rel in self.sampleFiles.keys():
+          t.add(os.path.join(self.payloadDir, rel), arcname=rel)
     # Extract using tarfile mode variation inside helper if supported
     self.ch.ExtractFileUsingTarfile(tgz, self.extractDir)
     for rel in self.sampleFiles.keys():

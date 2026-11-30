@@ -5,6 +5,199 @@ All notable changes to the **HMB Helpers Package** will be documented in this fi
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.5.0] - 2026-11-30
+
+### Added
+
+- `HMB/ImagesHelper.py` (`ExploreImageMetadata`): Added a new comprehensive function to extract detailed image metadata
+  and properties. It gathers file statistics, PIL attributes (format, mode, dimensions), pixel data analysis (data type,
+  shape, min/max/mean values), and EXIF data. It also includes optional deep metadata extraction via `pyvips` (if
+  installed) to capture bands, band format, color interpretation, resolution (pixels/mm), ICC profiles, and
+  multi-page/pyramidal image properties.
+- `HMB/WSIHelper.py`: Added standard type hinting imports (`List`, `Dict`, `Any`) from the `typing` module to enhance
+  code clarity, improve IDE support, and facilitate static type checking.
+- `HMB/YOLOHelper.py` (`ExportToOpenVino`): Added a new function to export trained YOLO models to the OpenVINO
+  Intermediate Representation format. The helper supports configurable input size, half precision, and task type,
+  validates the exported candidate path, and copies the generated model to the requested output location.
+- `HMB/YOLOHelper.py` (`ExportToTensorRt`): Added a new function to export trained YOLO models to the TensorRT engine
+  format. The helper supports configurable input size, half precision, workspace size, and task type, validates the
+  exported candidate path, and copies the generated engine to the requested output location.
+- `HMB/YOLOHelper.py`: Added `Optional` and `Tuple` type-hinting imports from the `typing` module, along with the `os`
+  import, to support the new model export helper functions.
+- `HMB/CompressionsHelper.py` (`CompressionsHelper.CompressFileUsingZipfile`): Added a new method to compress a
+  directory or a single file into a `.zip` archive using the standard library `zipfile` module with `ZIP_DEFLATED`
+  compression. Directory sources are walked recursively, and relative arc names are preserved so that the original
+  folder structure is retained inside the archive.
+- `HMB/CompressionsHelper.py` (`CompressionsHelper.CompressFileUsing7zfile`): Added a new method to compress a directory
+  or a single file into a `.7z` archive using the optional `py7zr` package. The method writes directories via `writeall`
+  and single files via `write`, and raises a descriptive `ImportError` when `py7zr` is unavailable.
+- `HMB/CompressionsHelper.py` (`CompressionsHelper.CompressFileUsingTarfile`): Added a new method to compress a
+  directory or a single file into a tar archive using the standard library `tarfile` module. A configurable `mode`
+  argument supports `w:gz` (gzip, default), `w:bz2` (bzip2), and `w:xz` (xz) compression, with the source added under
+  its base name as the archive root.
+- `HMB/CompressionsHelper.py` (`CompressionsHelper.CompressFileUsingRarfile`): Added a new method to compress a
+  directory or a single file into a `.rar` archive using the optional `rarfile` package. Directory sources are walked
+  recursively with relative arc names preserved, and a descriptive `ImportError` is raised when `rarfile` is
+  unavailable.
+- `HMB/CompressionsHelper.py` (`CompressionsHelper`): Introduced a unified compression interface exposing parallel
+  `zip`, `7z`, `tar`, and `rar` compression methods with a consistent `source`/`destination` signature, alongside a
+  configurable compression mode for tar archives, to allow format selection without altering calling code.
+- `HMB/PerformanceMetrics.py` (`PlotTrainingLossLog`): Added a new function to plot training and validation loss on a
+  logarithmic scale for better visualization of loss trends. The function supports configurable figure size, font size,
+  and optional saving, displaying, and returning of the matplotlib figure object.
+- `HMB/PerformanceMetrics.py` (`PlotMetricRadar`): Added a new function to plot a radar chart to visualize multiple
+  normalized metric values on a polar axis. It provides options for custom line and fill colors, figure sizing, and
+  optional saving, displaying, and returning of the matplotlib figure object.
+- `HMB/PyTorchTabularModelsZoo.py` (`HierarchicalMultiTaskHead`): Added a new multi-task classification head over a
+  hierarchy of label levels. Each level has its own linear classifier applied to the same shared representation, with
+  per-level loss weights stored as buffers for device mobility.
+- `HMB/PyTorchTabularModelsZoo.py` (`AttentionFusionGate`): Added an attention-gated fusion module for K branch
+  embeddings. The gate is computed by an MLP over concatenated branch embeddings, producing per-dimension sigmoid gates
+  that multiplicatively modulate the features.
+- `HMB/PyTorchClassificationLosses.py` (`ClassBalancedSupervisedContrastiveLoss`): Added a new loss function
+  implementing supervised contrastive learning augmented with effective-number reweighting for long-tailed
+  representation learning.
+- `HMB/PyTorchClassificationLosses.py` (`OrthogonalityRegularizer`): Added a Frobenius-norm orthogonality penalty
+  function across multiple weight matrices to prevent representation collapse in multi-head architectures.
+- `HMB/PyTorchHelper.py` (`GradientReversalFunction`, `GradientReversalLayer`): Added a static autograd function and
+  its corresponding `nn.Module` wrapper for DANN-style gradient reversal. The layer supports a callable lambda schedule
+  to anneal the reversal coefficient over training steps.
+- `HMB/MachineLearningHelper.py` (`ThreeStageFeatureEliminationCascade`): Added a new composite feature selection
+  function that combines filter (Mutual Information), wrapper (SHAP-based recursive elimination), and embedded (L1
+  Elastic-Net) methods into a robust three-stage cascade for advanced tabular data pipelines.
+- `HMB/PyTorchHelper.py` (`LoadPretrainedViTWeights`): Added a new function to load pretrained ImageNet weights into
+  custom Vision Transformer models. It features robust key mapping for patch embeddings, class tokens, and normalization
+  layers, automatic positional embedding interpolation for varying spatial sequence lengths, and optional classification
+  head weight transfer.
+- `HMB/ResourceMonitorHelper.py` (`ResourceMonitor`): Added a new background sampler class to record wall-clock time,
+  power draw, energy consumption, and CO2 estimates. It integrates instantaneous power readings over time and supports
+  graceful degradation when `psutil` or `pynvml` are unavailable.
+- `HMB/ResourceMonitorHelper.py` (`PhaseTimer`): Added a context manager to seamlessly record named execution phases
+  (e.g., "Training", "Evaluation") within a `ResourceMonitor` instance for granular pipeline stage attribution.
+- `HeavyTests/`: Added a local-only heavy test suite directory holding the sixteen framework-dependent test files that
+  load PyTorch, TensorFlow, Ultralytics, or timm. The directory is excluded from version control and from default test
+  discovery so the main suite stays fast, and it is documented in its own `HeavyTests/README.md` guide.
+- `HeavyTests/README.md`: Added a dedicated guide explaining the purpose of the heavy suite, its framework
+  prerequisites,
+  its sixteen test files, and how to execute it explicitly with `pytest -q HeavyTests/`.
+- `.github/dependabot.yml`: Added the first Dependabot configuration for the repository, enabling weekly `pip`
+  dependency
+  checks over the root manifests, grouping patch and minor updates into consolidated pull requests, assigning the
+  repository owner as reviewer, and deliberately ignoring the CUDA-pinned `torch`, `torchvision`, and `torchaudio` pins
+  that are managed by hand.
+- `pyproject.toml`: Added a PEP 517/518 build-system declaration so the package builds through
+  `setuptools.build_meta` with modern tooling, while the package metadata intentionally remains declared in `setup.py`.
+- `HMB/version.py`: Added a dedicated single-source version module declaring `__version__ = "0.5.0"`. The string is now
+  consumed by `setup.py`, `HMB/__init__.py`, `HMB/Examples/__init__.py`, and the Sphinx configuration in
+  `source/conf.py`, eliminating the previously duplicated version literals across the repository.
+- `tests/conftest.py`: Added a pytest configuration fixture that forces the non-interactive `Agg` Matplotlib backend so
+  test runs never attempt to open GUI windows in headless or continuous-integration environments.
+
+### Changed
+
+- `HMB/WSIHelper.py` (`ExtractRandomTilesFromImages`): Replaced the underlying image I/O engine from `pyvips` to
+  `Pillow` (`PIL`) to simplify memory management and streamline the tile extraction process. Added explicit RGB to BGR
+  color space conversion to ensure seamless compatibility with OpenCV background filtering. Enhanced error handling by
+  incorporating `traceback` for detailed debugging and replaced standard `print` statements with `fprint` for
+  consistent, formatted logging.
+- `HMB/WSIHelper.py`: Replaced standard `print` statements with the custom `fprint` function imported from `HMB.Utils`
+  to ensure consistent, formatted, and centrally controlled console output across the module.
+- `Examples/Machine_Learning_Classification_Pipeline.py`: Refactored the script to import and utilize the `fprint`
+  function from `HMB.Utils`, thereby eliminating the redundant local print function wrapper that previously forced
+  `flush=True` on all outputs.
+- `Examples/Machine_Learning_Classification_Pipeline.py`: Refactored the script to import and utilize the `fprint`
+  function from `HMB.Utils`, eliminating the redundant local print function wrapper that previously forced `flush=True`
+  on all outputs.
+- `Examples/Machine_Learning_Classification_Pipeline.py`: Enhanced exception handling by importing `traceback` and
+  utilizing `fprint` to log both the error message and the full stack trace (`traceback.format_exc()`), replacing the
+  previous basic error catch for improved debugging.
+- `HMB/PyTorchClassificationModelsZoo.py` (`BuildViTModel`): Updated the Hugging Face Hub model identifier for the
+  `SwinTransformerV2` architecture from `"hf-hub:timm/swinv2_base_window12to16_192to256_22kft1k"` to the standardized
+  `"hf-hub:timm/swinv2_base_window12to16_192to256.ms_in22k_ft_in1k"` to ensure correct and reliable model loading.
+- `HMB/MachineLearningHelper.py`: Forced the non-interactive `Agg` Matplotlib backend by setting `MPLBACKEND` and
+  calling `matplotlib.use("Agg", force=True)` before importing `pyplot`, preventing Tkinter backend initialization
+  during tuning and testing workflows.
+- `HMB/MachineLearningHelper.py` (`OptunaTuningClassification.ObjectiveFunction`): Added `plt.close("all")` after saving
+  and closing the confusion-matrix figure to release remaining Matplotlib figures and reduce GUI-related resource leaks.
+- `HMB/MachineLearningHelper.py` (`PerformOutlierDetection`): Converted outlier masks to boolean arrays and added a
+  safeguard that retains all samples when outlier detection marks every sample as an outlier.
+- `HMB/MachineLearningHelper.py` (`OptunaTuningClassificationTrialsStatistics`): Added a new `includeFigures` parameter
+  to allow selective generation of performance plots (e.g., "ROCurve", "PRCurve", "AllMetrics", "AllSystemsMetrics",
+  or "All"), providing finer control over the output figures.
+- `HMB/MachineLearningHelper.py` (`OptunaTuningClassificationTesting`): Added a new `includeFigures` parameter to allow
+  selective generation of performance plots (e.g., "ConfusionMatrix", "ROCurve", "PRCurve", etc.), providing finer
+  control over the output figures.
+- `HMB/MachineLearningHelper.py` (`OptunaTuningClassificationTrials`): Added a new `includeFigures` parameter to allow
+  selective generation of performance plots during multiple trials of inference, providing finer control over the output
+  figures.
+- `HMB/Utils.py` (`Logger`): Updated the class documentation and added a new first `name` argument to `Logger.__init__`,
+  defaulting to the module `__name__`, to allow explicit logger naming and clearer logger initialization.
+- `HMB/PlotsHelper.py` (`SaveMatplotlibFigure`): Improved output path extension handling by explicitly supporting
+  extensionless paths, `.pdf` paths, `.png` paths, and other extensions. The function now consistently derives companion
+  PDF and PNG save paths based on the requested output path.
+- `HMB/YOLOHelper.py` (`ExportYOLO2ONNX`): Extended the ONNX export configuration by adding `task`, `dynamic`, and
+  `simplify` parameters. The export arguments are now passed through a dictionary, enabling configurable YOLO task
+  selection, dynamic axes, and ONNX simplification.
+- `HMB/PerformanceMetrics.py` (`HistoryPlotter`): Refactored the curve smoothing logic to correctly apply exponential
+  moving average to the plotted data and prevent `IndexError` when training and validation arrays have mismatched
+  lengths. Fixed a resource management bug where a closed figure was returned by explicitly tracking and returning the
+  active figure object. Additionally, corrected the docstring example to use the valid `save` parameter instead of the
+  non-existent `doSave`.
+- `HMB/ExplainabilityHelper.py` (`CAMExplainerPyTorch.CreateAnnotatedVisualization`,
+  `CAMExplainerTensorFlow.CreateAnnotatedVisualization`): Added an `addFooter` parameter to optionally append a
+  descriptive footer text to the generated annotated CAM visualizations, explaining the color mapping and visualization
+  scope.
+- `HMB/ExplainabilityHelper.py` (`CAMExplainerPyTorch.ProcessImage`, `CAMExplainerTensorFlow.ProcessImage`): Updated to
+  pass the instance-level `addFooter` configuration to the `CreateAnnotatedVisualization` method, ensuring consistent
+  footer rendering based on class initialization.
+- `tests/` and `HeavyTests/`: Moved the sixteen framework-dependent test files (`SmokeTest_PyTorchHelper`,
+  `SmokeTestDatasetBalancing`, `Test_AttentionMapsHelper`, `Test_DatasetsHelper`, `Test_EmbeddingsToTextHelper`,
+  `Test_ExplainabilityHelper`, `Test_ImagesToEmbeddings`, `Test_Initializations`, `Test_PyTorchClassificationLosses`,
+  `Test_PyTorchHelper`, `Test_PyTorchSegmentationLosses`, `Test_TFAttentionBlocks`, `Test_TFHelper`,
+  `Test_TextGenerationMetrics`, `Test_WSIHelper`, and `Test_YOLOHelper`) out of the main suite so a default run no
+  longer pays the PyTorch/TensorFlow import cost; the files remain available locally under `HeavyTests/`.
+- `pytest.ini`: Restricted test discovery to the `tests` directory, declared the `Test_*.py`, `test_*.py`, and
+  `SmokeTest*.py` file patterns so a bare pytest run actually collects the suite, and registered the `slow` marker for
+  opt-in heavy-resource test selection.
+- `setup.py`: Replaced the hard-coded `version="0.4.0"` literal with a single-sourced read from `HMB/version.py`
+  using a regular expression, so future releases change exactly one file.
+- `HMB/__init__.py` and `HMB/Examples/__init__.py`: Replaced the duplicated `__version__` literals with imports of the
+  centralized `HMB/version.py` module.
+- `source/conf.py`: Updated the fallback `version`/`release` strings from `0.4`/`0.4.0` to `0.5`/`0.5.0` used when
+  the external `HMB/version.py` source file is unavailable.
+- `README.md`: Updated the release badge and both citation entries to `v0.5.0`, and rewrote the Testing section to
+  document the two-tier suite (main and heavy), the exact commands, and the measured passing counts.
+- `.gitignore`: Added the `HeavyTests/` directory, the `tests/TestResults.txt` runner output artifact, and `.vscode/`
+  workspace files to the ignored set.
+
+### Fixed
+
+- `HMB/WSIHelper.py` (`ExtractRandomTilesFromImages`): Resolved the "buffer is too small for requested array" error that
+  occurred when attempting to reshape compressed `pyvips` byte buffers into raw numpy arrays. This was fixed by
+  transitioning to direct `PIL` image cropping and native numpy array conversion, eliminating intermediate buffer size
+  mismatches entirely.
+- `HMB/MachineLearningHelper.py` (`OptunaTuningClassificationTesting`): Fixed a `TypeError` (
+  `object of type 'int' has no len()`) during metric reporting by explicitly converting `classLabels` to strings before
+  passing them to `classification_report`. Additionally, corrected a misleading log message to reference
+  `finalHistoryFile` instead of `testingResultsPath` when a history file is not found.
+- `HMB/MachineLearningHelper.py` (`PerformOutlierDetection`): Fixed the zero-sample training failure that raised
+  `ValueError: Found array with 0 sample(s) (shape=(0, 15)) while a minimum of 1 is required by Normalizer` by
+  preventing outlier detection from returning an empty training set.
+- `HMB/MachineLearningHelper.py` (`PerformOutlierDetection`): Fixed `ZScore` outlier detection for zero-variance
+  features by replacing zero standard deviations with `1.0`, avoiding `NaN` scores and accidental removal of all
+  samples.
+- `HMB/MachineLearningHelper.py`: Fixed Tkinter threading errors, including
+  `RuntimeError: main thread is not in main loop` and `Tcl_AsyncDelete: async handler deleted by the wrong thread`, by
+  using a non-interactive Matplotlib backend and closing all figures after trial execution.
+- `pytest.ini` (test discovery): Fixed the silent zero-collection defect where a bare `pytest -q` command collected no
+  tests at all because the CamelCase suite file names (`Test_*.py`, `SmokeTest*.py`) were never declared as
+  `python_files` patterns; the command reported "no tests ran" while being advertised in the README as the
+  recommended way to run the suite. A bare `pytest -q` now collects and runs all 476 main-suite tests.
+- `HMB/CompressionsHelper.py` (`ExtractFileUsingTarfile`): Added the `filter="data"` argument to `tarfile.extractall()`
+  for Python 3.12+ to suppress the `DeprecationWarning` regarding default tar extraction behavior and ensure forward
+  compatibility with Python 3.14 security defaults. Included a version check to maintain backward compatibility with
+  older Python versions.
+
 ## [0.4.0] - 2026-09-25
 
 ### Added
@@ -52,8 +245,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `usePatchTokens` (bool) parameters to support L2 normalization and concatenation of the CLS token with the mean of
   patch tokens, respectively.
 - `HMB/ImagesToEmbeddings.py` (`ExtractEmbeddingsTimm`): Added `normalizeEmbedding`, `patchTokenStartIndex`,
-  `modelKwargs`, `customTransform`, `isPooledOutput`, and `autocastDtype` parameters to support diverse architectures (
-  e.g., `H-optimus-0`, `Virchow2`) and custom preprocessing pipelines.
+  `modelKwargs`, `customTransform`, `isPooledOutput`, and `autocastDtype` parameters to support diverse architectures
+  (e.g., `H-optimus-0`, `Virchow2`) and custom preprocessing pipelines.
 - `HMB/ImagesToEmbeddings.py`: Integrated `torch.autocast` for automatic mixed precision during inference in both
   `TransformersEmbeddingModel` and `ExtractEmbeddingsTimm` to optimize memory and computation.
 - `HMB/ImagesToEmbeddings.py`: Added explicit memory management (`del` and `gc.collect()`) at the end of batch
@@ -363,8 +556,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `HMB/Utils.py`: Added a lightweight energy/CO2 estimation helper that wraps `codecarbon` (pinned as
   `codecarbon` in `requirements.txt`). The helper can be invoked from examples and pipelines to
   produce per-run energy and CO2 estimates (useful for reproducibility notes and sustainability reporting).
-- Packaging: Promoted commonly-used packages to the core `install_requires` to simplify the default install
-  (pandas, matplotlib, tqdm, scikit-learn) and removed duplicates from related extras (`scientific`, `plotting`,
+- Packaging: Promoted commonly-used packages to the core `install_requires` to simplify the default install (pandas,
+  matplotlib, tqdm, scikit-learn) and removed duplicates from related extras (`scientific`, `plotting`,
   `utils`). This reduces redundancy and makes typical helper scripts usable without selecting extras.
 - `StatisticalAnalysisHelper.py` (`CohensDPaired`, `BenjaminiHochberg`): Verified implementations and improved
   documentation. `CohensDPaired` computes Cohen's d for paired samples as the mean of differences divided by the
@@ -430,8 +623,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   The inset position is also chosen dynamically to avoid occluding the zoomed region. A safe fallback to the
   original fixed inset is used when no appropriate zoom region can be detected or on error. This makes ROC and
   PR multi-trial insets more robust across a wider set of curve shapes and score distributions.
-- `HMB/DatasetsHelper.py` (`TabularPreprocessor`): Added a selectable `numericScaler` constructor parameter
-  (accepts "Standard" (default), "MinMax", "Robust", a scaler instance, or `None` to disable scaling).
+- `HMB/DatasetsHelper.py` (`TabularPreprocessor`): Added a selectable `numericScaler` constructor parameter (accepts
+  "Standard" (default), "MinMax", "Robust", a scaler instance, or `None` to disable scaling).
   The preprocessor now configures and fits the requested scaler during `Fit` and applies it during `Transform`
   only when enabled. This preserves previous default behavior while allowing explicit disabling of feature
   scaling or selecting alternative scalers.

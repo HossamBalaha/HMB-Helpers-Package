@@ -1,10 +1,11 @@
-# Import the required libraries.
 import PIL, cv2, os, tqdm, torch
 import numpy as np
 from pathlib import Path
 import matplotlib.pyplot as plt
 import xml.etree.ElementTree as ET
+from typing import List, Dict, Any
 from HMB.Utils import *
+from HMB.Utils import fprint
 from HMB.ImagesHelper import *
 
 
@@ -54,7 +55,7 @@ def ReadGeoJSONAnnotations(annotationFile):
   p = Path(annotationFile)
   # Check that the provided file path exists.
   if (not p.exists()):
-    print(f"ERROR: Annotation file does not exist: {p}")
+    fprint(f"ERROR: Annotation file does not exist: {p}")
     return []
 
   try:
@@ -63,7 +64,7 @@ def ReadGeoJSONAnnotations(annotationFile):
       data = json.load(f)
   except Exception as e:
     # Report JSON parsing error with the path.
-    print(f"ERROR: Failed to read/parse GeoJSON '{p}': {e}")
+    fprint(f"ERROR: Failed to read/parse GeoJSON '{p}': {e}")
     return []
 
   annotations: List[Dict[str, Any]] = []
@@ -81,13 +82,13 @@ def ReadGeoJSONAnnotations(annotationFile):
     if (isinstance(data, dict) and ("type" in data and "coordinates" in data)):
       features = [{"type": "Feature", "geometry": data, "properties": {}}]
     else:
-      print(f"WARNING: GeoJSON file '{p.name}' doesn't contain features or a geometry object; returning empty list")
+      fprint(f"WARNING: GeoJSON file '{p.name}' doesn't contain features or a geometry object; returning empty list")
       return []
 
   for idx, feat in enumerate(features):
     # Skip non-dictionary features.
     if (not isinstance(feat, dict)):
-      print(f"WARNING: Skipping non-dict feature at index {idx}")
+      fprint(f"WARNING: Skipping non-dict feature at index {idx}")
       continue
 
     fid = feat.get("id", idx)
@@ -95,13 +96,13 @@ def ReadGeoJSONAnnotations(annotationFile):
     geom = feat.get("geometry") or feat  # sometimes the feature itself may be a geometry
 
     if (not isinstance(geom, dict) or "type" not in geom or "coordinates" not in geom):
-      print(f"WARNING: feature {fid} missing valid geometry; skipping")
+      fprint(f"WARNING: feature {fid} missing valid geometry; skipping")
       continue
 
     gtype = geom.get("type")
     coords = geom.get("coordinates")
 
-    # Append both the original GeoJSON-style keys and CamelCase aliases for compatibility.
+    # Append both the original GeoJSON-style keys and aliases for compatibility.
     annotations.append(
       {
         "id"        : fid,
@@ -110,7 +111,7 @@ def ReadGeoJSONAnnotations(annotationFile):
       }
     )
 
-  print(f"Read {len(annotations)} annotations from: {p.name}")
+  fprint(f"Read {len(annotations)} annotations from: {p.name}")
   return annotations
 
 
@@ -279,13 +280,13 @@ def ExtractPatchesFromWSI(
           patchCount += 1
 
         except Exception as e:
-          print(f"Warning: Failed to process patch at ({x}, {y}): {e}")
+          fprint(f"Warning: Failed to process patch at ({x}, {y}): {e}")
           continue
 
       if (patchCount >= maxNumPatchesPerAnnotation):
         break
 
-    print(f"Extracted {patchCount} valid tissue patches for annotation {annotIdx + 1}")
+    fprint(f"Extracted {patchCount} valid tissue patches for annotation {annotIdx + 1}")
 
 
 def TileExtractionAlignmentHandler(
@@ -443,7 +444,7 @@ def TileExtractionAlignmentHandler(
         # Skip the patch if it already exists.
         if (os.path.exists(heRegionOrigPath) and os.path.exists(mtRegionOrigPath)):
           if (verbose):  # Print a message if verbose mode is enabled.
-            print(f"[SKIPPED] Patch already exists.")
+            fprint(f"[SKIPPED] Patch already exists.")
           continue
 
         # Extract the patch from the HE and MT slides using the computed point and homography.
@@ -467,7 +468,7 @@ def TileExtractionAlignmentHandler(
 
         # Print the patch location and flag status.
         if (verbose):  # Print a message if verbose mode is enabled.
-          print(f"{os.path.basename(heSlidePath)} => Top Left Point ({topLeftPoint}): {flag}.")
+          fprint(f"{os.path.basename(heSlidePath)} => Top Left Point ({topLeftPoint}): {flag}.")
 
         # Skip the patch if the flag indicates failure.
         if (not flag):
@@ -484,7 +485,7 @@ def TileExtractionAlignmentHandler(
         # Skip the patch if the empty percentage exceeds the threshold.
         if ((hePathEmptyPercentage > emptyPercentageThreshold) or (mtPathEmptyPercentage > emptyPercentageThreshold)):
           if (verbose):  # Print a message if verbose mode is enabled.
-            print(f"[SKIPPED] Empty Percentage: {hePathEmptyPercentage}, {mtPathEmptyPercentage}")
+            fprint(f"[SKIPPED] Empty Percentage: {hePathEmptyPercentage}, {mtPathEmptyPercentage}")
           continue
 
         # Check if the similarity between the HE and MT patches meets the acceptance criteria.
@@ -497,8 +498,8 @@ def TileExtractionAlignmentHandler(
         )
         if (not isOK):
           if (verbose):  # Print a message if verbose mode is enabled.
-            print(f"[SKIPPED] Similarity not accepted.")
-            print(f"Reason: {reason}")
+            fprint(f"[SKIPPED] Similarity not accepted.")
+            fprint(f"Reason: {reason}")
           continue
 
         # Save the HE and MT patches as PNG files.
@@ -547,7 +548,7 @@ def TileExtractionAlignmentHandler(
       except Exception as e:
         # Handle any exceptions that occur during patch extraction or processing.
         if (verbose):  # Print a message if verbose mode is enabled.
-          print(f"Error: {e}")
+          fprint(f"Error: {e}")
         continue
 
 
@@ -780,7 +781,7 @@ def FreeFormDeformationHandler(
       # Check if the HE image exists.
       if (not os.path.exists(imagePath1)):  # If the HE image does not exist, skip this file.
         if (verbose):  # Print a message if verbose mode is enabled.
-          print(f"[SKIPPED] HE image not found: {heFile}.")
+          fprint(f"[SKIPPED] HE image not found: {heFile}.")
         continue  # Skip to the next HE file if the image is missing.
 
       # Define the full path to the corresponding MT image file.
@@ -790,7 +791,7 @@ def FreeFormDeformationHandler(
       # Check if the corresponding MT image exists.
       if (not os.path.exists(imagePath2)):  # If the MT image does not exist, skip this HE image.
         if (verbose):  # Print a message if verbose mode is enabled.
-          print(f"[SKIPPED] Corresponding MT image not found for {heFile}.")
+          fprint(f"[SKIPPED] Corresponding MT image not found for {heFile}.")
         continue  # Skip to the next HE file if the MT image is missing.
 
       # Define the path where the deformed HE image will be saved.
@@ -882,138 +883,235 @@ def FreeFormDeformationHandler(
 
     except Exception as e:
       # Handle any exceptions that occur during processing.
-      print(f"Error processing {heFile}: {e}")
+      fprint(f"Error processing {heFile}: {e}")
 
 
 def ExtractRandomTilesFromImages(
-  labelsFile,  # Path to CSV labels or a pandas.DataFrame.
-  slidesDir="Slides",  # Directory where slide files live (joined with filenames from labels).
-  outputDir="Tiles",  # Root output directory where class folders will be created.
-  targetShape=(256, 256),  # (width, height) of tiles to extract.
-  numOfTiles=1000,  # Number of tiles to extract per slide.
-  allowedBackgroundRatio=0.65,  # Maximum allowed ratio of (mostly) background pixels.
-  filenameColumn="filename",  # Column name in labels CSV that contains filenames.
-  categoryColumn="Category",  # Column name that contains category / class integer.
-  maxAttemptsFactor=10,  # Maximum attempts = numOfTiles * maxAttemptsFactor (avoid infinite loops).
-  verbose=False,  # Verbose logging.
+  labelsFile,
+  slidesDir="Slides",
+  outputDir="Tiles",
+  targetShape=(256, 256),
+  numOfTiles=1000,
+  allowedBackgroundRatio=0.65,
+  filenameColumn="filename",
+  categoryColumn="Category",
+  maxAttemptsFactor=10,
+  verbose=False,
 ):
   r'''
-  Extract random tiles from a set of large images using pyvips for efficient IO and
+  Extract random tiles from a set of large images using Pillow for efficient IO and
   OpenCV for simple background filtering. This mirrors the user's provided script but
   is wrapped as a reusable function following the repository style.
+  The function uses "Pillow" for image I/O and "OpenCV" for background filtering.
+
+  Parameters:
+    labelsFile (str or pandas.DataFrame): Path to the CSV labels file or a pandas DataFrame containing the labels.
+    slidesDir (str): Directory where slide files are located.
+    outputDir (str): Root output directory where class folders will be created.
+    targetShape (tuple): The desired shape of the extracted tiles.
+    numOfTiles (int): The number of tiles to extract per slide.
+    allowedBackgroundRatio (float): The maximum allowed ratio of background pixels in a tile.
+    filenameColumn (str): The name of the column in the labels CSV that contains the filenames.
+    categoryColumn (str): The name of the column in the labels CSV that contains the category / class integer.
+    maxAttemptsFactor (int): The maximum number of attempts to extract a tile, relative to the number of tiles to extract.
+    verbose (bool): Whether to print verbose logging information.
+
+  Returns:
+    dict: A dictionary containing the results of the tile extraction process.
   '''
 
-  # Local imports (keep module-level imports unchanged).
-  import pyvips, math
   import pandas as pd
+  from PIL import Image
 
-  # Load labels.
+  # Load labels from the provided file or DataFrame.
   if (isinstance(labelsFile, (str, Path))):
+    # Check if the labels' file exists on the disk.
     if (not os.path.exists(str(labelsFile))):
+      # Raise an error if the file is not found.
       raise FileNotFoundError(f"Labels file not found: {labelsFile}")
+    # Read the labels into a pandas DataFrame.
     labels = pd.read_csv(labelsFile)
   elif (hasattr(labelsFile, "copy") and isinstance(labelsFile, pd.DataFrame)):
+    # Create a copy of the DataFrame to avoid modifying the original.
     labels = labelsFile.copy()
   else:
+    # Raise an error for invalid input types.
     raise ValueError("labelsFile must be a path to a CSV or a pandas.DataFrame")
 
-  # If category column missing, try to build it from one-hot columns (common pattern).
+  # Check if the category column is missing from the labels.
   if (categoryColumn not in labels.columns):
-    # assume first column is filename and rest are one-hot class columns.
+    # Check if there are enough columns to infer the category.
     if (labels.shape[1] >= 2):
+      # Get the names of the potential one-hot class columns.
       catCols = labels[labels.columns[1:]].columns
       try:
+        # Infer the category by finding the argmax of the one-hot columns.
         labels["Category"] = np.argmax(labels[catCols].values, axis=1)
+        # Update the category column name.
         categoryColumn = "Category"
+        # Print a message if verbose logging is enabled.
         if (verbose):
-          print("Inferred 'Category' from one-hot columns.")
+          fprint("Inferred Category from one-hot columns.")
       except Exception:
-        raise ValueError(f"Cannot infer a '{categoryColumn}' column from labels; provide explicit column name.")
+        # Raise an error if inference fails.
+        raise ValueError(f"Cannot infer a {categoryColumn} column from labels; provide explicit column name.")
     else:
-      raise ValueError(f"labels DataFrame doesn't contain a '{categoryColumn}' column and cannot infer one.")
+      # Raise an error if the DataFrame has too few columns.
+      raise ValueError(f"labels DataFrame does not contain a {categoryColumn} column and cannot infer one.")
 
+  # Initialize a dictionary to store the extraction results.
   results = {}
 
-  # Ensure output base exists.
+  # Ensure the base output directory exists.
   os.makedirs(outputDir, exist_ok=True)
 
+  # Iterate through each row in the labels' DataFrame.
   for idx, row in labels.iterrows():
+    # Extract the filename from the current row.
     filename = str(row[filenameColumn])
+    # Extract the category from the current row.
     cat = row[categoryColumn]
+    # Construct the path for the specific class folder.
     clsPath = os.path.join(outputDir, str(cat))
+    # Create the class folder if it does not exist.
     os.makedirs(clsPath, exist_ok=True)
 
+    # Construct the full file path for the slide.
     filePath = os.path.join(slidesDir, filename)
-    # Check slide existence.
+    # Check if the slide file exists.
     if (not os.path.exists(filePath)):
+      # Print a skip message if verbose logging is enabled.
       if (verbose):
-        print(f"[SKIP] slide not found: {filePath}")
+        fprint(f"[SKIP] slide not found: {filePath}")
+      # Record zero tiles extracted for this file.
       results[filename] = 0
+      # Continue to the next file.
       continue
 
     try:
-      image = pyvips.Image.new_from_file(filePath, access="sequential")
+      # Open the image using the PIL library.
+      image = Image.open(filePath)
     except Exception as e:
+      # Print an error message if verbose logging is enabled.
       if (verbose):
-        print(f"[ERROR] failed to open {filePath}: {e}")
+        fprint(f"[ERROR] failed to open {filePath}: {e}")
+      # Record zero tiles extracted for this file.
       results[filename] = 0
+      # Continue to the next file.
       continue
 
-    width, height = image.width, image.height
+    # Extract the width and height of the image.
+    width, height = image.size
+    # Extract the target width and height for the tiles.
     tw, th = int(targetShape[0]), int(targetShape[1])
 
+    # Check if the image is smaller than the target tile size.
     if (width <= tw or height <= th):
+      # Print a skip message if verbose logging is enabled.
       if (verbose):
-        print(f"[SKIP] slide smaller than target tile size: {filePath} ({width}x{height})")
+        fprint(f"[SKIP] slide smaller than target tile size: {filePath} ({width}x{height})")
+      # Record zero tiles extracted for this file.
       results[filename] = 0
+      # Continue to the next file.
       continue
 
+    # Initialize the counter for successfully extracted tiles.
     counter = 0
+    # Initialize the counter for total extraction attempts.
     attempts = 0
+    # Calculate the maximum number of attempts allowed.
     maxAttempts = max(1000, int(numOfTiles * maxAttemptsFactor))
 
-    # Loop until requested tiles are obtained or attempts exhausted.
+    # Loop until the requested number of tiles is obtained or attempts are exhausted.
     while (counter < numOfTiles and attempts < maxAttempts):
+      # Increment the attempts counter.
       attempts += 1
+      # Generate a random x coordinate for the crop.
       x = np.random.randint(0, width - tw)
+      # Generate a random y coordinate for the crop.
       y = np.random.randint(0, height - th)
 
       try:
-        tileVips = image.crop(x, y, tw, th)
-        tile = np.ndarray(
-          buffer=tileVips.write_to_memory(),
-          dtype=np.uint8,
-          shape=[tileVips.height, tileVips.width, 3]
-        )
+        # Crop the image using the PIL library.
+        tilePil = image.crop((x, y, x + tw, y + th))
 
-        # Convert to HSV then to gray as in the original snippet.
-        imgHSV = cv2.cvtColor(tile, cv2.COLOR_BGR2HSV)
-        imgGray = cv2.cvtColor(imgHSV, cv2.COLOR_BGR2GRAY)
-        imgGray = cv2.GaussianBlur(imgGray, (3, 3), 0)
-        imgThresh = cv2.threshold(imgGray, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)[1]
-
-        ratioOfBlackBackground = np.sum(imgThresh <= 255 * 0.1) / float(tw * th)
-        ratioOfWhiteBackground = np.sum(imgThresh >= 255 * 0.9) / float(tw * th)
-
-        if ((ratioOfBlackBackground > allowedBackgroundRatio) or (ratioOfWhiteBackground > allowedBackgroundRatio)):
+        # Check if the cropped tile is smaller than the target size.
+        if (tilePil.width < tw or tilePil.height < th):
+          # Print a skip message if verbose logging is enabled.
+          if (verbose):
+            fprint(f"[SKIP] tile smaller than target tile size: {filePath} ({tilePil.width}x{tilePil.height})")
+          # Record zero tiles extracted for this file.
+          results[filename] = 0
+          # Continue to the next attempt.
           continue
 
-        # Save tile.
+        # Convert the PIL image to a numpy array.
+        tile = np.array(tilePil)
+
+        # Check if the image has 3 channels to convert from RGB to BGR.
+        if (tile.ndim == 3 and tile.shape[2] == 3):
+          # Convert the tile from RGB to BGR for OpenCV compatibility.
+          tile = cv2.cvtColor(tile, cv2.COLOR_RGB2BGR)
+
+        # Check if the tile dimensions are too small for processing.
+        if (tile.shape[0] < 10 or tile.shape[1] < 10):
+          # Print a skip message if verbose logging is enabled.
+          if (verbose):
+            fprint(f"[SKIP] tile too small: {filePath} ({tile.shape[0]}x{tile.shape[1]})")
+          # Record zero tiles extracted for this file.
+          results[filename] = 0
+          # Continue to the next attempt.
+          continue
+
+        # Convert the tile to HSV color space.
+        imgHSV = cv2.cvtColor(tile, cv2.COLOR_BGR2HSV)
+        # Convert the HSV image to grayscale.
+        imgGray = cv2.cvtColor(imgHSV, cv2.COLOR_BGR2GRAY)
+        # Apply Gaussian blur to the grayscale image.
+        imgGray = cv2.GaussianBlur(imgGray, (3, 3), 0)
+        # Apply Otsu's thresholding to the blurred image.
+        imgThresh = cv2.threshold(imgGray, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)[1]
+
+        # Calculate the ratio of black background pixels.
+        ratioOfBlackBackground = np.sum(imgThresh <= 255 * 0.1) / float(tw * th)
+        # Calculate the ratio of white background pixels.
+        ratioOfWhiteBackground = np.sum(imgThresh >= 255 * 0.9) / float(tw * th)
+
+        # Check if the background ratio exceeds the allowed threshold.
+        if ((ratioOfBlackBackground > allowedBackgroundRatio) or (ratioOfWhiteBackground > allowedBackgroundRatio)):
+          # Continue to the next attempt if the background is too large.
+          continue
+
+        # Extract the base name of the file without the extension.
         baseName = os.path.splitext(os.path.basename(filename))[0]
-        outName = os.path.join(clsPath, f"{baseName}_{x}_{y}_{counter}.jpg")
-        # cv2.imwrite expects BGR; tile is assumed compatible with user's original snippet.
+        # Extract the original file extension without the dot.
+        ext = os.path.splitext(filename)[1][1:]
+        # Construct the output file name for the tile.
+        outName = os.path.join(clsPath, f"{baseName}_{x}_{y}_{counter}.{ext}")
+        # Save the tile using OpenCV.
         cv2.imwrite(outName, tile)
+        # Increment the counter for successfully extracted tiles.
         counter += 1
 
       except Exception as e:
+        # Print a warning message if verbose logging is enabled.
         if (verbose):
-          print(f"[WARN] failed cropping/saving tile from {filePath} at ({x},{y}): {e}")
+          # Import traceback for detailed error logging.
+          import traceback
+          # Print the warning message with the error details.
+          fprint(f"[WARN] failed cropping/saving tile from {filePath} at ({x},{y}): {e}")
+          # Print the full traceback for debugging.
+          fprint(traceback.format_exc())
+        # Continue to the next attempt.
         continue
 
+    # Store the number of successfully extracted tiles for the current file.
     results[filename] = counter
+    # Print the summary for the current file if verbose logging is enabled.
     if (verbose):
-      print(f"Saved {counter}/{numOfTiles} tiles for {filename} (attempts: {attempts})")
+      fprint(f"Saved {counter}/{numOfTiles} tiles for {filename} (attempts: {attempts})")
 
+  # Return the dictionary containing the extraction results.
   return results
 
 
@@ -1043,7 +1141,7 @@ def ExtractBACHAnnotationsFromXML(xmlFile, verbose=True):
   annotations = root.findall(".//Annotation")
   if (verbose):
     # Print the number of top-level Annotation elements found.
-    print("Number of annotations: ", len(annotations))
+    fprint("Number of annotations: ", len(annotations))
 
   # If no annotations were found, return the empty list.
   if (len(annotations) == 0):
@@ -1055,17 +1153,17 @@ def ExtractBACHAnnotationsFromXML(xmlFile, verbose=True):
     regions = annotation.findall(".//Region")
     if (verbose):
       # Print how many Region elements were found in this Annotation.
-      print("- Number of regions: ", len(regions))
+      fprint("- Number of regions: ", len(regions))
     # Iterate over each Region element inside the current Annotation.
     for region in regions:
       if (verbose):
         # Print the textual label associated with the current Region.
-        print("-- Region Text: ", region.attrib["Text"])
+        fprint("-- Region Text: ", region.attrib["Text"])
       # Find all Vertex elements that define the polygon of the current Region.
       vertices = region.findall(".//Vertex")
       if (verbose):
         # Print how many Vertex elements define this Region.
-        print("-- Number of vertices: ", len(vertices))
+        fprint("-- Number of vertices: ", len(vertices))
 
       # Build a list of integer (x, y) coordinate tuples from the Vertex attributes.
       coords = [
@@ -1464,9 +1562,9 @@ def ExtractWSITissueContour(
 
     # Extract the tissue contour and bounding box from the WSI.
     tissueInfo = ExtractWSITissueContour(slide, level=-1, thresholdValue=240, minAreaRatio=0.01)
-    print(f"Tissue Contour Coords: {tissueInfo['Coords']}")
-    print(f"Tissue Bounding Box: {tissueInfo['BoundingBox']}")
-    print(f"Tissue Area: {tissueInfo['Area']} pixels")
+    fprint(f"Tissue Contour Coords: {tissueInfo['Coords']}")
+    fprint(f"Tissue Bounding Box: {tissueInfo['BoundingBox']}")
+    fprint(f"Tissue Area: {tissueInfo['Area']} pixels")
   '''
 
   # Determine the level index to use for extraction.
@@ -1479,7 +1577,7 @@ def ExtractWSITissueContour(
 
   # Get the dimensions of the selected level.
   levelWidth, levelHeight = slide.level_dimensions[extractLevel]
-  print(f"Extracting tissue contour from level {extractLevel} with dimensions: {levelWidth}x{levelHeight}")
+  fprint(f"Extracting tissue contour from level {extractLevel} with dimensions: {levelWidth}x{levelHeight}")
 
   # Read the entire region at the selected level.
   # Note: For very large slides, reading the entire level might be memory intensive.
@@ -1489,9 +1587,9 @@ def ExtractWSITissueContour(
     regionImage = slide.read_region((0, 0), extractLevel, (levelWidth, levelHeight))
   except Exception as e:
     # Fallback to thumbnail if reading the level fails.
-    print(f"Warning: Failed to read level {extractLevel}, falling back to thumbnail. Error: {e}")
+    fprint(f"Warning: Failed to read level {extractLevel}, falling back to thumbnail. Error: {e}")
     regionImage = slide.get_thumbnail((levelWidth, levelHeight))
-  print(f"Region image size: {regionImage.size}")
+  fprint(f"Region image size: {regionImage.size}")
 
   # Convert the PIL image to a NumPy array.
   imageArray = np.array(regionImage)
@@ -1506,7 +1604,7 @@ def ExtractWSITissueContour(
   else:
     # Already grayscale.
     grayImage = imageArray
-  print(f"Grayscale image size: {grayImage.shape}")
+  fprint(f"Grayscale image size: {grayImage.shape}")
 
   # Apply thresholding to separate tissue from background.
   # Background is typically bright (white), so we can apply a threshold for dark pixels (tissue).
@@ -1530,7 +1628,7 @@ def ExtractWSITissueContour(
   if (not validContours):
     raise ValueError("No valid tissue contours found meeting the minimum area ratio.")
 
-  print(
+  fprint(
     f"Found {len(contours)} contours, with {len(validContours)} "
     f"valid tissue contours after filtering by area ratio."
   )
@@ -1544,7 +1642,7 @@ def ExtractWSITissueContour(
 
   # Compute the downsample factor relative to level 0.
   dFactor = slide.level_downsamples[extractLevel] / slide.level_downsamples[0]
-  print(f"Downsample factor from level {extractLevel} to level 0: {dFactor}")
+  fprint(f"Downsample factor from level {extractLevel} to level 0: {dFactor}")
 
   # Scale the contour coordinates back to level 0 resolution.
   scaledContour = []
@@ -1556,9 +1654,9 @@ def ExtractWSITissueContour(
     scaledY = float(py * dFactor)
     scaledContour.append((scaledX, scaledY))
 
-  print(f"Scaled contour has {len(scaledContour)} points at level 0 resolution.")
-  print(f"Bounding box at level {extractLevel}: x={x}, y={y}, w={w}, h={h}")
-  print(
+  fprint(f"Scaled contour has {len(scaledContour)} points at level 0 resolution.")
+  fprint(f"Bounding box at level {extractLevel}: x={x}, y={y}, w={w}, h={h}")
+  fprint(
     f"Bounding box scaled to level 0: x={int(x * dFactor)}, "
     f"y={int(y * dFactor)}, w={int(w * dFactor)}, h={int(h * dFactor)}"
   )
@@ -1753,7 +1851,7 @@ def ExtractRegionTiles(
       ])
       # Skip this tile if it does not intersect with the annotation polygon.
       if (not baseCoordsPolygon.intersects(tileRegion)):
-        # print(f"Tile at x: {x}, y: {y} does not intersect with annotation region. Skipping.")
+        # fprint(f"Tile at x: {x}, y: {y} does not intersect with annotation region. Skipping.")
         continue
 
       # Prepare a plotting figure if storage is enabled so we can visualize results.
@@ -1885,7 +1983,7 @@ def ExtractRegionTiles(
             plt.title("ROI (Masked Tile)")
             plt.axis("off")
       else:
-        # print(f"Tile at x: {x}, y: {y} has invalid mask or ROI. Skipping storage and plotting.")
+        # fprint(f"Tile at x: {x}, y: {y} has invalid mask or ROI. Skipping storage and plotting.")
         continue
 
       # When storage is enabled, finalize and save the plotted figure for the current tile.
@@ -1901,7 +1999,7 @@ def ExtractRegionTiles(
 
       counter += 1
       if ((maxTiles is not None) and (counter >= maxTiles)):
-        print(f"Reached maximum tile limit of {maxTiles}. Stopping extraction.")
+        fprint(f"Reached maximum tile limit of {maxTiles}. Stopping extraction.")
         return
 
 
@@ -1995,7 +2093,7 @@ def ExtractRegionTilesFromBoundingBox(
       dpi=300
     )
 
-    print("Tile extraction from bounding box completed. Check the storage directory for results.")
+    fprint("Tile extraction from bounding box completed. Check the storage directory for results.")
   '''
 
   # Create output directories when a storage directory is provided.
@@ -2314,7 +2412,7 @@ def ExtractRegionTilesFromBoundingBox(
       # Stop extraction early when the maximum tile count has been reached.
       if ((maxTiles is not None) and (counter >= maxTiles)):
         # Print a notification indicating the tile limit was reached.
-        print(f"Reached maximum tile limit of {maxTiles}. Stopping extraction.")
+        fprint(f"Reached maximum tile limit of {maxTiles}. Stopping extraction.")
         # Exit the function immediately to prevent further tile processing.
         return
 
@@ -2471,10 +2569,10 @@ def BatchNormalizeHistopathologyImages(
 
   # Ensure that there are images to process.
   if (len(imageFiles) == 0):
-    print(f"No supported image files found in {inputFolder}.")
+    fprint(f"No supported image files found in {inputFolder}.")
     return
 
-  print(f"Found {len(imageFiles)} images in {inputFolder}.")
+  fprint(f"Found {len(imageFiles)} images in {inputFolder}.")
 
   # Create the output folder if it does not exist.
   if (not os.path.exists(outputFolder)):
@@ -2482,21 +2580,21 @@ def BatchNormalizeHistopathologyImages(
 
   # Check if the fitted model already exists to support train/test split workflows.
   if (os.path.exists(modelPath)):
-    print(f"Loading existing normalizer model from {modelPath}...")
+    fprint(f"Loading existing normalizer model from {modelPath}...")
     with open(modelPath, "rb") as f:
       normalizer = pickle.load(f)
   else:
-    print(f"Model not found at {modelPath}. Initializing and fitting a new normalizer...")
+    fprint(f"Model not found at {modelPath}. Initializing and fitting a new normalizer...")
 
     # --- AUTOMATIC FALLBACK: Randomly select an image if none is provided. ---
     if (targetImage is None):
-      print(
+      fprint(
         "No target image provided. "
         "Randomly selecting a representative image from the input folder to use as the target..."
       )
       DoRandomSeeding()  # Ensure reproducibility for the random selection.
       targetImagePath = random.choice(imageFiles)
-      print(f"Selected random target image: {targetImagePath}")
+      fprint(f"Selected random target image: {targetImagePath}")
 
       loadedImg = cv2.imread(targetImagePath)
       if (loadedImg is None):
@@ -2505,9 +2603,9 @@ def BatchNormalizeHistopathologyImages(
       # Convert BGR to RGB.
       targetImage = cv2.cvtColor(loadedImg, cv2.COLOR_BGR2RGB)
     else:
-      print("Fitting the normalizer to the provided target image...")
+      fprint("Fitting the normalizer to the provided target image...")
       if (isinstance(targetImage, str)):
-        print(f"Detected file path for targetImage. Loading image from: {targetImage}")
+        fprint(f"Detected file path for targetImage. Loading image from: {targetImage}")
         loadedImg = cv2.imread(targetImage)
         if (loadedImg is None):
           raise ValueError(f"Failed to load target image from path: {targetImage}")
@@ -2532,7 +2630,7 @@ def BatchNormalizeHistopathologyImages(
     # Save the newly fitted normalizer model to a pickle file for future use.
     with open(modelPath, "wb") as f:
       pickle.dump(normalizer, f)
-    print(f"Successfully fitted and saved normalizer model to {modelPath}.")
+    fprint(f"Successfully fitted and saved normalizer model to {modelPath}.")
 
   # Iterate over each image file with a progress bar.
   for imageFile in tqdm.tqdm(imageFiles):
@@ -2637,7 +2735,7 @@ def NormalizeHistopathologyDatasetSplits(
     normalizer = HistogramColorNormalization()
   # Check if normalization is disabled.
   elif (normMethod == "None"):
-    print("Normalization is disabled. Returning without applying any normalization.")
+    fprint("Normalization is disabled. Returning without applying any normalization.")
     return
   else:
     # Raise a value error for an unrecognized normalization method.
@@ -2658,7 +2756,7 @@ def NormalizeHistopathologyDatasetSplits(
       raise FileNotFoundError(f"Reference image not found at: {referenceRoot}")
 
     # Print a message indicating the reference image is being loaded.
-    print(f"Loading reference image for {normMethod} normalization...")
+    fprint(f"Loading reference image for {normMethod} normalization...")
     # Load the reference image using skimage to ensure RGB format.
     referenceImage = imread(str(referenceRoot))
 
@@ -2674,11 +2772,11 @@ def NormalizeHistopathologyDatasetSplits(
         referenceImage = referenceImage.astype(np.uint8)
 
     # Print a message indicating the normalizer is being fitted.
-    print("Fitting the normalizer to the reference image...")
+    fprint("Fitting the normalizer to the reference image...")
     # Fit the normalizer using the prepared reference image.
     normalizer.Fit(referenceImage)
     # Print a confirmation message that the normalizer is ready.
-    print("Normalizer fitted successfully.")
+    fprint("Normalizer fitted successfully.")
 
     # Define the file path to save the fitted normalizer model.
     modelSavePath = outputRoot / "FittedNormalizerModel.pkl"
@@ -2694,12 +2792,12 @@ def NormalizeHistopathologyDatasetSplits(
       pickle.dump(normalizer, normalizerFile)
 
     # Print a confirmation message for the model save operation.
-    print(f"Saved the fitted normalizer model to: {modelSavePath}")
+    fprint(f"Saved the fitted normalizer model to: {modelSavePath}")
 
     # Save the reference image to the output directory as a PNG file.
     imageio.imwrite(str(refImageSavePath), referenceImage)
     # Print a confirmation message for the reference image save operation.
-    print(f"Saved a copy of the reference image to: {refImageSavePath}")
+    fprint(f"Saved a copy of the reference image to: {refImageSavePath}")
 
   # Iterate through each split with a progress bar.
   for split in tqdm.tqdm(splits, desc="Processing Splits", unit="split"):
@@ -2711,7 +2809,7 @@ def NormalizeHistopathologyDatasetSplits(
     # Check if the split directory exists.
     if (not splitInputPath.exists()):
       # Print a warning if the split is missing.
-      print(f"Warning: Split directory not found at: {splitInputPath}")
+      fprint(f"Warning: Split directory not found at: {splitInputPath}")
       # Continue to the next split.
       continue
 
@@ -2772,10 +2870,10 @@ def NormalizeHistopathologyDatasetSplits(
           # Catch any exceptions that occur during processing.
           except Exception as e:
             # Print an error message if processing fails for an image.
-            print(f"    Error processing {imgPath.name}: {e}")
+            fprint(f"    Error processing {imgPath.name}: {e}")
 
   # Print a completion message.
-  print("Dataset processing complete!")
+  fprint("Dataset processing complete!")
 
 
 if (__name__ == "__main__"):
@@ -2787,10 +2885,10 @@ if (__name__ == "__main__"):
     # Open the slide using the provided helper function.
     slide = ReadWSIViaOpenSlide(slidePath)
     # Print a short description of the opened slide object.
-    print(f"Opened slide: {slidePath} -> {slide}.")
+    fprint(f"Opened slide: {slidePath} -> {slide}.")
   else:
     # Inform the user that the example was skipped due to a missing slide file.
-    print(f"Skipping ReadWSIViaOpenSlide example; file not found: {slidePath}.")
+    fprint(f"Skipping ReadWSIViaOpenSlide example; file not found: {slidePath}.")
 
   # Define a placeholder path for a GeoJSON annotation file that the user should replace.
   annotationFile = "PATH/TO/ANNOTATIONS.geojson"
@@ -2800,10 +2898,10 @@ if (__name__ == "__main__"):
     # Read the annotations from the GeoJSON file using the helper function.
     annotationsExample = ReadGeoJSONAnnotations(annotationFile)
     # Print the number of annotations that were read for verification.
-    print(f"ReadGeoJSONAnnotations returned {len(annotationsExample)} annotations from {annotationFile}.")
+    fprint(f"ReadGeoJSONAnnotations returned {len(annotationsExample)} annotations from {annotationFile}.")
   else:
     # Inform the user that the GeoJSON example was skipped due to a missing file.
-    print(f"Skipping ReadGeoJSONAnnotations example; file not found: {annotationFile}.")
+    fprint(f"Skipping ReadGeoJSONAnnotations example; file not found: {annotationFile}.")
 
   # Define a placeholder path for a regular image to demonstrate polygon drawing.
   imagePath = "PATH/TO/IMAGE.jpg"
@@ -2812,7 +2910,7 @@ if (__name__ == "__main__"):
   if (os.path.exists(imagePath)):
     # Read the image from disk using OpenCV.
     imgArr = cv2.imread(imagePath)
-    # Define a sample polygon using CamelCase dict keys and integers for coordinates.
+    # Define a sample polygon using dict keys and integers for coordinates.
     polygonCoords = [(10, 10), (200, 10), (200, 200), (10, 200)]
     # Draw the polygon on the loaded image using the helper function.
     imgWithPoly = DrawPolygonOnImage(imgArr, polygonCoords, outlineColor=(0, 255, 0), fillColor=None, width=3)
@@ -2821,10 +2919,10 @@ if (__name__ == "__main__"):
     # Persist the generated image with the polygon overlay using OpenCV.
     cv2.imwrite(outputPolyPath, imgWithPoly)
     # Print a message indicating where the polygon example was stored.
-    print(f"Saved polygon example to: {outputPolyPath}.")
+    fprint(f"Saved polygon example to: {outputPolyPath}.")
   else:
     # Inform the user that the polygon drawing example was skipped due to a missing image.
-    print(f"Skipping DrawPolygonOnImage example; file not found: {imagePath}.")
+    fprint(f"Skipping DrawPolygonOnImage example; file not found: {imagePath}.")
 
   # Define placeholder paths for WSI patch extraction that the user should adapt.
   wsiFilePath = "PATH/TO/SLIDE_FOR_PATCHES.svs"
@@ -2846,10 +2944,10 @@ if (__name__ == "__main__"):
       label="ExampleLabel"
     )
     # Print a message indicating where patches were stored.
-    print(f"ExtractPatchesFromWSI saved patches to: {patchesOutputDir}.")
+    fprint(f"ExtractPatchesFromWSI saved patches to: {patchesOutputDir}.")
   else:
     # Inform the user that the patch extraction example was skipped due to missing files.
-    print(f"Skipping ExtractPatchesFromWSI example; required files not found: {wsiFilePath}, {geojsonForPatches}.")
+    fprint(f"Skipping ExtractPatchesFromWSI example; required files not found: {wsiFilePath}, {geojsonForPatches}.")
 
   # Define placeholder paths for a pair of slides to demonstrate alignment/tiling.
   heSlidePath = "PATH/TO/HE_SLIDE.svs"
@@ -2869,10 +2967,10 @@ if (__name__ == "__main__"):
       verbose=True
     )
     # Print a message indicating the alignment handler was invoked.
-    print(f"Invoked TileExtractionAlignmentHandler for HE:{heSlidePath} and MT:{mtSlidePath}.")
+    fprint(f"Invoked TileExtractionAlignmentHandler for HE:{heSlidePath} and MT:{mtSlidePath}.")
   else:
     # Inform the user that the alignment example was skipped due to missing slides.
-    print(f"Skipping TileExtractionAlignmentHandler example; required slides not found: {heSlidePath}, {mtSlidePath}.")
+    fprint(f"Skipping TileExtractionAlignmentHandler example; required slides not found: {heSlidePath}, {mtSlidePath}.")
 
   # Define placeholder folders for Free Form Deformation demonstration.
   heFolder = "PATH/TO/HE_IMAGES_FOLDER"
@@ -2884,10 +2982,10 @@ if (__name__ == "__main__"):
     # Run the Free Form Deformation handler with default parameters and no plotting.
     FreeFormDeformationHandler(heFolder, mtFolder, heDeformedFolder, doPlotting=False, verbose=False)
     # Print a message indicating the FFD process was invoked.
-    print(f"Invoked FreeFormDeformationHandler for HE folder: {heFolder}.")
+    fprint(f"Invoked FreeFormDeformationHandler for HE folder: {heFolder}.")
   else:
     # Inform the user that the FFD example was skipped due to missing folders.
-    print(f"Skipping FreeFormDeformationHandler example; required folders not found: {heFolder}, {mtFolder}.")
+    fprint(f"Skipping FreeFormDeformationHandler example; required folders not found: {heFolder}, {mtFolder}.")
 
   # Define placeholder paths for random tile extraction from images demonstration.
   labelsCsv = "PATH/TO/LABELS.csv"
@@ -2906,10 +3004,10 @@ if (__name__ == "__main__"):
       verbose=True
     )
     # Print the summary of extracted tiles returned by the helper.
-    print(f"ExtractRandomTilesFromImages results: {results}.")
+    fprint(f"ExtractRandomTilesFromImages results: {results}.")
   else:
     # Inform the user that the random tile example was skipped due to missing labels file.
-    print(f"Skipping ExtractRandomTilesFromImages example; labels file not found: {labelsCsv}.")
+    fprint(f"Skipping ExtractRandomTilesFromImages example; labels file not found: {labelsCsv}.")
 
   # Define a placeholder path for a BACH XML annotation file to demonstrate XML parsing.
   bachXml = "PATH/TO/BACH_ANNOTATIONS.xml"
@@ -2919,14 +3017,14 @@ if (__name__ == "__main__"):
     # Extract regions from the BACH-style XML using the helper function.
     bachRegions = ExtractBACHAnnotationsFromXML(bachXml, verbose=False)
     # Print the number of regions parsed from the XML file for verification.
-    print(f"ExtractBACHAnnotationsFromXML returned {len(bachRegions)} regions from {bachXml}.")
+    fprint(f"ExtractBACHAnnotationsFromXML returned {len(bachRegions)} regions from {bachXml}.")
   else:
     # Inform the user that the BACH XML example was skipped due to a missing file.
-    print(f"Skipping ExtractBACHAnnotationsFromXML example; file not found: {bachXml}.")
+    fprint(f"Skipping ExtractBACHAnnotationsFromXML example; file not found: {bachXml}.")
 
   # Define a placeholder path for testing `ExtractWSIRegion` using an existing slide and a simple region example.
   regionSlidePath = "PATH/TO/REGION_SLIDE.svs"
-  # Construct a sample region dictionary using CamelCase keys expected by the helper functions.
+  # Construct a sample region dictionary using standard dict keys expected by the helper functions.
   regionExample = {"Text": "ExampleRegion", "Coords": [(100, 100), (400, 100), (400, 400), (100, 400)]}
 
   # Only attempt to extract the WSI region when the slide file exists.
@@ -2936,13 +3034,13 @@ if (__name__ == "__main__"):
     # Extract the region image, mask, and ROI using the helper function.
     regionImage, regionMask, regionROI = ExtractWSIRegion(regionSlide, regionExample)
     # Print basic info about the returned arrays for confirmation.
-    print(
+    fprint(
       f"ExtractWSIRegion returned image shape: {getattr(regionImage, 'shape', None)}, "
       f"mask shape: {getattr(regionMask, 'shape', None)}."
     )
   else:
     # Inform the user that the WSI region example was skipped due to a missing slide file.
-    print(f"Skipping ExtractWSIRegion example; file not found: {regionSlidePath}.")
+    fprint(f"Skipping ExtractWSIRegion example; file not found: {regionSlidePath}.")
 
   # Define a placeholder path for a slide to demonstrate pyramidal tile extraction.
   pyramidalSlidePath = "PATH/TO/PYRAMIDAL_SLIDE.svs"
@@ -2954,17 +3052,17 @@ if (__name__ == "__main__"):
     # Extract tiles at multiple pyramid levels for a sample anchor point.
     tilesDict, tilesFig, magLevels = ExtractPyramidalWSITiles(pyramidalSlide, x=0, y=0, width=512, height=512)
     # Print the number of pyramid levels that were returned by the helper.
-    print(f"ExtractPyramidalWSITiles returned {len(tilesDict)} levels.")
+    fprint(f"ExtractPyramidalWSITiles returned {len(tilesDict)} levels.")
   else:
     # Inform the user that the pyramidal tiles example was skipped due to a missing slide.
-    print(f"Skipping ExtractPyramidalWSITiles example; file not found: {pyramidalSlidePath}.")
+    fprint(f"Skipping ExtractPyramidalWSITiles example; file not found: {pyramidalSlidePath}.")
 
   # Define a simple annotation to demonstrate PrepareAnnotationsForLevel processing.
   simpleAnnotation = {"Text": "Simple", "Coords": [(0, 0), (100, 0), (100, 100), (0, 100)]}
   # Prepare the annotation for a downsampled level using a sample dFactor.
   prepared = PrepareAnnotationsForLevel(simpleAnnotation, dFactor=2.0)
   # Print a summary of the prepared annotation to verify output keys and values.
-  print(f"PrepareAnnotationsForLevel produced keys: {list(prepared.keys())}.")
+  fprint(f"PrepareAnnotationsForLevel produced keys: {list(prepared.keys())}.")
 
   # Define a placeholder region and storage directory for region tiling demonstration.
   regionTileSlidePath = "PATH/TO/REGION_TILE_SLIDE.svs"
@@ -2985,10 +3083,10 @@ if (__name__ == "__main__"):
       storageDir=regionTileStorage
     )
     # Print a message indicating where the region tiles were stored.
-    print(f"Invoked `ExtractRegionTiles` and stored outputs (when enabled) under: {regionTileStorage}.")
+    fprint(f"Invoked `ExtractRegionTiles` and stored outputs (when enabled) under: {regionTileStorage}.")
   else:
     # Inform the user that the region tiling example was skipped due to a missing slide.
-    print(f"Skipping `ExtractRegionTiles` example; slide not found: {regionTileSlidePath}.")
+    fprint(f"Skipping `ExtractRegionTiles` example; slide not found: {regionTileSlidePath}.")
 
 
 def ColorDeconvolution(imgArray):

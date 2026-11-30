@@ -1,7 +1,7 @@
-import unittest
 import os
+import pymupdf
 import tempfile
-import fitz  # PyMuPDF
+import unittest
 from HMB.PDFHelper import (
   ReadFullPDF,
   ReadPDFPage,
@@ -52,7 +52,7 @@ class TestPDFHelper(unittest.TestCase):
   @staticmethod
   def _createTestPdf(filepath, numPages=1, text="Test content page {}"):
     """Helper method to create a test PDF file."""
-    doc = fitz.open()
+    doc = pymupdf.open()
     for i in range(numPages):
       page = doc.new_page(width=595, height=842)  # A4 size.
       pageText = text.format(i + 1)
@@ -427,9 +427,9 @@ class TestPDFHelper(unittest.TestCase):
 
     # Create PDF with the image on one page
     imgPdf = os.path.join(self.testDir, "imgpdf.pdf")
-    doc = fitz.open()
+    doc = pymupdf.open()
     page = doc.new_page()
-    rect = fitz.Rect(50, 50, 82, 82)
+    rect = pymupdf.Rect(50, 50, 82, 82)
     page.insert_image(rect, filename=img_path)
     doc.save(imgPdf)
     doc.close()
@@ -523,10 +523,10 @@ class TestPDFHelper(unittest.TestCase):
 
   def test_extract_links(self):
     # Add a link to the first page
-    doc = fitz.open(self.testPdf)
+    doc = pymupdf.open(self.testPdf)
     page = doc[0]
-    rect = fitz.Rect(100, 100, 200, 120)
-    page.insert_link({"kind": fitz.LINK_URI, "from": rect, "uri": "https://example.com"})
+    rect = pymupdf.Rect(100, 100, 200, 120)
+    page.insert_link({"kind": pymupdf.LINK_URI, "from": rect, "uri": "https://example.com"})
     linkedPath = os.path.join(self.testDir, "linked.pdf")
     doc.save(linkedPath)
     doc.close()

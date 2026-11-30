@@ -245,3 +245,11 @@ cython_debug/
 #  and can be added to the global gitignore or merged into this file.  For a more nuclear
 #  option (not recommended) you can uncomment the following to ignore the entire idea folder.
 #.idea/
+
+### Project-specific additions
+# Framework-dependent heavy test suite kept local and out of version control by design.
+HeavyTests/
+# Output artifact produced by the bundled unittest runner (tests/run_tests.py).
+tests/TestResults.txt
+# Visual Studio Code workspace and settings files.
+.vscode/

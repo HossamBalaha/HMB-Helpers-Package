@@ -962,6 +962,7 @@ class CAMExplainerPyTorch(object):
     fontSize=14,
     topN=20,
     debug=False,
+    addFooter=False,
   ):
     r'''
     Initialize the CAMExplainerPyTorch with model, device and visualization settings.
@@ -979,6 +980,7 @@ class CAMExplainerPyTorch(object):
       fontSize (int): Base font size used in annotations.
       topN (int): Top-N value used for uncertainty/confidence tracking.
       debug (bool): Enable verbose debug prints if True.
+      addFooter (bool): If True, adds the CAM footer text.
 
     Notes
     -----
@@ -1017,6 +1019,7 @@ class CAMExplainerPyTorch(object):
     self.fontSize = fontSize
     self.topN = topN
     self.debug = debug
+    self.addFooter = addFooter
     # If a YOLO wrapper is provided and no torch model, extract underlying model.
     if ((self.torchModel is None) and (self.yoloModel is not None)):
       try:
@@ -1251,7 +1254,8 @@ class CAMExplainerPyTorch(object):
     methodName="GradCam",
     figureSize=(12, 12),
     dpiValue=300,
-    fontSize=14
+    fontSize=14,
+    addFooter=False,
   ):
     r'''
     Build a 2x2 annotated saliency figure with colorbars.
@@ -1269,6 +1273,7 @@ class CAMExplainerPyTorch(object):
       figureSize (tuple): Figure size in inches as (W, H).
       dpiValue (int): DPI used when rendering the figure.
       fontSize (int): Base font size used in annotations.
+      addFooter (bool): If True, adds the footer text.
 
     Returns:
       numpy.ndarray: RGB numpy array containing the rendered annotated visualization.
@@ -1350,14 +1355,15 @@ class CAMExplainerPyTorch(object):
 
     # Global title and footer.
     figure.suptitle(f"{methodName} Visualization: {className}", fontsize=fontSizeTitle, fontweight="bold", y=0.97)
-    footer = (
-      "Maps highlight regions driving the predicted class.\n"
-      "Higher colors = stronger evidence. Only predicted class is visualized for clarity."
-    )
-    figure.text(
-      0.5, 0.02, footer, ha="center", fontsize=fontSizeFooter, style="italic",
-      bbox=dict(boxstyle="round,pad=0.5", facecolor="lightblue", alpha=0.6, edgecolor="blue", linewidth=1.0)
-    )
+    if (addFooter):
+      footer = (
+        "Maps highlight regions driving the predicted class.\n"
+        "Higher colors = stronger evidence. Only predicted class is visualized for clarity."
+      )
+      figure.text(
+        0.5, 0.02, footer, ha="center", fontsize=fontSizeFooter, style="italic",
+        bbox=dict(boxstyle="round,pad=0.5", facecolor="lightblue", alpha=0.6, edgecolor="blue", linewidth=1.0)
+      )
 
     # Try to adjust subplots safely and then render to an RGB array.
     try:
@@ -1608,6 +1614,7 @@ class CAMExplainerPyTorch(object):
       figureSize=self.figsize,
       dpiValue=self.dpi,
       fontSize=self.fontSize,
+      addFooter=self.addFooter,
     )
     # Prepare output directories and CamelCase filenames.
     if (overlaysDir is None and self.outputBase is not None):
@@ -3523,6 +3530,7 @@ class CAMExplainerTensorFlow(object):
     fontSize=14,
     topN=20,
     debug=False,
+    addFooter=False,
   ):
     r'''
     Initialize the CAMExplainerTensorFlow with model, device and visualization settings.
@@ -3539,6 +3547,7 @@ class CAMExplainerTensorFlow(object):
       fontSize (int): Base font size used in annotations.
       topN (int): Top-N value used for uncertainty/confidence tracking.
       debug (bool): Enable verbose debug prints if True.
+      addFooter (bool): If True, adds the CAM footer text.
     '''
 
     # Store configuration values.
@@ -3563,6 +3572,7 @@ class CAMExplainerTensorFlow(object):
     self.fontSize = fontSize
     self.topN = topN
     self.debug = debug
+    self.addFooter = addFooter
     # Determine a default target convolutional layer for CAM computations.
     self.targetLayer = self.GetLastConvLayer(self.tfModel)
 
@@ -5409,7 +5419,8 @@ class CAMExplainerTensorFlow(object):
       methodName=self.CamTypeToFolderName(self.camType),
       figureSize=self.figsize,
       dpiValue=self.dpi,
-      fontSize=self.fontSize
+      fontSize=self.fontSize,
+      addFooter=self.addFooter,
     )
     # Set default output directories if not provided.
     if (overlaysDir is None and self.outputBase is not None):
@@ -5519,7 +5530,8 @@ class CAMExplainerTensorFlow(object):
     methodName="GradCam",
     figureSize=(12, 12),
     dpiValue=300,
-    fontSize=14
+    fontSize=14,
+    addFooter=False,
   ):
     r'''
     Build a 2x2 annotated saliency figure with colorbars.
@@ -5537,6 +5549,7 @@ class CAMExplainerTensorFlow(object):
       figureSize (tuple): Figure size in inches.
       dpiValue (int): DPI used.
       fontSize (int): Base font size.
+      addFooter (bool): When True, add the footer text.
 
     Returns:
       numpy.ndarray: RGB numpy array containing the rendered annotated visualization.
@@ -5624,16 +5637,17 @@ class CAMExplainerTensorFlow(object):
     )
     # Add global title.
     figure.suptitle(f"{methodName} Visualization: {className}", fontsize=fontSizeTitle, fontweight="bold", y=0.97)
-    # Create footer text.
-    footer = (
-      "Maps highlight regions driving the predicted class.\n"
-      "Higher colors = stronger evidence. Only predicted class is visualized for clarity."
-    )
-    # Add footer text.
-    figure.text(
-      0.5, 0.02, footer, ha="center", fontsize=fontSizeFooter, style="italic",
-      bbox=dict(boxstyle="round,pad=0.5", facecolor="lightblue", alpha=0.6, edgecolor="blue", linewidth=1.0)
-    )
+    if (addFooter):
+      # Create footer text.
+      footer = (
+        "Maps highlight regions driving the predicted class.\n"
+        "Higher colors = stronger evidence. Only predicted class is visualized for clarity."
+      )
+      # Add footer text.
+      figure.text(
+        0.5, 0.02, footer, ha="center", fontsize=fontSizeFooter, style="italic",
+        bbox=dict(boxstyle="round,pad=0.5", facecolor="lightblue", alpha=0.6, edgecolor="blue", linewidth=1.0)
+      )
     # Adjust subplots.
     try:
       figure.subplots_adjust(left=0.03, right=0.94, top=0.94, bottom=0.02, hspace=0.06, wspace=0.12)

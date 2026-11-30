@@ -1,0 +1,55 @@
+# Continuous integration for the HMB Helpers Package: core tests, build, and metadata checks.
+name: CI
+
+# Trigger on commits to the main branch, pull requests, and manual runs.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  tests:
+    # Run the core test subset across the supported Python versions.
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.11", "3.12"]
+    steps:
+      # Check out the repository sources.
+      - uses: actions/checkout@v4
+      # Set up the matrix Python interpreter.
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      # Install the package core together with the test tools.
+      - name: Install core package and test tools
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e .
+          pip install pytest pytest-cov
+      # Byte-compile every module as a full-tree syntax check.
+      - name: Byte-compile all modules
+        run: python -m compileall -q HMB
+      # Run the tests that only need the core dependencies.
+      - name: Run core test subset
+        run: pytest -q tests/Test_Utils.py tests/Test_StringsHelper.py --cov=HMB --cov-report=term
+
+  packaging:
+    # Validate that the distribution builds and passes twine metadata checks.
+    runs-on: ubuntu-latest
+    steps:
+      # Check out the repository sources.
+      - uses: actions/checkout@v4
+      # Set up the matrix Python interpreter.
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      # Build the sdist and wheel, then validate them with twine.
+      - name: Build and check distributions
+        run: |
+          python -m pip install --upgrade pip build twine
+          python -m build
+          twine check dist/*

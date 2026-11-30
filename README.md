@@ -15,7 +15,7 @@
 [![Modules](https://img.shields.io/badge/modules-40%2B-orange.svg)](https://github.com/HossamBalaha/HMB-Helpers-Package/tree/main/HMB)
 [![Contributions](https://img.shields.io/badge/contributions-welcome-brightgreen.svg)](https://github.com/HossamBalaha/HMB-Helpers-Package/blob/main/CONTRIBUTING.md)
 [![Maintenance](https://img.shields.io/badge/maintained-yes-green.svg)](https://github.com/HossamBalaha/HMB-Helpers-Package)
-[![Release](https://img.shields.io/badge/release-v0.4.0-blue.svg)](https://github.com/HossamBalaha/HMB-Helpers-Package/releases)
+[![Release](https://img.shields.io/badge/release-v0.5.0-blue.svg)](https://github.com/HossamBalaha/HMB-Helpers-Package/releases)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.22961799.svg)](https://doi.org/10.5281/zenodo.22961799)
 
 A comprehensive collection of helper modules for image processing, segmentation, deep learning workflows, text/PDF
@@ -243,8 +243,10 @@ python3 "HMB/Examples/Timm_Statistics_Analysis_Ablations.py"
 
 ## Testing
 
-The package includes comprehensive unit tests for all modules. Run tests using
-the provided test runner or with pytest directly.
+The package ships a two-tier test suite. The main suite under `tests/` covers every framework-independent module and
+finishes in seconds on a CPU-only environment without PyTorch or TensorFlow installed. The heavy suite under
+`HeavyTests/` holds the tests that load PyTorch, TensorFlow, Ultralytics, or timm; it is kept local and git-ignored
+because loading those frameworks dominates the runtime of a full run.
 
 Run the bundled test runner:
 
@@ -264,6 +266,13 @@ pytest -q
 pytest -q tests/Test_ImagesHelper.py
 ```
 
+Run the heavy suite (requires the full `requirements.txt` stack with PyTorch, TensorFlow, and
+Ultralytics installed):
+
+```bash
+pytest -q HeavyTests/
+```
+
 Test coverage includes:
 
 - Unit tests for all core modules
@@ -271,7 +280,9 @@ Test coverage includes:
 - Integration tests for complex workflows
 - Performance and regression tests
 
-Current test status: **530+ tests passing**
+Current test status: **476 tests passing in the main suite** (CPU-only environment without PyTorch or
+TensorFlow, measured at roughly 13 seconds), plus the framework-dependent tests under `HeavyTests/` when the
+deep-learning stack is installed.
 
 ## Contributing
 
@@ -317,23 +328,23 @@ If you use this package in your work, please:
 1. Include a copy of the LICENSE file with any distribution
 2. Credit the author in documentation or publications:
    ```bibtex
-   @software{balaha_hmb_helpers_2026_040,
+   @software{balaha_hmb_helpers_2026_050,
      author    = {Balaha, Hossam Magdy},
-     title     = {HMB-Helpers-Package: HMB-Helpers-Package v0.4.0},
+     title     = {HMB-Helpers-Package: HMB-Helpers-Package v0.5.0},
      year      = {2026},
      publisher = {GitHub},
-     month     = sep,
-     version   = {v0.4.0},
+     month     = nov,
+     version   = {v0.5.0},
      url       = {https://github.com/HossamBalaha/HMB-Helpers-Package}
    }
  
    @software{hossam_magdy_balaha_2026_22961799,
       author       = {Hossam Magdy Balaha},
-      title        = {HossamBalaha/HMB-Helpers-Package: HMB-Helpers-Package v0.4.0},
-      month        = sep,
+      title        = {HossamBalaha/HMB-Helpers-Package: HMB-Helpers-Package v0.5.0},
+      month        = nov,
       year         = 2026,
       publisher    = {Zenodo},
-      version      = {v.0.4.0},
+      version      = {v.0.5.0},
       doi          = {10.5281/zenodo.22961799},
       url          = {https://doi.org/10.5281/zenodo.22961799},
     }

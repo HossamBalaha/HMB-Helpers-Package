@@ -1,0 +1,23 @@
+# Normalize text file line endings on commit while keeping the working tree untouched.
+* text=auto
+
+# Pin explicit text handling for common project file types.
+*.py text
+*.rst text
+*.md text
+*.txt text
+*.in text
+*.ini text
+*.bat text crlf
+*.json text
+*.yaml text
+*.yml text
+
+# Keep binary assets byte-exact.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.ico binary
+*.pdf binary
+*.zip binary
+*.whl binary

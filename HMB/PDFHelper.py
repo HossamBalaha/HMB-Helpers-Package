@@ -14,10 +14,10 @@ def ReadFullPDF(filePath):
     str: The full text content of the PDF file.
   '''
 
-  import fitz
+  import pymupdf
 
-  # Open the PDF file using fitz (PyMuPDF).
-  doc = fitz.open(filePath)
+  # Open the PDF file using pymupdf (PyMuPDF).
+  doc = pymupdf.open(filePath)
 
   # Initialize an empty string to hold the text.
   fullText = ""
@@ -52,9 +52,9 @@ def ReadPDFPage(filePath, pageNum):
     str: The text content of the specified page.
   '''
 
-  import fitz
+  import pymupdf
 
-  doc = fitz.open(filePath)
+  doc = pymupdf.open(filePath)
   # Check if the page number is valid.
   if (pageNum < 0 or pageNum >= doc.page_count):
     doc.close()
@@ -78,9 +78,9 @@ def GetPDFPageCount(filePath):
     int: The number of pages in the PDF.
   '''
 
-  import fitz
+  import pymupdf
 
-  doc = fitz.open(filePath)
+  doc = pymupdf.open(filePath)
   count = doc.page_count
   doc.close()
   return count
@@ -139,9 +139,9 @@ def ExtractPDFMetadata(filePath):
     dict: Metadata dictionary.
   '''
 
-  import fitz
+  import pymupdf
 
-  doc = fitz.open(filePath)
+  doc = pymupdf.open(filePath)
   metadata = doc.metadata
   doc.close()
   return metadata
@@ -159,9 +159,9 @@ def ExtractPDFImages(filePath):
     list: A list of image bytes objects.
   '''
 
-  import fitz
+  import pymupdf
 
-  doc = fitz.open(filePath)
+  doc = pymupdf.open(filePath)
   images = []
   # Iterate through each page in the document.
   for pageIndex in range(doc.page_count):
@@ -214,13 +214,13 @@ def SplitPDF(filePath, startPage, endPage, outputPath):
     outputPath (str): The path to save the new PDF.
   '''
 
-  import fitz
+  import pymupdf
 
-  doc = fitz.open(filePath)
+  doc = pymupdf.open(filePath)
   if ((startPage < 0) or (endPage < 0) or (startPage >= endPage) or (startPage >= doc.page_count)):
     doc.close()
     raise IndexError("Invalid page range.")
-  newDoc = fitz.open()
+  newDoc = pymupdf.open()
   # Insert the specified range of pages into the new PDF.
   for i in range(startPage, min(endPage, doc.page_count)):
     newDoc.insert_pdf(doc, from_page=i, to_page=i)
@@ -239,12 +239,12 @@ def MergePDFs(pdfPaths, outputPath):
     outputPath (str): Path to save the merged PDF.
   '''
 
-  import fitz
+  import pymupdf
 
-  merged = fitz.open()
+  merged = pymupdf.open()
   # Iterate through each PDF file and insert its pages.
   for path in pdfPaths:
-    doc = fitz.open(path)
+    doc = pymupdf.open(path)
     merged.insert_pdf(doc)
     doc.close()
   merged.save(outputPath)
@@ -262,9 +262,9 @@ def DeletePDFPages(filePath, pagesToDelete, outputPath):
     outputPath (str): Path to save the new PDF.
   '''
 
-  import fitz
+  import pymupdf
 
-  doc = fitz.open(filePath)
+  doc = pymupdf.open(filePath)
   doc.delete_pages(pagesToDelete)
   doc.save(outputPath)
   doc.close()
@@ -282,12 +282,12 @@ def RotatePDFPages(filePath, rotation, outputPath, pages=None):
     pages (list or None): List of 0-based page indices to rotate. If None, rotate all.
   '''
 
-  import fitz
+  import pymupdf
 
   # Validate rotation.
   if (rotation not in (90, 180, 270)):
     raise ValueError("Invalid rotation angle.")
-  doc = fitz.open(filePath)
+  doc = pymupdf.open(filePath)
   if (pages is None):
     pages = list(range(doc.page_count))
   # Validate pages.
@@ -314,9 +314,9 @@ def ExtractPDFAnnotations(filePath):
     list: List of annotation texts.
   '''
 
-  import fitz
+  import pymupdf
 
-  doc = fitz.open(filePath)
+  doc = pymupdf.open(filePath)
   annotations = []
   # Iterate through each page and extract annotations.
   for page in doc:
@@ -349,10 +349,10 @@ def PDFContainsText(
     bool or list: True/False if found (default), or list of (pageNum, position) if returnPositions is True.
   '''
 
-  import fitz
+  import pymupdf
 
   flags = 0 if (caseSensitive) else re.IGNORECASE
-  doc = fitz.open(filePath)
+  doc = pymupdf.open(filePath)
   found = False
   positions = []
   # Iterate through each page in the document.
@@ -401,9 +401,9 @@ def AddPDFBookmark(filePath, pageNum, title, outputPath):
     outputPath (str): Path to save the new PDF.
   '''
 
-  import fitz
+  import pymupdf
 
-  doc = fitz.open(filePath)
+  doc = pymupdf.open(filePath)
   if ((pageNum < 0) or (pageNum >= doc.page_count)):
     doc.close()
     raise IndexError("Page number out of range.")
@@ -426,9 +426,9 @@ def ExtractPDFLinks(filePath):
     list: List of URLs.
   '''
 
-  import fitz
+  import pymupdf
 
-  doc = fitz.open(filePath)
+  doc = pymupdf.open(filePath)
   links = []
   # Iterate through each page and extract links.
   for page in doc:
@@ -454,9 +454,9 @@ def HighlightPDFText(filePath, searchText, outputPath, color=(1, 1, 0)):
     bool: True if any text was highlighted, False otherwise.
   '''
 
-  import fitz
+  import pymupdf
 
-  doc = fitz.open(filePath)
+  doc = pymupdf.open(filePath)
   anyHighlighted = False
   # Iterate through each page and search for the text.
   for page in doc:
@@ -483,10 +483,10 @@ def EncryptPDF(filePath, password, outputPath):
     outputPath (str): Path to save the encrypted PDF.
   '''
 
-  import fitz
+  import pymupdf
 
-  doc = fitz.open(filePath)
-  doc.save(outputPath, encryption=fitz.PDF_ENCRYPT_AES_256, owner_pw=password, user_pw=password)
+  doc = pymupdf.open(filePath)
+  doc.save(outputPath, encryption=pymupdf.PDF_ENCRYPT_AES_256, owner_pw=password, user_pw=password)
   doc.close()
 
 
@@ -501,9 +501,9 @@ def DecryptPDF(filePath, password, outputPath):
     outputPath (str): Path to save the decrypted PDF.
   '''
 
-  import fitz
+  import pymupdf
 
-  doc = fitz.open(filePath)
+  doc = pymupdf.open(filePath)
   # Authenticate using the provided password.
   if (not doc.authenticate(password)):
     doc.close()
@@ -524,9 +524,9 @@ def ExtractPDFFonts(filePath):
     list: List of font names.
   '''
 
-  import fitz
+  import pymupdf
 
-  doc = fitz.open(filePath)
+  doc = pymupdf.open(filePath)
   fonts = set()
   # Iterate through each page and extract fonts.
   for page in doc:

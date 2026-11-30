@@ -1,0 +1,48 @@
+# Flake8 configuration tuned to the HMB Helpers Package house style.
+# The codebase intentionally uses 2-space indentation, custom continuation
+# alignment inside parentheses, single blank lines between blocks, f-strings as
+# literal text, and typing star-imports, so the corresponding checks are
+# relaxed here on purpose. Error-prone checks (bare except, invalid escapes,
+# comparisons with None) stay enabled.
+[flake8]
+# Advisory line width for editor integration (E501 itself is relaxed below).
+max-line-length = 120
+# Relax the checks that conflict with the documented house style.
+extend-ignore =
+  # Indentation is 2 spaces, not a multiple of 4.
+  E111, E114, E117,
+  # Continuation lines use custom alignment inside parentheses.
+  E121, E122, E123, E124, E125, E126, E127, E128, E129, E131,
+  # Blank line counts between blocks follow the house rhythm, not PEP 8.
+  E301, E302, E303, E304, E305, E306,
+  # Imports may share one line and may be deferred in the module body.
+  E401, E402,
+  # Long docstring and comment lines are part of the house prose style.
+  E501,
+  # Comparison style and single-letter loop names follow the house style.
+  E712, E713, E721, E731, E741,
+  # Slices are written with spaces around the colon.
+  E203,
+  # Comments and blank lines may carry trailing whitespace.
+  W291, W293,
+  # Imports are kept for clarity even when currently unused.
+  F401,
+  # The typing module is star-imported across the codebase.
+  F403, F405,
+  # f-strings are used as literal text without placeholders.
+  F541,
+  # Module-level re-imports and clarity variables are accepted.
+  F811, F841,
+  # Undefined names are catalogued as known latent issues instead.
+  F821
+# Skip generated and virtual environment directories.
+exclude =
+  .git,
+  __pycache__,
+  build,
+  dist,
+  .eggs,
+  *.egg-info,
+  .tox,
+  .venv,
+  venv

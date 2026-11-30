@@ -29,6 +29,7 @@ HMB package. Select a module below to view its documented members.
    PerformanceMetrics
    PlotsHelper
    PyTorchClassificationLosses
+   PyTorchClassificationModelsZoo
    PyTorchHelper
    PyTorchModelMemoryProfiler
    PyTorchSegmentationLosses

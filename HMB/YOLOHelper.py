@@ -801,11 +801,26 @@ def ExportYOLO2TorchScript(
     return None
 
 
-def ExportYOLO2ONNX(weightsPath: str, outPath: str, imgsz: int = 224, opset: int = 12) -> Optional[str]:
-  r'''
-  Export model to ONNX using Ultralytics' export helper when available.
+# Import the Optional type for type hinting.
+from typing import Optional
 
-  The function will attempt to call `model.export(format="onnx")` on a YOLO wrapper.
+# Import the os module for path operations.
+import os
+
+
+def ExportYOLO2ONNX(
+  weightsPath: str,
+  outPath: str,
+  imgsz: int = 224,
+  opset: int = 12,
+  task: str = "classify",
+  dynamic: bool = True,
+  simplify: bool = True,
+) -> Optional[str]:
+  r'''
+  Export model to ONNX using Ultralytics export helper when available.
+
+  The function will attempt to call model.export on a YOLO wrapper.
   If Ultralytics returns a path or list of paths, the first candidate is copied to
   the requested output location for convenience.
 
@@ -814,42 +829,271 @@ def ExportYOLO2ONNX(weightsPath: str, outPath: str, imgsz: int = 224, opset: int
     outPath (str): Desired ONNX output path including filename.
     imgsz (int): Input spatial size to request from the exporter. Defaults to 224.
     opset (int): ONNX opset version to request. Defaults to 12.
+    task (str): The YOLO task type such as classify, detect, or segment.
+    dynamic (bool): Whether to request dynamic axes in the ONNX export. Defaults to True.
+    simplify (bool): Whether to request ONNX simplification. Defaults to True.
 
   Returns:
     str | None: Returns the output path on success, otherwise None.
   '''
 
+  # Import the YOLO class from the ultralytics package.
   from ultralytics import YOLO
 
+  # Initialize a try block to catch any unexpected errors during export.
   try:
-    # Instantiate the YOLO classifier wrapper.
+    # Instantiate the YOLO wrapper with the specified task.
     try:
-      yoloModel = YOLO(weightsPath, task="classify", verbose=False)
+      # Create the model instance using the provided weights and task.
+      yoloModel = YOLO(weightsPath, task=task, verbose=False)
+    # Catch exceptions if the model instantiation fails.
     except Exception:
+      # Return None to indicate failure.
       return None
 
-    # Attempt export using Ultralytics' helper.
+    # Attempt to export the model using the Ultralytics helper method.
     try:
-      exported = yoloModel.export(format="onnx", imgsz=imgsz, opset=opset)
+      # Define the export parameters including format, image size, and opset version.
+      exportParams = {
+        "format"  : "onnx",
+        "imgsz"   : imgsz,
+        "opset"   : opset,
+        "dynamic" : dynamic,
+        "simplify": simplify,
+      }
+      # Call the export method with ONNX format and specified parameters.
+      exported = yoloModel.export(**exportParams)
 
-      # Normalize exported return type to a candidate path string.
+      # Initialize the candidate variable to store the output path.
+      candidate = None
+
+      # Check if the exported result is a list or tuple of paths.
       if (isinstance(exported, (list, tuple))):
-        candidate = exported[0] if (len(exported) > 0) else None
+        # Check if the list contains at least one element.
+        if (len(exported) > 0):
+          # Extract the first candidate path from the list.
+          candidate = exported[0]
+      # Handle the case where the result is a single path string.
       else:
+        # Assign the single exported path to the candidate variable.
         candidate = exported
 
+      # Check if the candidate path is empty or None.
       if (not candidate):
+        # Return None since no valid output path was generated.
         return None
 
+      # Check if the generated candidate file actually exists on disk.
       if (os.path.exists(str(candidate))):
+        # Import the shutil module for file operations.
         import shutil
+        # Copy the exported file to the desired output path.
         shutil.copy2(str(candidate), str(outPath))
+        # Return the final output path to indicate success.
         return str(outPath)
 
+      # Return None if the candidate file does not exist.
       return None
+    # Catch exceptions if the export process fails.
     except Exception:
+      # Return None to indicate export failure.
       return None
+  # Catch any outer exceptions that might occur.
   except Exception:
+    # Return None to indicate overall failure.
+    return None
+
+
+# Define the function to export a YOLO model to OpenVINO format.
+def ExportToOpenVino(
+  modelPath: str,
+  irPath: str,
+  imgsz: Tuple[int, int] = (1700, 550),
+  half: bool = False,
+  task: str = "classify"
+) -> Optional[str]:
+  r'''
+  Export a trained YOLO model to the OpenVINO Intermediate Representation format.
+
+  The function will attempt to call model.export on a YOLO wrapper.
+  If Ultralytics returns a path or list of paths, the first candidate is copied to
+  the requested output location for convenience.
+
+  Parameters:
+    modelPath (str): Path to the trained YOLO model weights.
+    irPath (str): Desired OpenVINO IR output path including filename.
+    imgsz (Tuple[int, int]): Input spatial size to request from the exporter. Defaults to (1700, 550).
+    half (bool): Whether to use half precision for the export. Defaults to False.
+    task (str): The YOLO task type such as classify, detect, or segment. Defaults to classify.
+
+  Returns:
+    str | None: Returns the output path on success, otherwise None.
+  '''
+
+  # Import the YOLO class from the ultralytics package.
+  from ultralytics import YOLO
+
+  # Initialize a try block to catch any unexpected errors during export.
+  try:
+    # Instantiate the YOLO wrapper with the specified task.
+    try:
+      # Create the model instance using the provided weights and task.
+      yoloModel = YOLO(modelPath, task=task, verbose=False)
+    # Catch exceptions if the model instantiation fails.
+    except Exception:
+      # Return None to indicate failure.
+      return None
+
+    # Attempt to export the model using the Ultralytics helper method.
+    try:
+      # Define the export parameters including format, image size, and half precision.
+      exportParams = {
+        "Format": "openvino",
+        "ImgSz" : list(imgsz),
+        "Half"  : half,
+      }
+
+      # Convert the dictionary keys to lowercase to match the Ultralytics API expectations.
+      lowerCaseParams = {key.lower(): value for key, value in exportParams.items()}
+
+      # Call the export method with OpenVINO format and specified parameters.
+      exported = yoloModel.export(**lowerCaseParams)
+
+      # Initialize the candidate variable to store the output path.
+      candidate = None
+
+      # Check if the exported result is a list or tuple of paths.
+      if (isinstance(exported, (list, tuple))):
+        # Check if the list contains at least one element.
+        if (len(exported) > 0):
+          # Extract the first candidate path from the list.
+          candidate = exported[0]
+      # Handle the case where the result is a single path string.
+      else:
+        # Assign the single exported path to the candidate variable.
+        candidate = exported
+
+      # Check if the candidate path is empty or None.
+      if (not candidate):
+        # Return None since no valid output path was generated.
+        return None
+
+      # Check if the generated candidate file actually exists on disk.
+      if (os.path.exists(str(candidate))):
+        # Import the shutil module for file operations.
+        import shutil
+        # Copy the exported file to the desired output path.
+        shutil.copy2(str(candidate), str(irPath))
+        # Return the final output path to indicate success.
+        return str(irPath)
+
+      # Return None if the candidate file does not exist.
+      return None
+    # Catch exceptions if the export process fails.
+    except Exception:
+      # Return None to indicate export failure.
+      return None
+  # Catch any outer exceptions that might occur.
+  except Exception:
+    # Return None to indicate overall failure.
+    return None
+
+
+# Define the function to export a YOLO model to TensorRT engine format.
+def ExportToTensorRt(
+  modelPath: str,
+  enginePath: str,
+  imgsz: Tuple[int, int] = (1700, 550),
+  half: bool = True,
+  workspace: int = 4,
+  task: str = "classify"
+) -> Optional[str]:
+  r'''
+  Export a trained YOLO model to the TensorRT engine format for NVIDIA deployment.
+
+  The function will attempt to call model.export on a YOLO wrapper.
+  If Ultralytics returns a path or list of paths, the first candidate is copied to
+  the requested output location for convenience.
+
+  Parameters:
+    modelPath (str): Path to the trained YOLO model weights.
+    enginePath (str): Desired TensorRT engine output path including filename.
+    imgsz (Tuple[int, int]): Input spatial size to request from the exporter. Defaults to (1700, 550).
+    half (bool): Whether to use half precision for the export. Defaults to True.
+    workspace (int): TensorRT workspace size in GB. Defaults to 4.
+    task (str): The YOLO task type such as classify, detect, or segment. Defaults to classify.
+
+  Returns:
+    str | None: Returns the output path on success, otherwise None.
+  '''
+
+  # Import the YOLO class from the ultralytics package.
+  from ultralytics import YOLO
+
+  # Initialize a try block to catch any unexpected errors during export.
+  try:
+    # Instantiate the YOLO wrapper with the specified task.
+    try:
+      # Create the model instance using the provided weights and task.
+      yoloModel = YOLO(modelPath, task=task, verbose=False)
+    # Catch exceptions if the model instantiation fails.
+    except Exception:
+      # Return None to indicate failure.
+      return None
+
+    # Attempt to export the model using the Ultralytics helper method.
+    try:
+      # Define the export parameters including format, image size, half precision, and workspace.
+      exportParams = {
+        "Format"   : "engine",
+        "ImgSz"    : list(imgsz),
+        "Half"     : half,
+        "Workspace": workspace,
+      }
+
+      # Convert the dictionary keys to lowercase to match the Ultralytics API expectations.
+      lowerCaseParams = {key.lower(): value for key, value in exportParams.items()}
+
+      # Call the export method with TensorRT format and specified parameters.
+      exported = yoloModel.export(**lowerCaseParams)
+
+      # Initialize the candidate variable to store the output path.
+      candidate = None
+
+      # Check if the exported result is a list or tuple of paths.
+      if (isinstance(exported, (list, tuple))):
+        # Check if the list contains at least one element.
+        if (len(exported) > 0):
+          # Extract the first candidate path from the list.
+          candidate = exported[0]
+      # Handle the case where the result is a single path string.
+      else:
+        # Assign the single exported path to the candidate variable.
+        candidate = exported
+
+      # Check if the candidate path is empty or None.
+      if (not candidate):
+        # Return None since no valid output path was generated.
+        return None
+
+      # Check if the generated candidate file actually exists on disk.
+      if (os.path.exists(str(candidate))):
+        # Import the shutil module for file operations.
+        import shutil
+        # Copy the exported file to the desired output path.
+        shutil.copy2(str(candidate), str(enginePath))
+        # Return the final output path to indicate success.
+        return str(enginePath)
+
+      # Return None if the candidate file does not exist.
+      return None
+    # Catch exceptions if the export process fails.
+    except Exception:
+      # Return None to indicate export failure.
+      return None
+  # Catch any outer exceptions that might occur.
+  except Exception:
+    # Return None to indicate overall failure.
     return None
 
 

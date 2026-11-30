@@ -1,7 +1,13 @@
-import os, pickle
+import os, pickle, matplotlib
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
+from HMB.Utils import fprint
+
+# Force matplotlib to use the non-interactive Agg backend.
+os.environ["MPLBACKEND"] = "Agg"
+# Use the non-interactive Agg backend to avoid Tkinter main-loop errors.
+matplotlib.use("Agg", force=True)
 
 
 def GetScalerObject(scalerName):
@@ -65,7 +71,7 @@ def GetScalerObject(scalerName):
     yPred = model.predict(xTestScaled)
     # Calculate and print the accuracy of the model.
     accuracy = accuracy_score(yTest, yPred)
-    print(f"Accuracy: {accuracy:.2f}")
+    fprint(f"Accuracy: {accuracy:.2f}")
   '''
 
   if (scalerName is None):
@@ -119,12 +125,12 @@ def ListScikitMachineLearningClassifiers():
     import HMB.MachineLearningHelper as mlh
     classifiers = mlh.ListScikitMachineLearningClassifiers()
     for name, info in classifiers.items():
-      print(f"Classifier Name: {name}")
-      print(f"Class Object: {info['class']}")
-      print(f"Module: {info['module']}")
-      print(f"Class Name: {info['name']}")
-      print(f"Import Statement: {info['import']}")
-      print("-" * 40)
+      fprint(f"Classifier Name: {name}")
+      fprint(f"Class Object: {info['class']}")
+      fprint(f"Module: {info['module']}")
+      fprint(f"Class Name: {info['name']}")
+      fprint(f"Import Statement: {info['import']}")
+      fprint("-" * 40)
   '''
 
   # Import the all_estimators function from sklearn.utils module.
@@ -174,12 +180,12 @@ def ListScikitMachineLearningRegressors():
     regressors = mlh.ListScikitMachineLearningRegressors()
     
     for name, info in regressors.items():
-      print(f"Regressor Name: {name}")
-      print(f"Class Object: {info['class']}")
-      print(f"Module: {info['module']}")
-      print(f"Class Name: {info['name']}")
-      print(f"Import Statement: {info['import']}")
-      print("-" * 40)
+      fprint(f"Regressor Name: {name}")
+      fprint(f"Class Object: {info['class']}")
+      fprint(f"Module: {info['module']}")
+      fprint(f"Class Name: {info['name']}")
+      fprint(f"Import Statement: {info['import']}")
+      fprint("-" * 40)
   '''
 
   from sklearn.utils import all_estimators
@@ -221,11 +227,11 @@ def GetFilteredClassifiers(clsList=[]):
     # Get all filtered classifiers.
     classifiers = mlh.GetFilteredClassifiers()
     for name, cls in classifiers:
-      print(f"Classifier Name: {name}, Class: {cls}")
+      fprint(f"Classifier Name: {name}, Class: {cls}")
     # Get only specific classifiers.
     classifiers = mlh.GetFilteredClassifiers(["RandomForestClassifier", "LogisticRegression"])
     for name, cls in classifiers:
-      print(f"Classifier Name: {name}, Class: {cls}")
+      fprint(f"Classifier Name: {name}, Class: {cls}")
   '''
 
   from sklearn.utils import all_estimators
@@ -283,7 +289,7 @@ def GetFilteredClassifiers(clsList=[]):
 
     for i in range(len(estimators)):
       # Print the classifier name and class and function arguments.
-      print(f"{i + 1}: {estimators[i][0]}", flush=True)
+      fprint(f"{i + 1}: {estimators[i][0]}")
 
   else:
     # If a specific list of classifiers is provided, filter the classifiers based on the provided list.
@@ -326,11 +332,11 @@ def GetFilteredRegressors(regList=[]):
     # Get all filtered regressors.
     regressors = mlh.GetFilteredRegressors()
     for name, reg in regressors:
-      print(f"Regressor Name: {name}, Class: {reg}")
+      fprint(f"Regressor Name: {name}, Class: {reg}")
     # Get only specific regressors.
     regressors = mlh.GetFilteredRegressors(["RandomForestRegressor", "LinearRegression"])
     for name, reg in regressors:
-      print(f"Regressor Name: {name}, Class: {reg}")
+      fprint(f"Regressor Name: {name}, Class: {reg}")
   '''
 
   from sklearn.utils import all_estimators
@@ -367,7 +373,7 @@ def GetFilteredRegressors(regList=[]):
     ]
 
     for i in range(len(estimators)):
-      print(f"{i + 1}: {estimators[i][0]}", flush=True)
+      fprint(f"{i + 1}: {estimators[i][0]}")
 
   else:
     estimators = []
@@ -405,10 +411,10 @@ def GetClassifierClassByName(clsName):
     import HMB.MachineLearningHelper as mlh
     # Get the RandomForestClassifier class.
     rfCls = mlh.GetClassifierClassByName("RandomForestClassifier")
-    print(rfCls)
+    fprint(rfCls)
     # Get a non-existent classifier.
     noneCls = mlh.GetClassifierClassByName("NonExistentClassifier")
-    print(noneCls)  # None.
+    fprint(noneCls)  # None.
   '''
 
   from sklearn.utils import all_estimators
@@ -445,10 +451,10 @@ def GetRegressorClassByName(regName):
     import HMB.MachineLearningHelper as mlh
     # Get the RandomForestRegressor class.
     rfReg = mlh.GetRegressorClassByName("RandomForestRegressor")
-    print(rfReg)
+    fprint(rfReg)
     # Get a non-existent regressor.
     noneReg = mlh.GetRegressorClassByName("NonExistentRegressor")
-    print(noneReg)  # None.
+    fprint(noneReg)  # None.
   '''
 
   from sklearn.utils import all_estimators
@@ -538,7 +544,7 @@ def GetMLClassificationModelObject(modelName, hyperparameters={}):
     yPred = model.predict(xTest)
     # Calculate and print the accuracy of the model.
     accuracy = accuracy_score(yTest, yPred)
-    print(f"Accuracy: {accuracy:.2f}")
+    fprint(f"Accuracy: {accuracy:.2f}")
   '''
 
   # Support common full class names in addition to short codes
@@ -947,9 +953,9 @@ def PerformFeatureSelection(tech, fsRatio, xTrain, yTrain, xTest, yTest, returnF
       "PCA", 50, xTrain, yTrain, xTest, yTest, returnFeatures=True
     )
     # Print the selected features.
-    print(f"Selected Features: {features}")
+    fprint(f"Selected Features: {features}")
     # Print the shape of the transformed training and testing data.
-    print(f"xTrainFS shape: {xTrainFS.shape}, xTestFS shape: {xTestFS.shape}")
+    fprint(f"xTrainFS shape: {xTrainFS.shape}, xTestFS shape: {xTestFS.shape}")
     # Get a scaler object (e.g., Standard Scaler).
     scaler = mlh.GetScalerObject("Standard")
     # Fit the scaler on the balanced training data and transform both training and testing data.
@@ -962,7 +968,7 @@ def PerformFeatureSelection(tech, fsRatio, xTrain, yTrain, xTest, yTest, returnF
     yPred = model.predict(xTestFS)
     # Calculate and print the accuracy of the model.
     accuracy = accuracy_score(yTest, yPred)
-    print(f"Accuracy: {accuracy:.2f}")
+    fprint(f"Accuracy: {accuracy:.2f}")
   '''
 
   # Calculate the number of features to select based on the ratio provided.
@@ -1204,7 +1210,7 @@ def PerformFeatureRanking(trainDF, testDF, columns, rankTechStr, noOfFeatures):
     else:
       raise ValueError("Invalid ranking technique specified.")
     # Print which ranking technique was applied.
-    print("Applied feature ranking technique:", rankTechStr)
+    fprint("Applied feature ranking technique:", rankTechStr)
     # Convert noOfFeatures from percent to absolute count if it looks like a percentage.
     if (noOfFeatures <= 100):
       noOfFeaturesCount = int(np.round(noOfFeatures / 100.0 * xTrain.shape[1]))
@@ -1303,8 +1309,8 @@ def PerformDataBalancing(xTrain, yTrain, techniqueStr="SMOTE"):
     # Perform data balancing using SMOTE.
     xTrainBalanced, yTrainBalanced, obj = mlh.PerformDataBalancing(xTrain, yTrain, techniqueStr="SMOTE")
     # Print the class distribution before and after balancing.
-    print(f"Original class distribution: {np.bincount(yTrain)}")
-    print(f"Balanced class distribution: {np.bincount(yTrainBalanced)}")
+    fprint(f"Original class distribution: {np.bincount(yTrain)}")
+    fprint(f"Balanced class distribution: {np.bincount(yTrainBalanced)}")
     # Get a scaler object (e.g., Standard Scaler).
     scaler = mlh.GetScalerObject("Standard")
     # Fit the scaler on the balanced training data and transform both training and testing data.
@@ -1317,7 +1323,7 @@ def PerformDataBalancing(xTrain, yTrain, techniqueStr="SMOTE"):
     yPred = model.predict(xTest)
     # Calculate and print the accuracy of the model.
     accuracy = accuracy_score(yTest, yPred)
-    print(f"Accuracy: {accuracy:.2f}")
+    fprint(f"Accuracy: {accuracy:.2f}")
   '''
 
   if (techniqueStr is None):
@@ -1462,9 +1468,15 @@ def PerformOutlierDetection(
     mask = np.all((X >= lower) & (X <= upper), axis=1)
 
   elif (techniqueStr == "ZScore"):
+    # Compute the mean of each feature.
     mean = np.mean(X, axis=0)
+    # Compute the standard deviation of each feature.
     std = np.std(X, axis=0)
+    # Replace zero standard deviations to avoid division-by-zero and NaN scores.
+    std = np.where(std == 0, 1.0, std)
+    # Compute absolute z-scores for all samples.
     zScores = np.abs((X - mean) / std)
+    # Keep samples whose absolute z-scores are below the threshold.
     mask = np.all(zScores < 3, axis=1)
 
   elif (techniqueStr == "IForest"):
@@ -1514,7 +1526,17 @@ def PerformOutlierDetection(
   else:
     raise ValueError(f"Invalid outlier detection technique ({techniqueStr}) specified.")
 
+  # Convert the outlier mask to a boolean array.
+  mask = np.asarray(mask, dtype=bool)
+
+  # If every sample is marked as an outlier, keep all samples to prevent empty arrays.
+  if (not np.any(mask)):
+    # Restore all samples as inliers.
+    mask = np.ones(X.shape[0], dtype=bool)
+
+  # Filter the feature matrix using the final mask.
   xFiltered = X[mask]
+
   if (isinstance(xTrain, pd.DataFrame)):
     xFiltered = xTrain.iloc[mask]
   if (returnMask):
@@ -1624,7 +1646,7 @@ def MachineLearningClassification(
     yPred = model.predict(xTest)
     # Calculate and print the accuracy of the model.
     accuracy = accuracy_score(yTest, yPred)
-    print(f"Accuracy: {accuracy:.2f}")
+    fprint(f"Accuracy: {accuracy:.2f}")
   '''
 
   from sklearn.preprocessing import LabelEncoder
@@ -1664,8 +1686,8 @@ def MachineLearningClassification(
   le = LabelEncoder()
   yEnc = le.fit_transform(y)
   labels = le.classes_
-  # print("Labels:", labels)
-  # print(yEnc.shape, np.unique(yEnc))
+  # fprint("Labels:", labels)
+  # fprint(yEnc.shape, np.unique(yEnc))
 
   # Encode categorical features if any and if encodeCategorical is True.
   featuresEncoders = {}
@@ -2162,8 +2184,8 @@ class OptunaTuningClassification(object):
       verbose=True,
     )
     tuner.Tune()
-    print(tuner.GetBestParams())
-    print(tuner.GetBestValue())
+    fprint(tuner.GetBestParams())
+    fprint(tuner.GetBestValue())
   '''
 
   def __init__(
@@ -2324,7 +2346,7 @@ class OptunaTuningClassification(object):
     os.makedirs(self.storageFolderPath, exist_ok=True)
 
     if (self.verbose):
-      print("OptunaTuningClassification initialized.", flush=True)
+      fprint("OptunaTuningClassification initialized.")
 
   def ObjectiveFunction(
     self,
@@ -2396,6 +2418,8 @@ class OptunaTuningClassification(object):
           # pltObject.figure.show()  # Display the confusion matrix plot.
           # pltObject.figure.clf()  # Clear the figure to free up memory.
           plt.close(pltObject.figure)  # Close the plot to free up memory.
+          # Close all remaining matplotlib figures to avoid GUI resource leaks.
+          plt.close("all")
 
       # Added to check if the objects are not None before saving.
       if (objects is not None):
@@ -2421,19 +2445,20 @@ class OptunaTuningClassification(object):
       )
 
       if (self.verbose):
-        print(
+        fprint(
           f"Trial {trial.number}: Model={modelName}, Scaler={scalerName}, "
           f"FS Tech={fsTech}, FS Ratio={fsRatio if (fsTech is not None) else None}, "
           f"DB Tech={dataBalanceTech}, Outliers Tech={outliersTech if (outliersTech is not None) else None} "
-          f"=> Weighted Average={metrics['Weighted Average']}",
-          flush=True
+          f"=> Weighted Average={metrics['Weighted Average']}"
         )
 
       # Return the weighted average of the metrics.
       return metrics["Weighted Average"]
     except Exception as e:
+      import traceback
       # Uncomment the following line to print the error.
-      print(f"\nError: {e}", flush=True)
+      fprint(f"\nError: {e}")
+      fprint(traceback.format_exc())
       return 0.0
 
   def Tune(self):
@@ -2449,7 +2474,7 @@ class OptunaTuningClassification(object):
     # Create the study object.
     storagePath = f"{self.storageFolderPath}/{self.prefix}_Study.db"
     if (not self.loadStudy and os.path.exists(storagePath)):
-      print("The study database file already exists and will be removed to create a new study.", flush=True)
+      fprint("The study database file already exists and will be removed to create a new study.")
       shutil.rmtree(self.storageFolderPath, ignore_errors=True)
       os.makedirs(self.storageFolderPath, exist_ok=True)
 
@@ -2463,8 +2488,8 @@ class OptunaTuningClassification(object):
     )
 
     if (self.verbose):
-      print(f"Study Name: {self.study.study_name}", flush=True)
-      print(f"Number of Current/Completed Trials: {len(self.study.trials)}", flush=True)
+      fprint(f"Study Name: {self.study.study_name}")
+      fprint(f"Number of Current/Completed Trials: {len(self.study.trials)}")
 
     # Create the objective function with the arguments.
     objectiveFunction = lambda trial: self.ObjectiveFunction(trial)
@@ -2478,13 +2503,13 @@ class OptunaTuningClassification(object):
     )
 
     if (self.verbose):
-      print("Number of finished trials: ", len(self.study.trials), flush=True)
-      print("Best trial:", flush=True)
+      fprint("Number of finished trials: ", len(self.study.trials))
+      fprint("Best trial:")
       trial = self.study.best_trial
-      print("  Value: ", trial.value, flush=True)
-      print("  Params: ", flush=True)
+      fprint("  Value: ", trial.value)
+      fprint("  Params: ")
       for key, value in trial.params.items():
-        print(f"    {key}: {value}", flush=True)
+        fprint(f"    {key}: {value}")
 
     # Save the performance metrics in a CSV file for future reference.
     historyDF = pd.DataFrame(self.history)
@@ -2503,8 +2528,8 @@ class OptunaTuningClassification(object):
     # Get the best hyperparameters and the best value.
     self.bestParams = self.study.best_params
     self.bestValue = self.study.best_value
-    print("Best Parameters:", self.bestParams, flush=True)
-    print("Best Value:", self.bestValue, flush=True)
+    fprint("Best Parameters:", self.bestParams)
+    fprint("Best Value:", self.bestValue)
 
     # Save the best hyperparameters to a CSV file.
     bestParamsDF = pd.DataFrame(self.bestParams, index=[0])
@@ -2518,7 +2543,7 @@ class OptunaTuningClassification(object):
       pickle.dump(self.study, file)
 
     if (self.verbose):
-      print("Study saved successfully.", flush=True)
+      fprint("Study saved successfully.")
 
   def GetStudy(self):
     '''
@@ -2565,7 +2590,7 @@ class OptunaTuningClassification(object):
       self.study = pickle.load(file)
       self.bestParams = self.study.best_params
       self.bestValue = self.study.best_value
-    print("Study loaded successfully.", flush=True)
+    fprint("Study loaded successfully.")
     return self.study
 
 
@@ -2578,6 +2603,7 @@ def OptunaTuningClassificationTesting(
   plotCounterfactualOutcomes=False,
   numberOfTopExperiments=1,
   sortByMetric="Weighted Average",
+  includeFigures=["All"],
 ):
   r'''
   Run inference using a saved preprocessing + model objects bundle.
@@ -2591,6 +2617,22 @@ def OptunaTuningClassificationTesting(
     plotCounterfactualOutcomes (bool, optional): Whether to plot counterfactual outcomes (if applicable). Default is False.
     numberOfTopExperiments (int, optional): Number of top experiments to test based on the best parameters. Default is 1.
     sortByMetric (str, optional): The metric by which to sort the experiments when selecting the top experiments. Default is "Weighted Average".
+    includeFigures (list, optional): A list of figure names to include in the output. Default is "All". Options are:
+      - "ConfusionMatrix": Plot the confusion matrix.
+      - "ROCurve": Plot the ROC AUC curve.
+      - "PRCurve": Plot the Precision-Recall curve.
+      - "ClasswisePRFBar": Plot class-wise precision, recall, and F1-score bar chart.
+      - "ErrorAnalysis": Plot the error analysis.
+      - "ErrorMatrix": Plot the error matrix.
+      - "PredictionConfidenceHistogram": Plot the histogram of prediction confidences.
+      - "ECEPlotReliability": Plot the Expected Calibration Error (ECE) reliability diagram.
+      - "CalibrationCurve": Plot the calibration curve.
+      - "TopKAccuracyCurve": Plot the top-K accuracy curve.
+      - "ClassificationResiduals": Plot the classification residuals.
+      - "FeatureImportance": Plot the feature importance (if applicable).
+      - "RiskCoverageCurve": Plot the risk-coverage curve (if applicable).
+      - "CounterfactualOutcomes": Plot the counterfactual outcomes (if applicable).
+      - "All": Include all available figures.
   '''
 
   import shutil
@@ -2620,14 +2662,14 @@ def OptunaTuningClassificationTesting(
       # Truncate the DataFrame to the specified number of top experiments if needed.
       if (numberOfTopExperiments > 0 and len(bestParams) > numberOfTopExperiments):
         bestParams = bestParams.head(numberOfTopExperiments)
-      print(f"Top {numberOfTopExperiments} experiments based on {sortByMetric} for each model:")
-      print(bestParams)
+      fprint(f"Top {numberOfTopExperiments} experiments based on {sortByMetric} for each model:")
+      fprint(bestParams)
       # Store the resultant DF in a CSV file for reference.
       bestParams.to_csv(
         storageDir + f"/Top_{numberOfTopExperiments}_Experiments_Based_on_{sortByMetric}.csv",
         index=False
       )
-      print(
+      fprint(
         f"Top {numberOfTopExperiments} experiments saved to: "
         f"{storageDir}/Top_{numberOfTopExperiments}_Experiments_Based_on_{sortByMetric}.csv"
       )
@@ -2647,8 +2689,8 @@ def OptunaTuningClassificationTesting(
     newStorageDir = os.path.join(storageDir, modelName)
     os.makedirs(newStorageDir, exist_ok=True)
 
-    print("Testing the best model with the following parameters:")
-    print(
+    fprint("Testing the best model with the following parameters:")
+    fprint(
       f"Scaler: {scalerName}, Model: {modelName}, FS Tech: {fsTechName}, FS Ratio: {fsRatioName}, "
       f"DB Tech: {dbTechName}, Outliers Tech: {outliersTechName}"
     )
@@ -2660,14 +2702,14 @@ def OptunaTuningClassificationTesting(
     newPickleFilePath = os.path.join(newStorageDir, pickleFileName)
     if (pickleFilePath != newPickleFilePath):
       shutil.copy(pickleFilePath, newPickleFilePath)
-      print(f"Copied pickle file to: {newPickleFilePath}")
+      fprint(f"Copied pickle file to: {newPickleFilePath}")
 
     # Load the best model from the pickle file.
     pickleData = ReadPickleFile(pickleFilePath)
-    print(f"Loaded from pickle file: {pickleFilePath}")
-    print(f"Pickle keys:")
+    fprint(f"Loaded from pickle file: {pickleFilePath}")
+    fprint(f"Pickle keys:")
     for key in pickleData.keys():
-      print(f"  - {key}")
+      fprint(f"  - {key}")
 
     model = pickleData.get("Model", None)
     if (model is None):
@@ -2734,7 +2776,7 @@ def OptunaTuningClassificationTesting(
     y = data[targetColumn]
 
     # Encode the target labels using the loaded label encoder.
-    print(f"Current labels for {targetColumn}:", labelEncoder.classes_)
+    fprint(f"Current labels for {targetColumn}:", labelEncoder.classes_)
     y = labelEncoder.transform(y)
 
     # Encode the features using the loaded features encoders if they exist.
@@ -2800,26 +2842,28 @@ def OptunaTuningClassificationTesting(
     evalResultsDf.to_csv(evalResultsFilePath, index=False)
 
     cm = confusion_matrix(yTrue, yPred)
-    cmPath = os.path.join(newStorageDir, f"ConfusionMatrix.pdf")
-    PlotConfusionMatrix(
-      cm,  # Confusion matrix (2D list or numpy array).
-      classLabels,  # List of class labels.
-      normalize=False,  # Whether to normalize the confusion matrix.
-      roundDigits=3,  # Number of decimal places to round normalized values.
-      title="Confusion Matrix",  # Title of the plot.
-      cmap="Blues",  # Colormap for the heatmap.
-      display=False,  # Whether to display the plot.
-      save=True,  # Whether to save the plot.
-      fileName=cmPath,  # File name to save the plot.
-      fontSize=15,  # Font size for labels and annotations.
-      annotate=True,  # Whether to annotate cells with values.
-      figSize=(8, 8),  # Figure size in inches.
-      colorbar=True,  # Whether to show colorbar.
-      returnFig=False,  # Whether to return the figure object.
-      dpi=dpi,  # DPI for saving the figure.
-    )
-    print("\nClassification Report:")
-    print(classification_report(yTrue, yPred, target_names=classLabels))
+    if ("ConfusionMatrix" in includeFigures or "All" in includeFigures):
+      cmPath = os.path.join(newStorageDir, f"ConfusionMatrix.pdf")
+      PlotConfusionMatrix(
+        cm,  # Confusion matrix (2D list or numpy array).
+        classLabels,  # List of class labels.
+        normalize=False,  # Whether to normalize the confusion matrix.
+        roundDigits=3,  # Number of decimal places to round normalized values.
+        title="Confusion Matrix",  # Title of the plot.
+        cmap="Blues",  # Colormap for the heatmap.
+        display=False,  # Whether to display the plot.
+        save=True,  # Whether to save the plot.
+        fileName=cmPath,  # File name to save the plot.
+        fontSize=15,  # Font size for labels and annotations.
+        annotate=True,  # Whether to annotate cells with values.
+        figSize=(8, 8),  # Figure size in inches.
+        colorbar=True,  # Whether to show colorbar.
+        returnFig=False,  # Whether to return the figure object.
+        dpi=dpi,  # DPI for saving the figure.
+      )
+    fprint("\nClassification Report:")
+    classLabelsStr = [str(el) for el in classLabels]
+    fprint(classification_report(yTrue, yPred, target_names=classLabelsStr))
 
     pm = CalculatePerformanceMetrics(
       confMatrix=cm,
@@ -2842,7 +2886,7 @@ def OptunaTuningClassificationTesting(
     pmFilePath = os.path.join(newStorageDir, f"PerformanceMetrics.csv")
     pmDf.to_csv(pmFilePath, index=False)
     for key, value in pm.items():
-      print(f"{key}: {value}")
+      fprint(f"{key}: {value}")
 
     # Append the performance metrics to the final history list for all top experiments.
     finalHistory.append(
@@ -2857,130 +2901,138 @@ def OptunaTuningClassificationTesting(
       }
     )
 
-    rocPath = os.path.join(newStorageDir, f"ROCCurve.pdf")
-    PlotROCAUCCurve(
-      yTrue,  # True labels (one-hot or binary).
-      yPredProb if (yPredProb is not None) else yPred,  # Predicted probabilities or labels.
-      classLabels,  # List of class names.
-      areProbabilities=True if (yPredProb is not None) else False,  # Whether yPred are probabilities.
-      title="ROC Curve & AUC",  # Plot title.
-      figSize=(5, 5),  # Figure size.
-      cmap=None,  # Colormap for ROC curves.
-      display=False,  # Display the plot.
-      save=True,  # Save the plot.
-      fileName=rocPath,  # File name.
-      fontSize=16,  # Font size.
-      plotDiagonal=True,  # Plot diagonal reference line.
-      annotateAUC=True,  # Annotate AUC value on plot.
-      showLegend=True,  # Show legend.
-      returnFig=False,  # Return figure object.
-      dpi=dpi,  # DPI for saving the figure.
-    )
+    if ("ROCurve" in includeFigures or "All" in includeFigures):
+      rocPath = os.path.join(newStorageDir, f"ROCCurve.pdf")
+      PlotROCAUCCurve(
+        yTrue,  # True labels (one-hot or binary).
+        yPredProb if (yPredProb is not None) else yPred,  # Predicted probabilities or labels.
+        classLabels,  # List of class names.
+        areProbabilities=True if (yPredProb is not None) else False,  # Whether yPred are probabilities.
+        title="ROC Curve & AUC",  # Plot title.
+        figSize=(5, 5),  # Figure size.
+        cmap=None,  # Colormap for ROC curves.
+        display=False,  # Display the plot.
+        save=True,  # Save the plot.
+        fileName=rocPath,  # File name.
+        fontSize=16,  # Font size.
+        plotDiagonal=True,  # Plot diagonal reference line.
+        annotateAUC=True,  # Annotate AUC value on plot.
+        showLegend=True,  # Show legend.
+        returnFig=False,  # Return figure object.
+        dpi=dpi,  # DPI for saving the figure.
+      )
 
-    prcPath = os.path.join(newStorageDir, f"PRCCurve.pdf")
-    PlotPRCCurve(
-      yTrue,  # True labels (one-hot or binary).
-      yPredProb if (yPredProb is not None) else yPred,  # Predicted probabilities or labels.
-      classLabels,  # List of class names.
-      areProbabilities=True if (yPredProb is not None) else False,  # Whether yPred are probabilities.
-      title="PRC Curve",  # Plot title.
-      figSize=(5, 5),  # Figure size.
-      cmap=None,  # Colormap for PRC curves.
-      display=False,  # Display the plot.
-      save=True,  # Save the plot.
-      fileName=prcPath,  # File name.
-      fontSize=16,  # Font size.
-      annotateAvg=True,  # Annotate average precision value on plot.
-      showLegend=True,  # Show legend.
-      returnFig=False,  # Return figure object.
-      dpi=dpi,  # DPI for saving the figure.
-    )
+    if ("PRCurve" in includeFigures or "All" in includeFigures):
+      prcPath = os.path.join(newStorageDir, f"PRCCurve.pdf")
+      PlotPRCCurve(
+        yTrue,  # True labels (one-hot or binary).
+        yPredProb if (yPredProb is not None) else yPred,  # Predicted probabilities or labels.
+        classLabels,  # List of class names.
+        areProbabilities=True if (yPredProb is not None) else False,  # Whether yPred are probabilities.
+        title="PRC Curve",  # Plot title.
+        figSize=(5, 5),  # Figure size.
+        cmap=None,  # Colormap for PRC curves.
+        display=False,  # Display the plot.
+        save=True,  # Save the plot.
+        fileName=prcPath,  # File name.
+        fontSize=16,  # Font size.
+        annotateAvg=True,  # Annotate average precision value on plot.
+        showLegend=True,  # Show legend.
+        returnFig=False,  # Return figure object.
+        dpi=dpi,  # DPI for saving the figure.
+      )
 
-    clsWisePRFPath = os.path.join(newStorageDir, f"ClasswisePRFBarPlot.pdf")
-    PlotClasswisePRFBar(
-      cm,
-      classNames=classLabels,
-      fontSize=15,
-      figsize=(8, 5),
-      display=False,
-      save=True,
-      fileName=clsWisePRFPath,
-      dpi=dpi,
-      returnFig=False,
-    )
-
-    errorAnalysisPath = os.path.join(newStorageDir, f"ErrorAnalysis.pdf")
-    PlotErrorAnalysis(
-      yTrue,
-      yPred,
-      X=None,
-      classNames=classLabels,
-      maxExamples=5,
-      fontSize=15,
-      figsize=(12, 10),
-      display=False,
-      save=True,
-      fileName=errorAnalysisPath,
-      dpi=dpi,
-      returnFig=False,
-    )
-
-    errorMatrixPath = os.path.join(newStorageDir, f"ErrorMatrix.pdf")
-    PlotErrorMatrix(
-      cm,
-      classNames=classLabels,
-      fontSize=15,
-      figsize=(7, 6),
-      display=False,
-      save=True,
-      fileName=errorMatrixPath,
-      dpi=dpi,
-      returnFig=False,
-    )
-
-    if (yPredProb is not None):
-      predConfHistPath = os.path.join(newStorageDir, f"PredictionConfidenceHistogram.pdf")
-      PlotPredictionConfidenceHistogram(
-        yPredProb,
-        yPred=yPred,
+    if ("ClasswisePRFBar" in includeFigures or "All" in includeFigures):
+      clsWisePRFPath = os.path.join(newStorageDir, f"ClasswisePRFBarPlot.pdf")
+      PlotClasswisePRFBar(
+        cm,
+        classNames=classLabels,
         fontSize=15,
         figsize=(8, 5),
-        bins=20,
         display=False,
         save=True,
-        fileName=predConfHistPath,
+        fileName=clsWisePRFPath,
         dpi=dpi,
         returnFig=False,
       )
 
-    clsResidualsPath = os.path.join(newStorageDir, f"ClassificationResiduals.pdf")
-    PlotClassificationResiduals(
-      yTrue,
-      yPred,
-      fontSize=15,
-      figsize=(8, 5),
-      display=False,
-      save=True,
-      fileName=clsResidualsPath,
-      dpi=dpi,
-      returnFig=False,
-    )
+    if ("ErrorAnalysis" in includeFigures or "All" in includeFigures):
+      errorAnalysisPath = os.path.join(newStorageDir, f"ErrorAnalysis.pdf")
+      PlotErrorAnalysis(
+        yTrue,
+        yPred,
+        X=None,
+        classNames=classLabels,
+        maxExamples=5,
+        fontSize=15,
+        figsize=(12, 10),
+        display=False,
+        save=True,
+        fileName=errorAnalysisPath,
+        dpi=dpi,
+        returnFig=False,
+      )
 
-    if (hasattr(model, "feature_importances_") or hasattr(model, "coef_")):
-      featureImportancePath = os.path.join(newStorageDir, f"FeatureImportance.pdf")
-      PlotFeatureImportance(
-        model,
-        featureNames=selectedFeatures,
-        title="Feature Importance",
-        fontSize=14,
+    if ("ErrorMatrix" in includeFigures or "All" in includeFigures):
+      errorMatrixPath = os.path.join(newStorageDir, f"ErrorMatrix.pdf")
+      PlotErrorMatrix(
+        cm,
+        classNames=classLabels,
+        fontSize=15,
+        figsize=(7, 6),
+        display=False,
+        save=True,
+        fileName=errorMatrixPath,
+        dpi=dpi,
+        returnFig=False,
+      )
+
+    if ("PredictionConfidenceHistogram" in includeFigures or "All" in includeFigures):
+      if (yPredProb is not None):
+        predConfHistPath = os.path.join(newStorageDir, f"PredictionConfidenceHistogram.pdf")
+        PlotPredictionConfidenceHistogram(
+          yPredProb,
+          yPred=yPred,
+          fontSize=15,
+          figsize=(8, 5),
+          bins=20,
+          display=False,
+          save=True,
+          fileName=predConfHistPath,
+          dpi=dpi,
+          returnFig=False,
+        )
+
+    if ("ClassificationResiduals" in includeFigures or "All" in includeFigures):
+      clsResidualsPath = os.path.join(newStorageDir, f"ClassificationResiduals.pdf")
+      PlotClassificationResiduals(
+        yTrue,
+        yPred,
+        fontSize=15,
         figsize=(8, 5),
         display=False,
         save=True,
-        fileName=featureImportancePath,
+        fileName=clsResidualsPath,
         dpi=dpi,
         returnFig=False,
-        topN=10,
       )
+
+    if ("FeatureImportance" in includeFigures or "All" in includeFigures):
+      if (hasattr(model, "feature_importances_") or hasattr(model, "coef_")):
+        featureImportancePath = os.path.join(newStorageDir, f"FeatureImportance.pdf")
+        PlotFeatureImportance(
+          model,
+          featureNames=selectedFeatures,
+          title="Feature Importance",
+          fontSize=14,
+          figsize=(8, 5),
+          display=False,
+          save=True,
+          fileName=featureImportancePath,
+          dpi=dpi,
+          returnFig=False,
+          topN=10,
+        )
 
     if (yPredProb is not None):
       probsMC = SampleMonteCarloDirichletFromProbs(
@@ -3008,91 +3060,95 @@ def OptunaTuningClassificationTesting(
         cmap="Blues",
         applyXYLimits=True,
       )
-      print(f"ECE: {ece}")
-      print(f"Bin Accuracies: {binAcc}")
-      print(f"Bin Confidences: {binConf}")
-      print(f"Bin Counts: {binCounts}")
+      fprint(f"ECE: {ece}")
+      fprint(f"Bin Accuracies: {binAcc}")
+      fprint(f"Bin Confidences: {binConf}")
+      fprint(f"Bin Counts: {binCounts}")
 
-      riskCoveragePath = os.path.join(newStorageDir, f"RiskCoverageCurve.pdf")
-      correctness = (predictions == yPred).astype(int)
-      RiskCoverageCurve(
-        confidences,
-        correctness,
-        title="Risk-Coverage (Accuracy vs Coverage)",
-        fontSize=15,
-        figSize=(6, 6),
-        display=False,
-        save=True,
-        fileName=riskCoveragePath,
-        dpi=dpi,
-        returnFig=False,
-        color="blue",
-      )
-
-      topKAccPath = os.path.join(newStorageDir, f"TopKAccuracyCurve.pdf")
-      PlotTopKAccuracyCurve(
-        yPredProb,
-        yPred,
-        maxK=10,
-        title="Top-k Accuracy Curve",
-        figSize=(6, 6),
-        save=True,
-        fileName=topKAccPath,
-        display=False,
-        fontSize=15,
-        returnFig=False,
-        dpi=dpi,
-        color="blue",
-      )
-
-      calibCurvePath = os.path.join(newStorageDir, f"CalibrationCurve.pdf")
-      PlotCalibrationCurve(
-        yPredProb,
-        yPred,
-        nBins=10,
-        title="Calibration Curve",
-        fontSize=15,
-        figSize=(6, 6),
-        display=False,
-        save=True,
-        fileName=calibCurvePath,
-        dpi=dpi,
-        returnFig=False,
-        color="blue",
-      )
-
-    if (plotCounterfactualOutcomes):
-      counterFolder = os.path.join(newStorageDir, "Counterfactual Outcomes")
-      os.makedirs(counterFolder, exist_ok=True)
-      for col in selectedFeatures:
-        counterfactualOutcomesPath = os.path.join(counterFolder, f"{col}.pdf")
-        PlotCounterfactualOutcomes(
-          dataDf,
-          model,
-          treatmentCol=col,
-          lowVal=None,
-          highVal=None,
-          classNames=classLabels,
-          title="Counterfactual Outcome Distributions",
-          save=True,
-          fileName=counterfactualOutcomesPath,
-          display=False,
-          returnPreds=False,
+      if ("RiskCoverageCurve" in includeFigures or "All" in includeFigures):
+        riskCoveragePath = os.path.join(newStorageDir, f"RiskCoverageCurve.pdf")
+        correctness = (predictions == yPred).astype(int)
+        RiskCoverageCurve(
+          confidences,
+          correctness,
+          title="Risk-Coverage (Accuracy vs Coverage)",
           fontSize=15,
+          figSize=(6, 6),
+          display=False,
+          save=True,
+          fileName=riskCoveragePath,
           dpi=dpi,
+          returnFig=False,
+          color="blue",
         )
+
+      if ("TopKAccuracyCurve" in includeFigures or "All" in includeFigures):
+        topKAccPath = os.path.join(newStorageDir, f"TopKAccuracyCurve.pdf")
+        PlotTopKAccuracyCurve(
+          yPredProb,
+          yPred,
+          maxK=10,
+          title="Top-k Accuracy Curve",
+          figSize=(6, 6),
+          save=True,
+          fileName=topKAccPath,
+          display=False,
+          fontSize=15,
+          returnFig=False,
+          dpi=dpi,
+          color="blue",
+        )
+
+      if ("CalibrationCurve" in includeFigures or "All" in includeFigures):
+        calibCurvePath = os.path.join(newStorageDir, f"CalibrationCurve.pdf")
+        PlotCalibrationCurve(
+          yPredProb,
+          yPred,
+          nBins=10,
+          title="Calibration Curve",
+          fontSize=15,
+          figSize=(6, 6),
+          display=False,
+          save=True,
+          fileName=calibCurvePath,
+          dpi=dpi,
+          returnFig=False,
+          color="blue",
+        )
+
+    if ("CounterfactualOutcomes" in includeFigures or "All" in includeFigures):
+      if (plotCounterfactualOutcomes):
+        counterFolder = os.path.join(newStorageDir, "Counterfactual Outcomes")
+        os.makedirs(counterFolder, exist_ok=True)
+        for col in selectedFeatures:
+          counterfactualOutcomesPath = os.path.join(counterFolder, f"{col}.pdf")
+          PlotCounterfactualOutcomes(
+            dataDf,
+            model,
+            treatmentCol=col,
+            lowVal=None,
+            highVal=None,
+            classNames=classLabels,
+            title="Counterfactual Outcome Distributions",
+            save=True,
+            fileName=counterfactualOutcomesPath,
+            display=False,
+            returnPreds=False,
+            fontSize=15,
+            dpi=dpi,
+          )
 
   # Store the final history of all top experiments in a CSV file.
   finalHistoryDf = pd.DataFrame(finalHistory)
   finalHistoryFilePath = os.path.join(storageDir, f"FinalHistoryOfTop_{numberOfTopExperiments}_Experiments.csv")
   finalHistoryDf.to_csv(finalHistoryFilePath, index=False)
-  print(f"\nFinal history of top {numberOfTopExperiments} experiments saved to: {finalHistoryFilePath}")
+  fprint(f"\nFinal history of top {numberOfTopExperiments} experiments saved to: {finalHistoryFilePath}")
 
   # Store as latex table as well for easy inclusion in reports.
   finalHistoryLatexPath = os.path.join(storageDir, f"FinalHistoryOfTop_{numberOfTopExperiments}_Experiments.tex")
   with open(finalHistoryLatexPath, "w") as f:
     f.write(finalHistoryDf.to_latex(index=False))
-  print(f"Final history of top {numberOfTopExperiments} experiments saved to: {finalHistoryLatexPath}")
+  fprint(f"Final history of top {numberOfTopExperiments} experiments saved to: {finalHistoryLatexPath}")
 
   # Initialize variable that will hold the path to the found FinalHistory CSV (if any).
   # Find the CSV file that starts with "FinalHistory" in the "Testing Results" folder.
@@ -3111,7 +3167,7 @@ def OptunaTuningClassificationTesting(
     # Load the CSV into a pandas DataFrame for processing.
     finalHistoryDf = pd.read_csv(finalHistoryFile)
     # Confirm successful load to the user via a printed message.
-    print(f"\u2713 Loaded final history from: {finalHistoryFile}")
+    fprint(f"\u2713 Loaded final history from: {finalHistoryFile}")
 
     # Replace any NaN values with empty strings to improve readability in the report.
     # Replace NaN values with empty strings for better display.
@@ -3166,10 +3222,11 @@ def OptunaTuningClassificationTesting(
       f"Cleaned_Summary_of_Top_{numberOfTopExperiments}_Experiments.csv"
     )
     finalHistoryDf.to_csv(cleanedFinalHistoryFilePath, index=False)
-    print(f"\u2713 Cleaned summary of top {numberOfTopExperiments} experiments saved to: {cleanedFinalHistoryFilePath}")
+    fprint(
+      f"\u2713 Cleaned summary of top {numberOfTopExperiments} experiments saved to: {cleanedFinalHistoryFilePath}")
   else:
     # Inform the user if no final history file was found for a given system.
-    print(f"\u2717 Final history file not found in: {testingResultsPath}")
+    fprint(f"\u2717 Final history file not found in: {finalHistoryFile}")
 
 
 def OptunaTuningClassificationTrials(
@@ -3182,6 +3239,7 @@ def OptunaTuningClassificationTrials(
   plotCounterfactualOutcomes=False,
   numberOfTopExperiments=1,
   sortByMetric="Weighted Average",
+  includeFigures=["All"]
 ):
   r'''
   Run multiple trials of inference using a saved preprocessing + model objects bundle with the best parameters
@@ -3197,6 +3255,22 @@ def OptunaTuningClassificationTrials(
     plotCounterfactualOutcomes (bool, optional): Whether to plot counterfactual outcomes (if applicable). Default is False.
     numberOfTopExperiments (int, optional): Number of top experiments to test based on the best parameters. Default is 1.
     sortByMetric (str, optional): The metric to sort the experiments by when selecting the top experiments. Default is "Weighted Average".
+    includeFigures (list, optional): A list of figure names to include in the output. Default is "All". Options are:
+      - "ConfusionMatrix": Plot the confusion matrix.
+      - "ROCurve": Plot the ROC AUC curve.
+      - "PRCurve": Plot the Precision-Recall curve.
+      - "ClasswisePRFBar": Plot class-wise precision, recall, and F1-score bar chart.
+      - "ErrorAnalysis": Plot the error analysis.
+      - "ErrorMatrix": Plot the error matrix.
+      - "PredictionConfidenceHistogram": Plot the histogram of prediction confidences.
+      - "ECEPlotReliability": Plot the Expected Calibration Error (ECE) reliability diagram.
+      - "CalibrationCurve": Plot the calibration curve.
+      - "TopKAccuracyCurve": Plot the top-K accuracy curve.
+      - "ClassificationResiduals": Plot the classification residuals.
+      - "FeatureImportance": Plot the feature importance (if applicable).
+      - "RiskCoverageCurve": Plot the risk-coverage curve (if applicable).
+      - "CounterfactualOutcomes": Plot the counterfactual outcomes (if applicable).
+      - "All": Include all available figures.
   '''
 
   from HMB.Utils import ReadPickleFile
@@ -3214,14 +3288,14 @@ def OptunaTuningClassificationTrials(
       # Truncate the DataFrame to the specified number of top experiments if needed.
       if (numberOfTopExperiments > 0 and len(bestParams) > numberOfTopExperiments):
         bestParams = bestParams.head(numberOfTopExperiments)
-      print(f"Top {numberOfTopExperiments} experiments based on {sortByMetric} for each model:")
-      print(bestParams)
+      fprint(f"Top {numberOfTopExperiments} experiments based on {sortByMetric} for each model:")
+      fprint(bestParams)
       # Store the resultant DF in a CSV file for reference.
       bestParams.to_csv(
         storageDir + f"/Top_{numberOfTopExperiments}_Experiments_Based_on_{sortByMetric}.csv",
         index=False
       )
-      print(
+      fprint(
         f"Top {numberOfTopExperiments} experiments saved to: "
         f"{storageDir}/Top_{numberOfTopExperiments}_Experiments_Based_on_{sortByMetric}.csv"
       )
@@ -3240,10 +3314,10 @@ def OptunaTuningClassificationTrials(
     newStorageDir = os.path.join(storageDir, modelName)
     os.makedirs(newStorageDir, exist_ok=True)
 
-    print("Testing the best model with the following parameters:")
+    fprint("Testing the best model with the following parameters:")
 
-    print("Running trials with the best parameters...")
-    print(
+    fprint("Running trials with the best parameters...")
+    fprint(
       f"Scaler: {scalerName}, Model: {modelName}, FS Tech: {fsTechName}, FS Ratio: {fsRatioName}, "
       f"DB Tech: {dbTechName}, Outliers Tech: {outliersTechName}"
     )
@@ -3254,18 +3328,18 @@ def OptunaTuningClassificationTrials(
 
     # Load the best model from the pickle file.
     pickleData = ReadPickleFile(pickleFilePath)
-    print(f"Loaded from pickle file: {pickleFilePath}")
+    fprint(f"Loaded from pickle file: {pickleFilePath}")
 
-    print(f"\nPickle keys:")
+    fprint(f"\nPickle keys:")
     for key in pickleData.keys():
-      print(f"  - {key}")
+      fprint(f"  - {key}")
 
     configurations = pickleData.get("Configurations", None)
     if (configurations is None):
       raise KeyError(f"'Configurations' key not found in the pickle file: {pickleFilePath}")
-    print("\nConfigurations in the pickle file:")
+    fprint("\nConfigurations in the pickle file:")
     for key in configurations.keys():
-      print(f"  - {key}: {configurations[key]}")
+      fprint(f"  - {key}: {configurations[key]}")
 
     dropFirstColumn = configurations.get("dropFirstColumn", None)
     if (dropFirstColumn is None):
@@ -3293,17 +3367,17 @@ def OptunaTuningClassificationTrials(
     for trial in range(noOfTrials):
       DoRandomSeeding()
 
-      print(f"\nTrial {trial + 1}/{noOfTrials}", flush=True)
+      fprint(f"\nTrial {trial + 1}/{noOfTrials}")
       trialStorageDir = os.path.join(newStorageDir, f"Trial_{trial + 1}")
       os.makedirs(trialStorageDir, exist_ok=True)
 
       if (os.path.exists(trialStorageDir)):
-        print(f"Storage directory for trial {trial + 1} already exists at: {trialStorageDir}")
+        fprint(f"Storage directory for trial {trial + 1} already exists at: {trialStorageDir}")
         if (os.path.exists(os.path.join(trialStorageDir, "Testing"))):
-          print("This trial is completed. Skipping.")
+          fprint("This trial is completed. Skipping.")
           continue
       else:
-        print(f"Created storage directory for trial {trial + 1} at: {trialStorageDir}")
+        fprint(f"Created storage directory for trial {trial + 1} at: {trialStorageDir}")
 
       # Copy the best parameters file to the trial storage directory for reference.
       trialBestParamsPath = os.path.join(trialStorageDir, "Optuna Best Params.csv")
@@ -3377,12 +3451,11 @@ def OptunaTuningClassificationTrials(
       recordFilePath = os.path.join(trialStorageDir, f"Metrics History.csv")
       recordDf.to_csv(recordFilePath, index=False)  # Save the record as a CSV file.
 
-      print(
+      fprint(
         f"Trial {trial}: Model={modelName}, Scaler={scalerName}, "
         f"FS Tech={fsTechName}, FS Ratio={fsRatioName if (fsTechName is not None) else None}, "
         f"DB Tech={dbTechName}, Outliers Tech={outliersTechName if (outliersTechName is not None) else None} "
-        f"=> Weighted Average={metrics['Weighted Average']}",
-        flush=True
+        f"=> Weighted Average={metrics['Weighted Average']}"
       )
 
       # Apply testing with the best parameters for the current file and save the results in a separate folder for each trial.
@@ -3399,6 +3472,7 @@ def OptunaTuningClassificationTrials(
         plotCounterfactualOutcomes=plotCounterfactualOutcomes,
         numberOfTopExperiments=1,
         sortByMetric=sortByMetric,
+        includeFigures=includeFigures,
       )
 
   # Find subdirectories (per-model) inside the trial results path.
@@ -3409,19 +3483,19 @@ def OptunaTuningClassificationTrials(
   ]
 
   # Print which models were discovered with trial results.
-  print(f"\u2713 Found the following models with trial results: {foundModels}")
+  fprint(f"\u2713 Found the following models with trial results: {foundModels}")
   # Prepare a container to collect per-model trial histories.
   fileHistory = {}
   # Iterate each model folder to extract per-trial first-row summaries.
   for model in foundModels:
     # Print progress for the model being processed.
-    print(f"\u2713 Processing trial results for model: {model}")
+    fprint(f"\u2713 Processing trial results for model: {model}")
     # Path to the model's trial results directory.
     modelTrialResultsPath = os.path.join(storageDir, model)
     # List all trial subfolders/files present for this model.
     modelTrials = [el for el in os.listdir(modelTrialResultsPath)]
     # Report which trial result entries were found for this model.
-    print(f"\u2713 Found the following trial result files for model {model}: {modelTrials}")
+    fprint(f"\u2713 Found the following trial result files for model {model}: {modelTrials}")
     # Container for the first-row summary of each trial.
     modelHistory = []
     # For each trial folder, load the benchmark FinalHistoryOfTop_1_Experiments.csv.
@@ -3429,14 +3503,14 @@ def OptunaTuningClassificationTrials(
       # Path to the CSV file expected inside each trial's Testing folder.
       csvFile = os.path.join(modelTrialResultsPath, trialFile, "Testing", "FinalHistoryOfTop_1_Experiments.csv")
       if (not os.path.exists(csvFile)):
-        print(f"\u2717 Expected trial history file not found: {csvFile}")
+        fprint(f"\u2717 Expected trial history file not found: {csvFile}")
         continue  # Skip to the next trial if the expected file is missing.
       # Read the CSV into a DataFrame and take the first row as the trial summary.
       df = pd.read_csv(csvFile)
       firstRow = df.iloc[0]
       modelHistory.append(firstRow)
     # Indicate completion of extraction for the current model.
-    print(f"\u2713 Extracted the first row of metrics history from each trial for model {model}.")
+    fprint(f"\u2713 Extracted the first row of metrics history from each trial for model {model}.")
     # Store the per-model trial histories into the fileHistory mapping.
     fileHistory[model] = modelHistory
   # Prepare an empty DataFrame to accumulate all models' trial summaries.
@@ -3491,7 +3565,7 @@ def OptunaTuningClassificationTrials(
   # Save the history DataFrame to a CSV file for comparison.
   historyReportFile = os.path.join(storageDir, "Merged_Summary.csv")
   historyDf.to_csv(historyReportFile, index=False)
-  print(f"\u2713 Merged trials history summary saved to: {historyReportFile}")
+  fprint(f"\u2713 Merged trials history summary saved to: {historyReportFile}")
   # Also write a LaTeX table version of the merged trials history.
   # Save as Latex table for better presentation in reports or papers.
   historyLatexFile = os.path.join(storageDir, "Merged_Summary.tex")
@@ -3499,24 +3573,24 @@ def OptunaTuningClassificationTrials(
   with open(historyLatexFile, "w") as f:
     # Write the history DataFrame to LaTeX with consistent numeric formatting.
     f.write(historyDf.to_latex(index=False, float_format="%.2f"))
-  print(f"\u2713 Merged trials history summary saved as LaTeX table to: {historyLatexFile}")
-  # print(f"\u2713 Merged Trials History Summary for file {file}:\n{historyDf}")
+  fprint(f"\u2713 Merged trials history summary saved as LaTeX table to: {historyLatexFile}")
+  # fprint(f"\u2713 Merged Trials History Summary for file {file}:\n{historyDf}")
   # Get the mean and standard deviation of the performance metrics for each model and save to a summary CSV.
   # Drop non-numeric columns before aggregation; keeping only the "Model" column and the metric columns for mean/std calculation.
   historyDf = historyDf.drop(columns=nonNumericCols)  # Drop non-numeric columns before aggregation.
   # Store the history DataFrame to a CSV file for comparison.
   historyReportFile = os.path.join(storageDir, "Refined_Summary.csv")
   historyDf.to_csv(historyReportFile, index=False)
-  print(f"\u2713 Merged trials history summary saved to: {historyReportFile}")
+  fprint(f"\u2713 Merged trials history summary saved to: {historyReportFile}")
   summaryDf = historyDf.groupby("Model").agg(["mean", "std"])
   summaryReportFile = os.path.join(storageDir, "Statistics_Summary.csv")
   summaryDf.to_csv(summaryReportFile)
-  print(f"\u2713 Trials history summary statistics saved to: {summaryReportFile}")
+  fprint(f"\u2713 Trials history summary statistics saved to: {summaryReportFile}")
   # Also write a LaTeX table version of the summary statistics.
   summaryLatexFile = os.path.join(storageDir, "Statistics_Summary.tex")
   with open(summaryLatexFile, "w") as f:
     f.write(summaryDf.to_latex(float_format="%.2f"))
-  print(f"\u2713 Trials history summary statistics saved as LaTeX table to: {summaryLatexFile}")
+  fprint(f"\u2713 Trials history summary statistics saved as LaTeX table to: {summaryLatexFile}")
 
 
 def OptunaTuningClassificationTrialsStatistics(
@@ -3526,6 +3600,7 @@ def OptunaTuningClassificationTrialsStatistics(
   plotMetricsIndividual=False,
   plotMetricsOverall=False,
   includeAverageInPlots=False,
+  includeFigures=["All"],
 ):
   r'''
   Analyze the results from multiple trials of inference using a saved preprocessing + model objects bundle
@@ -3538,6 +3613,12 @@ def OptunaTuningClassificationTrialsStatistics(
     plotMetricsIndividual (bool, optional): Whether to plot performance metrics for individual trials. Default is False.
     plotMetricsOverall (bool, optional): Whether to plot aggregated performance metrics across all trials. Default is False.
     includeAverageInPlots (bool, optional): Whether to include the average performance across trials in the plots. Default is False.
+    includeFigures (list, optional): A list of figure names to include in the output. Default is "All". Options are:
+      - "ROCurve": Plot the ROC AUC curve.
+      - "PRCurve": Plot the Precision-Recall curve.
+      - "AllMetrics": Plot all available performance metrics.
+      - "AllSystemsMetrics": Plot all available performance metrics for all systems.
+      - "All": Include all available figures.
 
   Returns:
     dict: A dictionary containing the aggregated performance metrics and results from all trials.
@@ -3558,7 +3639,7 @@ def OptunaTuningClassificationTrialsStatistics(
   filesToProcess = {}
   if (isFound):
     # Inform the user that trial result files were found in the directory.
-    print("\u2713 Found multiple models trial results file in:", trialResultsPath)
+    fprint("\u2713 Found multiple models trial results file in:", trialResultsPath)
     # Find subdirectories (per-model) inside the trial results' path.
     foundModels = [
       el
@@ -3566,7 +3647,7 @@ def OptunaTuningClassificationTrialsStatistics(
       if (os.path.isdir(os.path.join(trialResultsPath, el)))
     ]
     # Print which models were discovered with trial results.
-    print(f"\u2713 Found the following models with trial results: {foundModels}")
+    fprint(f"\u2713 Found the following models with trial results: {foundModels}")
     for record in foundModels:
       recordPath = os.path.join(trialResultsPath, record)
       if (os.path.isdir(recordPath)):
@@ -3576,14 +3657,14 @@ def OptunaTuningClassificationTrialsStatistics(
           if (el.startswith("Trial_") and os.path.isdir(os.path.join(recordPath, el)))
         ]
         if (len(trialFiles) == 0):
-          print(
+          fprint(
             f"\u26A0 No trial result folders found for model '{record}' (skipping). "
             f"Expected subdirectories named 'Trial_X'."
           )
         else:
           filesToProcess[record] = trialFiles
       else:
-        print(f"\u26A0 Found unexpected file in trial results directory (skipping): {recordPath}")
+        fprint(f"\u26A0 Found unexpected file in trial results directory (skipping): {recordPath}")
   else:
     trialFiles = [
       el
@@ -3603,11 +3684,11 @@ def OptunaTuningClassificationTrialsStatistics(
       f"Ensure that the directory contains subdirectories named 'Trial_X' for each trial."
     )
 
-  print(f"\u2713 Found the following trial files to process: {list(filesToProcess.keys())}")
+  fprint(f"\u2713 Found the following trial files to process: {list(filesToProcess.keys())}")
 
   allHistory = {}
   for k, trialFiles in filesToProcess.items():
-    print(f"\nProcessing trial results for: {k}")
+    fprint(f"\nProcessing trial results for: {k}")
     if (k == "Current"):
       newStorageDir = statisticsStoragePath
     else:
@@ -3670,50 +3751,52 @@ def OptunaTuningClassificationTrialsStatistics(
       allYTrue = yTrue
       allYPred.append(np.array(yPredProb) if (yPredProb is not None) else np.array(yPred))
 
-    print(f"Total samples across all trials: {len(allYTrue)}")
-    print(f"Unique classes: {classes}")
+    fprint(f"Total samples across all trials: {len(allYTrue)}")
+    fprint(f"Unique classes: {classes}")
 
     for which in ["CI", "SD"]:
-      fileName = os.path.join(newStorageDir, f"{which}_MultiTrial_PRC_Curve.pdf")
-      PlotMultiTrialPRCurve(
-        allYTrue,  # List of true labels arrays from all trials.
-        allYPred,  # List of predicted probabilities from all trials.
-        classes,  # List of class names.
-        confidenceLevel=0.95,  # Confidence level for CI.
-        which=which,  # Method for confidence intervals: "CI" for confidence intervals, "SD" for standard deviation.
-        title="Multi-Trial Precision-Recall Curve",
-        figSize=(8, 8),  # Figure size in inches.
-        cmap=None,  # Colormap for different classes.
-        display=False,  # Whether to display the plot.
-        save=True,  # Whether to save the plot.
-        fileName=fileName,  # File name for saving.
-        fontSize=15,  # Font size for labels and annotations.
-        showLegend=True,  # Whether to show legend.
-        returnFig=False,  # Whether to return the matplotlib figure object.
-        dpi=dpi,  # DPI for saving the figure.
-        addZoomedInset=True,  # Whether to add a zoomed inset for the top-right corner of the PRC plot.
-      )
+      if ("PRCurve" in includeFigures or "All" in includeFigures):
+        fileName = os.path.join(newStorageDir, f"{which}_MultiTrial_PRC_Curve.pdf")
+        PlotMultiTrialPRCurve(
+          allYTrue,  # List of true labels arrays from all trials.
+          allYPred,  # List of predicted probabilities from all trials.
+          classes,  # List of class names.
+          confidenceLevel=0.95,  # Confidence level for CI.
+          which=which,  # Method for confidence intervals: "CI" for confidence intervals, "SD" for standard deviation.
+          title="Multi-Trial Precision-Recall Curve",
+          figSize=(8, 8),  # Figure size in inches.
+          cmap=None,  # Colormap for different classes.
+          display=False,  # Whether to display the plot.
+          save=True,  # Whether to save the plot.
+          fileName=fileName,  # File name for saving.
+          fontSize=15,  # Font size for labels and annotations.
+          showLegend=True,  # Whether to show legend.
+          returnFig=False,  # Whether to return the matplotlib figure object.
+          dpi=dpi,  # DPI for saving the figure.
+          addZoomedInset=True,  # Whether to add a zoomed inset for the top-right corner of the PRC plot.
+        )
 
-      fileName = os.path.join(newStorageDir, f"{which}_MultiTrial_ROC_AUC.pdf")
-      PlotMultiTrialROCAUC(
-        allYTrue,  # List of true labels arrays from all trials.
-        allYPred,  # List of predicted probabilities from all trials.
-        classes,  # List of class names.
-        confidenceLevel=0.95,  # Confidence level for CI (default 95%).
-        which=which,  # Method for confidence intervals: "CI" for confidence intervals, "SD" for standard deviation.
-        title="Multi-Trial ROC Curve",  # Plot title.
-        figSize=(8, 8),  # Figure size.
-        cmap=None,  # Colormap for ROC curves.
-        display=False,  # Display the plot.
-        save=True,  # Save the plot.
-        fileName=fileName,  # File name.
-        fontSize=15,  # Font size.
-        plotDiagonal=True,  # Plot diagonal reference line.
-        showLegend=True,  # Show legend.
-        returnFig=False,  # Return figure object.
-        dpi=dpi,  # DPI for saving the figure.
-        addZoomedInset=True,  # Whether to add a zoomed inset for the top-left corner.
-      )
+      if ("ROCurve" in includeFigures or "All" in includeFigures):
+        fileName = os.path.join(newStorageDir, f"{which}_MultiTrial_ROC_AUC.pdf")
+        PlotMultiTrialROCAUC(
+          allYTrue,  # List of true labels arrays from all trials.
+          allYPred,  # List of predicted probabilities from all trials.
+          classes,  # List of class names.
+          confidenceLevel=0.95,  # Confidence level for CI (default 95%).
+          which=which,  # Method for confidence intervals: "CI" for confidence intervals, "SD" for standard deviation.
+          title="Multi-Trial ROC Curve",  # Plot title.
+          figSize=(8, 8),  # Figure size.
+          cmap=None,  # Colormap for ROC curves.
+          display=False,  # Display the plot.
+          save=True,  # Save the plot.
+          fileName=fileName,  # File name.
+          fontSize=15,  # Font size.
+          plotDiagonal=True,  # Plot diagonal reference line.
+          showLegend=True,  # Show legend.
+          returnFig=False,  # Return figure object.
+          dpi=dpi,  # DPI for saving the figure.
+          addZoomedInset=True,  # Whether to add a zoomed inset for the top-left corner.
+        )
 
     # Save the calculated metrics for each trial to a CSV file for comparison.
     # Example of the file structure (if you have a single system):
@@ -3748,13 +3831,13 @@ def OptunaTuningClassificationTrialsStatistics(
     # Save the DataFrame to a CSV file for comparison.
     trialMetricsComparisonFile = os.path.join(newStorageDir, "Trial_Metrics_Comparison.csv")
     dfMetrics.to_csv(trialMetricsComparisonFile, index=False)
-    print(f"Trial metrics comparison saved to: {trialMetricsComparisonFile}")
-    print(f"Trial Metrics Comparison:\n{dfMetrics}")
+    fprint(f"Trial metrics comparison saved to: {trialMetricsComparisonFile}")
+    fprint(f"Trial Metrics Comparison:\n{dfMetrics}")
 
     history, names, metrics = ExtractDataFromSummaryFile(trialMetricsComparisonFile)
 
     newFolderName = ""
-    if (plotMetricsIndividual):
+    if (plotMetricsIndividual and ("AllMetrics" in includeFigures or "All" in includeFigures)):
       newFolderName = os.path.join(newStorageDir, "PerformanceMetricsPlots")
       os.makedirs(newFolderName, exist_ok=True)  # Create the folder if it doesn't exist.
 
@@ -3777,8 +3860,8 @@ def OptunaTuningClassificationTrialsStatistics(
         extension=".pdf",  # File extension for saved plots.
       )
 
-    print("\u2713 Performance plots generated.")
-    print("\nGenerating statistical analysis report...")
+    fprint("\u2713 Performance plots generated.")
+    fprint("\nGenerating statistical analysis report...")
     overallReport = []
     for metric in metrics:
       for index, data in enumerate(history):
@@ -3793,7 +3876,7 @@ def OptunaTuningClassificationTrialsStatistics(
     reportDF = pd.DataFrame(overallReport)
     reportCsvPath = os.path.join(newStorageDir, "Statistical_Analysis_Report.csv")
     reportDF.to_csv(reportCsvPath, index=False)
-    print(f"\u2713 Statistical analysis report saved: {reportCsvPath}")
+    fprint(f"\u2713 Statistical analysis report saved: {reportCsvPath}")
 
     kHistory.update({
       "allYTrue"                  : allYTrue,
@@ -3815,12 +3898,12 @@ def OptunaTuningClassificationTrialsStatistics(
     allHistory[k] = kHistory
 
   noOfSystems = len(allHistory.keys())
-  print(
+  fprint(
     f"\n\u2713 Completed processing all trials for {noOfSystems} systems. "
     f"Aggregated history and results are stored in the `allHistory` dictionary."
   )
   if (noOfSystems > 1):
-    print(
+    fprint(
       f"\n\u2713 Note: Since multiple top experiments were processed, the `allHistory` dictionary contains "
       f"separate entries for each model with their respective trial results and analyses."
     )
@@ -3838,8 +3921,8 @@ def OptunaTuningClassificationTrialsStatistics(
       #     0.8000, 0.6667, 0.7273, 0.8125, 0.9000, 0.7813, 0.8000, 0.6667, 0.7273, 0.8125, 0.9000, 0.7813
       systems = list(allHistory.keys())
       metricsNames = allHistory[systems[0]]["dfMetrics"].columns.tolist()
-      print("Systems:", systems)
-      print("Metrics Names:", metricsNames)
+      fprint("Systems:", systems)
+      fprint("Metrics Names:", metricsNames)
 
       systemsRow = []
       for system in systems:
@@ -3866,7 +3949,7 @@ def OptunaTuningClassificationTrialsStatistics(
 
       # Sort the index to maintain the correct order (header, system names row, then metric values).
       finalDf.sort_index(inplace=True)
-      print(finalDf.head())
+      fprint(finalDf.head())
 
       # Save the DataFrame to a CSV file for comparison.
       newFolderName = os.path.join(statisticsStoragePath, "Statistics Summary")
@@ -3877,12 +3960,12 @@ def OptunaTuningClassificationTrialsStatistics(
       allSystemsMetricsComparisonLatexFile = os.path.join(newFolderName, "All_Systems_Metrics_Comparison.tex")
       with open(allSystemsMetricsComparisonLatexFile, "w") as f:
         f.write(finalDf.to_latex(index=False))
-      print(f"All systems metrics comparison saved to: {allSystemsMetricsComparisonFile}")
+      fprint(f"All systems metrics comparison saved to: {allSystemsMetricsComparisonFile}")
 
       # Generate performance metric plots for all systems combined.
       hist, names, metrics = ExtractDataFromSummaryFile(allSystemsMetricsComparisonFile)
 
-      if (plotMetricsOverall):
+      if (plotMetricsOverall and ("AllSystemsMetrics" in includeFigures or "All" in includeFigures)):
         PlotMetrics(
           hist, names, metrics,
           factor=5,  # Factor to multiply the default figure size.
@@ -3902,8 +3985,8 @@ def OptunaTuningClassificationTrialsStatistics(
           extension=".pdf",  # File extension for saved plots.
         )
 
-      print("\u2713 Performance plots generated.")
-      print("\nGenerating statistical analysis report...")
+      fprint("\u2713 Performance plots generated.")
+      fprint("\nGenerating statistical analysis report...")
       overallReport = []
       for metric in metrics:
         for index, data in enumerate(hist):
@@ -3922,11 +4005,11 @@ def OptunaTuningClassificationTrialsStatistics(
       reportLatexPath = os.path.join(newFolderName, "All_Systems_Statistical_Analysis_Report.tex")
       with open(reportLatexPath, "w") as f:
         f.write(reportDF.to_latex(index=False))
-      print(f"\u2713 Statistical analysis report saved: {reportCsvPath}")
-      print(f"Generated combined performance metric plots for {k} and saved to: {newFolderName}")
+      fprint(f"\u2713 Statistical analysis report saved: {reportCsvPath}")
+      fprint(f"Generated combined performance metric plots for {k} and saved to: {newFolderName}")
 
   if (noOfSystems > 1):
-    print(
+    fprint(
       f"\n\u2713 Since multiple top experiments were processed, the `allHistory` dictionary contains "
       f"separate entries for each model with their respective trial results and analyses. "
       f"The statistics summary across the different top experiments has been generated and saved in the "
@@ -3949,12 +4032,180 @@ def OptunaTuningClassificationTrialsStatistics(
         }
     allHistory = topSystemDict
   else:
-    print(
+    fprint(
       f"\n\u2713 Since there is only one top experiment, the `allHistory` dictionary "
       f"contains the history and results for that single experiment."
     )
 
   return allHistory
+
+
+def ThreeStageFeatureEliminationCascade(
+  X,
+  y,
+  taskModelFactory,
+  miThreshold=0.01,
+  targetK=30,
+  shapSampleSize=2000,
+  l1Alpha=1e-3,
+  randomState=42,
+):
+  r'''
+  Return the selected feature indices after the three-stage cascade.
+
+  Stage 1: drop columns whose mutual information with y is below miThreshold.
+  Stage 2: iteratively remove the lowest-mean-absolute-SHAP feature and
+  refit the task model until targetK columns remain.
+  Stage 3: rank the surviving columns by L1 elastic-net coefficient
+  magnitude and keep the top targetK.
+
+  Parameters:
+    X (pandas.DataFrame): Input feature matrix.
+    y (array-like): Target label vector.
+    taskModelFactory (callable): Function that returns a fresh, untrained model.
+    miThreshold (float): Mutual-information floor for Stage 1.
+    targetK (int): Final feature count.
+    shapSampleSize (int): Sample size for SHAP in Stage 2.
+    l1Alpha (float): L1 penalty for Stage 3.
+    randomState (int): Reproducibility seed.
+
+  Returns:
+    list of int: Selected feature column indices.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import pandas as pd
+    from sklearn.datasets import load_iris
+    from sklearn.ensemble import RandomForestClassifier
+    from HMB.MachineLearningHelper import ThreeStageFeatureEliminationCascade
+
+    # Load the Iris dataset.
+    iris = load_iris()
+    X = pd.DataFrame(iris.data, columns=iris.feature_names)
+    y = iris.target
+
+    # Apply the three-stage feature elimination cascade.
+    selectedFeatures = ThreeStageFeatureEliminationCascade(
+      X,
+      y,
+      taskModelFactory=lambda: RandomForestClassifier(n_estimators=100, random_state=42),
+      miThreshold=0.01,
+      targetK=3,
+      shapSampleSize=2000,
+      l1Alpha=1e-3,
+      randomState=42
+    )
+
+    # Print the selected feature indices.
+    print("Selected feature indices:", selectedFeatures)
+
+    # Extract the final selected features.
+    finalSelectedFeatures = X.columns[selectedFeatures].tolist()
+    fprint(f"Final selected features: {finalSelectedFeatures}")
+  '''
+
+  # Import numpy under the conventional alias.
+  import numpy as np
+  # Import mutual_info_classif from sklearn.
+  from sklearn.feature_selection import mutual_info_classif
+  # Import LogisticRegression for the L1 stage.
+  from sklearn.linear_model import LogisticRegression
+  # Import the SHAP library defensively.
+  try:
+    # Import SHAP.
+    import shap
+  except Exception:
+    # Fall back to None.
+    shap = None
+  # Set the random seed.
+  np.random.seed(randomState)
+  # Extract the column names.
+  featureNames = list(X.columns)
+  # Initialise the active feature list.
+  activeFeatures = list(range(X.shape[1]))
+  # Compute the mutual information per feature.
+  miValues = mutual_info_classif(X.values, y, random_state=randomState)
+  # Keep only features with MI above the threshold.
+  stageOneFeatures = [
+    activeFeatures[i] for (i, mi) in enumerate(miValues) if (mi >= miThreshold)
+  ]
+  # Update the active features.
+  activeFeatures = stageOneFeatures
+  # Sub-sample for SHAP if needed.
+  if (len(X) > shapSampleSize):
+    # Sample without replacement.
+    sampleIdx = np.random.choice(len(X), size=shapSampleSize, replace=False)
+  else:
+    # Use the full dataset.
+    sampleIdx = np.arange(len(X))
+  # Iterate while more than targetK features remain.
+  while (len(activeFeatures) > targetK):
+    # Extract the active sub-matrix.
+    XSub = X.iloc[:, activeFeatures].iloc[sampleIdx]
+    # Extract the labels.
+    ySub = np.asarray(y)[sampleIdx]
+    # Train a fresh task model.
+    model = taskModelFactory()
+    # Fit the model.
+    model.fit(XSub, ySub)
+    # Compute SHAP values if available.
+    if (shap is not None):
+      # Try TreeExplainer for tree models.
+      try:
+        # Build the tree explainer.
+        explainer = shap.TreeExplainer(model)
+        # Compute SHAP values.
+        shapValues = explainer.shap_values(XSub)
+      except Exception:
+        # Fall back to KernelExplainer.
+        explainer = shap.KernelExplainer(model.predict, XSub.iloc[:50])
+        # Compute SHAP values.
+        shapValues = explainer.shap_values(XSub)
+      # Handle multi-class or single array SHAP outputs.
+      if (isinstance(shapValues, list)):
+        # Average over classes for multi-class.
+        shapArray = np.mean([np.abs(sv) for sv in shapValues], axis=0)
+      else:
+        # Take absolute values for single array.
+        shapArray = np.abs(shapValues)
+      # Compute the mean absolute SHAP per column.
+      meanAbsShap = shapArray.mean(axis=0)
+    else:
+      # Fallback to permutation importance.
+      from sklearn.inspection import permutation_importance
+      # Compute permutation importance.
+      permResult = permutation_importance(model, XSub, ySub, n_repeats=3, random_state=randomState)
+      # Use the mean importance.
+      meanAbsShap = permResult.importances_mean
+    # Find the index of the least important feature.
+    worstLocal = int(np.argmin(meanAbsShap))
+    # Drop that feature from the active list.
+    del activeFeatures[worstLocal]
+  # Extract the surviving sub-matrix.
+  XSurviving = X.iloc[:, activeFeatures]
+  # Build an L1 logistic regression model.
+  l1Model = LogisticRegression(
+    penalty="elasticnet",
+    solver="saga",
+    l1_ratio=0.5,
+    C=(1.0 / max(l1Alpha, 1e-6)),
+    max_iter=2000,
+    random_state=randomState,
+  )
+  # Fit the L1 model.
+  l1Model.fit(XSurviving.values, y)
+  # Extract the absolute coefficients.
+  absCoeffs = np.abs(l1Model.coef_).mean(axis=0)
+  # Rank the surviving features.
+  ranking = np.argsort(absCoeffs)[::-1]
+  # Keep the top targetK features.
+  finalLocalIndices = ranking[:targetK].tolist()
+  # Map back to the original feature indices.
+  finalIndices = [activeFeatures[i] for (i) in finalLocalIndices]
+  # Return the final feature list.
+  return finalIndices
 
 
 if __name__ == "__main__":
@@ -3982,7 +4233,7 @@ if __name__ == "__main__":
   # Fit the scaler on the training data and transform both training and testing data.
   xTrain = scaler.fit_transform(xTrain)
   xTest = scaler.transform(xTest)
-  print(f"xTrain shape: {xTrain.shape}, xTest shape: {xTest.shape}", flush=True)
+  fprint(f"xTrain shape: {xTrain.shape}, xTest shape: {xTest.shape}")
 
   # Apply feature selection (e.g., PCA to select 50% of features).
   allFsTechs = ["PCA", "RF", "RFE", "Chi2", "MI", "ANOVA", "LDA"]
@@ -3990,26 +4241,25 @@ if __name__ == "__main__":
   xTrain, xTest, fs, features = mlh.PerformFeatureSelection(
     rndFsTech, 50, xTrain, yTrain, xTest, yTest, returnFeatures=True
   )
-  print(f"Feature Selection Technique: {rndFsTech}", flush=True)
-  print(f"Selected Features: {features}", flush=True)
-  print(
-    f"xTrain shape after feature selection: {xTrain.shape}, xTest shape after feature selection: {xTest.shape}",
-    flush=True
+  fprint(f"Feature Selection Technique: {rndFsTech}")
+  fprint(f"Selected Features: {features}")
+  fprint(
+    f"xTrain shape after feature selection: {xTrain.shape}, xTest shape after feature selection: {xTest.shape}"
   )
 
   # Apply data balancing (e.g., SMOTE).
   allBalanceTechs = ["SMOTE", "ADASYN", "BSMOTE", "SVMSMOTE", "ROS", "RUS", "NearMiss", "CCx"]
   rndBalanceTech = np.random.choice(allBalanceTechs)
   xTrain, yTrain, dbObj = mlh.PerformDataBalancing(xTrain, yTrain, techniqueStr=rndBalanceTech)
-  print(f"Data Balancing Technique: {rndBalanceTech}", flush=True)
-  print(f"xTrain shape after data balancing: {xTrain.shape}", flush=True)
-  print(f"yTrain distribution after data balancing: {np.bincount(yTrain)}", flush=True)
+  fprint(f"Data Balancing Technique: {rndBalanceTech}")
+  fprint(f"xTrain shape after data balancing: {xTrain.shape}")
+  fprint(f"yTrain distribution after data balancing: {np.bincount(yTrain)}")
 
   # Apply outlier detection (e.g., Z-Score).
   allOutlierTechs = ["IQR", "ZScore", "IForest", "LOF", "EllipticEnvelope", "OCSVM", "DBSCAN", "Mahalanobis"]
   rndOutlierTech = np.random.choice(allOutlierTechs)
   xTrain, mask = mlh.PerformOutlierDetection(xTrain, techniqueStr=rndOutlierTech, returnMask=True)
   yTrain = yTrain[mask]
-  print(f"Outlier Detection Technique: {rndOutlierTech}", flush=True)
-  print(f"xTrain shape after outlier detection: {xTrain.shape}", flush=True)
-  print(f"yTrain distribution after outlier detection: {np.bincount(yTrain)}", flush=True)
+  fprint(f"Outlier Detection Technique: {rndOutlierTech}")
+  fprint(f"xTrain shape after outlier detection: {xTrain.shape}")
+  fprint(f"yTrain distribution after outlier detection: {np.bincount(yTrain)}")

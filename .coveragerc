@@ -1,0 +1,11 @@
+# Coverage measurement configuration for the HMB Helpers Package (pytest-cov).
+[run]
+# Measure the importable package only.
+source = HMB
+# Example scripts are demonstration code, not library surface.
+omit =
+  HMB/Examples/*
+
+[report]
+# Show the aggregate percentage without listing every missing line.
+show_missing = False

@@ -1,18 +1,25 @@
-import os, torch, copy, time, json, hashlib, csv
-import numpy as np
-import torch.nn as nn
-from PIL import Image
-from pathlib import Path
-from collections import Counter
+import copy
+import csv
+import hashlib
+import json
 import matplotlib.pyplot as plt
+import numpy as np
+import os
+import time
+import torch
+import torch.nn as nn
 import torch.nn.functional as F
+from PIL import Image
+from collections import Counter
 from datetime import datetime, timezone
+from pathlib import Path
 from torch.amp import autocast, GradScaler
 from typing import Any, Dict, List, Optional, Tuple, Union
+
 from HMB.ImagesHelper import *
+from HMB.PerformanceMetrics import PlotConfusionMatrix, ComputeBrierScore
 from HMB.PlotsHelper import PlotHeatmap, PlotBarChart, COLORS
 from HMB.Utils import DumpJsonFile, AppendOrCreateNewCSV, SafeTrapz
-from HMB.PerformanceMetrics import PlotConfusionMatrix, ComputeBrierScore
 
 
 def GetParamCount(model, restrictGrad=True, formatMillions=True):
@@ -418,6 +425,7 @@ def GetOptimizer(model, optimizerType="adamw", learningRate=1e-4, weightDecay=1e
 
   return optimizer
 
+
 class SophiaG(torch.optim.Optimizer):
   r'''
   SophiaG Optimizer implementation to avoid external package conflicts.
@@ -539,6 +547,7 @@ class SophiaG(torch.optim.Optimizer):
     # Return the computed loss value.
     return loss
 
+
 class PyTorchCrossAttentionHead(nn.Module):
   r'''
   A PyTorch module implementing a cross-attention head for transformer architectures.
@@ -622,7 +631,7 @@ def CreateTimmModel(modelName, numClasses, pretrained=True):
   Create a classification model using the timm library.
 
   Parameters:
-    modelName (str): Name of the model architecture to create (e.g., 'resnet18', 'efficientnet_b0').
+    modelName (str): Name of the model architecture to create (e.g., "resnet18", "efficientnet_b0").
     numClasses (int): Number of output classes for the classification task.
     pretrained (bool): If True, loads pretrained weights. Defaults to True.
 
@@ -2540,11 +2549,12 @@ class PyTorchVideoTransforms:
     # they are normalized (e.g. ImageNet mean/std) and attempt to denormalize
     # so matplotlib.imshow doesn't clip the images. We use ImageNet
     # statistics as a sensible default.
-    if (isinstance(visualArray, np.ndarray) and visualArray.dtype.kind == 'f'):
+    if (isinstance(visualArray, np.ndarray) and visualArray.dtype.kind == "f"):
       vmin = float(np.nanmin(visualArray))
       vmax = float(np.nanmax(visualArray))
       if (vmin < 0.0 or vmax > 1.0):
         try:
+          # Denormalize the array using ImageNet statistics.
           mean = np.array((0.485, 0.456, 0.406), dtype=visualArray.dtype)
           std = np.array((0.229, 0.224, 0.225), dtype=visualArray.dtype)
           # visualArray shape is (T, H, W, C)
@@ -2584,6 +2594,304 @@ class PyTorchVideoTransforms:
       plt.show()
     # Close the matplotlib figure to free up memory.
     plt.close(fig)
+
+
+class GradientReversalFunction(torch.autograd.Function):
+  r'''
+  Static autograd function that reverses gradients during backprop.
+
+  The forward pass is the identity, the backward pass multiplies the
+  incoming gradient by -lambdaCoefficient.
+
+  Parameters:
+    ctx (torch.autograd.Function.Context): Context object to save information for backward computation.
+    inputTensor (torch.Tensor): Input tensor to the function.
+    lambdaCoefficient (float): Coefficient to scale the reversed gradient during backpropagation.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from torch import nn
+    from HMB.PyTorchHelper import GradientReversalFunction
+
+    # Define a simple model that uses the gradient reversal function.
+    class SimpleModel(nn.Module):
+      def __init__(self):
+        super(SimpleModel, self).__init__()
+        self.reversal = GradientReversalFunction()
+
+      def forward(self, x):
+        return self.reversal(x, 1.0)
+
+    # Create an instance of the model and a sample input tensor.
+    model = SimpleModel()
+    inputTensor = torch.randn(5, 10, requires_grad=True)
+    # Perform a forward pass through the model.
+    output = model(inputTensor)
+    # Compute a simple loss and perform backpropagation.
+    loss = output.sum()
+    loss.backward()
+  '''
+
+  @staticmethod
+  def forward(ctx, inputTensor, lambdaCoefficient):
+    r'''
+    Identity forward pass.
+
+    Parameters:
+      ctx (torch.autograd.Function.Context): Autograd context.
+      inputTensor (torch.Tensor): Input tensor.
+      lambdaCoefficient (float): Reversal coefficient applied to gradients during backward.
+
+    Returns:
+      torch.Tensor: The input tensor unchanged.
+    '''
+
+    # Save the coefficient for the backward pass.
+    ctx.lambdaCoefficient = lambdaCoefficient
+    # Return the input tensor unchanged.
+    return inputTensor.view_as(inputTensor)
+
+  @staticmethod
+  def backward(ctx, gradOutput):
+    r'''
+    Reverse the gradient signal.
+
+    Parameters:
+      ctx (torch.autograd.Function.Context): Autograd context.
+      gradOutput (torch.Tensor): Incoming gradient.
+
+    Returns:
+      tuple: (reversedGrad, None) because the coefficient is not differentiable.
+    '''
+
+    # Reverse the incoming gradient.
+    reversedGrad = gradOutput.neg() * ctx.lambdaCoefficient
+    # Return the reversed gradient and None for the coefficient.
+    return (reversedGrad, None)
+
+
+class GradientReversalLayer(nn.Module):
+  r'''
+  Module wrapper around GradientReversalFunction.
+
+  Parameters:
+    lambdaSchedule (callable): Function that maps the current step to the reversal coefficient.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from torch import nn
+    from HMB.PyTorchHelper import GradientReversalLayer
+
+    # Define a simple model that uses the gradient reversal layer.
+    class SimpleModel(nn.Module):
+      def __init__(self):
+        super(SimpleModel, self).__init__()
+        self.reversalLayer = GradientReversalLayer(lambdaSchedule=lambda step: 1.0 / (1.0 + step * 0.01))
+
+      def forward(self, x):
+        return self.reversalLayer(x)
+
+    # Create an instance of the model and a sample input tensor.
+    model = SimpleModel()
+    inputTensor = torch.randn(5, 10, requires_grad=True)
+    # Perform a forward pass through the model.
+    output = model(inputTensor)
+    # Compute a simple loss and perform backpropagation.
+    loss = output.sum()
+    loss.backward()
+  '''
+
+  def __init__(self, lambdaSchedule=lambda stepIndex: 1.0):
+    r'''
+    Initialize the schedule.
+
+    Parameters:
+      lambdaSchedule (callable): Function from step integer to float coefficient.
+    '''
+
+    # Call the parent constructor.
+    super(GradientReversalLayer, self).__init__()
+    # Store the schedule.
+    self.lambdaSchedule = lambdaSchedule
+    # Initialize the step counter.
+    self.currentStep = 0
+
+  def forward(self, inputTensor):
+    r'''
+    Apply the gradient reversal.
+
+    Parameters:
+      inputTensor (torch.Tensor): Input tensor.
+
+    Returns:
+      torch.Tensor: Output tensor with reversed gradients during backprop.
+    '''
+
+    # Compute the current coefficient.
+    lambdaValue = self.lambdaSchedule(self.currentStep)
+    # Apply the reversal function.
+    outputTensor = GradientReversalFunction.apply(inputTensor, lambdaValue)
+    # Increment the step counter.
+    self.currentStep = self.currentStep + 1
+    # Return the output tensor.
+    return outputTensor
+
+  def ResetStep(self):
+    r'''
+    Reset the step counter to zero (e.g. at the start of an epoch).
+    '''
+
+    # Reset the counter.
+    self.currentStep = 0
+
+
+def LoadPretrainedViTWeights(
+  model: torch.nn.Module,
+  pretrainedModelName: str = "vit_base_patch16_224",
+  numClasses: int = 2,
+  verbose: bool = True,
+) -> torch.nn.Module:
+  r'''
+  Load pretrained ImageNet weights into custom ViT models.
+
+  Parameters:
+    model (torch.nn.Module): The custom model to load weights into.
+    pretrainedModelName (str): The name of the pretrained timm model.
+    numClasses (int): The number of output classes.
+    verbose (bool): Whether to print transfer details.
+
+  Returns:
+    torch.nn.Module: The model with transferred weights.
+  '''
+
+  # Load the pretrained ViT model from timm with ImageNet weights using the helper function.
+  pretrainedModel = CreateTimmModel(pretrainedModelName, numClasses, pretrained=True)
+  # Initialize a counter for successfully transferred layers.
+  transferredCount = 0
+  # Initialize a counter for skipped layers.
+  skippedCount = 0
+  # Extract the pretrained state dictionary.
+  pretrainedDict = pretrainedModel.state_dict()
+  # Extract the custom model state dictionary.
+  modelDict = model.state_dict()
+  # Define the mapping from pretrained ViT keys to custom model keys.
+  keyMapping = {
+    # Map the patch embedding projection weights.
+    "patch_embed.proj.weight": "patchEmbed.weight",
+    # Map the patch embedding projection bias.
+    "patch_embed.proj.bias"  : "patchEmbed.bias",
+    # Map the class token parameter.
+    "cls_token"              : "clsToken",
+    # Map the final layer normalization weights.
+    "norm.weight"            : "norm.weight",
+    # Map the final layer normalization bias.
+    "norm.bias"              : "norm.bias",
+  }
+  # Iterate through the key mapping to transfer compatible weights.
+  for pretrainedKey, customKey in keyMapping.items():
+    # Check if both keys exist in their respective state dictionaries.
+    if (pretrainedKey in pretrainedDict and customKey in modelDict):
+      # Check if the tensor shapes match exactly.
+      if (pretrainedDict[pretrainedKey].shape == modelDict[customKey].shape):
+        # Copy the pretrained weights into the custom model.
+        modelDict[customKey] = pretrainedDict[pretrainedKey]
+        # Increment the transferred counter.
+        transferredCount += 1
+      else:
+        # Print a shape mismatch warning if verbose mode is enabled.
+        if (verbose):
+          # Print the shape mismatch warning message.
+          print(
+            f"  Shape mismatch for {customKey}: pretrained {pretrainedDict[pretrainedKey].shape} "
+            f"vs custom {modelDict[customKey].shape}. Skipping."
+          )
+        # Increment the skipped counter.
+        skippedCount += 1
+    else:
+      # Increment the skipped counter for missing keys.
+      skippedCount += 1
+  # Handle positional embedding transfer with interpolation if needed.
+  if ("pos_embed" in pretrainedDict and "posEmbed" in modelDict):
+    # Get the pretrained positional embedding tensor.
+    pretrainedPos = pretrainedDict["pos_embed"]
+    # Get the custom model positional embedding tensor.
+    customPos = modelDict["posEmbed"]
+    # Check if the shapes match exactly.
+    if (pretrainedPos.shape == customPos.shape):
+      # Copy the positional embedding directly.
+      modelDict["posEmbed"] = pretrainedPos
+      # Increment the transferred counter.
+      transferredCount += 1
+    else:
+      # Separate the class token position from the spatial positions.
+      pretrainedClsPos = pretrainedPos[:, :1, :]
+      # Extract the spatial positional embeddings.
+      pretrainedSpatialPos = pretrainedPos[:, 1:, :]
+      # Get the target spatial sequence length from the custom model.
+      targetSpatialLen = customPos.shape[1] - 1
+      # Get the source spatial sequence length from the pretrained model.
+      sourceSpatialLen = pretrainedSpatialPos.shape[1]
+      # Calculate the source grid size assuming a square layout.
+      sourceGridSize = int(sourceSpatialLen ** 0.5)
+      # Calculate the target grid size assuming a square layout.
+      targetGridSize = int(targetSpatialLen ** 0.5)
+      # Check if both grid sizes are valid perfect squares.
+      if (sourceGridSize * sourceGridSize == sourceSpatialLen and targetGridSize * targetGridSize == targetSpatialLen):
+        # Reshape the spatial positions to a 2D grid for interpolation.
+        posGrid = pretrainedSpatialPos.reshape(1, sourceGridSize, sourceGridSize, -1).permute(0, 3, 1, 2)
+        # Apply bilinear interpolation to resize the positional grid.
+        posGridResized = torch.nn.functional.interpolate(
+          posGrid,
+          size=(targetGridSize, targetGridSize),
+          mode="bilinear",
+          align_corners=False,
+        )
+        # Reshape back to sequence format.
+        posGridResized = posGridResized.permute(0, 2, 3, 1).reshape(1, targetSpatialLen, -1)
+        # Concatenate the class token position with the resized spatial positions.
+        modelDict["posEmbed"] = torch.cat([pretrainedClsPos, posGridResized], dim=1)
+        # Increment the transferred counter.
+        transferredCount += 1
+        # Print the interpolation message if verbose mode is enabled.
+        if (verbose):
+          # Print the interpolation message.
+          print(f"  Interpolated positional embedding from {sourceSpatialLen} to {targetSpatialLen} spatial tokens.")
+      else:
+        # Print a warning if grid sizes are not valid.
+        if (verbose):
+          # Print the non-square grid warning.
+          print(f"  Cannot interpolate positional embedding: non-square grid. Skipping.")
+        # Increment the skipped counter.
+        skippedCount += 1
+  # Handle classification head transfer if the number of classes matches.
+  if ("head.weight" in pretrainedDict and "head.weight" in modelDict):
+    # Check if the head dimensions match.
+    if (pretrainedDict["head.weight"].shape == modelDict["head.weight"].shape):
+      # Copy the classification head weights.
+      modelDict["head.weight"] = pretrainedDict["head.weight"]
+      # Copy the classification head bias if it exists.
+      if ("head.bias" in pretrainedDict and "head.bias" in modelDict):
+        # Copy the classification head bias.
+        modelDict["head.bias"] = pretrainedDict["head.bias"]
+      # Increment the transferred counter.
+      transferredCount += 1
+  # Load the modified state dictionary back into the custom model.
+  model.load_state_dict(modelDict)
+  # Print the transfer summary if verbose mode is enabled.
+  if (verbose):
+    # Print the transfer completion summary.
+    print(
+      f"  Pretrained weight transfer complete: {transferredCount} layers transferred, {skippedCount} layers skipped.")
+    # Print the fine-tuning note.
+    print(f"  Custom blocks (KAN/ODE/Spiking/etc.) remain randomly initialized and will learn during fine-tuning.")
+  # Return the model with transferred weights.
+  return model
 
 
 # Execute the script only when it is run directly as the main module.

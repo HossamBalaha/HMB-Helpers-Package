@@ -556,7 +556,7 @@ class WassersteinTopologicalLoss(torch.nn.Module):
     batchMean = classFeatures.mean(dim=0)
     # Compute the new prototype value.
     newVal = (self.prototypeMomentum * self.classPrototypes.data[classIndex]) + (
-        (1 - self.prototypeMomentum) * batchMean)
+      (1 - self.prototypeMomentum) * batchMean)
     # Use copy_ to safely update the buffer data without triggering autograd version errors.
     self.classPrototypes.data[classIndex].copy_(newVal)
 
@@ -635,3 +635,175 @@ if __name__ == "__main__":
   bTargets = torch.randint(0, 2, (6,)).float()
   bf = BinaryFocalLoss()
   print(f"Binary Focal: {bf.forward(bLogits, bTargets).item():.6f}")
+
+
+def ClassBalancedSupervisedContrastiveLoss(
+  embeddings: torch.Tensor,
+  labels: torch.Tensor,
+  temperature: float = 0.07,
+  beta: float = 0.999,
+  reduction: str = "mean",
+) -> torch.Tensor:
+  r'''
+  Class-balanced supervised contrastive loss.
+
+  Implements the loss from Khosla et al. 2020 augmented with the
+  effective-number reweighting from Cui et al. 2019.
+
+  Parameters:
+    embeddings (torch.Tensor): Tensor of shape (N, D) with L2-normalized features.
+    labels (torch.Tensor): Integer tensor of shape (N,) with class labels.
+    temperature (float): Contrastive temperature.
+    beta (float): Effective-number hyperparameter in (0, 1).
+    reduction (str): One of "mean", "sum", "none".
+
+  Returns:
+    torch.Tensor: Scalar loss if reduction == "mean" or "sum", else per-anchor losses of shape (N,).
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchClassificationLosses import ClassBalancedSupervisedContrastiveLoss
+
+    # Create random embeddings and labels.
+    embeddings = torch.randn(8, 128)
+    labels = torch.randint(0, 4, (8,))
+    # Compute the class-balanced supervised contrastive loss.
+    loss = ClassBalancedSupervisedContrastiveLoss(embeddings, labels, temperature=0.07, beta=0.999, reduction="mean")
+    print(f"Class-balanced supervised contrastive loss: {loss.item():.6f}")
+  '''
+
+  # Compute the batch size.
+  batchSize = embeddings.size(0)
+  # If the batch is degenerate, return zero.
+  if (batchSize <= 1):
+    # Return a zero scalar.
+    return torch.zeros(1, device=embeddings.device).squeeze()
+  # Compute the unique classes and their counts.
+  uniqueClasses, classCounts = torch.unique(labels, return_counts=True)
+  # Build a per-class effective-number denominator.
+  effectiveNumbers = (1.0 - torch.pow(beta, classCounts.float())) / (1.0 - beta)
+  # Build a weight tensor of shape (numClasses,).
+  classWeights = 1.0 / effectiveNumbers
+  # Build a lookup from class id to weight index.
+  classToIndex = {int(c): i for (i, c) in enumerate(uniqueClasses.tolist())}
+  # Build a per-sample weight tensor.
+  sampleWeights = torch.tensor(
+    [classWeights[classToIndex[int(label)]].item() for label in labels.tolist()],
+    device=embeddings.device,
+    dtype=embeddings.dtype,
+  )
+  # Normalise the embeddings to the unit sphere.
+  normalisedEmbeddings = F.normalize(embeddings, p=2, dim=1)
+  # Compute the pairwise cosine similarity matrix.
+  similarityMatrix = torch.matmul(normalisedEmbeddings, normalisedEmbeddings.T) / temperature
+  # Build a mask of the positive pairs (same class, different sample).
+  labelMatrix = labels.unsqueeze(0) == labels.unsqueeze(1)
+  # Exclude self-comparisons.
+  identityMask = torch.eye(batchSize, device=embeddings.device, dtype=torch.bool)
+  # Positive mask: same class and not self.
+  positiveMask = labelMatrix & (~identityMask)
+  # First, mask the similarity matrix to exclude self.
+  maskedSimilarity = similarityMatrix.masked_fill(identityMask, -1e9)
+  # Log-sum-exp over all-but-self for the denominator.
+  logSumExp = torch.logsumexp(maskedSimilarity, dim=1, keepdim=True)
+  # Log-probability matrix.
+  logProbability = maskedSimilarity - logSumExp
+  # Per-anchor positive log-probabilities (mean over positives).
+  perAnchorLosses = []
+  # Iterate over anchors.
+  for i in range(batchSize):
+    # Get the positive indices for this anchor.
+    posIdx = torch.where(positiveMask[i])[0]
+    # If no positives, skip with zero loss.
+    if (len(posIdx) == 0):
+      # Append a zero.
+      perAnchorLosses.append(torch.zeros(1, device=embeddings.device).squeeze())
+      # Continue.
+      continue
+    # Compute the per-positive loss for this anchor.
+    anchorLogProbs = logProbability[i, posIdx]
+    # Compute the effective weight for this anchor's class.
+    anchorWeight = sampleWeights[i]
+    # Mean log-probability over positives.
+    meanLogProb = anchorLogProbs.mean()
+    # Loss is negative weighted mean log-probability.
+    anchorLoss = -anchorWeight * meanLogProb
+    # Append the loss.
+    perAnchorLosses.append(anchorLoss)
+  # Stack the per-anchor losses.
+  lossTensor = torch.stack(perAnchorLosses)
+  # Apply the reduction.
+  if (reduction == "mean"):
+    # Return the mean.
+    return lossTensor.mean()
+  elif (reduction == "sum"):
+    # Return the sum.
+    return lossTensor.sum()
+  elif (reduction == "none"):
+    # Return per-anchor losses.
+    return lossTensor
+  else:
+    # Raise on unknown reduction.
+    raise ValueError("Unknown reduction: " + str(reduction))
+
+
+def OrthogonalityRegularizer(weightMatrices: list[torch.Tensor], reduction: str = "mean") -> torch.Tensor:
+  r'''
+  Frobenius-norm orthogonality penalty across weight matrices.
+
+  For every pair of distinct weight matrices W_l, W_m the penalty
+  adds || W_l^T W_m ||_F^2 to the total penalty.
+  This encourages the weight matrices to be orthogonal to each other.
+
+  Parameters:
+    weightMatrices (list[torch.Tensor]): Weight matrices of task-specific heads.
+    reduction (str): One of "mean", "sum".
+
+  Returns:
+    torch.Tensor: Scalar penalty.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchClassificationLosses import OrthogonalityRegularizer
+
+    # Create two random weight matrices.
+    W1 = torch.randn(10, 5)
+    W2 = torch.randn(10, 5)
+    # Compute the orthogonality penalty.
+    penalty = OrthogonalityRegularizer([W1, W2], reduction="mean")
+    print(f"Orthogonality penalty: {penalty.item():.6f}")
+  '''
+
+  # Initialize the penalty.
+  totalPenalty = torch.zeros(1, device=weightMatrices[0].device)
+  # Initialize the pair counter.
+  pairCount = 0
+  # Iterate over distinct pairs.
+  for i in range(len(weightMatrices)):
+    # Iterate over the remaining matrices.
+    for j in range(i + 1, len(weightMatrices)):
+      # Extract the two matrices.
+      weightI = weightMatrices[i]
+      weightJ = weightMatrices[j]
+      # Compute the cross product.
+      crossProduct = torch.matmul(weightI.t(), weightJ)
+      # Accumulate the Frobenius norm squared.
+      totalPenalty = totalPenalty + torch.norm(crossProduct, p="fro") ** 2
+      # Increment the pair counter.
+      pairCount = pairCount + 1
+  # Apply the reduction.
+  if (reduction == "mean" and pairCount > 0):
+    # Return the mean.
+    return (totalPenalty / pairCount).squeeze()
+  elif (reduction == "sum"):
+    # Return the sum.
+    return totalPenalty.squeeze()
+  else:
+    # Raise on unknown reduction.
+    raise ValueError("Unknown reduction: " + str(reduction))

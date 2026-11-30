@@ -5,10 +5,11 @@ if __name__ == "__main__":
 
 # ------------------------------------------------------------------------- #
 
-import os, builtins
+import os
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
+from HMB.Utils import fprint
 from HMB.Initializations import IgnoreWarnings, DoRandomSeeding, UpdateMatplotlibSettings
 from HMB.MachineLearningHelper import (
   OptunaTuningClassification,
@@ -17,23 +18,6 @@ from HMB.MachineLearningHelper import (
   OptunaTuningClassificationTrialsStatistics
 )
 from HMB.ExplainabilityHelper import OptunaMLPipelineSHAPExplainer
-
-# Ensure all prints flush by default to make logs appear promptly.
-# Save the original built-in print function for delegation.
-_original_print = builtins.print
-
-
-# Define a wrapper that sets flush=True when not explicitly provided.
-def print(*args, **kwargs):
-  # Ensure flush is True by default when not provided.
-  if ("flush" not in kwargs):
-    kwargs["flush"] = True
-  # Delegate to the original print implementation.
-  return _original_print(*args, **kwargs)
-
-# Override the built-in print with our wrapper to ensure all prints are flushed immediately.
-builtins.print = print
-
 
 if (__name__ == "__main__"):
   IgnoreWarnings()
@@ -57,7 +41,7 @@ if (__name__ == "__main__"):
   SCALERS_LIST = ["Standard", "MinMax", "MaxAbs", "Robust", "L1", "L2", "Normalizer", "QT", None]
   MODELS_LIST = ["RF", "LR", "XGB", "SGD", "SVC", "KNN", "AB", "LGBM"]
   FS_TECHS_LIST = ["PCA", "RF", "LDA", "RFE", "Chi2", "ANOVA", "MI", None]
-  FS_RATIOS_LIST = [10, 20, 25, 30, 40, 50, 60, 70, 75, 80, 90, 100],
+  FS_RATIOS_LIST = [10, 20, 25, 30, 40, 50, 60, 70, 75, 80, 90, 100]
   DB_TECHS_LIST = [None]
   OD_TECHS_LIST = [
     "IQR", "ZScore", "IForest", "LOF", "EllipticEnvelope",
@@ -104,12 +88,12 @@ if (__name__ == "__main__"):
   ]
   # Sort the list of CSV files alphabetically.
   csvFiles = sorted(csvFiles)
-  print("CSV Files:", csvFiles)
+  fprint("CSV Files:", csvFiles)
 
   if (CURRENT_PHASE in ["TRAINING", "ALL"]):
-    print("Starting the training and tuning process...")
+    fprint("Starting the training and tuning process...")
     for file in csvFiles:
-      print(f"Processing file: {file}")
+      fprint(f"Processing file: {file}")
       baseName = os.path.splitext(file)[0]
       tuner = OptunaTuningClassification(
         baseDir=BASE_DIR,
@@ -138,16 +122,16 @@ if (__name__ == "__main__"):
         verbose=True,
       )
       tuner.Tune()
-      print(tuner.GetBestParams())
-      print(tuner.GetBestValue())
+      fprint(tuner.GetBestParams())
+      fprint(tuner.GetBestValue())
 
   if (CURRENT_PHASE in ["TESTING", "ALL"]):
-    print(
+    fprint(
       "Starting the testing and evaluation process using the best parameters "
       "obtained from a previous training run..."
     )
     for file in csvFiles:
-      print(f"Processing file: {file}")
+      fprint(f"Processing file: {file}")
       # Load the best parameters from a previous training run for the current file.
       # Load from the "Optuna Best Params.csv" file inside the Optuna_Results_{baseName} folder.
       baseName = os.path.splitext(file)[0]
@@ -167,12 +151,12 @@ if (__name__ == "__main__"):
       )
 
   if (CURRENT_PHASE in ["TRIALS", "ALL"]):
-    print(
+    fprint(
       "Starting the trial runs to evaluate the performance of the best parameters "
       "obtained from a previous training run across multiple trials..."
     )
     for file in csvFiles:
-      print(f"Processing file: {file}")
+      fprint(f"Processing file: {file}")
       baseName = os.path.splitext(file)[0]
       datasetFilePath = os.path.join(BASE_DIR, file)
       experimentPath = os.path.join(BASE_DIR, f"Optuna_Results_{baseName}")
@@ -194,14 +178,14 @@ if (__name__ == "__main__"):
     from sklearn.metrics import confusion_matrix
     from HMB.StatisticalAnalysisHelper import ExtractDataFromSummaryFile, PlotMetrics, StatisticalAnalysis
 
-    print(
+    fprint(
       "Starting the statistical analysis of the trial results obtained from multiple runs "
       "using the best parameters from a previous training run..."
     )
 
     allHistory = {}
     for i, file in enumerate(csvFiles):
-      print(f"Processing file: {file}")
+      fprint(f"Processing file: {file}")
       baseName = os.path.splitext(file)[0]
       experimentPath = os.path.join(BASE_DIR, f"Optuna_Results_{baseName}")
       trialResultsPath = os.path.join(experimentPath, "Trial Results")
@@ -227,15 +211,15 @@ if (__name__ == "__main__"):
           if (metric in RESTRICTED_METRICS_FOR_STATISTICS)
         ]
         allHistory[MAPPING[baseName]] = dfMetrics[filteredMetrics]
-        print(
+        fprint(
           f"\u2713 Applied metric restriction. Metrics included in the analysis "
           f"for {MAPPING[baseName]}: {filteredMetrics}"
         )
-      print(f"\u2713 Extracted trial history statistics for file: {file} and stored under key: {MAPPING[baseName]}")
-      print(f"Current keys in allHistory: {list(allHistory.keys())}")
-      print(f"Current record keys for {MAPPING[baseName]}: {list(allHistory[MAPPING[baseName]].keys())}")
-      print(f"Sample of the metrics DataFrame for {MAPPING[baseName]}:")
-      print(dfMetrics.head())
+      fprint(f"\u2713 Extracted trial history statistics for file: {file} and stored under key: {MAPPING[baseName]}")
+      fprint(f"Current keys in allHistory: {list(allHistory.keys())}")
+      fprint(f"Current record keys for {MAPPING[baseName]}: {list(allHistory[MAPPING[baseName]].keys())}")
+      fprint(f"Sample of the metrics DataFrame for {MAPPING[baseName]}:")
+      fprint(dfMetrics.head())
 
       # Clear figures to free up memory after processing each file.
       plt.close("all")
@@ -254,8 +238,8 @@ if (__name__ == "__main__"):
     dataRows = []
     systems = list(allHistory.keys())
     metricsNames = allHistory[systems[0]].columns.tolist()
-    print("Systems:", systems)
-    print("Metrics Names:", metricsNames)
+    fprint("Systems:", systems)
+    fprint("Metrics Names:", metricsNames)
 
     for system in systems:
       if (system in MAPPING):
@@ -279,7 +263,7 @@ if (__name__ == "__main__"):
 
     # Sort the index to maintain the correct order (header, system names row, then metric values).
     finalDf.sort_index(inplace=True)
-    print(finalDf.head())
+    fprint(finalDf.head())
 
     # Generate performance metric plots for all systems combined.
     newFolderName = os.path.join(BASE_DIR, "All Systems Statistical Analysis")
@@ -312,8 +296,8 @@ if (__name__ == "__main__"):
       extension=".pdf",  # File extension for saved plots.
     )
 
-    print("\u2713 Performance plots generated.")
-    print("\nGenerating statistical analysis report...")
+    fprint("\u2713 Performance plots generated.")
+    fprint("\nGenerating statistical analysis report...")
     overallReport = []
     for metric in metrics:
       for index, data in enumerate(hist):
@@ -328,10 +312,10 @@ if (__name__ == "__main__"):
     reportDF = pd.DataFrame(overallReport)
     reportCsvPath = os.path.join(newFolderName, "Statistical Analysis Report.csv")
     reportDF.to_csv(reportCsvPath, index=False)
-    print(f"\u2713 Statistical analysis report saved: {reportCsvPath}")
+    fprint(f"\u2713 Statistical analysis report saved: {reportCsvPath}")
 
   if (CURRENT_PHASE in ["REPORTING", "ALL"]):
-    print(
+    fprint(
       "Starting the reporting phase to generate comprehensive reports "
       "based on the best parameters and trial results..."
     )
@@ -347,7 +331,7 @@ if (__name__ == "__main__"):
     # Iterate over each CSV file detected earlier to collect reporting artifacts.
     for file in csvFiles:
       # Print progress for the current file being processed.
-      print(f"Processing file: {file}")
+      fprint(f"Processing file: {file}")
       # Derive the base filename without extension to locate experiment folders.
       baseName = os.path.splitext(file)[0]
       # Construct path to the experiment results folder for this dataset.
@@ -366,7 +350,7 @@ if (__name__ == "__main__"):
       finalHistoryDf = pd.read_csv(cleanedFinalHistoryFilePath)
       # Store the DataFrame in the merged mapping using the system name from MAPPING.
       merged[MAPPING[baseName]] = finalHistoryDf
-      print(f"\u2713 Loaded cleaned summary for {MAPPING[baseName]} from: {cleanedFinalHistoryFilePath}")
+      fprint(f"\u2713 Loaded cleaned summary for {MAPPING[baseName]} from: {cleanedFinalHistoryFilePath}")
 
     # After collecting all per-system DataFrames, concatenate them into a single DataFrame.
     # After processing all files, we can merge the final history DataFrames for all systems into a single DataFrame for comparison.
@@ -389,7 +373,7 @@ if (__name__ == "__main__"):
     mergedReportFile = os.path.join(reportingFolder, "All_Systems_Merged_Testing_Results_Summary.csv")
     mergedDf.to_csv(mergedReportFile, index=False)
     # Print where the merged CSV was written.
-    print(f"\u2713 Merged testing results summary saved to: {mergedReportFile}")
+    fprint(f"\u2713 Merged testing results summary saved to: {mergedReportFile}")
     # Also write a LaTeX version suitable for papers/reports.
     # Save as Latex table for better presentation in reports or papers.
     mergedLatexFile = os.path.join(reportingFolder, "All_Systems_Merged_Testing_Results_Summary.tex")
@@ -397,8 +381,8 @@ if (__name__ == "__main__"):
     with open(mergedLatexFile, "w") as f:
       # Write the merged DataFrame as a LaTeX table with fixed float formatting.
       f.write(mergedDf.to_latex(index=False, float_format="%.2f"))
-    print(f"\u2713 Merged testing results summary saved as LaTeX table to: {mergedLatexFile}")
-    # print(f"\u2713 Merged Testing Results Summary:\n{mergedDf}")
+    fprint(f"\u2713 Merged testing results summary saved as LaTeX table to: {mergedLatexFile}")
+    # fprint(f"\u2713 Merged Testing Results Summary:\n{mergedDf}")
     # ======================================================================================= #
 
     # ======================================================================================= #
@@ -408,7 +392,7 @@ if (__name__ == "__main__"):
     # Iterate again over input CSV files to assemble trial-history reports for each system.
     for file in csvFiles:
       # Print the filename being processed for trial-history reporting.
-      print(f"Processing file: {file}")
+      fprint(f"Processing file: {file}")
       # Extract base name again for folder path construction.
       baseName = os.path.splitext(file)[0]
       # Build the experiment path for this dataset.
@@ -420,7 +404,7 @@ if (__name__ == "__main__"):
       # Load the refined summary CSV which contains the trial history for this system.
       trialHistoryDf = pd.read_csv(refinedSummaryPath)
       finalSummary[MAPPING[baseName]] = trialHistoryDf
-      print(f"\u2713 Loaded trial history summary for {MAPPING[baseName]} from: {refinedSummaryPath}")
+      fprint(f"\u2713 Loaded trial history summary for {MAPPING[baseName]} from: {refinedSummaryPath}")
 
     finalSummaryDf = pd.DataFrame()
     for system, df in finalSummary.items():
@@ -437,12 +421,12 @@ if (__name__ == "__main__"):
     # Save the final summary DataFrame to CSV for comparison.
     finalSummaryReportFile = os.path.join(reportingFolder, "All_Systems_Merged_Trials_History_Summary.csv")
     finalSummaryDf.to_csv(finalSummaryReportFile, index=False)
-    print(f"\u2713 All systems merged trials history summary saved to: {finalSummaryReportFile}")
+    fprint(f"\u2713 All systems merged trials history summary saved to: {finalSummaryReportFile}")
     # Also write a LaTeX table version of the final summary.
     finalSummaryLatexFile = os.path.join(reportingFolder, "All_Systems_Merged_Trials_History_Summary.tex")
     with open(finalSummaryLatexFile, "w") as f:
       f.write(finalSummaryDf.to_latex(index=False, float_format="%.2f"))
-    print(f"\u2713 All systems merged trials history summary saved as LaTeX table to: {finalSummaryLatexFile}")
+    fprint(f"\u2713 All systems merged trials history summary saved as LaTeX table to: {finalSummaryLatexFile}")
     # Get the mean and standard deviation of the performance metrics for each system/model and save to a summary CSV.
     # Group by "System" and "Model" to get mean and std for each combination of system and model.
     finalSummaryStatisticsDf = finalSummaryDf.groupby(["System", "Model"]).agg(["mean", "std"])
@@ -451,7 +435,7 @@ if (__name__ == "__main__"):
       "All_Systems_Merged_Trials_History_Summary_Statistics.csv"
     )
     finalSummaryStatisticsDf.to_csv(finalSummaryStatisticsReportFile)
-    print(f"\u2713 All systems merged trials history summary statistics saved to: {finalSummaryStatisticsReportFile}")
+    fprint(f"\u2713 All systems merged trials history summary statistics saved to: {finalSummaryStatisticsReportFile}")
     # Also write a LaTeX table version of the final summary statistics.
     finalSummaryStatisticsLatexFile = os.path.join(
       reportingFolder,
@@ -459,7 +443,7 @@ if (__name__ == "__main__"):
     )
     with open(finalSummaryStatisticsLatexFile, "w") as f:
       f.write(finalSummaryStatisticsDf.to_latex(float_format="%.2f"))
-    print(
+    fprint(
       f"\u2713 All systems merged trials history summary statistics saved as LaTeX table to: "
       f"{finalSummaryStatisticsLatexFile}"
     )
@@ -470,27 +454,27 @@ if (__name__ == "__main__"):
     top1Df = finalSummaryStatisticsDf.loc[top1DIds].reset_index()
     top1ReportFile = os.path.join(reportingFolder, "All_Systems_Merged_Trials_History_Top1_Summary.csv")
     top1Df.to_csv(top1ReportFile, index=False)
-    print(f"\u2713 All systems merged trials history top-1 summary saved to: {top1ReportFile}")
+    fprint(f"\u2713 All systems merged trials history top-1 summary saved to: {top1ReportFile}")
     # Also write a LaTeX table version of the top-1 summary.
     top1LatexFile = os.path.join(reportingFolder, "All_Systems_Merged_Trials_History_Top1_Summary.tex")
     with open(top1LatexFile, "w") as f:
       f.write(top1Df.to_latex(float_format="%.2f"))
-    print(f"\u2713 All systems merged trials history top-1 summary saved as LaTeX table to: {top1LatexFile}")
+    fprint(f"\u2713 All systems merged trials history top-1 summary saved as LaTeX table to: {top1LatexFile}")
 
     # ======================================================================================= #
 
     # Final message to indicate the entire reporting phase is done.
-    print("\u2713 Reporting phase completed.")
+    fprint("\u2713 Reporting phase completed.")
 
   if (CURRENT_PHASE in ["EXPLAINABILITY", "ALL"]):
-    print(
+    fprint(
       "Starting the explainability phase to generate insights and explanations "
       "for the best models and parameters identified in previous phases..."
     )
 
     baseDir = BASE_DIR
     for file in csvFiles:
-      print(f"Processing file: {file}")
+      fprint(f"Processing file: {file}")
       # Extract base name again for folder path construction.
       baseName = os.path.splitext(file)[0]
       # Build the experiment path for this dataset.
@@ -517,4 +501,4 @@ if (__name__ == "__main__"):
         noOfFeatures=10,
       )
 
-    print("\u2713 Explainability phase completed.")
+    fprint("\u2713 Explainability phase completed.")

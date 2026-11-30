@@ -2791,7 +2791,7 @@ def HistoryPlotter(
     smoothFactor (float): Smoothing factor for curves (0 to 1). Default is 0.6.
 
   Returns:
-    matplotlib.figure.Figure or None: The axes object, figure object if returnFig is True, otherwise None.
+    matplotlib.figure.Figure or None: The figure object if returnFig is True, otherwise None.
 
   Notes:
     - Supports plotting multiple metrics for both training and validation.
@@ -2814,117 +2814,249 @@ def HistoryPlotter(
       history,
       title="Training History",
       metrics=("loss", "accuracy"),
-      doSave=True,
-      savePath="history_plot.pdf"
+      save=True,
+      savePath="HistoryPlot.pdf"
     )
   '''
 
+  # Check if any output action is requested.
   if (save or display or returnFig):
     # Create a new figure with the specified size.
-    plt.figure(figsize=figSize)  # Create figure.
-
+    fig = plt.figure(figsize=figSize)
     # Set default colors if not provided.
     if (colors is None):
+      # Define a list of default colors.
       defaultColors = ["blue", "orange", "green", "red", "purple", "brown"]
+      # Initialize the colors dictionary.
       colors = {}
+      # Iterate over the metrics to assign colors.
       for idx, metric in enumerate(metrics):
+        # Assign a color for the training metric.
         colors[f"train_{metric}"] = defaultColors[idx % len(defaultColors)]
+        # Assign a color for the validation metric.
         colors[f"val_{metric}"] = defaultColors[(idx + 1) % len(defaultColors)]
-
     # Set default labels if not provided.
     if (labels is None):
+      # Initialize the labels dictionary.
       labels = {}
+      # Iterate over the metrics to assign labels.
       for metric in metrics:
+        # Assign a label for the training metric.
         labels[f"train_{metric}"] = f"Train {metric.capitalize()}"
+        # Assign a label for the validation metric.
         labels[f"val_{metric}"] = f"Validation {metric.capitalize()}"
-
     # Plot each metric for train and validation.
     for metric in metrics:
+      # Construct the key for the training metric.
       trainKey = f"train_{metric}"
+      # Construct the key for the validation metric.
       valKey = f"val_{metric}"
-
-      # Get the values for train and validation metrics from history.
+      # Get the values for the training metric from history.
       trainValues = history.get(trainKey, [])
+      # Get the values for the validation metric from history.
       valValues = history.get(valKey, [])
-
+      # Check if smoothing is requested.
       if (smooth):
-        # Apply exponential moving average smoothing if requested.
-        smoothedTrainValues, smoothedValValues = [], []
-        for i in range(len(trainValues)):
-          if (len(smoothedTrainValues) == 0):
-            smoothedTrainValues.append(trainValues[i])
-            smoothedValValues.append(valValues[i])
-          else:
-            # Exponential moving average.
-            # smoothed(t) = alpha * value(t) + (1 - alpha) * smoothed(t - 1).
+        # Apply exponential moving average smoothing to training values.
+        if (len(trainValues) > 0):
+          # Initialize the smoothed training values with the first element.
+          smoothedTrainValues = [trainValues[0]]
+          # Iterate over the remaining training values.
+          for i in range(1, len(trainValues)):
+            # Calculate the smoothed value using the exponential moving average.
             smoothedTrainValues.append(
-              smoothFactor * trainValues[i] +
-              (1 - smoothFactor) * smoothedTrainValues[-1]
+              smoothFactor * trainValues[i] + (1 - smoothFactor) * smoothedTrainValues[-1]
             )
+          # Replace the original training values with the smoothed values.
+          trainValues = smoothedTrainValues
+        # Apply exponential moving average smoothing to validation values.
+        if (len(valValues) > 0):
+          # Initialize the smoothed validation values with the first element.
+          smoothedValValues = [valValues[0]]
+          # Iterate over the remaining validation values.
+          for i in range(1, len(valValues)):
+            # Calculate the smoothed value using the exponential moving average.
             smoothedValValues.append(
-              smoothFactor * valValues[i] +
-              (1 - smoothFactor) * smoothedValValues[-1]
+              smoothFactor * valValues[i] + (1 - smoothFactor) * smoothedValValues[-1]
             )
-        # Replace the original values with the smoothed values.
-        trainValues = smoothedTrainValues
-        valValues = smoothedValValues
-
+          # Replace the original validation values with the smoothed values.
+          valValues = smoothedValValues
+      # Check if the training metric exists in the history.
       if (trainKey in history):
-        # Plot training metric.
+        # Plot the training metric.
         plt.plot(
-          history[trainKey],  # Training metric values.
-          label=labels.get(trainKey, trainKey),  # Label for legend.
-          color=colors.get(trainKey, None)  # Color for line.
+          trainValues,
+          label=labels.get(trainKey, trainKey),
+          color=colors.get(trainKey, None)
         )
+      # Check if the validation metric exists in the history.
       if (valKey in history):
-        # Plot validation metric.
+        # Plot the validation metric.
         plt.plot(
-          history[valKey],  # Validation metric values.
-          label=labels.get(valKey, valKey),  # Label for legend.
-          color=colors.get(valKey, None)  # Color for line.
+          valValues,
+          label=labels.get(valKey, valKey),
+          color=colors.get(valKey, None)
         )
-
     # Set the plot title.
-    plt.title(title, fontsize=fontSize * 1.2)  # Set title.
-
-    # Set x-axis label.
-    plt.xlabel(xLabel.capitalize(), fontsize=fontSize)  # Set x-label.
-
-    # Set y-axis label.
+    plt.title(title, fontsize=fontSize * 1.2)
+    # Set the x-axis label.
+    plt.xlabel(xLabel.capitalize(), fontsize=fontSize)
+    # Check if there is only one metric to set a specific y-axis label.
     if (len(metrics) == 1):
-      plt.ylabel(metrics[0].capitalize(), fontsize=fontSize)  # Set y-label.
+      # Set the y-axis label to the metric name.
+      plt.ylabel(metrics[0].capitalize(), fontsize=fontSize)
     else:
-      # Set y-label for multiple metrics.
+      # Set a generic y-axis label for multiple metrics.
       plt.ylabel("Metric Value", fontsize=fontSize)
-
-    # Tight layout to minimize wasted space.
-    plt.tight_layout()  # Tight layout.
-
-    # Add legend.
-    plt.legend()  # Add legend.
-
-    # Add grid lines.
-    plt.grid()  # Add grid.
-
-    # Save the plot if requested.
-    if (save and savePath):  # Save plot.
+    # Tighten the layout to minimize wasted space.
+    plt.tight_layout()
+    # Add a legend to the plot.
+    plt.legend()
+    # Add grid lines to the plot.
+    plt.grid()
+    # Check if the plot needs to be saved.
+    if (save and savePath):
+      # Get the file extension from the save path.
       ext = savePath.split(".")[-1]
+      # Check if the extension is pdf.
       if (ext.lower() == "pdf"):
+        # Try to save the plot as a pdf.
         try:
+          # Save the figure to the specified path.
           plt.savefig(savePath, dpi=dpi, bbox_inches="tight")
+        # Catch any exceptions that occur during saving.
         except Exception as e:
+          # Print the error message.
           print(f"Error saving plot: {e}")
+      # Save the figure as a png as well.
       plt.savefig(savePath.replace(f".{ext}", ".png"), dpi=dpi, bbox_inches="tight")
-
-    # Display the plot if requested.
-    if (display):  # Display plot.
+    # Check if the plot needs to be displayed.
+    if (display):
+      # Display the plot.
       plt.show()
-
-    plt.close()  # Close the plot.
-
-    # Return the figure or axes object if requested.
+      # Close the plot to free memory.
+      plt.close(fig)
+    # Check if the figure object needs to be returned.
     if (returnFig):
-      return plt.gcf()  # Return figure object.
+      # Return the created figure object.
+      return fig
+    # Return None if the figure object is not requested.
+    return None
+
+
+def PlotTrainingLossLog(
+  history,  # Dictionary containing training history.
+  title="Training Loss Log",  # Title of the plot.
+  xLabel="Epochs",  # Label for x-axis.
+  fontSize=14,  # Font size for labels and title.
+  save=False,  # Whether to save the plot.
+  savePath=None,  # Path to save the plot.
+  dpi=720,  # DPI for saving the figure.
+  display=True,  # Whether to display the plot.
+  figSize=(10, 5),  # Figure size.
+  returnFig=False,  # Whether to return the figure object.
+):
+  r'''
+  Plot training loss on a logarithmic scale.
+
+  Parameters:
+    history (dict): Dictionary containing training history with keys like "TrainLoss", "ValLoss", etc.
+    title (str): Title of the plot. Default is "Training Loss Log".
+    xLabel (str): Label for x-axis. Default is "Epochs".
+    fontSize (int): Font size for labels and title. Default is 14.
+    save (bool): Whether to save the plot. Default is False.
+    savePath (str or None): Path to save the plot. Default is None.
+    dpi (int): DPI for saving the figure. Default is 720.
+    display (bool): Whether to display the plot. Default is True.
+    figSize (tuple): Figure size in inches. Default is (10, 5).
+    returnFig (bool): Whether to return the matplotlib figure object. Default is False.
+
+  Returns:
+    matplotlib.figure.Figure or None: The axes object, figure object if returnFig is True, otherwise None.
+
+  Notes:
+    - The function plots training and validation loss on a logarithmic scale for better visualization of loss trends.
+    - Saving and displaying the plot are optional and controlled by parameters.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import HMB.PerformanceMetrics as pm
+
+    history = {
+      "TrainLoss": [0.8, 0.6, 0.4],
+      "ValLoss": [0.9, 0.7, 0.5]
+    }
+    pm.PlotTrainingLossLog(
+      history,
+      title="Training Loss Log",
+      save=True,
+      savePath="TrainingLossLog.pdf"
+    )
+  '''
+  # Get the training loss values from the history dictionary.
+  trainValues = history.get("TrainLoss", [])
+  # Get the validation loss values from the history dictionary.
+  valValues = history.get("ValLoss", [])
+  # Check if there is data to plot.
+  if (len(trainValues) == 0 and len(valValues) == 0):
+    # Print a warning message if no data is found.
+    print("No loss data found in history.")
+    # Return None since there is nothing to plot.
+    return None
+  # Create a new figure with the specified size.
+  fig = plt.figure(figsize=figSize)
+  # Plot the training loss on a logarithmic scale.
+  if (len(trainValues) > 0):
+    # Plot the training loss values.
+    plt.plot(trainValues, label="Train Loss", color="blue")
+  # Plot the validation loss on a logarithmic scale.
+  if (len(valValues) > 0):
+    # Plot the validation loss values.
+    plt.plot(valValues, label="Validation Loss", color="orange")
+  # Set the y-axis to a logarithmic scale.
+  plt.yscale("log")
+  # Set the plot title with the specified font size.
+  plt.title(title, fontsize=fontSize)
+  # Set the x-axis label with the specified font size.
+  plt.xlabel(xLabel, fontsize=fontSize)
+  # Set the y-axis label.
+  plt.ylabel("Loss (Log Scale)", fontsize=fontSize)
+  # Add a legend to the plot.
+  plt.legend(fontsize=fontSize)
+  # Add grid lines to the plot.
+  plt.grid(True, which="both", linestyle="--", linewidth=0.5)
+  # Tighten the layout to minimize wasted space.
+  plt.tight_layout()
+  # Check if the plot needs to be saved.
+  if (save and savePath):
+    # Get the file extension from the save path.
+    ext = savePath.split(".")[-1]
+    # Check if the extension is pdf.
+    if (ext.lower() == "pdf"):
+      # Try to save the plot as a pdf.
+      try:
+        # Save the figure to the specified path.
+        plt.savefig(savePath, dpi=dpi, bbox_inches="tight")
+      # Catch any exceptions that occur during saving.
+      except Exception as e:
+        # Print the error message.
+        print(f"Error saving plot: {e}")
+      # Save the figure as a png as well.
+      plt.savefig(savePath.replace(f".{ext}", ".png"), dpi=dpi, bbox_inches="tight")
+  # Check if the plot needs to be displayed.
+  if (display):
+    # Display the plot.
+    plt.show()
+    # Close the plot to free memory.
+    plt.close(fig)
+  # Check if the figure object needs to be returned.
+  if (returnFig):
+    # Return the current figure object.
+    return fig
+  # Return None if the figure object is not requested.
+  return None
 
 
 def PlotMetricCurve(
@@ -4680,6 +4812,126 @@ def ComputeBrierScore(confidences: List[float], correctness: List[float]) -> flo
   except Exception as e:
     print(f"Error computing Brier score: {e}")
     return None
+
+
+def PlotMetricRadar(
+  metricsDict,  # Dictionary containing metric names and values.
+  title="Metric Radar",  # Title of the plot.
+  figSize=(6, 6),  # Figure size in inches.
+  fontSize=14,  # Font size for labels and title.
+  save=False,  # Whether to save the plot.
+  fileName="MetricRadar.pdf",  # File name to save the plot.
+  dpi=720,  # DPI for saving the figure.
+  display=True,  # Whether to display the plot.
+  returnFig=False,  # Whether to return the figure object.
+  lineColor="blue",  # Color for the radar line.
+  fillColor="blue",  # Color for the radar fill.
+):
+  r'''
+  Plot a radar chart to visualize multiple metric values.
+
+  Parameters:
+    metricsDict (dict): Dictionary containing metric names and their corresponding values.
+    title (str): Title of the plot. Default is "Metric Radar".
+    figSize (tuple): Figure size in inches. Default is (6, 6).
+    fontSize (int): Font size for labels and title. Default is 14.
+    save (bool): Whether to save the plot. Default is False.
+    fileName (str): File name to save the plot. Default is "MetricRadar.pdf".
+    dpi (int): DPI for saving the figure. Default is 720.
+    display (bool): Whether to display the plot. Default is True.
+    returnFig (bool): Whether to return the matplotlib figure object. Default is False.
+    lineColor (str): Color for the radar line. Default is "blue".
+    fillColor (str): Color for the radar fill. Default is "blue".
+
+  Returns:
+    matplotlib.figure.Figure or None: The matplotlib figure object if returnFig is True, otherwise None.
+
+  Notes:
+    - The function plots the provided metrics on a polar axis to create a radar chart.
+    - The y-axis is fixed between 0 and 1, so all metric values should be normalized.
+    - Saving and displaying the plot are optional and controlled by parameters.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import HMB.PerformanceMetrics as pm
+
+    metricsDict = {
+      "Precision": 0.85,
+      "Recall": 0.90,
+      "F1Score": 0.87,
+      "Accuracy": 0.88
+    }
+    pm.PlotMetricRadar(
+      metricsDict,
+      title="Model Performance Radar",
+      save=True,
+      fileName="ModelRadar.pdf"
+    )
+  '''
+  # Extract the metric names from the dictionary keys.
+  labels = list(metricsDict.keys())
+  # Extract the metric values from the dictionary values.
+  values = list(metricsDict.values())
+  # Determine the total number of metrics to plot.
+  numMetrics = len(labels)
+  # Check if there are any metrics to plot.
+  if (numMetrics == 0):
+    # Print a warning message if the dictionary is empty.
+    print("No metrics found in the provided dictionary.")
+    # Return None since there is nothing to plot.
+    return None
+  # Compute the angles for each metric in radians.
+  angles = np.linspace(0, 2 * np.pi, numMetrics, endpoint=False).tolist()
+  # Close the polygon by appending the first value to the end.
+  values = values + values[:1]
+  # Close the angles by appending the first angle to the end.
+  angles = angles + angles[:1]
+  # Build the figure with the specified size and polar projection.
+  figure, axes = plt.subplots(figsize=figSize, subplot_kw=dict(polar=True))
+  # Plot the radar line connecting the metric values.
+  axes.plot(angles, values, "o-", linewidth=2, color=lineColor)
+  # Fill the area inside the radar polygon with transparency.
+  axes.fill(angles, values, alpha=0.25, color=fillColor)
+  # Set the x-axis ticks to the computed angles.
+  axes.set_xticks(angles[:-1])
+  # Set the x-axis tick labels to the metric names.
+  axes.set_xticklabels(labels, fontsize=fontSize)
+  # Set the y-axis limits to range from zero to one.
+  axes.set_ylim([0, 1])
+  # Set the title of the radar plot with the specified font size.
+  axes.set_title(title, y=1.08, fontsize=fontSize + 2)
+  # Apply tight layout to minimize wasted space around the figure.
+  figure.tight_layout()
+  # Check if the plot needs to be saved to a file.
+  if (save):
+    # Get the file extension from the specified file name.
+    ext = fileName.split(".")[-1]
+    # Check if the file extension is pdf.
+    if (ext.lower() == "pdf"):
+      # Try to save the figure as a pdf file.
+      try:
+        # Save the figure to the specified path with the given dpi.
+        figure.savefig(fileName, dpi=dpi, bbox_inches="tight")
+      # Catch any exceptions that occur during the saving process.
+      except Exception as e:
+        # Print the error message to the console.
+        print(f"Error saving plot: {e}")
+      # Save the figure as a png file with the same base name.
+      figure.savefig(fileName.replace(f".{ext}", ".png"), dpi=dpi, bbox_inches="tight")
+  # Check if the plot needs to be displayed on the screen.
+  if (display):
+    # Display the plot using the matplotlib backend.
+    plt.show()
+    # Close the figure to free up memory.
+    plt.close(figure)
+  # Check if the figure object needs to be returned to the caller.
+  if (returnFig):
+    # Return the created matplotlib figure object.
+    return figure
+  # Return None if the figure object is not requested.
+  return None
 
 
 if __name__ == "__main__":

@@ -1228,17 +1228,58 @@ class NumpyEncoder(json.JSONEncoder):
 
 
 class Logger():
-  def __init__(self, format=None, doPrint=True, saveLogToFile=False, logFilePath=None):
+  def __init__(
+    self,
+    name=__name__,
+    format=None,
+    doPrint=True,
+    saveLogToFile=False,
+    logFilePath=None
+  ):
     r'''
     Initialize the Logger class.
     It configures the logging settings and creates a logger instance.
 
     Parameters:
+      name (str): The name of the logger. Default is the module's __name__.
       format (str, Optional): The logging format string. If None, a default format is used. The default format includes the timestamp, log level, and message.
       doPrint (bool): Whether to also print the message to the console.
       saveLogToFile (bool): Whether to save the log messages to a file.
       logFilePath (str, Optional): The path to the log file. If None, a default path is used.
+
+    Examples
+    --------
+    .. code-block:: python
+
+    from HMB.Utils import Logger
+
+    # Create a logger instance with default settings.
+    logger = Logger(
+      name="MyLogger",
+      format="%(asctime)s - %(levelname)s - %(message)s",
+      doPrint=True,
+      saveLogToFile=True,
+      logFilePath="logs/my_log.log"
+    )
+
+    # Log messages at different levels.
+    logger.info("This is an informational message.")
+    logger.warning("This is a warning message.")
+    logger.error("This is an error message.")
+    logger.critical("This is a critical error message.")
+    logger.success("This is a success message.")
+    logger.question("This is a question message.")
+    logger.log("info", "Custom log message with default level.")
     '''
+
+    # Assign the name parameter to the instance variable.
+    self.name = name
+    # Assign the doPrint parameter to the instance variable.
+    self.doPrint = doPrint
+    # Assign the saveLogToFile parameter to the instance variable.
+    self.saveLogToFile = saveLogToFile
+    # Assign the logFilePath parameter to the instance variable.
+    self.logFilePath = logFilePath
 
     # Check if the format parameter is None.
     if (format is None):
@@ -1247,15 +1288,13 @@ class Logger():
 
     # Configure basic logging settings with the specified format.
     logging.basicConfig(level=logging.INFO, format=format)
-    # Create the logger instance.
-    self.logger = logging.getLogger(__name__)
 
-    # Assign the doPrint parameter to the instance variable.
-    self.doPrint = doPrint
-    # Assign the saveLogToFile parameter to the instance variable.
-    self.saveLogToFile = saveLogToFile
-    # Assign the logFilePath parameter to the instance variable.
-    self.logFilePath = logFilePath
+    if (self.name is not None):
+      # Create the logger instance with the specified name.
+      self.logger = logging.getLogger(self.name)
+    else:
+      # Create the logger instance.
+      self.logger = logging.getLogger(__name__)
 
     # Check if logging to a file is enabled.
     if (self.saveLogToFile):
@@ -1275,8 +1314,13 @@ class Logger():
     # Define the question system status icon.
     self.questionIcon = "\u2753 "
 
-  # Define the method to set up the file handler for logging.
   def setupFileHandler(self):
+    r'''
+    Set up the file handler for logging to a file.
+    This method checks if the log file path is specified, creates the necessary directories if they do not exist,
+    and adds a file handler to the logger.
+    '''
+
     # Check if the log file path is None.
     if (self.logFilePath is None):
       # Assign a default log file path.

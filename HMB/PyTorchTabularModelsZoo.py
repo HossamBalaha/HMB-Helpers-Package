@@ -632,8 +632,8 @@ class VAEClassifier(nn.Module):
 
 
 class ContrastiveEncoder(nn.Module):
-  """Lightweight encoder + projection head for contrastive pretraining (SimCLR style).
-  Outputs normalized embeddings and a projection vector suitable for contrastive loss."""
+  '''Lightweight encoder + projection head for contrastive pretraining (SimCLR style).
+  Outputs normalized embeddings and a projection vector suitable for contrastive loss.'''
 
   def __init__(self, inputSize: int, embDim: int = 128, projDim: int = 64, hiddenSizes=None):
     super(ContrastiveEncoder, self).__init__()
@@ -716,10 +716,10 @@ class ContrastiveClassifier(nn.Module):
 
 
 class GNNModel(nn.Module):
-  """Graph Neural Network for tabular data with graph structure.
+  '''Graph Neural Network for tabular data with graph structure.
   Supports both adjacency matrix and edge index formats.
   Implements basic message passing with optional residual connections.
-  For production use with complex graphs, consider PyTorch Geometric or DGL."""
+  For production use with complex graphs, consider PyTorch Geometric or DGL.'''
 
   def __init__(
     self, inputSize: int, numClasses: int, hiddenDim: int = 128, numLayers: int = 2,
@@ -1500,6 +1500,226 @@ class DeepCrossNetwork(nn.Module):
     combined = torch.cat([xCross, xDeep], dim=1)
     # Apply final classification layer.
     return self.classifier(combined)
+
+
+class HierarchicalMultiTaskHead(nn.Module):
+  r'''
+  Multi-task classification head over a hierarchy of label levels.
+
+  Each level has its own linear classifier applied to the same shared
+  representation. The per-level loss weights are stored as buffers so
+  they move with the module across devices.
+
+  Parameters:
+    inputDim (int): Dimension of the incoming shared representation.
+    hierarchySpec (list of dict): Each dict must contain the keys "Name", "NumClasses", and "Alpha" (the per-level task weight).
+    dropout (float): Dropout probability applied before each classifier.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.PyTorchTabularModelsZoo import HierarchicalMultiTaskHead
+
+    # Instantiate a shared backbone from the zoo.
+    sharedBackbone = GetModel("TabTransformerModel", inputSize=100, numClasses=2)
+
+    # Define a hierarchy specification.
+    hierarchySpecification = [
+      {"Name": "Anomaly", "NumClasses": 2, "Alpha": 1.0},
+      {"Name": "AttackFamily", "NumClasses": 5, "Alpha": 0.5},
+      {"Name": "SocTriage", "NumClasses": 3, "Alpha": 0.5}
+    ]
+    # Instantiate the hierarchical multi-task head.
+    multiTaskHead = HierarchicalMultiTaskHead(inputDim=100, hierarchySpec=hierarchySpecification, dropout=0.1)
+    # Define a batch of input data.
+    inputBatch = torch.randn(32, 100)  # Batch of 32 samples.
+    # Forward pass through the shared backbone to get shared embeddings.
+    sharedEmbeddings = sharedBackbone(inputBatch)
+    # Forward pass through the multi-task head to get per-level logits.
+    outputDict = multiTaskHead(sharedEmbeddings)
+    # Define ground truth labels for each level.
+    labelDict = {
+      "Anomaly": torch.randint(0, 2, (32,)),
+      "AttackFamily": torch.randint(0, 5, (32,)),
+      "SocTriage": torch.randint(0, 3, (32,))
+    }
+    # Compute the hierarchical loss.
+    totalLoss = multiTaskHead.ComputeHierarchicalLoss(outputDict, labelDict)
+  '''
+
+  def __init__(self, inputDim: int, hierarchySpec: list[dict], dropout: float = 0.1):
+    r'''
+    Initialize the per-level linear classifiers and buffers.
+
+    Parameters:
+      inputDim (int): Dimension of the incoming shared representation.
+      hierarchySpec (list of dict): Each dict must contain the keys "Name", "NumClasses", and "Alpha" (the per-level task weight).
+      dropout (float): Dropout probability applied before each classifier.
+    '''
+
+    # Call the parent constructor.
+    super(HierarchicalMultiTaskHead, self).__init__()
+    # Store the hierarchy specification.
+    self.hierarchySpec = hierarchySpec
+    # Build a dropout layer.
+    self.dropoutLayer = nn.Dropout(p=dropout)
+    # Build a ModuleDict of linear heads keyed by level name.
+    self.heads = nn.ModuleDict()
+    # Iterate over each level in the hierarchy.
+    for spec in hierarchySpec:
+      # Extract the level name.
+      levelName = spec["Name"]
+      # Extract the number of classes.
+      numClasses = spec["NumClasses"]
+      # Build a linear classifier.
+      self.heads[levelName] = nn.Linear(inputDim, numClasses)
+    # Build a tensor of per-level task weights.
+    alphaTensor = torch.tensor([spec["Alpha"] for spec in hierarchySpec], dtype=torch.float32)
+    # Register the buffer so it moves with the module.
+    self.registerBuffer("AlphaWeights", alphaTensor)
+
+  def forward(self, sharedEmbedding: torch.Tensor) -> dict[str, torch.Tensor]:
+    r'''
+    Compute per-level logits from the shared representation.
+
+    Parameters:
+      sharedEmbedding (torch.Tensor): Tensor of shape (batch_size, inputDim).
+
+    Returns:
+      dict[str, torch.Tensor]: Dictionary mapping level names to logits tensors.
+    '''
+
+    # Apply dropout to the shared representation.
+    droppedEmbedding = self.dropoutLayer(sharedEmbedding)
+    # Initialize the output dictionary.
+    outputDict = {}
+    # Iterate over the hierarchy specification.
+    for i, spec in enumerate(self.hierarchySpec):
+      # Extract the level name.
+      levelName = spec["Name"]
+      # Compute the logits for this level.
+      logits = self.heads[levelName](droppedEmbedding)
+      # Store in the output dictionary.
+      outputDict[levelName] = logits
+    # Return the output dictionary.
+    return outputDict
+
+  def ComputeHierarchicalLoss(self, outputDict: dict[str, torch.Tensor],
+                              labelDict: dict[str, torch.Tensor]) -> torch.Tensor:
+    r'''
+    Compute the weighted hierarchical cross-entropy loss.
+
+    Parameters:
+      outputDict (dict): Dictionary of logits per level.
+      labelDict (dict): Dictionary of ground truth labels per level.
+
+    Returns:
+      torch.Tensor: Scalar tensor representing the total weighted loss.
+    '''
+
+    # Initialize the total loss.
+    totalLoss = torch.zeros(1, device=next(self.parameters()).device)
+    # Iterate over the hierarchy specification.
+    for i, spec in enumerate(self.hierarchySpec):
+      # Extract the level name.
+      levelName = spec["Name"]
+      # Extract the per-level weight.
+      alpha = self.AlphaWeights[i]
+      # Extract the logits.
+      logits = outputDict[levelName]
+      # Extract the labels.
+      labels = labelDict[levelName]
+      # Compute the cross-entropy for this level.
+      ceLoss = F.cross_entropy(logits, labels)
+      # Add the weighted loss to the total.
+      totalLoss = totalLoss + alpha * ceLoss
+    # Return the scalar loss.
+    return totalLoss.squeeze()
+
+
+class AttentionFusionGate(nn.Module):
+  r'''
+  Attention-gated fusion of K branch embeddings.
+
+  The gate is computed by an MLP over the concatenated branch
+  embeddings; a sigmoid activation produces per-dim gates that
+  multiplicatively modulate the concatenated features.
+
+  Parameters:
+    branchDims (list[int]): Dimensionality of each branch embedding.
+    hiddenDim (int): Internal MLP dimension.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.PyTorchTabularModelsZoo import AttentionFusionGate
+
+    # Instantiate a gate for 3 branches with dimensions 10, 20, and 30, and a hidden dimension of 50.
+    gate = AttentionFusionGate(branchDims=[10, 20, 30], hiddenDim=50)
+
+    # Create dummy branch embeddings for testing.
+    batchSize = 32
+    branch1Features = torch.randn(batchSize, 10)  # Branch 1 embedding.
+    branch2Features = torch.randn(batchSize, 20)  # Branch 2 embedding.
+    branch3Features = torch.randn(batchSize, 30)  # Branch 3 embedding.
+
+    # Forward pass through the attention fusion gate.
+    fusedTensor, gateWeights = gate([branch1Features, branch2Features, branch3Features])
+
+    # Check the shapes of the outputs.
+    print(f"Fused tensor shape: {fusedTensor.shape}")  # Expected: (32, 60).
+    print(f"Gate weights shape: {gateWeights.shape}")  # Expected: (32, 60).
+  '''
+
+  def __init__(self, branchDims: list[int], hiddenDim: int):
+    r'''
+    Initialize the gate MLP.
+
+    Parameters:
+      branchDims (list[int]): Per-branch embedding dimensions.
+      hiddenDim (int): MLP hidden dimension.
+    '''
+
+    # Call the parent constructor.
+    super(AttentionFusionGate, self).__init__()
+    # Store the per-branch dimensions.
+    self.branchDims = branchDims
+    # Compute the total concatenated dimension.
+    self.totalDim = sum(branchDims)
+    # Build the gate MLP.
+    self.gateMlp = nn.Sequential(
+      # First linear layer.
+      nn.Linear(self.totalDim, hiddenDim),
+      # ReLU activation.
+      nn.ReLU(),
+      # Second linear layer.
+      nn.Linear(hiddenDim, self.totalDim),
+      # Sigmoid gate.
+      nn.Sigmoid(),
+    )
+
+  def forward(self, branchEmbeddings: list[torch.Tensor]) -> tuple[torch.Tensor, torch.Tensor]:
+    r'''
+    Fuse branch embeddings through an attention gate.
+
+    Parameters:
+      branchEmbeddings (list[torch.Tensor]): Each tensor has shape (batchSize, branchDim_i).
+
+    Returns:
+      tuple[torch.Tensor, torch.Tensor]: Tuple of (fusedTensor, gateWeights) where fusedTensor
+      has shape (batchSize, totalDim) and gateWeights has shape (batchSize, totalDim).
+    '''
+
+    # Concatenate the branch embeddings.
+    concatenated = torch.cat(branchEmbeddings, dim=1)
+    # Compute the gate weights.
+    gateWeights = self.gateMlp(concatenated)
+    # Apply the gate multiplicatively.
+    gatedFeatures = gateWeights * concatenated
+    # Return the fused tensor and the weights.
+    return (gatedFeatures, gateWeights)
 
 
 def GetModel(name: str, inputSize: int, numClasses: int) -> nn.Module:

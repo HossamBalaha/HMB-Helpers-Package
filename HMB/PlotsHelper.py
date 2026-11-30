@@ -1798,10 +1798,20 @@ def SaveMatplotlibFigure(
   # so we will save both PDF and PNG using that base.
   pathObj = Path(path)
   if (pathObj.suffix == ""):
+    # No extension provided; derive PDF and PNG paths from the base.
     pdfPath = pathObj.with_suffix(".pdf")
     pngPath = pathObj.with_suffix(".png")
-  else:
+  elif (pathObj.suffix.lower() == ".pdf"):
+    # PDF extension provided; use it as the primary save path and derive PNG from it.
     pdfPath = pathObj
+    pngPath = pathObj.with_suffix(".png")
+  elif (pathObj.suffix.lower() == ".png"):
+    # PNG extension provided; use it as the primary save path and derive PDF from it.
+    pngPath = pathObj
+    pdfPath = pathObj.with_suffix(".pdf")
+  else:
+    # Other extension provided; use it as the primary save path and derive PDF and PNG from it.
+    pdfPath = pathObj.with_suffix(".pdf")
     pngPath = pathObj.with_suffix(".png")
 
   # If the figure was created with constrained_layout=True, calling tight_layout

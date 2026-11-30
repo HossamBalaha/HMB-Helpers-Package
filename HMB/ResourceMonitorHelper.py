@@ -1,0 +1,380 @@
+import os
+import threading
+import time
+from datetime import datetime
+from typing import Any, Dict, Optional
+
+from HMB.Utils import DumpJsonFile
+
+
+class ResourceMonitor:
+  r"""
+  Background sampler recording wall time, power, energy, and CO2 estimates.
+
+  The sampler integrates instantaneous power readings over time into energy
+  and keeps per-phase timing records. All readings land in a CSV log while
+  the integrated summary is exported as one JSON profile.
+  """
+
+  def __init__(
+    self,
+    outputDirectory: str,
+    config: Optional[Dict[str, Any]] = None,
+    logger: Any = None,
+    label: str = "Run"
+  ) -> None:
+    # Import the standard logging interface lazily.
+    import logging
+
+    # Resolve the configuration fallback.
+    resolvedConfig = config or {}
+    # Persist the monitored run label.
+    self.label = label
+    # Persist the output directory for the CSV log and JSON profile.
+    self.outputDirectory = outputDirectory
+    # Resolve the shared logger fallback.
+    self.logger = logger or logging.getLogger("ViTProject")
+    # Resolve the sampling interval in seconds.
+    self.samplingIntervalSeconds = float(resolvedConfig.get("SamplingIntervalSeconds", 1.0))
+    # Resolve the CPU thermal design power used for CPU energy estimation.
+    self.cpuTdpWatts = float(resolvedConfig.get("CpuTdpWatts", 65.0))
+    # Resolve the GPU thermal design power used when NVML is unavailable.
+    self.gpuTdpWatts = float(resolvedConfig.get("GpuTdpWatts", 300.0))
+    # Resolve the carbon intensity used for the CO2 estimate.
+    self.co2PerKwhKg = float(resolvedConfig.get("Co2PerKwhKg", 0.4375))
+    # Resolve the CSV log file name.
+    self.logFileName = str(resolvedConfig.get("LogFileName", "ResourceLog.csv"))
+    # Resolve the JSON profile file name.
+    self.profileFileName = str(resolvedConfig.get("ProfileFileName", "ResourceProfile.json"))
+    # Initialize the sampler thread handle.
+    self.thread = None
+    # Initialize the stop-request flag consumed by the sampler loop.
+    self.stopRequested = threading.Event()
+    # Initialize the phase timing bookkeeping state.
+    self.phaseStarts = {}
+    # Allocate the completed phase timing records.
+    self.phaseRecords = {}
+    # Initialize the power sample collector columns.
+    self.sampleTimestamps = []
+    # Initialize the CPU utilization sample collector.
+    self.cpuUtilizationSamples = []
+    # Initialize the CPU power sample collector.
+    self.cpuPowerSamples = []
+    # Initialize the GPU power sample collector.
+    self.gpuPowerSamples = []
+    # Initialize the used-RAM sample collector.
+    self.ramUsedGibSamples = []
+    # Initialize the accumulated CPU energy in joules.
+    self.cpuEnergyJoules = 0.0
+    # Initialize the accumulated GPU energy in joules.
+    self.gpuEnergyJoules = 0.0
+    # Initialize the previous sample timestamp for the integration.
+    self.previousSampleTime = None
+    # Resolve the psutil availability once.
+    self.psutilAvailable = self.ProbePsutil()
+    # Resolve the NVML handle and the GPU availability once.
+    self.nvmlHandle, self.gpuAvailable = self.ProbeNvml()
+    # Resolve the CSV log path inside the output directory.
+    self.logPath = os.path.join(self.outputDirectory, self.logFileName)
+    # Ensure the output directory exists before any write.
+    os.makedirs(self.outputDirectory, exist_ok=True)
+
+  def ProbePsutil(self) -> bool:
+    # Probe the psutil availability and prime the CPU percent counter.
+    try:
+      # Import psutil lazily so the module loads without the dependency.
+      import psutil
+
+      # Prime the internal CPU-percent delta baseline once.
+      psutil.cpu_percent(interval=None)
+      # Signal the availability.
+      return True
+    except ImportError:
+      # Warn once that CPU readings are unavailable.
+      self.logger.warning("ResourceMonitor: psutil is not installed; CPU utilization and RAM readings are skipped.")
+      # Signal the unavailability.
+      return False
+
+  def ProbeNvml(self) -> tuple:
+    # Probe the NVML handle and the CUDA device availability.
+    import torch
+
+    # Resolve whether a CUDA device is visible.
+    gpuAvailable = torch.cuda.is_available()
+    # Return early when no GPU exists on the host.
+    if (not gpuAvailable):
+      # Signal that no GPU monitoring applies.
+      return None, False
+    # Attempt the NVML initialization for measured GPU power readings.
+    try:
+      # Import the NVML binding lazily.
+      import pynvml
+
+      # Initialize the NVML library.
+      pynvml.nvmlInit()
+      # Resolve the handle of the first visible device.
+      handle = pynvml.nvmlDeviceGetHandleByIndex(0)
+      # Probe one power reading to verify the interface works.
+      pynvml.nvmlDeviceGetPowerUsage(handle)
+      # Log the measured GPU power resolution.
+      self.logger.info("ResourceMonitor: NVML power readings enabled for GPU 0.")
+      # Signal the measured resolution.
+      return handle, True
+    except Exception:
+      # Warn that GPU power falls back to the utilization-based estimate.
+      self.logger.warning(
+        "ResourceMonitor: NVML unavailable; GPU power is estimated from torch utilization and the configured {} W GPU TDP.".format(
+          self.gpuTdpWatts
+        )
+      )
+      # Signal the estimated resolution.
+      return None, True
+
+  def ReadGpuPowerWatts(self) -> Optional[float]:
+    # Read the instantaneous GPU power draw in watts.
+    if (not self.gpuAvailable):
+      # Return None when no GPU exists on the host.
+      return None
+    # Use the measured NVML reading whenever the handle resolved.
+    if (self.nvmlHandle is not None):
+      # Attempt the measured reading with a defensive fallback.
+      try:
+        # Import the NVML binding lazily.
+        import pynvml
+
+        # Read the power draw in milliwatts and convert to watts.
+        return float(pynvml.nvmlDeviceGetPowerUsage(self.nvmlHandle)) / 1000.0
+      except Exception:
+        # Fall through to the estimated reading below.
+        pass
+    # Estimate the power from the torch utilization probe.
+    import torch
+
+    # Resolve the GPU utilization percentage through torch.
+    utilization = torch.cuda.utilization(0)
+    # Scale the utilization fraction by the configured GPU TDP.
+    return (float(utilization) / 100.0) * self.gpuTdpWatts
+
+  def SampleOnce(self) -> None:
+    # Collect one resource sample and integrate it into the energy totals.
+    now = time.time()
+    cpuUtilization = None
+    ramUsedGib = None
+    # Guard the psutil readings behind the availability probe.
+    if (self.psutilAvailable):
+      # Import psutil lazily.
+      import psutil
+
+      # Read the non-blocking CPU utilization percentage.
+      cpuUtilization = float(psutil.cpu_percent(interval=None))
+      # Read the used RAM in gibibytes.
+      ramUsedGib = float(psutil.virtual_memory().used) / (1024 ** 3)
+    # Estimate the CPU power from the utilization fraction and the TDP.
+    cpuPower = (cpuUtilization / 100.0) * self.cpuTdpWatts if (cpuUtilization is not None) else None
+    # Read the instantaneous GPU power draw.
+    gpuPower = self.ReadGpuPowerWatts()
+    # Append the sample timestamp.
+    self.sampleTimestamps.append(now)
+    # Append the CPU utilization sample.
+    self.cpuUtilizationSamples.append(cpuUtilization)
+    # Append the CPU power sample.
+    self.cpuPowerSamples.append(cpuPower)
+    # Append the GPU power sample.
+    self.gpuPowerSamples.append(gpuPower)
+    # Append the used RAM sample.
+    self.ramUsedGibSamples.append(ramUsedGib)
+    # Integrate the power into energy on every sample after the first.
+    if (self.previousSampleTime is not None):
+      # Resolve the elapsed seconds since the previous sample.
+      elapsed = max(now - self.previousSampleTime, 0.0)
+      # Integrate the CPU power into the CPU energy accumulator.
+      if (cpuPower is not None):
+        # Accumulate the trapezoidal CPU energy contribution.
+        self.cpuEnergyJoules += cpuPower * elapsed
+      # Integrate the GPU power into the GPU energy accumulator.
+      if (gpuPower is not None):
+        # Accumulate the trapezoidal GPU energy contribution.
+        self.gpuEnergyJoules += gpuPower * elapsed
+    # Remember this sample timestamp for the next integration.
+    self.previousSampleTime = now
+    # Append one CSV row with the collected readings.
+    with open(self.logPath, "a", encoding="utf-8") as handle:
+      # Compose the CSV row from the readings.
+      row = ",".join([
+        datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+        "{:.3f}".format(cpuUtilization) if (cpuUtilization is not None) else "",
+        "{:.3f}".format(cpuPower) if (cpuPower is not None) else "",
+        "{:.3f}".format(gpuPower) if (gpuPower is not None) else "",
+        "{:.3f}".format(ramUsedGib) if (ramUsedGib is not None) else "",
+      ])
+      # Write the CSV row.
+      handle.write(row + "\n")
+
+  def SamplingLoop(self) -> None:
+    # Run the sampling loop until the stop flag is raised.
+    while (not self.stopRequested.is_set()):
+      # Collect one resource sample.
+      self.SampleOnce()
+      # Wait for the interval while remaining responsive to the stop flag.
+      self.stopRequested.wait(self.samplingIntervalSeconds)
+
+  def Start(self) -> "ResourceMonitor":
+    # Start the background sampling thread and the total timer.
+    self.startTimestamp = time.time()
+    # Write the CSV header row.
+    with open(self.logPath, "w", encoding="utf-8") as handle:
+      # Write the column header line.
+      handle.write("Timestamp,CpuUtilizationPercent,CpuPowerWatts,GpuPowerWatts,RamUsedGiB\n")
+    # Reset the integration state.
+    self.previousSampleTime = None
+    # Create and start the daemon sampler thread.
+    self.thread = threading.Thread(target=self.SamplingLoop, daemon=True)
+    # Start the sampler thread.
+    self.thread.start()
+    # Log the monitor startup with the resolved sensors.
+    self.logger.info("ResourceMonitor [{}]: sampling every {:.2f}s (psutil CPU = {}, GPU = {}).".format(
+      self.label, self.samplingIntervalSeconds, "on" if (self.psutilAvailable) else "off",
+      "on" if (self.gpuAvailable) else "off"
+    ))
+    # Return the started monitor for chaining.
+    return self
+
+  def Stop(self) -> float:
+    # Stop the sampling thread and resolve the total monitored duration.
+    if (self.thread is None):
+      # Return a zero duration for an unstarted monitor.
+      return 0.0
+    # Raise the stop flag consumed by the sampling loop.
+    self.stopRequested.set()
+    # Wait for the sampler thread to finish its final sample.
+    self.thread.join(timeout=max(self.samplingIntervalSeconds * 3.0, 5.0))
+    # Collect one final sample after the loop stopped.
+    self.SampleOnce()
+    # Resolve the total monitored duration in seconds.
+    self.totalSeconds = time.time() - self.startTimestamp
+    # Nullify the thread handle so the monitor cannot be stopped twice.
+    self.thread = None
+    # Return the total monitored duration.
+    return self.totalSeconds
+
+  def BeginPhase(self, phaseName: str) -> None:
+    # Mark the start of one named execution phase.
+    self.phaseStarts[phaseName] = time.time()
+
+  def EndPhase(self, phaseName: str) -> Optional[float]:
+    # Mark the end of one named execution phase and store its duration.
+    startTimestamp = self.phaseStarts.pop(phaseName, None)
+    # Guard against an unmatched phase end.
+    if (startTimestamp is None):
+      # Signal the unmatched phase end.
+      return None
+    # Resolve the phase duration in seconds.
+    duration = time.time() - startTimestamp
+    # Store the duration keyed by the phase name.
+    self.phaseRecords[phaseName] = self.phaseRecords.get(phaseName, 0.0) + duration
+    # Return the phase duration.
+    return duration
+
+  def BuildProfile(self) -> Dict[str, Any]:
+    # Assemble the integrated resource profile dictionary.
+    sampleCount = len(self.sampleTimestamps)
+    # Compute the guarded mean CPU utilization.
+    meanCpuUtilization = (
+      float(sum(value for value in self.cpuUtilizationSamples if (value is not None))) /
+      max(len([value for value in self.cpuUtilizationSamples if (value is not None)]), 1)
+      if (any(value is not None for value in self.cpuUtilizationSamples)) else None
+    )
+    # Compute the guarded mean GPU power.
+    meanGpuPower = (
+      float(sum(value for value in self.gpuPowerSamples if (value is not None))) /
+      max(len([value for value in self.gpuPowerSamples if (value is not None)]), 1)
+      if (any(value is not None for value in self.gpuPowerSamples)) else None
+    )
+    # Compute the guarded peak RAM usage.
+    peakRamUsedGib = max((value for value in self.ramUsedGibSamples if (value is not None)), default=None)
+    # Resolve the total energy in joules.
+    totalEnergyJoules = self.cpuEnergyJoules + self.gpuEnergyJoules
+    # Resolve the guarded total duration.
+    totalSeconds = getattr(self, "totalSeconds", time.time() - getattr(self, "startTimestamp", time.time()))
+    # Assemble the profile with CamelCase keys.
+    return {
+      "Label"                  : self.label,
+      "TotalSeconds"           : round(totalSeconds, 3),
+      "SampleCount"            : sampleCount,
+      "SamplingIntervalSeconds": self.samplingIntervalSeconds,
+      "MeanCpuUtilization"     : round(meanCpuUtilization, 3) if (meanCpuUtilization is not None) else None,
+      "CpuEnergyJoules"        : round(self.cpuEnergyJoules, 3),
+      "GpuEnergyJoules"        : round(self.gpuEnergyJoules, 3),
+      "TotalEnergyJoules"      : round(totalEnergyJoules, 3),
+      "TotalEnergyKwh"         : round(totalEnergyJoules / (1000.0 * 3600.0), 8),
+      "Co2EstimateKg"          : round((totalEnergyJoules / (1000.0 * 3600.0)) * self.co2PerKwhKg, 8),
+      "MeanGpuPowerWatts"      : round(meanGpuPower, 3) if (meanGpuPower is not None) else None,
+      "MeanTotalPowerWatts"    : round(totalEnergyJoules / max(totalSeconds, 1e-9), 3),
+      "PeakRamUsedGiB"         : round(peakRamUsedGib, 3) if (peakRamUsedGib is not None) else None,
+      "CpuTdpWatts"            : self.cpuTdpWatts,
+      "GpuTdpWatts"            : self.gpuTdpWatts,
+      "Co2PerKwhKg"            : self.co2PerKwhKg,
+      "GpuPowerSource"         : "nvml" if (self.nvmlHandle is not None) else (
+        "estimated" if (self.gpuAvailable) else "none"),
+      "PhaseSeconds"           : {name: round(seconds, 3) for (name, seconds) in sorted(self.phaseRecords.items())},
+    }
+
+  def WriteProfile(self, profilePath: Optional[str] = None) -> str:
+    # Persist the integrated resource profile as a JSON artifact.
+    resolvedPath = profilePath or os.path.join(self.outputDirectory, self.profileFileName)
+    # Assemble the integrated profile.
+    profile = self.BuildProfile()
+    # Persist the profile as an indented JSON artifact.
+    DumpJsonFile(resolvedPath, profile)
+    # Return the written profile path.
+    return resolvedPath
+
+  def LogSummary(self) -> None:
+    # Log a one-line human-readable resource summary.
+    profile = self.BuildProfile()
+    # Log the total time, energy, and CO2 estimate in one line.
+    self.logger.info(
+      "ResourceMonitor [{}]: total = {:.1f}s, CPU energy = {:.1f} J, GPU energy = {:.1f} J, mean total power = {:.1f} W, CO2 estimate = {:.4f} kg.".format(
+        profile["Label"], profile["TotalSeconds"], profile["CpuEnergyJoules"], profile["GpuEnergyJoules"],
+        profile["MeanTotalPowerWatts"], profile["Co2EstimateKg"]
+      )
+    )
+
+
+class PhaseTimer:
+  r"""
+  Context manager recording one named phase inside a ResourceMonitor.
+  """
+
+  def __init__(self, monitor: ResourceMonitor, phaseName: str) -> None:
+    # Bind the phase timer to one monitor and phase name.
+    self.phaseName = phaseName
+    # Persist the bound monitor instance.
+    self.monitor = monitor
+
+  def __enter__(self) -> "PhaseTimer":
+    # Enter the phase context and mark its start.
+    if (self.monitor is not None):
+      # Begin the named phase.
+      self.monitor.BeginPhase(self.phaseName)
+    # Return the entered context.
+    return self
+
+  def __exit__(self, exceptionType: Any, exceptionValue: Any, traceback: Any) -> None:
+    # Exit the phase context and store its duration.
+    if (self.monitor is not None):
+      # End the named phase.
+      self.monitor.EndPhase(self.phaseName)
+
+
+if __name__ == "__main__":
+  # Example usage of the ResourceMonitor and PhaseTimer.
+  # This code will create an output directory named "resource_logs" and log resource usage for a simulated workload.
+  # Inside that folder, it will create a CSV log and a JSON profile of the resource usage.
+  monitor = ResourceMonitor(outputDirectory="resource_logs").Start()
+  with PhaseTimer(monitor, "ExamplePhase"):
+    # Simulate some workload.
+    time.sleep(5)
+  monitor.Stop()
+  monitor.WriteProfile()
+  monitor.LogSummary()

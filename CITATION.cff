@@ -1,0 +1,34 @@
+# CITATION.cff — machine-readable citation metadata for the HMB Helpers Package.
+# Reference: https://github.com/citation-file-format/citation-file-format
+cff-version: 1.2.0
+message: "If you use the HMB Helpers Package in your research, please cite it using the metadata below."
+title: "HMB-Helpers-Package: HMB Helpers Package"
+authors:
+  - family-names: "Balaha"
+    given-names: "Hossam Magdy"
+version: "0.5.0"
+date-released: "2026-11-30"
+type: software
+license: MIT
+repository-code: "https://github.com/HossamBalaha/HMB-Helpers-Package"
+url: "https://github.com/HossamBalaha/HMB-Helpers-Package"
+abstract: "A comprehensive collection of 44 helper modules for image processing, segmentation, deep learning workflows, text and PDF utilities, and scientific computing in PyTorch, TensorFlow, and beyond."
+keywords:
+  - "image-processing"
+  - "segmentation"
+  - "deep-learning"
+  - "pytorch"
+  - "tensorflow"
+  - "nlp"
+  - "pdf"
+  - "utilities"
+  - "computer-vision"
+  - "medical-imaging"
+  - "whole-slide-images"
+  - "yolo"
+  - "transformers"
+  - "timm"
+identifiers:
+  - type: "doi"
+    value: "10.5281/zenodo.22961799"
+    description: "Zenodo record for the HMB Helpers Package."
