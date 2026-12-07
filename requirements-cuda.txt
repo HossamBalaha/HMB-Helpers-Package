@@ -44,7 +44,7 @@ nibabel==5.4.2
 optuna==4.8.0
 pyglet==2.1.19
 split-folders==0.6.1
-trimesh==4.12.2
+trimesh==5.2.2
 xgboost==3.2.0
 medmnist==3.0.2
 huggingface-hub==1.14.0
