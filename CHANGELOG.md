@@ -236,7 +236,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (and the `_os` alias removed).
 - `CITATION.cff`: Fixed the stale DOI — the identifiers block still pointed at the v0.4.0
   Zenodo record (10.5281/zenodo.22961799) while every other surface carries the current
-  concept DOI (10.5281/zenodo.24689040).
+  concept DOI (10.5281/zenodo.19860289).
 - `HMB/PyTorchHelper.py` (`TestTimeAugmentation`): Fixed the inverse-transform table for the
   dihedral variants (transposeFlipH/V pairs are mutual inverses), and device inference no
   longer raises on parameter-free models.
@@ -358,6 +358,33 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   language — replacing nine unstyled default-blue links. Both sections follow the
   site's tokens (cards, hover states, dark theme) and stay responsive
   (375px/768px/1280px verified, no horizontal overflow).
+
+- Security (CodeQL py/tarslip, high, follow-up): the pre-filter fallback branch
+  no longer calls `tar.extractall` at all — it extracts member-by-member through a
+  validated destination path and now also refuses symlink and hardlink members
+  (a link can point outside the destination even after path validation). The
+  four malicious-tar regression tests cover both branches, plus four dedicated
+  fallback-branch tests (simulated `filter`-less interpreter).
+- Dependencies (Dependabot #8-#14, all applied): `actions/setup-python` v5 -> v7
+  (7 sites), `actions/stale` v9 -> v11, `softprops/action-gh-release` v2 -> v3;
+  pip: `tensorflow>=2.22.0`, `tensorboard>=2.22.0`, `trimesh==5.2.2`,
+  `jpype1==1.8.1`, `ultralytics==8.4.228`, `tf-keras==2.22.0`, `onnx==1.23.2`,
+  `onnxscript==0.7.2`, `keras>=2.22.0` (cuda reqs).
+- Documentation (top-tier overhaul): new Tutorials page — five runnable tutorials
+  (image preprocessing & similarity, segmentation scoring, statistical testing,
+  end-to-end PyTorch training, text/PDF utilities), every snippet verified against
+  the real APIs; new How-Tos page — nine focused recipes (reproducibility, SSIM/
+  PSNR, IoU/Dice, confusion-matrix metrics, test selection, safe archive
+  extraction, Arabic normalization, PDF text, scheduler factories); both wired
+  into the grouped sidebar; `custom.css` polished (rounded code blocks,
+  theme-aware tables, admonitions, sidebar, search box).
+- GitHub Pages (top-tier polish): the module filter now actually works — chips
+  and group cards filter live with an aria-live count badge (the old filter had
+  zero filterable targets); a GitHub star button with live count fetch and
+  graceful fallback; anchored sections clear the sticky header
+  (`scroll-margin-top`); filter input is theme-aware instead of hardcoded inline
+  colors; all verified at 375/768/1280px, in dark mode, and through the Pages
+  workflow's own link/asset validation.
 
 ### Security
 

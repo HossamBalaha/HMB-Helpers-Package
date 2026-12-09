@@ -1,6 +1,6 @@
 # Consolidated improvement tests for the HMB Helpers Package.
 #
-# One suite for every post-0.5.0 helper addition: statistics, metrics, image
+# One suite for every post-0.6.0 helper addition: statistics, metrics, image
 # quality, comparison, segmentation, ML hygiene, text, utils, plots, and the
 # domain write paths. The previous per-batch split was an artifact of how the
 # work was staged; the tests themselves are unchanged.

@@ -310,6 +310,26 @@
 
     .header-cta:hover { background: #30363d; }
 
+    .star-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.42rem 0.8rem;
+      border-radius: 8px;
+      border: 1px solid var(--accent-line);
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.84rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .star-btn:hover { background: var(--accent); color: #fff; }
+
+    .star-btn svg { fill: currentColor; }
+
+
     /* ── Layout helpers ───────────────────────────────────────── */
     .wrap {
       max-width: var(--maxw);
@@ -318,6 +338,10 @@
     }
 
     section { padding: clamp(2.6rem, 6vw, 4.2rem) 0; }
+
+    /* Anchored sections clear the sticky header when jumped to. */
+    section[id] { scroll-margin-top: 84px; }
+
 
     section:nth-of-type(even) { background: var(--bg-soft); }
 
@@ -681,6 +705,38 @@
       white-space: nowrap;
     }
 
+
+    /* ── Module filter ─────────────────────────────────────────── */
+    .module-filter {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+      margin: 1rem 0 0.4rem;
+    }
+
+    .module-filter input[type="search"] {
+      padding: 0.55rem 0.9rem;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--text);
+      width: min(420px, 100%);
+      font: inherit;
+    }
+
+    .module-filter input[type="search"]:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+    }
+
+    .filter-count {
+      color: var(--muted);
+      font-size: 0.8rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
     /* ── Documentation cards ───────────────────────────────────── */
     .doc-grid {
       display: grid;
@@ -959,6 +1015,10 @@
           <span class="icon-moon" aria-hidden="true">🌙</span>
           <span class="icon-sun" aria-hidden="true">☀️</span>
         </button>
+        <a class="star-btn" href="https://github.com/HossamBalaha/HMB-Helpers-Package" target="_blank" rel="noopener" aria-label="Star HMB-Helpers-Package on GitHub">
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M8 .25a.75.75 0 0 1 .673.418l1.882 3.815 4.21.612a.75.75 0 0 1 .416 1.279l-3.046 2.97.719 4.192a.751.751 0 0 1-1.088.791L8 12.347l-3.766 1.98a.75.75 0 0 1-1.088-.79l.72-4.192L1.818 6.353a.75.75 0 0 1 .416-1.279l4.21-.612L7.327.668A.75.75 0 0 1 8 .25Z"/></svg>
+          <span class="star-count">Star</span>
+        </a>
         <a class="header-cta" href="https://github.com/HossamBalaha/HMB-Helpers-Package" target="_blank" rel="noopener">
           <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
           GitHub
@@ -1123,10 +1183,10 @@ fprint(ReadImage("slide.png"))</pre>
         <span class="kicker">Features &amp; modules</span>
         <h2>Six groups, 44 modules, one package</h2>
 
-  <div class="module-filter" style="margin: 12px 0;">
+  <div class="module-filter">
     <input id="module-filter" type="search" placeholder="Filter modules… (e.g. pytorch, text, audio)"
-      style="padding: 8px 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.06); color: inherit; width: min(420px, 100%);"
       aria-label="Filter the module list">
+    <span id="filter-count" class="filter-count" aria-live="polite">25 listed · 44 total</span>
   </div>
         <p class="section-lead">
           From image loading to metaheuristic optimization — each group is a focused
@@ -1565,25 +1625,56 @@ print(f"Empty background: {emptyRatio:.2f}%")</pre>
     (() => {
       const input = document.getElementById('module-filter');
       if (!input) return;
-      const items = Array.from(document.querySelectorAll('[data-module-name]'));
-      if (!items.length) {
-        // Fallback: treat list items in the modules section as filterable.
-        const section = document.getElementById('modules');
-        if (!section) return;
-        section.querySelectorAll('li, .module-item').forEach((el) => {
-          el.setAttribute('data-module-name', (el.textContent || '').toLowerCase());
-          items.push(el);
-        });
-      }
+      // Chips carry data-module-name (the module names); group cards hide
+      // themselves when every chip inside them is filtered out.
+      const chips = Array.from(document.querySelectorAll('#modules .module-chips code'));
+      const groups = Array.from(document.querySelectorAll('#modules .group-card'));
+      const setChipName = (el, name) => el.setAttribute('data-module-name', name);
+      chips.forEach((el) => setChipName(el, (el.textContent || '').trim().toLowerCase()));
+      const items = chips.length
+        ? chips
+        : Array.from(document.querySelectorAll('[data-module-name]'));
+      if (!items.length) return;
+      const countBadge = document.getElementById('filter-count');
       input.addEventListener('input', () => {
         const needle = input.value.trim().toLowerCase();
+        let shown = 0;
         items.forEach((el) => {
           const hay = el.getAttribute('data-module-name') || (el.textContent || '').toLowerCase();
-          el.style.display = (!needle || hay.includes(needle)) ? '' : 'none';
+          const hit = (!needle || hay.includes(needle));
+          el.style.display = hit ? '' : 'none';
+          if (hit) shown += 1;
         });
+        groups.forEach((g) => {
+          const anyVisible = [...g.querySelectorAll('.module-chips code')]
+            .some((c) => c.style.display !== 'none');
+          g.style.display = anyVisible ? '' : 'none';
+        });
+        if (countBadge) {
+          countBadge.textContent = needle
+            ? `${shown} of 44 modules`
+            : `${items.length} listed · 44 total`;
+        }
       });
     })();
   </script>
 
+
+  <script>
+    // Live GitHub star count for the header badge (graceful: stays "Star" if the API is unreachable).
+    (() => {
+      const el = document.querySelector('.star-count');
+      if (!el) return;
+      fetch('https://api.github.com/repos/HossamBalaha/HMB-Helpers-Package', {
+        headers: { 'Accept': 'application/vnd.github+json' },
+      })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d) => {
+          const n = d && typeof d.stargazers_count === 'number' ? d.stargazers_count : null;
+          if (n > 0) el.textContent = (n >= 1000 ? (n / 1000).toFixed(1) + 'k' : String(n)) + ' stars';
+        })
+        .catch(() => { /* offline or rate-limited: keep the label */ });
+    })();
+  </script>
 
 </html>

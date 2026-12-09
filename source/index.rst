@@ -18,9 +18,9 @@
 .. |rtd| image:: https://readthedocs.org/projects/hmb-helpers-package/badge/?version=latest
    :alt: Read the Docs
    :target: https://hmb-helpers-package.readthedocs.io/en/latest/
-.. |doi| image:: https://zenodo.org/badge/DOI/10.5281/zenodo.24689040.svg
+.. |doi| image:: https://zenodo.org/badge/DOI/10.5281/zenodo.19860289.svg
    :alt: DOI
-   :target: https://doi.org/10.5281/zenodo.24689040
+   :target: https://doi.org/10.5281/zenodo.19860289
 
 |build| |license| |python| |pypi| |rtd| |doi|
 
@@ -241,6 +241,8 @@ Where to go next
 
    Installation
    GettingStarted
+   Tutorials
+   HowTos
    Examples
 
 .. toctree::

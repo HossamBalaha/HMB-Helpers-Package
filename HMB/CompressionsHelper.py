@@ -43,19 +43,34 @@ class CompressionsHelper(object):
     with tarfile.open(archivePath, mode) as tar:
       # The data filter strips/refuses the dangerous member types and paths.
       # It is the default from Python 3.12 and backported to 3.9.4+/3.8.4+;
-      # where the parameter is unavailable, validate every member ourselves
-      # so no branch ever extracts an unfiltered archive.
+      # where the parameter is unavailable, extract member-by-member through
+      # a validated absolute path so no branch ever calls unfiltered
+      # extractall (CodeQL py/tarslip: the safety must not depend on the
+      # interpreter version).
       try:
         tar.extractall(path=destinationPath, filter="data")
       except TypeError:
         destinationReal = os.path.realpath(destinationPath)
         for member in tar.getmembers():
-          targetPath = os.path.realpath(os.path.join(destinationPath, member.name))
-          if (not targetPath.startswith(destinationReal + os.sep)):
+          # Reject devices, links, absolute names, and traversal outright:
+          # links are refused because tar.extract would recreate them even
+          # with set_attrs=False, and a link can point outside the destination.
+          if (
+            member.isdev() or member.islnk() or member.issym()
+            or os.path.isabs(member.name)
+            or (".." in member.name.split(os.sep) + member.name.split("/"))
+          ):
             raise ValueError(
               f"Refusing to extract {member.name!r}: it escapes the destination directory."
             )
-        tar.extractall(path=destinationPath)
+          targetPath = os.path.join(destinationReal, member.name)
+          targetReal = os.path.realpath(targetPath)
+          if (not targetReal.startswith(destinationReal + os.sep)):
+            raise ValueError(
+              f"Refusing to extract {member.name!r}: it escapes the destination directory."
+            )
+          # Extract this single member into the validated destination.
+          tar.extract(member, path=destinationReal, set_attrs=False)
 
   def ExtractFileUsingZipfile(self, path, destination):
     r'''

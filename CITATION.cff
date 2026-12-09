@@ -30,5 +30,5 @@ keywords:
   - "timm"
 identifiers:
   - type: "doi"
-    value: "10.5281/zenodo.24689040"
+    value: "10.5281/zenodo.19860289"
     description: "Zenodo record for the HMB Helpers Package."

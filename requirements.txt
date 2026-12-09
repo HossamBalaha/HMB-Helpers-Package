@@ -3,8 +3,8 @@ shutup==0.3.0
 torch==2.7.1+cu128
 torchvision==0.22.1+cu128
 torchaudio==2.7.1+cu128
-onnx==1.19.1
-onnxscript==0.1.0
+onnx==1.23.2
+onnxscript==0.7.2
 tensorflow>=2.22.0
 keras>=2.22.0
 tensorboard>=2.22.0
@@ -60,7 +60,7 @@ ptitprince==0.3.1
 squarify==0.4.5
 plotly==6.7.0
 kaleido==1.5.2
-ultralytics==8.4.227
+ultralytics==8.4.228
 tf-keras==2.22.0
 librosa==0.11.0
 spafe==0.3.3

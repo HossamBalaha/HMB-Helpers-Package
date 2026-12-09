@@ -17,7 +17,7 @@
 [![Examples](https://img.shields.io/badge/examples-ready-brightgreen.svg)](https://github.com/HossamBalaha/HMB-Helpers-Package/tree/main/HMB/Examples)
 [![Contributions](https://img.shields.io/badge/contributions-welcome-brightgreen.svg)](https://github.com/HossamBalaha/HMB-Helpers-Package/blob/main/CONTRIBUTING.md)
 [![Release](https://img.shields.io/badge/release-v0.6.0-blue.svg)](https://github.com/HossamBalaha/HMB-Helpers-Package/releases)
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24689040.svg)](https://doi.org/10.5281/zenodo.24689040)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.19860289.svg)](https://doi.org/10.5281/zenodo.19860289)
 [![PyTorch](https://img.shields.io/badge/PyTorch-2.0%2B-EE4C2C.svg?logo=pytorch&logoColor=white)](https://pytorch.org/)
 [![TensorFlow](https://img.shields.io/badge/TensorFlow-2.0%2B-FF6F00.svg?logo=tensorflow&logoColor=white)](https://www.tensorflow.org/)
 [![Sponsor](https://img.shields.io/badge/sponsor-Buy%20Me%20A%20Coffee-FFDD00.svg?logo=buymeacoffee&logoColor=black)](https://www.buymeacoffee.com/hossammbalaha)
@@ -339,8 +339,8 @@ If you use this package in your research, please cite it:
     year = 2026,
     publisher = {Zenodo},
     version = {v0.6.0},
-    doi = {10.5281/zenodo.24689040},
-    url = {https://doi.org/10.5281/zenodo.24689040},
+    doi = {10.5281/zenodo.19860289},
+    url = {https://doi.org/10.5281/zenodo.19860289},
 }
 ```
 

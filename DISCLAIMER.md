@@ -6,10 +6,10 @@ privacy, AI-generated code risks, and domain-specific disclaimers (medical, rese
 
 # Legal Disclaimer — HMB Helpers Package
 
-**Package:** HMB Helpers Package (`hmb-helpers`) — version 0.5.0 and all prior versions **Author and Maintainer:**
+**Package:** HMB Helpers Package (`hmb-helpers`) — version 0.6.0 and all prior versions **Author and Maintainer:**
 Hossam Magdy Balaha (h3ossam@gmail.com)
 **License:** MIT (see the `LICENSE` file)
-**Last updated:** 2026-11-30
+**Last updated:** 2026-12-08
 
 This disclaimer is prominently referenced from `README.md`. It applies to the software, its source code, example
 scripts, documentation, and any distributed materials (collectively, the "Software").

@@ -26,7 +26,7 @@ jobs:
       # Check out the repository sources.
       - uses: actions/checkout@v4
       # Set up the Python interpreter for the static tooling.
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       # Byte-compile every module as a full-tree syntax check.
@@ -67,7 +67,7 @@ jobs:
       # Check out the repository sources.
       - uses: actions/checkout@v4
       # Set up the matrix Python interpreter.
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python-version }}
       # Install the package core together with the test tools.
@@ -132,7 +132,7 @@ jobs:
       # Check out the repository sources.
       - uses: actions/checkout@v4
       # Set up the build interpreter.
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       # Build the sdist and wheel, then validate them with twine.
@@ -154,7 +154,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - name: Audit development requirements
