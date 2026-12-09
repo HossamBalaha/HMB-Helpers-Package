@@ -28,7 +28,7 @@ class AudiosHelper(object):
       float: Duration in seconds as reported by librosa.
 
     References:
-      - Librosa get_duration documentation: https://librosa.org/doc/latest/generated/librosa.get_duration.html
+      - Librosa get_duration documentation: https://librosa.org/doc/latest/api/generated/librosa.get_duration.html
     '''
 
     import librosa
@@ -50,7 +50,7 @@ class AudiosHelper(object):
       float: Rounded duration in seconds.
 
     References:
-      - Librosa get_duration documentation: https://librosa.org/doc/latest/generated/librosa.get_duration.html
+      - Librosa get_duration documentation: https://librosa.org/doc/latest/api/generated/librosa.get_duration.html
     '''
 
     import librosa
@@ -76,7 +76,7 @@ class AudiosHelper(object):
         - int: Sampling rate of ``y``.
 
     References:
-      - Librosa load documentation: https://librosa.org/doc/latest/generated/librosa.load.html
+      - Librosa load documentation: https://librosa.org/doc/latest/api/generated/librosa.load.html
     '''
 
     import librosa
@@ -106,7 +106,7 @@ class AudiosHelper(object):
       numpy.ndarray: Complex-valued STFT matrix as returned by librosa.stft.
 
     References:
-      - Librosa STFT: https://librosa.org/doc/latest/generated/librosa.stft.html
+      - Librosa STFT: https://librosa.org/doc/latest/api/generated/librosa.stft.html
       - General STFT description: short-time Fourier transform literature.
     '''
 
@@ -145,7 +145,7 @@ class AudiosHelper(object):
       numpy.ndarray: Harmonic component of the signal.
 
     References:
-      - Librosa harmonic/percussive separation: https://librosa.org/doc/latest/generated/librosa.effects.harmonic.html
+      - Librosa harmonic/percussive separation: https://librosa.org/doc/latest/api/generated/librosa.effects.harmonic.html
     '''
 
     import librosa
@@ -165,7 +165,7 @@ class AudiosHelper(object):
       numpy.ndarray: Percussive component of the signal.
 
     References:
-      - Librosa harmonic/percussive separation: https://librosa.org/doc/latest/generated/librosa.effects.percussive.html
+      - Librosa harmonic/percussive separation: https://librosa.org/doc/latest/api/generated/librosa.effects.percussive.html
     '''
 
     import librosa
@@ -188,7 +188,7 @@ class AudiosHelper(object):
 
     References:
       - MFCC background and Slaney implementation: Milner & Shao (2006) and Librosa MFCC docs.
-      - Librosa mfcc: https://librosa.org/doc/latest/generated/librosa.feature.mfcc.html
+      - Librosa mfcc: https://librosa.org/doc/latest/api/generated/librosa.feature.mfcc.html
       - Milner, B., & Shao, X. (2006). Clean speech reconstruction from MFCC vectors and fundamental frequency using an integrated front-end.
     '''
 
@@ -214,7 +214,7 @@ class AudiosHelper(object):
       numpy.ndarray: 1-D array of length ``n_mfcc`` containing the mean over frames.
 
     References:
-      - Librosa MFCC and averaging practices: https://librosa.org/doc/latest/generated/librosa.feature.mfcc.html
+      - Librosa MFCC and averaging practices: https://librosa.org/doc/latest/api/generated/librosa.feature.mfcc.html
     '''
 
     # Compute MFCCs and return their per-coefficient mean over time.
@@ -235,7 +235,7 @@ class AudiosHelper(object):
 
     References:
       - HTK MFCC conventions (DCT type 3) and Librosa MFCC settings.
-      - Librosa mfcc: https://librosa.org/doc/latest/generated/librosa.feature.mfcc.html
+      - Librosa mfcc: https://librosa.org/doc/latest/api/generated/librosa.feature.mfcc.html
     '''
 
     import librosa.feature
@@ -280,7 +280,7 @@ class AudiosHelper(object):
 
     References:
       - Chroma feature analysis: Ellis (2007). See Librosa chroma_stft docs.
-      - Librosa chroma_stft: https://librosa.org/doc/latest/generated/librosa.feature.chroma_stft.html
+      - Librosa chroma_stft: https://librosa.org/doc/latest/api/generated/librosa.feature.chroma_stft.html
     '''
 
     import librosa.feature
@@ -302,7 +302,7 @@ class AudiosHelper(object):
 
     References:
       - Chroma via STFT: Librosa documentation and chroma literature.
-      - Librosa chroma_stft: https://librosa.org/doc/latest/generated/librosa.feature.chroma_stft.html
+      - Librosa chroma_stft: https://librosa.org/doc/latest/api/generated/librosa.feature.chroma_stft.html
     '''
 
     import librosa.feature
@@ -368,7 +368,7 @@ class AudiosHelper(object):
       numpy.ndarray: Mean Mel spectrogram vector across frames.
 
     References:
-      - Librosa melspectrogram: https://librosa.org/doc/latest/generated/librosa.feature.melspectrogram.html
+      - Librosa melspectrogram: https://librosa.org/doc/latest/api/generated/librosa.feature.melspectrogram.html
     '''
 
     import librosa.feature
@@ -390,7 +390,7 @@ class AudiosHelper(object):
 
     References:
       - Spectral contrast: Jiang et al. (2002). See Librosa spectral_contrast docs.
-      - Librosa spectral_contrast: https://librosa.org/doc/latest/generated/librosa.feature.spectral_contrast.html
+      - Librosa spectral_contrast: https://librosa.org/doc/latest/api/generated/librosa.feature.spectral_contrast.html
     '''
 
     import librosa.feature
@@ -412,7 +412,7 @@ class AudiosHelper(object):
 
     References:
       - Tonnetz features: Harte et al. (2006). See Librosa tonnetz docs.
-      - Librosa tonnetz: https://librosa.org/doc/latest/generated/librosa.feature.tonnetz.html
+      - Librosa tonnetz: https://librosa.org/doc/latest/api/generated/librosa.feature.tonnetz.html
     '''
 
     # Extract harmonic component.
@@ -454,7 +454,7 @@ class AudiosHelper(object):
       numpy.ndarray: Mean RMS energy per frame.
 
     References:
-      - RMS energy and librosa RMS: https://librosa.org/doc/latest/generated/librosa.feature.rms.html
+      - RMS energy and librosa RMS: https://librosa.org/doc/latest/api/generated/librosa.feature.rms.html
     '''
 
     import librosa.feature
@@ -476,7 +476,7 @@ class AudiosHelper(object):
 
     References:
       - Spectral centroid and bandwidth: Klapuri & Davy (2007). See Librosa docs.
-      - Librosa spectral_centroid: https://librosa.org/doc/latest/generated/librosa.feature.spectral_centroid.html
+      - Librosa spectral_centroid: https://librosa.org/doc/latest/api/generated/librosa.feature.spectral_centroid.html
     '''
 
     import librosa.feature
@@ -498,7 +498,7 @@ class AudiosHelper(object):
 
     References:
       - Spectral bandwidth discussion and Librosa docs.
-      - Librosa spectral_bandwidth: https://librosa.org/doc/latest/generated/librosa.feature.spectral_bandwidth.html
+      - Librosa spectral_bandwidth: https://librosa.org/doc/latest/api/generated/librosa.feature.spectral_bandwidth.html
     '''
 
     import librosa.feature
@@ -520,7 +520,7 @@ class AudiosHelper(object):
 
     References:
       - Spectral rolloff: Librosa documentation.
-      - Librosa spectral_rolloff: https://librosa.org/doc/latest/generated/librosa.feature.spectral_rolloff.html
+      - Librosa spectral_rolloff: https://librosa.org/doc/latest/api/generated/librosa.feature.spectral_rolloff.html
     '''
 
     import librosa.feature
@@ -564,7 +564,7 @@ class AudiosHelper(object):
 
     References:
       - Zero-crossing Rate features and Librosa docs.
-      - Librosa zero_crossing_rate: https://librosa.org/doc/latest/generated/librosa.feature.zero_crossing_rate.html
+      - Librosa zero_crossing_rate: https://librosa.org/doc/latest/api/generated/librosa.feature.zero_crossing_rate.html
     '''
 
     import librosa.feature
@@ -589,8 +589,8 @@ class AudiosHelper(object):
 
     References:
       - Mel spectrogram and power_to_db: Librosa documentation.
-      - Librosa melspectrogram: https://librosa.org/doc/latest/generated/librosa.feature.melspectrogram.html
-      - Librosa power_to_db: https://librosa.org/doc/latest/generated/librosa.power_to_db.html
+      - Librosa melspectrogram: https://librosa.org/doc/latest/api/generated/librosa.feature.melspectrogram.html
+      - Librosa power_to_db: https://librosa.org/doc/latest/api/generated/librosa.power_to_db.html
     '''
 
     import librosa.feature
@@ -620,7 +620,7 @@ class AudiosHelper(object):
 
     References:
       - STFT and amplitude-to-db: Librosa documentation.
-      - Librosa amplitude_to_db: https://librosa.org/doc/latest/generated/librosa.amplitude_to_db.html
+      - Librosa amplitude_to_db: https://librosa.org/doc/latest/api/generated/librosa.amplitude_to_db.html
     '''
 
     import librosa

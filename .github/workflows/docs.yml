@@ -60,7 +60,15 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install docs dependencies
-        run: pip install -r docs-requirements.txt
+        # The linkcheck build still imports the package (autodoc directives run
+        # even in linkcheck mode), so the light dependency stack is needed for
+        # the framework-free modules; the CPU frameworks cover the rest.
+        run: |
+          pip install -r docs-requirements.txt
+          pip install pyyaml opencv-python-headless scipy seaborn tqdm
+          pip install --index-url https://download.pytorch.org/whl/cpu torch torchvision
+          pip install tensorflow-cpu
+          pip install clip timm pennylane openslide-python openslide-bin
       - name: Run Sphinx linkcheck
         run: python -m sphinx -b linkcheck source linkcheck-out -q --keep-going
       - name: Upload linkcheck report

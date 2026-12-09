@@ -26,7 +26,7 @@ How do I cite the software in a paper?
 Use the BibTeX block in the repository README (it mirrors ``CITATION.cff``,
 which GitHub also renders natively on the repo sidebar). If you prefer a
 plain citation, cite the Zenodo DOI of the release you used, e.g.
-``10.5281/zenodo.XXXXXXX`` from https://doi.org/10.5281/zenodo.XXXXXXX.
+``10.5281/zenodo.22961799`` from https://doi.org/10.5281/zenodo.22961799.
 Every release mints a new DOI; the README badge always points at the latest
 concept DOI, which resolves to the newest version.
 

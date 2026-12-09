@@ -2753,7 +2753,7 @@ def DownloadFile(url, outputPath, timeout=60, retries=3, backoffFactor=1.5, chun
     RuntimeError: If all attempts fail.
 
   Examples:
-    DownloadFile("https://example.com/data.csv", "downloads/data.csv")
+    DownloadFile("https://raw.githubusercontent.com/mwaskom/seaborn-data/master/tips.csv", "downloads/tips.csv")
   '''
 
   # Import the HTTP machinery lazily so importing Utils stays lightweight.

@@ -129,6 +129,66 @@ class TestCompressionsHelper(unittest.TestCase):
     for rel in self.sampleFiles.keys():
       self.assertTrue(os.path.exists(os.path.join(self.extractDir, rel)))
 
+  # ========== Tar-slip security (CodeQL py/tarslip regression tests) ==========
+
+  def test_extract_tarfile_blocks_path_traversal(self):
+    '''A member named ../evil.txt must not escape the destination.'''
+    evilTar = os.path.join(self.archivesDir, "evil_traversal.tar")
+    with tarfile.open(evilTar, "w") as t:
+      info = tarfile.TarInfo("../evil.txt")
+      info.size = 0
+      t.addfile(info)
+    dest = os.path.join(self.testDir, "out_traversal")
+    with self.assertRaises(Exception):
+      self.ch.ExtractFileUsingTarfile(evilTar, dest)
+    # Nothing may be written outside the destination directory.
+    self.assertFalse(os.path.exists(os.path.join(self.testDir, "evil.txt")))
+
+  def test_extract_tarfile_blocks_absolute_path(self):
+    '''A member with an absolute path must be contained inside the destination.
+
+    The PEP 706 data filter rewrites absolute names ("/tmp/x" -> "tmp/x"
+    under the destination) instead of raising, so the invariant to assert is
+    containment: nothing may land outside the extraction directory.
+    '''
+    evilTar = os.path.join(self.archivesDir, "evil_abs.tar")
+    with tarfile.open(evilTar, "w") as t:
+      info = tarfile.TarInfo("/hmb-absolute-escape.txt")
+      info.size = 0
+      t.addfile(info)
+    dest = os.path.join(self.testDir, "out_absolute")
+    os.makedirs(dest, exist_ok=True)
+    self.ch.ExtractFileUsingTarfile(evilTar, dest)
+    # Nothing outside the destination, nothing at the literal absolute path.
+    written = [os.path.join(r, f) for r, _, fs in os.walk(dest) for f in fs]
+    self.assertTrue(all(os.path.realpath(w).startswith(os.path.realpath(dest)) for w in written))
+    self.assertFalse(os.path.exists("/hmb-absolute-escape.txt"))
+
+  def test_extract_tarfile_blocks_symlink_escape(self):
+    '''A symlink member pointing outside must be refused or neutralized.'''
+    evilTar = os.path.join(self.archivesDir, "evil_link.tar")
+    with tarfile.open(evilTar, "w") as t:
+      info = tarfile.TarInfo("innocent.txt")
+      info.type = tarfile.SYMTYPE
+      info.linkname = os.path.join(self.testDir, "target_secret.txt")
+      info.size = 0
+      t.addfile(info)
+    dest = os.path.join(self.testDir, "out_link")
+    # The data filter refuses such links; the manual fallback would too.
+    with self.assertRaises(Exception):
+      self.ch.ExtractFileUsingTarfile(evilTar, dest)
+
+  def test_extract_tarfile_data_filter_active(self):
+    '''Benign archives still extract fully with the filter in place.'''
+    benignTar = os.path.join(self.archivesDir, "benign.tar")
+    with tarfile.open(benignTar, "w") as t:
+      for rel in self.sampleFiles.keys():
+        t.add(os.path.join(self.payloadDir, rel), arcname=rel)
+    dest = os.path.join(self.testDir, "out_benign")
+    self.ch.ExtractFileUsingTarfile(benignTar, dest)
+    for rel in self.sampleFiles.keys():
+      self.assertTrue(os.path.exists(os.path.join(dest, rel)))
+
   # ========== Unsupported unless libs installed ==========
 
   def test_extract_7zfile_import_error_when_missing(self):

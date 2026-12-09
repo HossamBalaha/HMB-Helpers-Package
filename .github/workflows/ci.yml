@@ -90,8 +90,14 @@ jobs:
       # here (or to the heavy lane below) so it cannot silently stop running.
       # The framework-dependent tests (torch/tensorflow imports) live in
       # HeavyTests/Test_Framework_Improvements.py and Test_Migration_Heavy.py.
+      # Coverage gate: this subset lane measures ~9.7% because the 19
+      # framework modules cannot even import on the torch-less runner (they
+      # count as 0% in the denominator). The branch-coverage ratchet for the
+      # full suite (fail_under=16 in .coveragerc, enforced by `make coverage`)
+      # stays authoritative; this lane guards against collapsing below the
+      # measured subset floor of 9%.
       - name: Run core test subset
-        run: pytest -q tests/Test_Utils.py tests/Test_StringsHelper.py tests/Test_Utils_Additions.py tests/Test_Module_Additions.py tests/Test_Additions_Meta_Text_Governance.py tests/Test_Migration_Additions.py tests/Test_Improvements.py --cov=HMB --cov-report=term --cov-report=xml --cov-branch
+        run: pytest -q tests/Test_Utils.py tests/Test_StringsHelper.py tests/Test_Utils_Additions.py tests/Test_Module_Additions.py tests/Test_Additions_Meta_Text_Governance.py tests/Test_Migration_Additions.py tests/Test_Improvements.py --cov=HMB --cov-report=term --cov-report=xml --cov-branch --cov-fail-under=9
 
       - name: Upload coverage report
         uses: actions/upload-artifact@v4

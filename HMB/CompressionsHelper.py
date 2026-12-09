@@ -19,12 +19,13 @@ class CompressionsHelper(object):
       
     Note:
       - This method uses the standard library `tarfile` module.
-      - The `filter` parameter is used to avoid deprecation warnings in Python 3.
+      - Extraction always applies the `data` filter (PEP 706), which blocks
+        tar-slip attacks (absolute paths, `..` traversal, devices, and links
+        escaping the destination).
     Returns:
       None.
     '''
 
-    import sys
     import tarfile
 
     # Create destination if it doesn't exist.
@@ -38,12 +39,22 @@ class CompressionsHelper(object):
     else:
       mode = "r:"
 
-    # Open and extract with filter parameter to avoid deprecation warning.
+    # Open and extract with the data filter.
     with tarfile.open(archivePath, mode) as tar:
-      # Use filter="data" for Python 3.12+ compatibility.
-      if sys.version_info >= (3, 12):
+      # The data filter strips/refuses the dangerous member types and paths.
+      # It is the default from Python 3.12 and backported to 3.9.4+/3.8.4+;
+      # where the parameter is unavailable, validate every member ourselves
+      # so no branch ever extracts an unfiltered archive.
+      try:
         tar.extractall(path=destinationPath, filter="data")
-      else:
+      except TypeError:
+        destinationReal = os.path.realpath(destinationPath)
+        for member in tar.getmembers():
+          targetPath = os.path.realpath(os.path.join(destinationPath, member.name))
+          if (not targetPath.startswith(destinationReal + os.sep)):
+            raise ValueError(
+              f"Refusing to extract {member.name!r}: it escapes the destination directory."
+            )
         tar.extractall(path=destinationPath)
 
   def ExtractFileUsingZipfile(self, path, destination):

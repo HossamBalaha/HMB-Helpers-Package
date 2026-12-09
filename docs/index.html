@@ -720,6 +720,50 @@
 
     .doc-card .links a:hover { border-bottom-style: solid; }
 
+    /* ── Release highlights (What's new) ───────────────────────── */
+    .release-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+      gap: 0.9rem;
+      margin: 0 0 1.4rem;
+    }
+
+    .release-card {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-top: 3px solid var(--accent-line);
+      border-radius: var(--radius);
+      padding: 1.2rem 1.3rem;
+      transition: border-color 0.15s ease, background 0.15s ease, transform 0.12s ease;
+    }
+
+    .release-card:hover { border-color: var(--accent-line); background: var(--card-hover); transform: translateY(-2px); }
+
+    .release-card .rc-icon { font-size: 1.4rem; }
+
+    .release-card h3 { margin: 0.05rem 0 0; font-size: 0.99rem; }
+
+    .release-card p { margin: 0; color: var(--muted); font-size: 0.86rem; flex: 1; }
+
+    .release-more {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .release-more a {
+      color: var(--accent);
+      font-weight: 600;
+      text-decoration: none;
+      border-bottom: 1px dotted var(--accent-line);
+      white-space: nowrap;
+    }
+
+    .release-more a:hover { border-bottom-style: solid; }
+
     /* ── Author ────────────────────────────────────────────────── */
     .author-grid {
       display: grid;
@@ -999,8 +1043,8 @@ fprint(ReadImage("slide.png"))</pre>
 
   <!-- ── What's new in 0.6.0 ─────────────────────────────── -->
   <section id="whats-new" aria-labelledby="whats-new-title">
-    <div class="section-inner">
-      <p class="kicker">Release highlights</p>
+    <div class="wrap">
+      <span class="kicker">Release highlights</span>
       <h2 id="whats-new-title">What's new in 0.6.0</h2>
       <div class="facts" role="list" aria-label="Release highlights">
         <div class="fact"><b>110+</b><span>New helpers across 30 modules</span></div>
@@ -1008,24 +1052,40 @@ fprint(ReadImage("slide.png"))</pre>
         <div class="fact"><b>22</b><span>Code-quality fixes (bare excepts, dead code, typos)</span></div>
         <div class="fact"><b>845+</b><span>Tests passing</span></div>
       </div>
-      <p>
-        This release adds the utility layer the package was missing: statistical tests
-        (Mann-Whitney U, Kruskal-Wallis, power analysis), regression and multi-class
-        metrics, MS-SSIM and surface Dice, audio/video/PDF write paths, factory helpers
-        for every loss, model zoo, and scheduler, plus learning-curve and convergence
-        plotting. It also unifies docstring style across all 44 modules and ships
+      <div class="release-grid" role="list" aria-label="What's new in 0.6.0 by theme">
+        <article class="release-card" role="listitem">
+          <span class="rc-icon" aria-hidden="true">📈</span>
+          <h3>Statistics &amp; metrics</h3>
+          <p>Mann-Whitney U, Kruskal-Wallis, power analysis, regression and
+            multi-class metrics, MS-SSIM, surface Dice, effect sizes, and
+            Bonferroni/Holm/BH multiple-comparison corrections.</p>
+        </article>
+        <article class="release-card" role="listitem">
+          <span class="rc-icon" aria-hidden="true">🔥</span>
+          <h3>Deep learning scaffolding</h3>
+          <p>Factory helpers for every loss, model zoo, and scheduler; warmup
+            scheduler, gradient accumulation, test-time augmentation, and ONNX
+            export for deployment-ready PyTorch pipelines.</p>
+        </article>
+        <article class="release-card" role="listitem">
+          <span class="rc-icon" aria-hidden="true">🗂️</span>
+          <h3>Write paths &amp; I/O</h3>
+          <p>Audio, video, and PDF write paths — PDF redaction and page
+            rasterization, DICOM series volumes, and one-call archive
+            extraction for every supported format.</p>
+        </article>
+        <article class="release-card" role="listitem">
+          <span class="rc-icon" aria-hidden="true">🧭</span>
+          <h3>Optimization &amp; quality</h3>
+          <p>Classic metaheuristics (Grey Wolf, Whale, Harris Hawks),
+            learning-curve and convergence plotting, temperature scaling,
+            Youden's J, HaarPSI, and panoptic quality.</p>
+        </article>
+      </div>
+      <p class="release-more">
+        The release also unifies docstring style across all 44 modules and ships the
         Architecture and Changelog pages in the Sphinx docs.
-      </p>
-      <p>
-        A completion round closed every remaining gap: classic metaheuristics
-        (Grey Wolf, Whale, Harris Hawks), PyTorch deployment utilities (ONNX export,
-        warmup scheduler, gradient accumulation, test-time augmentation), DICOM series
-        volumes, Bonferroni/Holm/BH corrections, temperature scaling, Youden's J,
-        HaarPSI, panoptic quality, PDF redaction and page rasterization, and one-call
-        archive extraction.
-      </p>
-      <p>
-        <a href="https://hmb-helpers-package.readthedocs.io/en/latest/Changelog.html" target="_blank" rel="noopener" style="color: var(--accent); font-weight: 600;">Full changelog →</a>
+        <a href="https://hmb-helpers-package.readthedocs.io/en/latest/Changelog.html" target="_blank" rel="noopener">Full changelog →</a>
       </p>
     </div>
   </section>
@@ -1353,21 +1413,57 @@ print(f"Empty background: {emptyRatio:.2f}%")</pre>
   
   <!-- ── Docs by group ───────────────────────────────────── -->
   <section id="docs-by-group" aria-labelledby="docs-group-title">
-    <div class="section-inner">
-      <p class="kicker">Documentation</p>
+    <div class="wrap">
+      <span class="kicker">Documentation</span>
       <h2 id="docs-group-title">Docs by module group</h2>
-      <div class="links" style="display: flex; flex-wrap: wrap; gap: 12px; margin-top: 12px;">
-        <a href="https://hmb-helpers-package.readthedocs.io/en/latest/GettingStarted.html" target="_blank" rel="noopener">Getting started →</a>
-        <a href="https://hmb-helpers-package.readthedocs.io/en/latest/ImagesHelper.html" target="_blank" rel="noopener">Imaging →</a>
-        <a href="https://hmb-helpers-package.readthedocs.io/en/latest/PyTorchHelper.html" target="_blank" rel="noopener">PyTorch →</a>
-        <a href="https://hmb-helpers-package.readthedocs.io/en/latest/TFHelper.html" target="_blank" rel="noopener">TensorFlow →</a>
-        <a href="https://hmb-helpers-package.readthedocs.io/en/latest/TextHelper.html" target="_blank" rel="noopener">Text &amp; NLP →</a>
-        <a href="https://hmb-helpers-package.readthedocs.io/en/latest/AudioHelper.html" target="_blank" rel="noopener">Audio →</a>
-        <a href="https://hmb-helpers-package.readthedocs.io/en/latest/PDFHelper.html" target="_blank" rel="noopener">PDF →</a>
-        <a href="https://hmb-helpers-package.readthedocs.io/en/latest/StatisticalAnalysisHelper.html" target="_blank" rel="noopener">Statistics →</a>
-        <a href="https://hmb-helpers-package.readthedocs.io/en/latest/Utils.html" target="_blank" rel="noopener">Utils →</a>
+      <p class="section-lead">
+        Jump straight to the API reference for the group you are working in —
+        every page includes the full function list with parameters, examples,
+        and references.
+      </p>
+      <div class="doc-grid" role="list" aria-label="Documentation by module group">
+        <article class="doc-card" role="listitem">
+          <span class="icon" aria-hidden="true">🚀</span>
+          <h3>Getting started</h3>
+          <p>Installation, extras, the first pipeline, and the test-suite layout.</p>
+          <div class="links"><a href="https://hmb-helpers-package.readthedocs.io/en/latest/GettingStarted.html" target="_blank" rel="noopener">Open →</a></div>
+        </article>
+        <article class="doc-card" role="listitem">
+          <span class="icon" aria-hidden="true">🖼️</span>
+          <h3>Imaging</h3>
+          <p>Preprocessing, augmentation, comparison and segmentation metrics, WSI tiling.</p>
+          <div class="links"><a href="https://hmb-helpers-package.readthedocs.io/en/latest/ImagesHelper.html" target="_blank" rel="noopener">Images →</a> · <a href="https://hmb-helpers-package.readthedocs.io/en/latest/WSIHelper.html" target="_blank" rel="noopener">WSI →</a></div>
+        </article>
+        <article class="doc-card" role="listitem">
+          <span class="icon" aria-hidden="true">🔥</span>
+          <h3>Deep learning</h3>
+          <p>Training scaffolds, losses, model zoos, schedulers, and attention maps.</p>
+          <div class="links"><a href="https://hmb-helpers-package.readthedocs.io/en/latest/PyTorchHelper.html" target="_blank" rel="noopener">PyTorch →</a> · <a href="https://hmb-helpers-package.readthedocs.io/en/latest/TFHelper.html" target="_blank" rel="noopener">TensorFlow →</a></div>
+        </article>
+        <article class="doc-card" role="listitem">
+          <span class="icon" aria-hidden="true">📝</span>
+          <h3>Text, audio &amp; PDF</h3>
+          <p>Cleaning and NLP for English and Arabic, feature extraction, PDF utilities.</p>
+          <div class="links"><a href="https://hmb-helpers-package.readthedocs.io/en/latest/TextHelper.html" target="_blank" rel="noopener">Text →</a> · <a href="https://hmb-helpers-package.readthedocs.io/en/latest/AudioHelper.html" target="_blank" rel="noopener">Audio →</a> · <a href="https://hmb-helpers-package.readthedocs.io/en/latest/PDFHelper.html" target="_blank" rel="noopener">PDF →</a></div>
+        </article>
+        <article class="doc-card" role="listitem">
+          <span class="icon" aria-hidden="true">📊</span>
+          <h3>Statistics &amp; ML</h3>
+          <p>Statistical tests, performance metrics, metaheuristics, and explainability.</p>
+          <div class="links"><a href="https://hmb-helpers-package.readthedocs.io/en/latest/StatisticalAnalysisHelper.html" target="_blank" rel="noopener">Statistics →</a></div>
+        </article>
+        <article class="doc-card" role="listitem">
+          <span class="icon" aria-hidden="true">🧰</span>
+          <h3>Utilities</h3>
+          <p>Files, downloads, retries, archives, environment reports, and general helpers.</p>
+          <div class="links"><a href="https://hmb-helpers-package.readthedocs.io/en/latest/Utils.html" target="_blank" rel="noopener">Utils →</a></div>
+        </article>
       </div>
-      <!-- per-group docs links -->
+      <p class="release-more">
+        Looking for the full list? The
+        <a href="https://hmb-helpers-package.readthedocs.io/en/latest/modules.html" target="_blank" rel="noopener">API reference index</a>
+        covers all 44 modules.
+      </p>
     </div>
   </section>
 

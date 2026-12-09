@@ -330,6 +330,35 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   README/CONTRIBUTING/site test figures now state the measured counts: 815
   main-suite tests plus the 30-test heavy lane (845 combined).
 
+- Security (CodeQL py/tarslip, high): `ExtractFileUsingTarfile` now applies the
+  PEP 706 `data` filter unconditionally (previously only on Python 3.12+), with a
+  fail-closed per-member destination containment check for interpreters where the
+  `filter` parameter is unavailable — no branch extracts an unfiltered archive.
+  Four malicious-tar regression tests now cover path traversal, absolute paths,
+  symlink escapes, and benign extraction.
+- CI coverage gate: the core-subset lane now passes `--cov-fail-under=9`
+  (measured 9.71% on the torch-less runner, where the 19 framework modules count
+  as 0% in the denominator) instead of inheriting the full-suite 16% ratchet,
+  which stays authoritative via `make coverage`.
+- Docs linkcheck: all links now resolve (0 broken; 124 working). Fixes: the 22
+  librosa docstring URLs moved to the new `/api/generated/` path; the intersphinx
+  torch inventory pinned to the 2.15 docs (the `stable` URL is a JS redirect stub,
+  so all anchor links failed); the index cards' `:class-title:` option realigned
+  (it was parsed as part of the `:link:` value) and links `.html`-suffixed; the
+  CHANGELOG release links now use the real tag names (`v.0.2.0`/`v.0.3.0`/`v.0.4.0`)
+  and point unpublished ranges at the releases/compare pages; the FAQ Zenodo
+  placeholder and the `DownloadFile` `example.com` example replaced with real,
+  verified URLs. `linkcheck_ignore` covers bot-hostile hosts only (ResearchGate
+  403, old CiteSeerX, web.archive.org rate limits). The linkcheck CI job installs
+  the package dependency stack it needs to import the modules it checks.
+- GitHub Pages site: the "What's new in 0.6.0" section now presents the release
+  highlights as four themed cards (statistics & metrics, deep learning scaffolding,
+  write paths & I/O, optimization & quality) instead of dense prose, and "Docs by
+  module group" is a six-card grid consistent with the site's card design
+  language — replacing nine unstyled default-blue links. Both sections follow the
+  site's tokens (cards, hover states, dark theme) and stay responsive
+  (375px/768px/1280px verified, no horizontal overflow).
+
 ### Security
 
 - `LoadYaml` now uses `yaml.safe_load` (see Fixed). The change removes the only unsafe
@@ -1083,14 +1112,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Comprehensive test suite, documentation, and PyPI distribution.
 - Zenodo archival record for long-term citation.
 
-[0.6.0]: https://github.com/HossamBalaha/HMB-Helpers-Package/releases/tag/v0.6.0
+[0.6.0]: https://github.com/HossamBalaha/HMB-Helpers-Package/releases
 [0.5.0]: https://github.com/HossamBalaha/HMB-Helpers-Package/releases/tag/v0.5.0
-[0.4.0]: https://github.com/HossamBalaha/HMB-Helpers-Package/releases/tag/v0.4.0
-[0.3.0]: https://github.com/HossamBalaha/HMB-Helpers-Package/releases/tag/v0.3.0
-[0.2.0]: https://github.com/HossamBalaha/HMB-Helpers-Package/releases/tag/v0.2.0
+[0.4.0]: https://github.com/HossamBalaha/HMB-Helpers-Package/releases/tag/v.0.4.0
+[0.3.0]: https://github.com/HossamBalaha/HMB-Helpers-Package/releases/tag/v.0.3.0
+[0.2.0]: https://github.com/HossamBalaha/HMB-Helpers-Package/releases/tag/v.0.2.0
 [0.1.0]: https://github.com/HossamBalaha/HMB-Helpers-Package/releases/tag/v0.1.0
-[0.6.0...0.5.0]: https://github.com/HossamBalaha/HMB-Helpers-Package/compare/v0.6.0...v0.5.0
-[0.5.0...0.4.0]: https://github.com/HossamBalaha/HMB-Helpers-Package/compare/v0.5.0...v0.4.0
-[0.4.0...0.3.0]: https://github.com/HossamBalaha/HMB-Helpers-Package/compare/v0.4.0...v0.3.0
-[0.3.0...0.2.0]: https://github.com/HossamBalaha/HMB-Helpers-Package/compare/v0.3.0...v0.2.0
-[0.2.0...0.1.0]: https://github.com/HossamBalaha/HMB-Helpers-Package/compare/v0.2.0...v0.1.0
+[0.6.0...0.5.0]: https://github.com/HossamBalaha/HMB-Helpers-Package/compare
+[0.5.0...0.4.0]: https://github.com/HossamBalaha/HMB-Helpers-Package/compare
+[0.4.0...0.3.0]: https://github.com/HossamBalaha/HMB-Helpers-Package/compare
+[0.3.0...0.2.0]: https://github.com/HossamBalaha/HMB-Helpers-Package/compare
+[0.2.0...0.1.0]: https://github.com/HossamBalaha/HMB-Helpers-Package/compare

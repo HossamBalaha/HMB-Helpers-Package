@@ -93,8 +93,8 @@ install.
    :gutter: 2
 
    .. grid-item-card:: 🖼️ Imaging pipelines
-      :link: ImagesHelper
-            :class-title: hmb-card-title
+      :link: ImagesHelper.html
+      :class-title: hmb-card-title
 
       Preprocessing, normalization, augmentation, comparison metrics
       (SSIM, PSNR, MSE), segmentation metrics (IoU, Dice), tiling for
@@ -108,8 +108,8 @@ install.
          :doc:`Metrics <ImageSegmentationMetrics>`
 
    .. grid-item-card:: 🔥 Deep learning scaffolding
-      :link: PyTorchHelper
-            :class-title: hmb-card-title
+      :link: PyTorchHelper.html
+      :class-title: hmb-card-title
 
       PyTorch and TensorFlow training scaffolds: schedulers with warmup,
       gradient accumulation, TTA, ONNX export, timm model creation,
@@ -123,8 +123,8 @@ install.
          :doc:`Losses <PyTorchSegmentationLosses>`
 
    .. grid-item-card:: 📊 Metrics & analysis
-      :link: StatisticalAnalysisHelper
-            :class-title: hmb-card-title
+      :link: StatisticalAnalysisHelper.html
+      :class-title: hmb-card-title
 
       Statistical tests, performance metrics (F1, MCC, AUC), learning-curve
       analysis, effect sizes, multiple-comparison corrections, metaheuristic
@@ -137,8 +137,8 @@ install.
          :doc:`XAI <ExplainabilityHelper>`
 
    .. grid-item-card:: 📝 Text, PDF & audio
-      :link: TextHelper
-            :class-title: hmb-card-title
+      :link: TextHelper.html
+      :class-title: hmb-card-title
 
       Text cleaning and normalization (English and Arabic), PDF reading and
       creation, audio conversion and feature extraction, video utilities,
@@ -151,8 +151,8 @@ install.
          :doc:`Audio <AudioHelper>`
 
    .. grid-item-card:: 🧪 Research-grade quality
-      :link: Changelog
-            :class-title: hmb-card-title
+      :link: Changelog.html
+      :class-title: hmb-card-title
 
       815 tests in the main suite plus a 30-test heavy lane, 96k+ lines,
       zero undefined names under pyflakes, branch-coverage ratchet, and a
@@ -164,8 +164,8 @@ install.
          `Releases <https://github.com/HossamBalaha/HMB-Helpers-Package/releases>`_
 
    .. grid-item-card:: 🧭 Workflow utilities
-      :link: DatasetsHelper
-            :class-title: hmb-card-title
+      :link: DatasetsHelper.html
+      :class-title: hmb-card-title
 
       Dataset balancing and splitting, agents orchestration, resource
       monitoring, plotting helpers with publication-ready defaults, and
@@ -313,12 +313,12 @@ We welcome contributions! See `CONTRIBUTING.md <https://github.com/HossamBalaha/
 
 FAQ
 ---
-See the `FAQ <FAQ.html>`_ for common questions and troubleshooting tips.
+See the :doc:`FAQ <FAQ>` page for common questions and troubleshooting tips.
 
 Useful Links
 ------------
 - `GitHub Repository <https://github.com/HossamBalaha/HMB-Helpers-Package.git>`_
-- `API Reference <modules.html>`_
+- `API Reference <https://hmb-helpers-package.readthedocs.io/en/latest/modules.html>`_
 - `Contact & Support <mailto:h3ossam@gmail.com>`_
 - `Zenodo record <https://zenodo.org/records/22961799>`_
 
