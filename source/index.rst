@@ -36,7 +36,7 @@ production pipeline keeps rewriting — image preprocessing and comparison,
 segmentation metrics, whole-slide-image tiling, PyTorch and TensorFlow
 training scaffolding, hand-crafted feature extraction, statistical analysis,
 PDF handling, and text normalization — behind one consistent, fully
-documented API with **841+ passing tests**.
+documented API with **845 passing tests** (main suite + heavy lane).
 
 .. note::
    The documentation covers all modules and utilities included in the HMB package.
@@ -154,7 +154,7 @@ install.
       :link: Changelog
             :class-title: hmb-card-title
 
-      841+ tests in the main suite (more in the heavy suite), 96k+ lines,
+      815 tests in the main suite plus a 30-test heavy lane, 96k+ lines,
       zero undefined names under pyflakes, branch-coverage ratchet, and a
       citable Zenodo DOI for every release.
 

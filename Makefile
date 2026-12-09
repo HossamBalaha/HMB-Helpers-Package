@@ -1,7 +1,7 @@
 # HMB Helpers Package developer targets.
 # Every target mirrors what CI runs so local failures surface before the push.
 
-.PHONY: help test fast-test lint type check smoke coverage docs build wheel clean
+.PHONY: help test fast-test heavy-test lint type check smoke coverage docs build wheel clean
 
 help:  ## Show this help.
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-12s\033[0m %s\n", $$1, $$2}'
@@ -9,8 +9,11 @@ help:  ## Show this help.
 test:  ## Run the full main test suite (CPU-only; heavy frameworks not required).
 	python -m pytest -q
 
-fast-test:  ## Run only the framework-free core tests (fastest signal).
-	python -m pytest -q tests/Test_Utils.py tests/Test_Utils_Additions.py tests/Test_Additions_Helpers.py tests/Test_Module_Coverage.py tests/Test_Repo_Regression.py
+fast-test:  ## Run the CI core subset (the same pinned list .github/workflows/ci.yml runs).
+	python -m pytest -q tests/Test_Utils.py tests/Test_StringsHelper.py tests/Test_Utils_Additions.py tests/Test_Module_Additions.py tests/Test_Additions_Meta_Text_Governance.py tests/Test_Migration_Additions.py tests/Test_Improvements.py
+
+heavy-test:  ## Run the heavy lane (needs torch/tensorflow): the framework suites under HeavyTests/.
+	python -m pytest -q HeavyTests/
 
 lint:  ## Count pyflakes findings against the budget in .lint-warning-budget.
 	python -m pyflakes HMB/*.py | grep -v "unable to detect" | grep -v "undefined name" | wc -l

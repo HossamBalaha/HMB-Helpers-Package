@@ -7,7 +7,7 @@ REM text is written out verbatim below.
 REM Change to the directory containing this batch file.
 PUSHD "%~dp0"
 
-SETLOCAL EnableExtensions
+SETLOCAL EnableExtensions EnableDelayedExpansion
 
 REM Default to help when no target argument is supplied.
 IF "%~1"=="" GOTO help
@@ -35,8 +35,13 @@ IF /I "%TARGET%"=="test" (
     GOTO :RunTargetDone
 )
 IF /I "%TARGET%"=="fast-test" (
-    ECHO [make] Running the framework-free core tests...
-    python -m pytest -q tests\Test_Utils.py tests\Test_Utils_Additions.py tests\Test_Additions_Helpers.py tests\Test_Module_Coverage.py tests\Test_Repo_Regression.py
+    ECHO [make] Running the CI core subset (framework-free)...
+    python -m pytest -q tests\Test_Utils.py tests\Test_StringsHelper.py tests\Test_Utils_Additions.py tests\Test_Module_Additions.py tests\Test_Additions_Meta_Text_Governance.py tests\Test_Migration_Additions.py tests\Test_Improvements.py
+    GOTO :RunTargetDone
+)
+IF /I "%TARGET%"=="heavy-test" (
+    ECHO [make] Running the heavy lane under HeavyTests\ (needs torch/tensorflow)...
+    python -m pytest -q HeavyTests\
     GOTO :RunTargetDone
 )
 IF /I "%TARGET%"=="test-migration" (
@@ -51,9 +56,12 @@ IF /I "%TARGET%"=="lint" (
         ECHO FAIL: pyflakes is not installed in this environment. Install it with: pip install pyflakes
         EXIT /B 1
     )
-    REM cmd.exe does not glob: pyflakes itself expands HMB\*.py on Windows.
-    python -m pyflakes HMB\*.py | findstr /V /C:"unable to detect" | findstr /V /C:"undefined name" | find /C /V ""
-    python -m pyflakes HMB\*.py | findstr /C:"undefined name" && (ECHO FAIL: undefined names found & EXIT /B 1) || ECHO OK: no undefined names
+    REM cmd.exe does not glob and pyflakes does not either: build the file list
+    REM with a for-loop so every HMB\*.py file is passed as an explicit argument.
+    SET "PYFLAKES_FILES="
+    FOR %%F IN (HMB\*.py) DO SET "PYFLAKES_FILES=!PYFLAKES_FILES! "%%F""
+    python -m pyflakes %PYFLAKES_FILES% | findstr /V /C:"unable to detect" | findstr /V /C:"undefined name" | find /C /V ""
+    python -m pyflakes %PYFLAKES_FILES% | findstr /C:"undefined name" && (ECHO FAIL: undefined names found & EXIT /B 1) || ECHO OK: no undefined names
     GOTO :RunTargetDone
 )
 IF /I "%TARGET%"=="type" (
@@ -117,7 +125,8 @@ REM ============================================================
 :help
 ECHO Available targets:
 ECHO   test           Run the full main test suite (pytest)
-ECHO   fast-test      Run only the framework-free core tests (fastest signal)
+ECHO   fast-test      Run the CI core subset (framework-free, same list as ci.yml)
+ECHO   heavy-test     Run the heavy lane under HeavyTests\ (needs torch/tensorflow)
 ECHO   test-migration Run the migration + consolidated improvement tests
 ECHO   lint           Count pyflakes findings against the budget in .lint-warning-budget
 ECHO   type           Run the mypy typing pilot on the fully-annotated module

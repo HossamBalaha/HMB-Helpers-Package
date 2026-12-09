@@ -300,6 +300,36 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   portfolio; `README.md` gained the Buy Me A Coffee sponsor badge aligning with
   `.github/FUNDING.yml` and the site's support section.
 
+- CI test collection on framework-free runners: the core-subset pytest command
+  no longer imports torch/tensorflow at collection time. The framework-dependent
+  test classes (`TestFactoryHelpers`, `TestExplainabilityAdditions`, the
+  `testPyTorchAdditions`/`testExplainabilityAdditions`/`testReadDicomSeries`/
+  `test_save_attention_maps` methods, and the `DatasetsHelper` classes of
+  `Test_Migration_Additions`) moved to two new heavy-lane files
+  `HeavyTests/Test_Framework_Improvements.py` and `HeavyTests/Test_Migration_Heavy.py`.
+  `ci.yml` installs the light-optional dependencies the core subset exercises
+  (reportlab, pymupdf, openpyxl, soundfile, librosa, seaborn); `setup.py` gained
+  `reportlab` in the `pdf` extra, `soundfile` in `audio`, and
+  `reportlab`/`openpyxl`/`soundfile` in `all`.
+- `make.bat` (lint target): the file list is now built with a `for` loop over
+  `HMB\*.py` (cmd.exe does not glob and pyflakes does not either — the raw
+  `HMB\*.py` argument produced "Invalid argument" noise); `SETLOCAL` enables
+  delayed expansion for the appended list.
+- `.github/workflows/gh-pages.yml`: `actions/configure-pages@v5` now runs with
+  `enablement: true`, creating the Pages site when the repository has never
+  had Pages enabled (the "Get Pages site failed … Not Found" failure).
+- `.github/workflows/docs.yml`: the docs build installs the CPU builds of
+  torch/torchvision and tensorflow-cpu plus the module-level framework
+  dependencies (clip, timm, pennylane, openslide, tqdm) so the 19
+  framework-module pages autodoc real APIs instead of failing to import —
+  the build reaches 0 warnings (verified in an equivalent local environment).
+- Test-lane targets aligned: `make fast-test` and `make.bat fast-test` now run
+  the exact CI core subset; a new `heavy-test` target runs the extracted heavy
+  lane. `HeavyTests/README.md` documents the two-lane contract (no
+  `tests/Test_*.py` file may import frameworks at module level), and the
+  README/CONTRIBUTING/site test figures now state the measured counts: 815
+  main-suite tests plus the 30-test heavy lane (845 combined).
+
 ### Security
 
 - `LoadYaml` now uses `yaml.safe_load` (see Fixed). The change removes the only unsafe

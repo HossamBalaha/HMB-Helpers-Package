@@ -76,13 +76,20 @@ jobs:
           python -m pip install --upgrade pip
           pip install -e .
           pip install opencv-python-headless pyyaml shutup contractions nltk
+          # Light-optional dependencies the core test subset exercises:
+          # PDF write/read (reportlab, pymupdf, openpyxl), audio (soundfile,
+          # librosa), and seaborn for the plots module. The heavy frameworks
+          # (torch/tensorflow) stay out here: their tests live in HeavyTests/.
+          pip install reportlab pymupdf openpyxl soundfile librosa seaborn
           pip install -r requirements-dev.txt
           # Fetch the NLTK corpora the TextHelper tests rely on.
           python -c "import nltk; [nltk.download(p, quiet=True) for p in ('stopwords', 'punkt', 'wordnet', 'omw-1.4', 'words')]"
       # Run the tests that only need the core dependencies.
       # NOTE: this pinned list must stay in sync with `make fast-test` and the
       # suite inventory in tests/; when a new Test_*.py file is added, add it
-      # here (or to a framework job below) so it cannot silently stop running.
+      # here (or to the heavy lane below) so it cannot silently stop running.
+      # The framework-dependent tests (torch/tensorflow imports) live in
+      # HeavyTests/Test_Framework_Improvements.py and Test_Migration_Heavy.py.
       - name: Run core test subset
         run: pytest -q tests/Test_Utils.py tests/Test_StringsHelper.py tests/Test_Utils_Additions.py tests/Test_Module_Additions.py tests/Test_Additions_Meta_Text_Governance.py tests/Test_Migration_Additions.py tests/Test_Improvements.py --cov=HMB --cov-report=term --cov-report=xml --cov-branch
 

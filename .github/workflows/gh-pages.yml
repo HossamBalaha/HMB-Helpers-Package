@@ -99,6 +99,11 @@ jobs:
 
       - name: Configure Pages
         uses: actions/configure-pages@v5
+        with:
+          # Create the Pages site if it does not exist yet: without this the
+          # action fails with "Get Pages site failed ... Not Found" on a repo
+          # whose Pages has never been enabled in Settings -> Pages.
+          enablement: true
 
       - name: Upload site artifact
         uses: actions/upload-pages-artifact@v3

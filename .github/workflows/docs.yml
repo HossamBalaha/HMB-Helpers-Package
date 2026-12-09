@@ -25,14 +25,20 @@ jobs:
         with:
           python-version: "3.12"
       # Install the package (autodoc imports it) and the doc toolchain.
-      # --no-deps keeps the heavy optional frameworks out; conf.py tolerates
-      # their absence for the API reference build.
+      # The autodoc build imports the framework modules for real (the same
+      # surface Read the Docs builds): 19 of the 44 module pages document
+      # framework APIs, and mocking them would ship stub signatures. The CPU
+      # builds keep the runner light; clip/timm/pennylane/openslide are the
+      # module-level imports of the framework helper modules.
       - name: Install package and documentation toolchain
         run: |
           python -m pip install --upgrade pip
           pip install --no-deps .
           pip install -r docs-requirements.txt
-          pip install pyyaml
+          pip install pyyaml opencv-python-headless scipy seaborn tqdm
+          pip install --index-url https://download.pytorch.org/whl/cpu torch torchvision
+          pip install tensorflow-cpu
+          pip install clip timm pennylane openslide-python openslide-bin
       # Build the HTML documentation; warnings are visible in the log but do
       # not fail the build (autodoc emits benign warnings for mocked imports).
       - name: Build Sphinx HTML documentation

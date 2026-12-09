@@ -144,6 +144,7 @@ setup(
       "PyPDF2>=3.0.1",
       "tabula-py>=2.10.0",
       "jpype1>=1.8.1",
+      "reportlab>=4.0",
     ],
 
     # NLP & text processing.
@@ -168,6 +169,7 @@ setup(
       "librosa>=0.11.0",
       "spafe>=0.3.3",
       "praat-parselmouth>=0.4.7",
+      "soundfile>=0.13",
     ],
 
     # Classical ML & optimization.
@@ -257,6 +259,8 @@ setup(
       "PyPDF2>=3.0.1",
       "tabula-py>=2.10.0",
       "jpype1>=1.7.1",
+      "reportlab>=4.0",
+      "openpyxl>=3.1",
       "nltk>=3.9.4",
       "spacy>=3.8.14",
       "textblob>=0.20.0",
@@ -272,6 +276,7 @@ setup(
       "librosa>=0.11.0",
       "spafe>=0.3.3",
       "praat-parselmouth>=0.4.7",
+      "soundfile>=0.13",
       "xgboost>=3.2.0",
       "catboost>=1.2.10",
       "lightgbm>=4.0.0",

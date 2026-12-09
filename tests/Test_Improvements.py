@@ -1,6 +1,6 @@
 # Consolidated improvement tests for the HMB Helpers Package.
 #
-# One suite for every post-0.6.0 helper addition: statistics, metrics, image
+# One suite for every post-0.5.0 helper addition: statistics, metrics, image
 # quality, comparison, segmentation, ML hygiene, text, utils, plots, and the
 # domain write paths. The previous per-batch split was an artifact of how the
 # work was staged; the tests themselves are unchanged.
@@ -34,9 +34,6 @@ from HMB.ImageSegmentationMetrics import ComputeSurfaceDice, ComputeSegmentation
 from HMB.MachineLearningHelper import (
   PerformClustering, SaveMLModel, LoadMLModel, PlotLearningCurve, ComputeClassWeights,
 )
-from HMB.ExplainabilityHelper import (
-  ComputePermutationImportance, PlotPartialDependence, ExplainPrediction,
-)
 from HMB.AudioHelper import AudiosHelper
 from HMB.VideosHelper import VideosHelper
 from HMB.PDFHelper import CreatePDF, CompressPDF, AddImageToPDF, ExtractPDFOutline
@@ -45,7 +42,6 @@ from HMB.ImagesNormalization import SaveNormalizer, LoadNormalizer
 from HMB.VotingHelper import VotingHelper
 from HMB.MetaheuristicsHelper import PlotConvergenceCurve
 from HMB.HandCraftedFeatures import NGTDMFeatures
-from HMB.AttentionMapsHelper import AttentionMapsVisualizer
 from HMB.CompressionsHelper import CompressionsHelper
 from HMB.DataAugmentationHelper import ListSupportedAugmentations
 from HMB.Initializations import GetSystemInfo, GetGPUInfo
@@ -73,8 +69,6 @@ from HMB.PlotsHelper import PlotRocCurves, PlotConfusionMatrix, PlotLearningCurv
 from HMB.VideosHelper import ExtractFrames, GetFrameAtTime, CreateVideoFromImages
 from HMB.AudioHelper import SplitAudio, ComputeSpectrogram, AudioFileInfo
 from HMB.PDFHelper import ExtractText, AddWatermark
-from HMB.ExplainabilityHelper import PlotSHAPSummary, GlobalFeatureImportance
-
 
 
 class TestUtilsAdditions(unittest.TestCase):
@@ -406,8 +400,6 @@ if __name__ == "__main__":
   unittest.main()
 
 
-
-
 class TestMLHelperAdditions(unittest.TestCase):
   ''' MachineLearningHelper: clustering / model IO / curves / weights. '''
 
@@ -450,39 +442,6 @@ class TestMLHelperAdditions(unittest.TestCase):
     self.assertAlmostEqual(ComputeClassWeights(["a"] * 50 + ["b"] * 50)["a"], 1.0)
     with self.assertRaises(ValueError):
       ComputeClassWeights(["only-one-class"] * 5)
-
-
-class TestExplainabilityAdditions(unittest.TestCase):
-  ''' ExplainabilityHelper: permutation / PDP / unified dispatch. '''
-
-  def setUp(self):
-    rng = np.random.default_rng(0)
-    self.X = rng.normal(0, 1, (100, 3))
-    self.y = (self.X[:, 0] * 3 + rng.normal(0, 0.1, 100) > 0).astype(int)
-    from sklearn.linear_model import LogisticRegression
-    self.clf = LogisticRegression().fit(self.X, self.y)
-
-  def test_permutation_importance(self):
-    ranking = ComputePermutationImportance(self.clf, self.X, self.y, numRepeats=3)
-    self.assertEqual(len(ranking), 3)
-    self.assertGreaterEqual(ranking[0]["meanImportance"], ranking[-1]["meanImportance"])
-    # Feature 0 carries the signal, so it must not be the least important.
-    byName = {r["feature"]: r["meanImportance"] for r in ranking}
-    self.assertGreater(byName["Feature 0"], min(byName.values()))
-
-  def test_partial_dependence(self):
-    with tempfile.TemporaryDirectory() as tmp:
-      curves = PlotPartialDependence(self.clf, self.X, [0, 1], tmp)
-      self.assertIn("Feature 0", curves)
-      self.assertTrue(os.path.exists(os.path.join(tmp, "PartialDependence.png")))
-
-  def test_explain_prediction_dispatch(self):
-    explanation = ExplainPrediction(self.clf, self.X[0])
-    self.assertEqual(explanation["method"], "coef")
-    self.assertIsNotNone(explanation["prediction"])
-    topWeights = explanation["attributions"]
-    self.assertLessEqual(len(topWeights), 10)
-    self.assertTrue(all(set(a) == {"feature", "weight"} for a in topWeights))
 
 
 class TestAudioVideoPDFAdditions(unittest.TestCase):
@@ -549,50 +508,6 @@ class TestAudioVideoPDFAdditions(unittest.TestCase):
       self.assertEqual(ExtractPDFOutline(os.path.join(tmp, "toc.pdf")), [{"title": "Chapter", "page": 0, "level": 1}])
 
 
-class TestFactoryHelpers(unittest.TestCase):
-  ''' Loss / model / scheduler / device factories (batch 6). '''
-
-  def test_loss_factories(self):
-    import torch
-    from HMB.PyTorchClassificationLosses import GetLossByName as GetClassLoss
-    from HMB.PyTorchSegmentationLosses import GetLossByName as GetSegLoss
-    from HMB.TFSegmentationLosses import GetLossByName as GetTFSegLoss
-    self.assertIsInstance(GetClassLoss("focal", gamma=2.0), torch.nn.Module)
-    self.assertIsInstance(GetClassLoss("FocalLoss"), torch.nn.Module)  # class name accepted
-    self.assertIsInstance(GetSegLoss("dicebce"), torch.nn.Module)
-    self.assertIsNotNone(GetTFSegLoss("tversky"))
-    for getter in (GetClassLoss, GetSegLoss):
-      with self.assertRaises(ValueError):
-        getter("definitely-not-a-loss")
-
-  def test_model_lists(self):
-    from HMB.PyTorchTabularModelsZoo import ListAvailableModels
-    from HMB.PyTorchUNetModelsZoo import ListAvailableUNetModels
-    from HMB.TFUNetHelper import ListAvailableUNetModels as ListTF
-    from HMB.PyTorchClassificationModelsZoo import ListAvailableModels as ListCls
-    self.assertIn("GANDALF", ListAvailableModels())
-    self.assertIn("TransUNet", ListAvailableUNetModels())
-    self.assertIn("EfficientUNet", ListTF())
-    self.assertIn("CLIP", ListCls())
-
-  def test_scheduler_factory(self):
-    import torch
-    from HMB.PyTorchHelper import GetScheduler, ListAvailableSchedulers
-    optimizer = torch.optim.SGD([torch.nn.Parameter(torch.zeros(1))], lr=0.1)
-    scheduler = GetScheduler("steplr", optimizer, step_size=5)
-    self.assertIsInstance(scheduler, torch.optim.lr_scheduler.StepLR)
-    self.assertIn("steplr", ListAvailableSchedulers())
-    with self.assertRaises(ValueError):
-      GetScheduler("warp-drive", optimizer)
-
-  def test_tf_device(self):
-    from HMB.TFHelper import GetTFDeviceName
-    info = GetTFDeviceName()
-    self.assertIn("deviceName", info)
-    self.assertIn("isGPU", info)
-    self.assertIn("gpuCount", info)
-
-
 class TestDomainHelperAdditions(unittest.TestCase):
   ''' YOLO / normalization / voting / metaheuristics / texture / misc (batch 6). '''
 
@@ -641,13 +556,6 @@ class TestDomainHelperAdditions(unittest.TestCase):
     features = NGTDMFeatures(image)
     self.assertEqual(set(features), {"Coarseness", "Contrast", "Busyness", "Complexity", "Strength"})
     self.assertTrue(all(np.isfinite(v) for v in features.values()))
-
-  def test_save_attention_maps(self):
-    visualizer = AttentionMapsVisualizer.__new__(AttentionMapsVisualizer)
-    with tempfile.TemporaryDirectory() as tmp:
-      paths = visualizer.SaveAttentionMaps([np.random.default_rng(0).random((8, 8))], tmp)
-      self.assertEqual(len(paths), 1)
-      self.assertTrue(os.path.isfile(paths[0]))
 
   def test_archive_integrity(self):
     import zipfile
@@ -1148,19 +1056,6 @@ class TestDomainAdditions(unittest.TestCase):
       with self.assertRaises(ValueError):
         AddWatermark("missing.pdf", "out.pdf", "DRAFT")
 
-  def testExplainabilityAdditions(self):
-    import numpy as np
-    from sklearn.linear_model import LogisticRegression
-    X = np.arange(40, dtype=float).reshape(20, 2)
-    y = [0, 1] * 10
-    model = LogisticRegression().fit(X, y)
-    result = GlobalFeatureImportance(model, X, y)
-    self.assertEqual(len(result["features"]), 2)
-    figOut = PlotSHAPSummary(model, X[:5], returnFig=True)
-    self.assertIn(figOut["method"], ("shap", "approx"))
-    self.assertIsNotNone(figOut["figure"])
-
-
 class TestV060CompletionAdditions(unittest.TestCase):
   """The final v0.6.0 completion additions: utils, optimizers, stats, metrics, and write paths."""
 
@@ -1339,116 +1234,3 @@ class TestV060CompletionAdditions(unittest.TestCase):
 
   # ---------- DICOM series (guarded by pydicom availability) ----------
 
-  def testReadDicomSeries(self):
-    try:
-      import pydicom
-    except ImportError:
-      self.skipTest("pydicom not installed")
-    import os
-    import tempfile
-    import numpy as np
-    from pydicom.dataset import FileMetaDataset, Dataset
-    from pydicom.uid import ExplicitVRLittleEndian, generate_uid
-    from HMB.WSIHelper import ReadDicomSeries
-    with tempfile.TemporaryDirectory() as d:
-      for i in range(3):
-        ds = Dataset()
-        meta = FileMetaDataset()
-        meta.TransferSyntaxUID = ExplicitVRLittleEndian
-        meta.MediaStorageSOPClassUID = "1.2.840.10008.5.1.4.1.1.2"
-        meta.MediaStorageSOPInstanceUID = generate_uid()
-        ds.file_meta = meta
-        ds.SOPClassUID = meta.MediaStorageSOPClassUID
-        ds.SOPInstanceUID = meta.MediaStorageSOPInstanceUID
-        ds.PatientID = "TEST-PID"
-        ds.SeriesDescription = "Test Series"
-        ds.InstanceNumber = 3 - i
-        ds.SliceLocation = float(3 - i)
-        ds.Rows = ds.Columns = 4
-        ds.PixelSpacing = [0.5, 0.5]
-        ds.SamplesPerPixel = 1
-        ds.BitsAllocated = 8
-        ds.BitsStored = 8
-        ds.HighBit = 7
-        ds.PixelRepresentation = 0
-        ds.PhotometricInterpretation = "MONOCHROME2"
-        ds.PixelData = np.full((4, 4), i, dtype=np.uint8).tobytes()
-        pydicom.dcmwrite(os.path.join(d, f"slice-{i}.dcm"), ds, enforce_file_format=True)
-      result = ReadDicomSeries(d)
-      self.assertEqual(result["volume"].shape, (3, 4, 4))
-      self.assertEqual(result["volume"][:, 0, 0].tolist(), [2, 1, 0])
-      self.assertEqual(result["patientID"], "TEST-PID")
-      self.assertEqual(ReadDicomSeries(d, pixelValueOnly=True).shape, (3, 4, 4))
-      with self.assertRaises(ValueError):
-        ReadDicomSeries(d, sortSlicesBy="Bogus")
-      with self.assertRaises(ValueError):
-        ReadDicomSeries("/nonexistent-dicom-path")
-
-  # ---------- PyTorch additions (guarded by torch availability) ----------
-
-  def testPyTorchAdditions(self):
-    try:
-      import torch
-    except ImportError:
-      self.skipTest("torch not installed")
-    import tempfile
-    import os
-    import numpy as np
-    from HMB.PyTorchHelper import WarmupScheduler, GradientAccumulationSupport, TestTimeAugmentation, ExportModelToONNX
-    # WarmupScheduler: LR ramps linearly then the wrapped scheduler takes over.
-    model = torch.nn.Linear(4, 2)
-    optimizer = torch.optim.SGD(model.parameters(), lr=0.1)
-    wrapped = torch.optim.lr_scheduler.StepLR(optimizer, step_size=5, gamma=0.5)
-    scheduler = WarmupScheduler(optimizer, warmupSteps=10, warmupFactor=0.1, wrappedScheduler=wrapped)
-    lrs = []
-    for _ in range(16):
-      scheduler.step()
-      lrs.append(optimizer.param_groups[0]["lr"])
-    self.assertLess(lrs[0], 0.1)
-    self.assertAlmostEqual(lrs[9], 0.1, places=6)
-    # After warmup the wrapped StepLR (step_size=5) takes over: its 5th
-    # internal step lands on wrapper call 15 and halves the LR.
-    self.assertLess(lrs[14], lrs[13])
-    self.assertAlmostEqual(lrs[14], 0.05, places=6)
-    with self.assertRaises(ValueError):
-      WarmupScheduler(optimizer, warmupSteps=1, warmupFactor=0.0)
-    # GradientAccumulationSupport: steps only every N micro-batches.
-    acc = GradientAccumulationSupport(accumulateSteps=4)
-    stepFlags = [acc.shouldStep() for _ in range(8)]
-    self.assertEqual(stepFlags, [False, False, False, True, False, False, False, True])
-    self.assertEqual(acc.lossScale(), 0.25)
-    with self.assertRaises(ValueError):
-      GradientAccumulationSupport(accumulateSteps=0)
-    # TestTimeAugmentation over the 8 dihedral variants of a trivial model.
-    class Identity(torch.nn.Module):
-      def forward(self, x):
-        return x
-    image = torch.randn(3, 8, 8)
-    out = TestTimeAugmentation(image, Identity(), augmentations=8, aggregation="mean")
-    self.assertEqual(out.shape, (1, 3, 8, 8))
-    with self.assertRaises(ValueError):
-      TestTimeAugmentation(image, Identity(), aggregation="bogus")
-    with self.assertRaises(ValueError):
-      TestTimeAugmentation(image, Identity(), augmentations=99)
-    # ExportModelToONNX writes a loadable ONNX file; the ONNX exporter stack
-    # (onnxscript + onnx) is optional, so skip the round-trip when it is absent.
-    try:
-      import onnx  # noqa: F401
-      hasOnnxStack = True
-    except ImportError:
-      hasOnnxStack = False
-    with tempfile.TemporaryDirectory() as d:
-      onnxPath = os.path.join(d, "model.onnx")
-      if (hasOnnxStack):
-        ExportModelToONNX(Identity(), onnxPath, inputSize=(3, 4), simplify=False)
-        self.assertTrue(os.path.exists(onnxPath) and os.path.getsize(onnxPath) > 0)
-        try:
-          import onnx
-          onnx.load(onnxPath)
-        except ImportError:
-          pass
-      else:
-        with self.assertRaises(ModuleNotFoundError):
-          ExportModelToONNX(Identity(), onnxPath, inputSize=(3, 4), simplify=False)
-      with self.assertRaises(ValueError):
-        ExportModelToONNX(Identity(), os.path.join(d, "x.onnx"))

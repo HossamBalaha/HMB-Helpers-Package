@@ -51,7 +51,7 @@ HMB Helpers Package accelerates research and development in computer vision, dee
 | | |
 |---|---|
 | 🧮 **44 modules** | Imaging, segmentation, deep learning, text/PDF, scientific computing |
-| 🧪 **860+ tests** | Framework-independent suite; heavy suite shipped separately |
+| 🧪 **845 tests** | Main suite (815) + extracted heavy lane (30), all green |
 | 📏 **96k+ lines** | Single-sourced versioning, typed `Utils` pilot, lint ratchet |
 | 🏷 **MIT licensed** | DOI-minted releases via Zenodo for citability |
 
@@ -305,15 +305,15 @@ python3 "HMB/Examples/Timm_Statistics_Analysis_Ablations.py"
 
 ## 🧪 Testing
 
-The package ships a **two-tier** suite. The main suite under `tests/` covers every framework-independent module and finishes in seconds on CPU-only. The heavy suite under `HeavyTests/` holds the tests that load PyTorch/TensorFlow/timm/Ultralytics — it is shipped with the repository but **never collected by the main run** (`pytest.ini` pins `testpaths = tests`).
+The package ships a **two-tier** suite. The main suite under `tests/` covers every framework-independent module and finishes in seconds on CPU-only — no file under `tests/` imports torch or TensorFlow at collection time, so the suite always collects on a framework-free runner. The heavy suite under `HeavyTests/` holds the tests that load PyTorch/TensorFlow/timm/Ultralytics — it is shipped with the repository but **never collected by the main run** (`pytest.ini` pins `testpaths = tests`).
 
 ```bash
 pytest -q                       # main suite (seconds, CPU-only)
-pytest -q HeavyTests/           # heavy suite (needs the full stack)
+pytest -q HeavyTests/Test_Framework_Improvements.py HeavyTests/Test_Migration_Heavy.py   # the extracted heavy lane
 python tests/run_tests.py      # bundled runner writing TestResults.local.txt
 ```
 
-Coverage includes unit tests for all core modules, edge-case validation, integration workflows, and regression tests. Current status: **860+ tests passing** in the main suite plus 102 heavy tests across 17 framework-specific files when the frameworks are installed.
+Coverage includes unit tests for all core modules, edge-case validation, integration workflows, and regression tests. Current status: **815 tests passing** in the main suite plus the 30-test extracted heavy lane (`Test_Framework_Improvements.py`, `Test_Migration_Heavy.py`) and 102 heavy tests across the framework-specific files when the frameworks are installed.
 
 ---
 

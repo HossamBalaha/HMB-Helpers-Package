@@ -252,10 +252,12 @@ python .github/scripts/check_repo.py && python .github/scripts/smoke_test.py
 
 ### Heavy tests policy
 
-The main suite under `tests/` must keep running on a CPU-only environment without
-PyTorch or TensorFlow — framework-dependent tests go into the local (git-ignored)
-`HeavyTests/` folder described in the README, or use `@unittest.skipUnless` guards
-like the torch-gated classes in `tests/Test_Module_Coverage.py`.
+The main suite under `tests/` must keep collecting on a CPU-only environment
+without PyTorch or TensorFlow — **no test file under `tests/` may import torch,
+TensorFlow, or a framework helper module at module level.** Framework-dependent
+tests go into the shipped `HeavyTests/` lane (see `HeavyTests/README.md`):
+either a dedicated `HeavyTests/Test_*.py` file, or use `@unittest.skipUnless`
+guards like the torch-gated classes in `tests/Test_Module_Coverage.py`.
 
 ### Typing pilot (`mypy`)
 
