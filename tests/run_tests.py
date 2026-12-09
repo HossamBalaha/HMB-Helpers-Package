@@ -1,7 +1,9 @@
 import unittest, os, sys
 
 # Output file path for test results in CamelCase filename.
-outputFile = os.path.join(os.path.dirname(__file__), "TestResults.txt")
+# Write results next to the tests directory under a git-ignored name so running the
+# suite never dirties the working tree with a tracked file.
+outputFile = os.path.join(os.path.dirname(__file__), "TestResults.local.txt")
 
 if (__name__ == "__main__"):
   loader = unittest.TestLoader()

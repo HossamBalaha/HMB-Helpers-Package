@@ -17,9 +17,9 @@ copyright = "2026, Hossam Magdy Balaha"
 author = "Hossam Magdy Balaha"
 
 # Define the default version string for fallback purposes.
-version = "0.5"
+version = "0.6"
 # Define the default release string for fallback purposes.
-release = "0.5.0"
+release = "0.6.0"
 # Construct the absolute path to the external version source file.
 versionFile = os.path.join(os.path.dirname(__file__), "..", "HMB", "version.py")
 # Check if the external version source file exists in the filesystem.
@@ -71,10 +71,15 @@ autoclass_content = "both"
 autodoc_typehints = "description"
 # Initialize an empty dictionary for custom type aliases.
 autodoc_type_aliases = {}
-# Initialize a list for mocking heavy or unavailable imports.
+# Heavy frameworks (torch, tensorflow, keras, ...) are installed from
+# docs-requirements.txt in the documentation build environments (Read the
+# Docs and the CI docs workflow), so autodoc imports the real modules and
+# documents their true API surface. Mocking them here would break the
+# star-imported names (e.g. tensorflow.keras.layers.Layer) used by class
+# definitions inside the helpers.
 autodoc_mock_imports = []
 # Disable automatic summary table generation to prevent duplicate entries.
-autosummary_generate = False
+autosummary_generate = True  # Generate per-object pages for the API index.
 
 # Enable Google-style docstring parsing support.
 napoleon_google_docstring = True
@@ -106,10 +111,164 @@ napoleon_use_rtype = True
 # Enable the display of todo items in the final documentation.
 todo_include_todos = True
 
-# Enable/Disable nitpicky mode to warn about all missing references.
-nitpicky = False
-# Define specific reference types to ignore during nitpicky checks.
-nitpick_ignore = []
+# Enable nitpicky mode so cross-reference typos fail the docs build (the
+# workflow passes -n); pseudo-types below are deliberate, documented exemptions.
+nitpicky = True
+# Pseudo-types that appear in prose docstrings but are not importable classes;
+# each is a deliberate exemption so real typos still fail the build.
+nitpick_ignore = [
+  ("py:class", "optional"),
+  ("py:class", "array-like"),
+  ("py:class", "array_like"),
+  ("py:class", "sequence"),
+  ("py:class", "callable"),
+  ("py:class", "compatible"),
+  ("py:class", "scalar"),
+  ("py:class", "iterable"),
+  ("py:class", "list-like"),
+  ("py:class", "mapping"),
+  ("py:class", "dict-like"),
+  ("py:class", "Path"),
+  ("py:class", "Paths"),
+  ("py:class", "Tensor"),
+  ("py:class", "DataLoader"),
+  ("py:class", "tensor-like"),
+  ("py:class", "tensorflow.Tensor"),
+  ("py:class", "tensorflow.keras.layers.Layer"),
+  ("py:class", "keras.src.layers.layer.Layer"),
+  ("py:class", "torch.Tensor"),
+  ("py:class", "torch.nn.Module"),
+  ("py:class", "torchvision.transforms.Compose"),
+  ("py:class", "numpy.ndarray"),
+  ("py:class", "numpy.memmap"),
+  ("py:class", "pandas.DataFrame"),
+  ("py:class", "PIL.Image.Image"),
+  ("py:class", "cv2.VideoCapture"),
+  ("py:class", "array"),
+  ("py:class", "None"),
+  ("py:class", "Any"),
+  ("py:class", "keras.src.models.model.Model"),
+  ("py:class", "tensorflow.keras.Model"),
+  ("py:class", "tf.keras.Model"),
+  ("py:class", "keras.models.Model"),
+  ("py:class", "label"),
+  ("py:class", "model"),
+  ("py:class", "estimator"),
+  ("py:class", "vectorizer"),
+  ("py:class", "numeric"),
+  ("py:class", "colormap"),
+  ("py:class", "sequences"),
+  ("py:class", "nn.ModuleList"),
+  ("py:class", "nn.Sequential"),
+  ("py:class", "nn.Module"),
+  ("py:class", "nn.Conv2d"),
+  ("py:class", "up1..up4"),
+  ("py:class", "enc1..enc4"),
+  ("py:class", "Default is"),
+  ("py:class", "one of"),
+  ("py:class", "is"),
+  ("py:class", "class"),
+  ("py:class", "pd.DataFrame"),
+  ("py:class", "PIL.Image"),
+  ("py:class", "SimpleImputer"),
+  ("py:class", "coMatrix"),
+  ("py:class", "tf.keras.layers.Layer"),
+  ("py:class", "tensorflow.keras.optimizers.Optimizer"),
+  ("py:class", "keras.src.losses.loss.Loss"),
+  ("py:class", "keras.src.trainers.data_adapters.py_dataset_adapter.PyDataset"),
+  ("py:class", "torch.autograd.Function.Context"),
+  ("py:class", "torch.amp.GradScaler"),
+  ("py:class", "transformers.PreTrainedTokenizer"),
+  ("py:class", "sentence_transformers.SentenceTransformer"),
+  ("py:class", "spacy.Language"),
+  ("py:class", "spacy.tokens.Token"),
+  ("py:class", 'See QAgent.__init__ for parameter descriptions; epsilon is forced to'),
+  ("py:class", 'See QAgent.__init__ for parameter descriptions; an additional second Q-table is allocated'),
+  ("py:class", 'ImageDataGenerator'),
+  ("py:class", 'DataFrame'),
+  ("py:class", 'Colormap'),
+  ("py:class", '1.0'),
+  ("py:class", '. Default is'),
+  ("py:class", 'xFiltered'),
+  ("py:class", 'where 6 is not'),
+  ("py:class", 'where'),
+  ("py:class", 'training'),
+  ("py:class", 'traceback'),
+  ("py:class", 'torch.optim.lr_scheduler._LRScheduler'),
+  ("py:class", 'torch.nn.Parameter'),
+  ("py:class", 'torch.amp.grad_scaler.GradScaler'),
+  ("py:class", 'the arithmetic'),
+  ("py:class", 'the 3 trailing values may be None to skip'),
+  ("py:class", 'tf.keras.losses.Loss'),
+  ("py:class", 'tf.Tensor'),
+  ("py:class", 'tensorflow.python.framework.tensor.Tensor'),
+  ("py:class", 'tensorflow.keras.utils.Sequence'),
+  ("py:class", 'tensorflow.data.Dataset'),
+  ("py:class", 'sklearn-like estimator'),
+  ("py:class", 'segment. Default is'),
+  ("py:class", 'score list is indexed by'),
+  ("py:class", 'run every metric that works without optional frameworks'),
+  ("py:class", 'rlMatrix'),
+  ("py:class", 'readers never see partial content. Default is'),
+  ("py:class", 'pd.Series'),
+  ("py:class", 'original counts. Default is'),
+  ("py:class", 'of labels present in both'),
+  ("py:class", 'odd'),
+  ("py:class", 'numpy.ndarray-like'),
+  ("py:class", 'np.ndarray'),
+  ("py:class", 'norm1'),
+  ("py:class", 'no cap'),
+  ("py:class", 'nn.MultiheadAttention'),
+  ("py:class", 'nn.Dropout'),
+  ("py:class", 'nn.BatchNorm2d'),
+  ("py:class", 'nltk.stem.PorterStemmer'),
+  ("py:class", 'nltk.Tree'),
+  ("py:class", 'never match. Default is'),
+  ("py:class", 'n is ``backoff *'),
+  ("py:class", 'language_tool_python.Match'),
+  ("py:class", 'language_tool_python.LanguageTool'),
+  ("py:class", 'labels'),
+  ("py:class", 'iterator'),
+  ("py:class", 'images'),
+  ("py:class", 'gamma'),
+  ("py:class", "function's"),
+  ("py:class", 'flatten fully. Default is'),
+  ("py:class", 'fit/score. Defaults to a'),
+  ("py:class", 'fig'),
+  ("py:class", 'everyNFrames'),
+  ("py:class", 'embedding'),
+  ("py:class", 'ece'),
+  ("py:class", 'each side. Default is'),
+  ("py:class", 'default was a hardcoded 6; pass your own'),
+  ("py:class", 'data in the form'),
+  ("py:class", 'coverage'),
+  ("py:class", 'conv1'),
+  ("py:class", 'bn1'),
+  ("py:class", 'background. Default is'),
+  ("py:class", 'appended per'),
+  ("py:class", 'any'),
+  ("py:class", 'alpha'),
+  ("py:class", '``. Default is'),
+  ("py:class", 'WordCloud'),
+  ("py:class", 'W_x'),
+  ("py:class", 'W_g'),
+  ("py:class", 'OrdinalEncoder'),
+  ("py:class", 'OpenSlide'),
+  ("py:class", 'LabelEncoder'),
+  ("py:class", 'KMeans'),
+  ("py:class", 'A batch'),
+  ("py:class", '2D list'),
+  ("py:class", "20+ for D'Agostino and"),
+  ("py:class", '1-alpha/2'),
+  ("py:class", '*columns* are also reported by'),
+  ("py:class", '"svg"'),
+  ("py:class", '"quadratic". Default is'),
+  ("py:class", '"png"'),
+  ("py:class", '"pdf"'),
+  ("py:class", '"bhattacharyya" or'),
+  ("py:class", '"adaptiveGaussian". Default is'),
+  ("py:class", ''),
+]
 
 # Define custom type aliases for Napoleon to improve docstring clarity.
 napoleon_type_aliases = {

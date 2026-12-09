@@ -226,3 +226,53 @@ For questions, bug reports, or contribution help:
 - Email: h3ossam@gmail.com
 
 Thanks for contributing — we look forward to your improvements!
+
+## Repository Health Contracts
+
+### Lint warning budget (`.lint-warning-budget`)
+
+`python -m pyflakes HMB/*.py` must never report an `undefined name` (those are latent
+runtime crashes and always fail CI). Every other finding category counts against the
+number on the last line of `.lint-warning-budget` — currently 133, down from the 331
+baseline recorded at the v0.6.0 release. The number may only move DOWN: fix findings,
+re-count with `python -m pyflakes HMB/*.py | grep -v 'unable to detect' | wc -l`, and lower
+the number in the same change. Raising it requires explicit justification in the PR.
+
+### `.github/scripts/check_repo.py` and `.github/scripts/smoke_test.py`
+
+CI runs two repository-local verification scripts before the test suite:
+`check_repo.py` validates structural invariants (version strings in sync across
+`setup.py`, `HMB/version.py`, `CITATION.cff`, and the docs; module counts; registry
+consistency), and `smoke_test.py` imports every framework-free module to catch
+import-time regressions early. Run them locally before pushing:
+
+```bash
+python .github/scripts/check_repo.py && python .github/scripts/smoke_test.py
+```
+
+### Heavy tests policy
+
+The main suite under `tests/` must keep running on a CPU-only environment without
+PyTorch or TensorFlow — framework-dependent tests go into the local (git-ignored)
+`HeavyTests/` folder described in the README, or use `@unittest.skipUnless` guards
+like the torch-gated classes in `tests/Test_Module_Coverage.py`.
+
+### Typing pilot (`mypy`)
+
+`HMB/Utils.py` is fully annotated and must stay mypy-clean:
+`python -m mypy HMB/Utils.py` reports no issues. New code in `Utils.py` requires type
+hints; other modules stay unchecked until they are migrated (see `mypy.ini`).
+
+### Verbosity API
+
+`HMB.Utils.SetVerbosity(0|1|2)` controls all package console output routed through
+`fprint`. The default (1) matches the historical behavior exactly; tests that assert
+on output can silence the package with `SetVerbosity(0)`.
+
+## Typing pilot (mypy)
+
+`HMB/Utils.py` is the typing pilot: it is fully annotated and passes
+`mypy HMB/Utils.py` with zero findings (`mypy.ini` pins the configuration).
+New code in `Utils.py` must keep that bar — annotate new functions and run
+`make type` before pushing. Other modules are annotated opportunistically;
+`mypy` findings there do not block CI yet, but do not introduce new ones.

@@ -145,7 +145,7 @@ def ReadVolume(caseImgPaths, caseSegPaths, raiseErrors=True):
   return volumeCropped  # Return the preprocessed 3D volume.
 
 
-def ReadVolumeSpecificClasses(caseImgPaths, caseSegPaths, specificClasses=[]):
+def ReadVolumeSpecificClasses(caseImgPaths, caseSegPaths, specificClasses=None):
   r'''
   Read and preprocess a 3D volume from a set of 2D slices and their corresponding segmentation masks.
 
@@ -161,6 +161,8 @@ def ReadVolumeSpecificClasses(caseImgPaths, caseSegPaths, specificClasses=[]):
     FileNotFoundError: If any of the image or segmentation files are not found.
     ValueError: If no slices were successfully processed.
   '''
+  # Avoid a shared mutable default; copy per call.
+  specificClasses = list(specificClasses) if (specificClasses is not None) else []
 
   # Initialize empty list to store processed slices.
   volumeCropped = []
@@ -654,7 +656,7 @@ def MatchTwoImagesViaORB(
 def FreeFormDeformationImproved(
   imagePath1,  # Path to the source image.
   imagePath2,  # Path to the target image.
-  gridSize=[10, 10],  # Grid size for the B-spline transform.
+  gridSize=None,  # Grid size for the B-spline transform.
   numberOfHistogramBins=50,  # Number of histogram bins for the metric.
   samplingPercentage=0.1,  # Percentage of pixels to sample for the metric.
   learningRate=0.01,  # Learning rate for the optimizer.
@@ -679,6 +681,8 @@ def FreeFormDeformationImproved(
   Returns:
     tuple: A tuple containing the original source image, target image, and deformed image.
   '''
+  # Avoid a shared mutable default; copy per call.
+  gridSize = list(gridSize) if (gridSize is not None) else [10, 10]
 
   import SimpleITK as sitk  # Import SimpleITK for image registration and transformation.
 
@@ -777,7 +781,10 @@ def IgnoreICCFile(imgPath):
 
   Parameters:
     imgPath (str): Path to the image file.
-  '''
+  
+
+  Returns:
+    None. This function performs its operation (print/save/configure) and returns nothing.'''
 
   # Open the image using PIL.
   img = PIL.Image.open(imgPath)
@@ -824,7 +831,10 @@ def FixTruncatedPNGImage(imgPath):
 
   Parameters:
     imgPath (str): Path to the PNG image file to be fixed.
-  '''
+  
+
+  Returns:
+    None. This function performs its operation (print/save/configure) and returns nothing.'''
 
   try:
     # Open the file in append mode.
@@ -1468,7 +1478,10 @@ def SaveFigureRGBA(fig, savePath, dpi=720):
     fig (matplotlib.figure.Figure): The Matplotlib figure to save.
     savePath (str): Path to save the PNG image.
     dpi (int): Dots per inch for the saved image.
-  '''
+  
+
+  Returns:
+    None. This function performs its operation (print/save/configure) and returns nothing.'''
 
   from PIL import Image
 
@@ -1703,7 +1716,10 @@ def OverlayHeatmapOnImage(origPIL, heatmap, alpha=0.4, cmap=plt.cm.jet):
 
   Returns.
     overlayPIL (PIL.Image): image with heatmap overlay.
-  '''
+  
+
+  Returns:
+    Any: The computed result (type depends on the inputs).'''
 
   # Resize heatmap to image size and map to colors.
   heatmapImg = Image.fromarray(np.uint8(cmap(heatmap) * 255))
@@ -2435,6 +2451,8 @@ class MultiChannelFeatureExtractor():
 
     Parameters:
       referenceImage (numpy.ndarray or str): The reference RGB image array or file path to the image.
+    Returns:
+      None.
     '''
 
     # Import the K-Means clustering model.
@@ -2461,7 +2479,7 @@ class MultiChannelFeatureExtractor():
 
   # Define the method to compute the K-Means clustering layer.
   def ComputeClusteringLayer(self, inputRgbImage):
-    """
+    '''
     Compute the K-Means clustering layer from the input RGB image using the fitted model.
 
     Parameters:
@@ -2469,7 +2487,7 @@ class MultiChannelFeatureExtractor():
 
     Returns:
       numpy.ndarray: The normalized clustering feature layer.
-    """
+    '''
     # Check if the K-Means model has been fitted on a reference image.
     if (self.kmeansModel is None):
       # Raise an error if the model has not been fitted yet.
@@ -3370,6 +3388,8 @@ class MultiChannelFeatureExtractor():
       inputRgbImage (numpy.ndarray): The input RGB image array.
       featureLayerDict (dict): A dictionary containing the extracted feature layers.
       gridColumns (int): The number of columns in the grid layout for plotting.
+    Returns:
+      None.
     '''
 
     # Close all existing figure windows to prevent multiple figures from showing.
@@ -3427,6 +3447,8 @@ class MultiChannelFeatureExtractor():
     Parameters:
       imageArray (numpy.ndarray): The multi-channel image array to save.
       outputFilePath (str): The file path to save the TIFF image.
+    Returns:
+      None.
     '''
 
     import tifffile
@@ -3452,6 +3474,8 @@ class MultiChannelFeatureExtractor():
     Parameters:
       imageArray (numpy.ndarray): The multi-channel image array.
       visualizationPath (str): The file path to save the visualization image.
+    Returns:
+      None.
     '''
 
     # Extract the first three channels to form an RGB image.
@@ -3594,3 +3618,1363 @@ def ExploreImageMetadata(imagePath: str) -> dict:
 
   # Return the collected properties' dictionary.
   return imageProperties
+
+
+def ComputeImageStatistics(img):
+  r'''
+  Compute basic descriptive statistics of an image's pixel intensities.
+
+  Parameters:
+    img (numpy.ndarray or compatible): Input image (any number of channels).
+
+  Returns:
+    dict: Dictionary with "min", "max", "mean", "std", "median" computed over all pixels.
+  '''
+
+  # Convert the input into a float NumPy array once.
+  imgArray = np.asarray(img, dtype=np.float64)
+  # Compute the requested descriptive statistics in one pass.
+  return {
+    "min"   : float(np.min(imgArray)),
+    "max"   : float(np.max(imgArray)),
+    "mean"  : float(np.mean(imgArray)),
+    "std"   : float(np.std(imgArray)),
+    "median": float(np.median(imgArray)),
+  }
+
+
+def PadToSquare(img, padValue=0, returnOffsets=False):
+  r'''
+  Pad an image symmetrically (centered) so its height and width become equal.
+
+  Parameters:
+    img (numpy.ndarray or compatible): Input image (H x W or H x W x C).
+    padValue (int or float, Optional): Value used for the padding pixels. Default is 0.
+    returnOffsets (bool, Optional): When True also return the (top, left) padding offsets. Default is False.
+
+  Returns:
+    numpy.ndarray: The padded square image.
+    tuple: (paddedImage, (topPad, leftPad)) when returnOffsets is True.
+  '''
+
+  # Convert the input into a NumPy array.
+  imgArray = np.asarray(img)
+  # Read the spatial dimensions (works for both 2-D and 3-D arrays).
+  height, width = imgArray.shape[0], imgArray.shape[1]
+  # The target side is the longer edge.
+  target = max(height, width)
+  # Split the total vertical padding evenly (extra pixel goes to the bottom).
+  padVertical = target - height
+  padHorizontal = target - width
+  topPad = padVertical // 2
+  bottomPad = padVertical - topPad
+  leftPad = padHorizontal // 2
+  rightPad = padHorizontal - leftPad
+  # Build the per-axis padding specification for numpy.pad.
+  padSpec = [(topPad, bottomPad), (leftPad, rightPad)]
+  if (imgArray.ndim == 3):
+    # Channels are not padded.
+    padSpec.append((0, 0))
+  # Apply constant-value padding.
+  padded = np.pad(imgArray, padSpec, mode="constant", constant_values=padValue)
+  if (returnOffsets):
+    return padded, (topPad, leftPad)
+  return padded
+
+
+def EnsureGrayscale(img):
+  r'''
+  Return the grayscale version of an image, converting only when needed.
+
+  Parameters:
+    img (numpy.ndarray or compatible): Input image.
+
+  Returns:
+    numpy.ndarray: A 2-D (single channel) uint8 image.
+  '''
+
+  # Convert the input into a NumPy array.
+  imgArray = np.asarray(img)
+  # Already single-channel: return an uint8 copy.
+  if (imgArray.ndim == 2):
+    return imgArray.astype(np.uint8)
+  # Drop an alpha channel if present, then convert BGR to grayscale.
+  if (imgArray.shape[2] == 4):
+    imgArray = cv2.cvtColor(imgArray.astype(np.uint8), cv2.COLOR_BGRA2BGR)
+  # Convert the remaining 3-channel image to grayscale.
+  return cv2.cvtColor(imgArray.astype(np.uint8), cv2.COLOR_BGR2GRAY)
+
+def ResizeKeepAspectRatio(img, targetSize, interpolation=None, padColor=(0, 0, 0)):
+  r'''
+  Resize an image so it fits inside a target size while keeping its aspect ratio.
+
+  The longest side is scaled to fit; the remaining dimension is padded with a
+  uniform color so the output is exactly ``targetSize``.
+
+  Parameters:
+    img (PIL.Image.Image or numpy.ndarray): Input image.
+    targetSize (tuple): Requested (width, height) of the output.
+    interpolation (int, Optional): PIL resampling filter; defaults to LANCZOS for downscale, BICUBIC otherwise.
+    padColor (tuple, Optional): RGB padding color used to fill the canvas. Default is (0, 0, 0).
+
+  Returns:
+    PIL.Image.Image: Resized and padded image of exactly ``targetSize``.
+
+  Examples:
+    ResizeKeepAspectRatio(Image.new("RGB", (100, 50)), (64, 64))
+  '''
+
+  # Import the resampling constants lazily for PIL compatibility.
+  from PIL import Image as _Image
+
+  # Accept both PIL images and numpy arrays transparently.
+  isNumpy = isinstance(img, np.ndarray)
+  image = _Image.fromarray(img) if isNumpy else img
+  # Compute the scale that fits inside the target box.
+  targetW, targetH = targetSize
+  scale = min(targetW / image.width, targetH / image.height)
+  newW, newH = max(1, round(image.width * scale)), max(1, round(image.height * scale))
+  # Pick a sensible default resampling filter based on the direction.
+  if (interpolation is None):
+    interpolation = _Image.LANCZOS if (newW < image.width or newH < image.height) else _Image.BICUBIC
+  # Resize the image itself.
+  resized = image.resize((newW, newH), interpolation)
+  # Center it on a padded canvas of the exact target size.
+  canvas = _Image.new("RGB", (targetW, targetH), tuple(padColor))
+  canvas.paste(resized, ((targetW - newW) // 2, (targetH - newH) // 2))
+  # Return a numpy array when the input was one.
+  if (isNumpy):
+    return np.array(canvas)
+  return canvas
+
+
+def CorrectIllumination(img, kernelSize=127):
+  r'''
+  Correct uneven illumination (shading) in an image using flat-field division.
+
+  A large Gaussian blur of the grayscale image estimates the background
+  illumination field; dividing by it flattens the shading, and the result is
+  rescaled to the full [0, 255] range. Works on any grayscale or color image
+  from any domain (microscopy, documents, photography).
+
+  Parameters:
+    img (numpy.ndarray or PIL.Image.Image): Input image (uint8 recommended; float inputs are clipped).
+    kernelSize (int, Optional): Gaussian kernel size (odd, >= 3) for the background estimate. Default is 127.
+
+  Returns:
+    numpy.ndarray: Illumination-corrected uint8 image with the original channel count.
+
+  Raises:
+    ValueError: If the kernel size is not an odd integer >= 3.
+
+  Examples:
+    corrected = CorrectIllumination(imageWithShading, kernelSize=63)
+  '''
+
+  # Kernel size must be odd so the Gaussian is symmetric.
+  kernelSize = int(kernelSize)
+  if (kernelSize < 3 or kernelSize % 2 == 0):
+    raise ValueError(f"kernelSize must be an odd integer >= 3, got {kernelSize}")
+  # Convert PIL inputs to a numpy array first.
+  arr = np.array(img) if (not isinstance(img, np.ndarray)) else img
+  # Store the input channel layout for the output.
+  isColor = (arr.ndim == 3)
+  # Convert to grayscale for illumination estimation.
+  if (isColor):
+    gray = cv2.cvtColor(arr.astype(np.uint8), cv2.COLOR_RGB2GRAY)
+  else:
+    gray = arr.astype(np.uint8)
+  # Estimate the background illumination field with a large Gaussian blur.
+  illuminationMap = cv2.GaussianBlur(gray, (kernelSize, kernelSize), 0)
+  # Guard against division by zero in dark areas.
+  illuminationMap = np.maximum(illuminationMap.astype(np.float32), 1e-6)
+  # Expand the 2D illumination map to match the color image shape.
+  if (isColor):
+    illuminationMap = np.stack([illuminationMap] * arr.shape[2], axis=-1)
+  # Divide the image by its illumination field to flatten the shading.
+  corrected = arr.astype(np.float32) / illuminationMap
+  # Rescale the result to the full [0, 255] range.
+  corrected = cv2.normalize(corrected, None, 0, 255, cv2.NORM_MINMAX)
+  # Return as uint8 with the original channel count.
+  return corrected.astype(np.uint8)
+
+
+def CorrectIlluminationFolder(inputDir, outputDir, kernelSize=127, extensions=(".png", ".jpg", ".jpeg", ".tif", ".tiff", ".bmp")):
+  r'''
+  Apply illumination correction to every image under a directory tree.
+
+  Walks the input directory recursively and writes a corrected copy of every
+  image to the output directory, preserving the relative folder structure.
+
+  Parameters:
+    inputDir (str): Root directory containing the input images.
+    outputDir (str): Destination directory for the corrected images.
+    kernelSize (int, Optional): Gaussian kernel size for the background estimate. Default is 127.
+    extensions (tuple, Optional): Lowercase file extensions to process. Default covers PNG/JPG/JPEG/TIFF/BMP.
+
+  Returns:
+    list: Paths of the images written to the output directory.
+
+  Raises:
+    FileNotFoundError: If the input directory does not exist.
+
+  Examples:
+    written = CorrectIlluminationFolder("raw/", "corrected/", kernelSize=63)
+  '''
+
+  if (not os.path.isdir(inputDir)):
+    raise FileNotFoundError(f"Input directory not found: {inputDir}")
+  # Collect the results so callers can post-process the written files.
+  writtenPaths = []
+  # Walk the tree and correct every image found.
+  for rootDir, _, fileNames in os.walk(inputDir):
+    for fileName in fileNames:
+      if (not fileName.lower().endswith(tuple(extensions))):
+        continue
+      inputPath = os.path.join(rootDir, fileName)
+      image = cv2.imread(inputPath, cv2.IMREAD_UNCHANGED)
+      # Skip unreadable files instead of aborting the whole run.
+      if (image is None):
+        fprint(f"Warning: could not read image, skipping: {inputPath}")
+        continue
+      # OpenCV loads color as BGR; convert to RGB for the helper.
+      if (image.ndim == 3):
+        image = cv2.cvtColor(image, cv2.COLOR_BGR2RGB)
+      corrected = CorrectIllumination(image, kernelSize=kernelSize)
+      # Preserve the relative directory structure in the output.
+      relativePath = os.path.relpath(inputPath, inputDir)
+      outputPath = os.path.join(outputDir, relativePath)
+      SaveImageSafe(corrected, outputPath)
+      writtenPaths.append(outputPath)
+  return writtenPaths
+
+
+def RescaleToMpp(img, originalMpp, targetMpp, interpolation=None):
+  r'''
+  Rescale an image so its physical resolution matches a target microns-per-pixel (MPP).
+
+  The scale factor is ``originalMpp / targetMpp``: a higher target MPP (coarser
+  physical resolution) downscales the image. Accepts PIL images and numpy
+  arrays and returns the same type it was given. Useful for making images from
+  scanners with different physical pixel sizes comparable.
+
+  Parameters:
+    img (PIL.Image.Image or numpy.ndarray): Input image.
+    originalMpp (float): Physical size of one input pixel in microns.
+    targetMpp (float): Desired physical size of one output pixel in microns.
+    interpolation (int, Optional): PIL resampling filter; defaults to LANCZOS when
+      downscaling and BICUBIC when upscaling.
+
+  Returns:
+    PIL.Image.Image or numpy.ndarray: Rescaled image (same type as the input).
+
+  Raises:
+    ValueError: If either MPP value is not positive.
+
+  Examples:
+    rescaled = RescaleToMpp(slideTile, originalMpp=0.25, targetMpp=0.5)
+  '''
+
+  # MPP values must be positive to define a scale.
+  if (originalMpp <= 0 or targetMpp <= 0):
+    raise ValueError(f"originalMpp and targetMpp must be positive, got {originalMpp} and {targetMpp}")
+  # Compute the scale factor from the physical resolutions.
+  scaleFactor = originalMpp / targetMpp
+  # Import the resampling constants lazily for PIL compatibility.
+  from PIL import Image as _Image
+  # Accept both PIL images and numpy arrays transparently.
+  isNumpy = isinstance(img, np.ndarray)
+  image = _Image.fromarray(img) if isNumpy else img
+  # Compute the new pixel dimensions.
+  newW = max(1, round(image.width * scaleFactor))
+  newH = max(1, round(image.height * scaleFactor))
+  # Pick a sensible default resampling filter based on the direction.
+  if (interpolation is None):
+    interpolation = _Image.LANCZOS if (newW < image.width or newH < image.height) else _Image.BICUBIC
+  # Resize to the target physical resolution.
+  resized = image.resize((newW, newH), interpolation)
+  # Return a numpy array when the input was one.
+  if (isNumpy):
+    return np.array(resized)
+  return resized
+
+
+def RescaleToMppFolder(inputDir, outputDir, originalMpp, targetMpp, extensions=(".png", ".jpg", ".jpeg", ".tif", ".tiff", ".bmp")):
+  r'''
+  Rescale every image under a directory tree to a common microns-per-pixel (MPP).
+
+  Walks the input directory recursively and writes a rescaled copy of every
+  image to the output directory, preserving the relative folder structure.
+
+  Parameters:
+    inputDir (str): Root directory containing the input images.
+    outputDir (str): Destination directory for the rescaled images.
+    originalMpp (float): Physical size of one input pixel in microns.
+    targetMpp (float): Desired physical size of one output pixel in microns.
+    extensions (tuple, Optional): Lowercase file extensions to process. Default covers PNG/JPG/JPEG/TIFF/BMP.
+
+  Returns:
+    list: Paths of the images written to the output directory.
+
+  Raises:
+    FileNotFoundError: If the input directory does not exist.
+    ValueError: If either MPP value is not positive.
+
+  Examples:
+    written = RescaleToMppFolder("mixed-mpp/", "standardized/", 0.25, 0.5)
+  '''
+
+  if (not os.path.isdir(inputDir)):
+    raise FileNotFoundError(f"Input directory not found: {inputDir}")
+  # Collect the results so callers can post-process the written files.
+  writtenPaths = []
+  # Walk the tree and rescale every image found.
+  for rootDir, _, fileNames in os.walk(inputDir):
+    for fileName in fileNames:
+      if (not fileName.lower().endswith(tuple(extensions))):
+        continue
+      inputPath = os.path.join(rootDir, fileName)
+      # Open lazily so huge images are not fully decoded per iteration.
+      with Image.open(inputPath) as imageObj:
+        rescaled = RescaleToMpp(imageObj, originalMpp=originalMpp, targetMpp=targetMpp)
+        # Preserve the relative directory structure in the output.
+        relativePath = os.path.relpath(inputPath, inputDir)
+        outputPath = os.path.join(outputDir, relativePath)
+        SaveImageSafe(rescaled, outputPath)
+        writtenPaths.append(outputPath)
+  return writtenPaths
+
+
+def GetTissueMask(img, threshold=220):
+  r'''
+  Build a boolean tissue mask from an image by intensity thresholding.
+
+  Pixels darker than the threshold (averaged over channels for color images)
+  are marked as tissue (True). The default threshold of 220 marks bright
+  background (white glass or scanner padding) as non-tissue, matching common
+  histopathology practice, but the function applies to any image domain with
+  bright backgrounds.
+
+  Parameters:
+    img (numpy.ndarray or PIL.Image.Image): Input image (grayscale or color).
+    threshold (int, Optional): Intensity threshold in [0, 255]; pixels strictly below it count as tissue. Default is 220.
+
+  Returns:
+    numpy.ndarray: Boolean mask with the image's height and width (True = tissue).
+
+  Raises:
+    ValueError: If the threshold is outside [0, 255].
+
+  Examples:
+    mask = GetTissueMask(histologyTile, threshold=220)
+  '''
+
+  # The threshold must be a valid intensity value.
+  if (not 0 <= threshold <= 255):
+    raise ValueError(f"threshold must be in [0, 255], got {threshold}")
+  # Convert PIL inputs to a numpy array first.
+  arr = np.array(img) if (not isinstance(img, np.ndarray)) else img
+  # Collapse color images to a single intensity channel.
+  if (arr.ndim == 3):
+    arr = arr.astype(np.float32).mean(axis=-1)
+  # Guard against out-of-range float images (e.g. [0, 1] normalized inputs).
+  if (arr.dtype == np.float32 or arr.dtype == np.float64):
+    if (arr.max() <= 1.0):
+      arr = arr * 255.0
+  # Mark pixels darker than the threshold as tissue.
+  return arr < threshold
+
+
+def IsTissueTile(img, minTissueRatio=0.2, threshold=220):
+  r'''
+  Decide whether an image tile contains enough foreground (tissue) to keep.
+
+  Combines :func:`GetTissueMask` with a ratio test, returning True when the
+  fraction of tissue pixels is at least ``minTissueRatio``. Generalizes the
+  background-tile filtering step of tile-extraction pipelines to any domain
+  with bright backgrounds.
+
+  Parameters:
+    img (numpy.ndarray or PIL.Image.Image): Input tile (grayscale or color).
+    minTissueRatio (float, Optional): Minimum fraction of tissue pixels to keep the tile, in [0, 1]. Default is 0.2.
+    threshold (int, Optional): Intensity threshold used by the tissue mask. Default is 220.
+
+  Returns:
+    bool: True if the tile meets the minimum tissue ratio.
+
+  Raises:
+    ValueError: If ``minTissueRatio`` is outside [0, 1].
+
+  Examples:
+    keep = IsTissueTile(tile, minTissueRatio=0.15)
+  '''
+
+  # The ratio must be a valid fraction.
+  if (not 0.0 <= minTissueRatio <= 1.0):
+    raise ValueError(f"minTissueRatio must be in [0, 1], got {minTissueRatio}")
+  # Reuse the shared mask logic so both functions always agree.
+  mask = GetTissueMask(img, threshold=threshold)
+  # Compare the tissue fraction against the requested minimum.
+  return float(mask.sum()) / float(mask.size) >= minTissueRatio
+
+
+def CalculateFractalDimension(mask, minBoxSize=2, maxBoxCount=64):
+  r'''
+  Estimate the fractal (box-counting) dimension of a binary mask.
+
+  The mask is covered with grids of boxes of decreasing size and the number of
+  boxes touching a foreground pixel is counted; the dimension is the slope of
+  ``log(count)`` versus ``log(1 / boxSize)``. Values near 1 describe line-like
+  structures and values near 2 describe area-filling structures, so the measure
+  quantifies boundary complexity for any binary mask (nuclei, vessels, texture
+  segmentations).
+
+  Parameters:
+    mask (numpy.ndarray or PIL.Image.Image): Binary mask; nonzero pixels are foreground.
+    minBoxSize (int, Optional): Smallest box size (pixels) used in the fit. Default is 2.
+    maxBoxCount (int, Optional): Largest number of boxes per axis considered. Default is 64.
+
+  Returns:
+    float: Estimated fractal dimension (typically between 0 and 2 for 2D masks).
+
+  Raises:
+    ValueError: If the mask is empty or smaller than ``minBoxSize``.
+
+  Examples:
+    dimension = CalculateFractalDimension(nucleiMask)
+  '''
+
+  # Convert PIL inputs to a numpy array first.
+  arr = np.array(mask) if (not isinstance(mask, np.ndarray)) else mask
+  # Binarize to a boolean foreground array.
+  binary = (arr > 0) if (arr.dtype != bool) else arr
+  # An empty mask has no dimension to measure.
+  if (not binary.any()):
+    raise ValueError("Cannot compute the fractal dimension of an empty mask")
+  # The image must be at least as large as the smallest box.
+  if (min(binary.shape) < minBoxSize):
+    raise ValueError(f"Mask is smaller than minBoxSize={minBoxSize}")
+  # Build the box-size ladder: sizes double while covering the image.
+  maxSize = max(2, min(binary.shape) // 2)
+  maxSize = min(maxSize, max(minBoxSize, maxBoxCount))
+  boxSizes = []
+  size = minBoxSize
+  while (size <= maxSize):
+    boxSizes.append(size)
+    size *= 2
+  # Require at least three scales for a meaningful slope fit.
+  if (len(boxSizes) < 3):
+    raise ValueError("Mask too small to fit the box-counting slope (need >= 3 box sizes)")
+  # Count the boxes that contain at least one foreground pixel per size.
+  counts = []
+  for boxSize in boxSizes:
+    # Trim the mask so height and width are exact multiples of the box size.
+    trimmed = binary[:binary.shape[0] // boxSize * boxSize, :binary.shape[1] // boxSize * boxSize]
+    # Reshape into a grid of boxes and mark boxes with any foreground pixel.
+    boxes = trimmed.reshape(
+      trimmed.shape[0] // boxSize, boxSize,
+      trimmed.shape[1] // boxSize, boxSize
+    ).any(axis=(1, 3))
+    counts.append(int(boxes.sum()))
+  # Fit log(count) against log(1/size); the slope is the dimension.
+  logSizes = np.log(1.0 / np.array(boxSizes, dtype=np.float64))
+  logCounts = np.log(np.maximum(np.array(counts, dtype=np.float64), 1.0))
+  # A single distinct count across scales means a flat line; dimension 0.
+  if (np.unique(logCounts).size < 2):
+    return 0.0
+  # Ordinary least squares slope.
+  slope = np.polyfit(logSizes, logCounts, 1)[0]
+  return float(slope)
+
+
+def CalculatePairwiseDistances(points):
+  r'''
+  Compute the full pairwise Euclidean distance matrix for a set of points.
+
+  Given an ``(N, d)`` array of 2D/3D/... points (nucleus centroids, landmark
+  coordinates, embedding vectors), returns the symmetric ``(N, N)`` matrix of
+  Euclidean distances with a zero diagonal. This is the general building block
+  for spatial-relationship and neighborhood analyses in any domain.
+
+  Parameters:
+    points (numpy.ndarray or list): Array of shape (N, d) (or a list of coordinate pairs).
+
+  Returns:
+    numpy.ndarray: Symmetric (N, N) float distance matrix.
+
+  Raises:
+    ValueError: If fewer than one point is supplied.
+
+  Examples:
+    distances = CalculatePairwiseDistances(nucleusCentroids)
+  '''
+
+  # Convert list inputs to a numpy array.
+  arr = np.asarray(points, dtype=np.float64)
+  # Validate the expected (N, d) layout.
+  if (arr.ndim != 2 or arr.shape[0] < 1):
+    raise ValueError(f"points must be an (N, d) array with N >= 1, got shape {arr.shape}")
+  # Compute the differences along all dimensions at once.
+  differences = arr[:, None, :] - arr[None, :, :]
+  # Reduce the squared differences to Euclidean distances.
+  return np.sqrt((differences ** 2).sum(axis=-1))
+
+
+def ConvertColorSpace(img, conversion):
+  r'''
+  Convert an image between color spaces using OpenCV conversion codes.
+
+  Parameters:
+    img (numpy.ndarray or PIL.Image.Image): Input image.
+    conversion (str): Conversion name, one of "BGR2RGB", "RGB2BGR", "BGR2GRAY", "GRAY2BGR", "BGR2HSV", "HSV2BGR", "BGR2LAB", "LAB2BGR", "BGR2YUV", "YUV2BGR", "BGR2XYZ", "XYZ2BGR", "BGR2LUV", "LUV2BGR", "BGR2YCrCb", "YCrCb2BGR".
+
+  Returns:
+    numpy.ndarray: Converted image as a numpy array.
+
+  Raises:
+    ValueError: If the conversion name is unknown.
+
+  Examples:
+    ConvertColorSpace(rgbImage, "RGB2BGR")
+  '''
+
+  # Map friendly names onto OpenCV conversion codes.
+  codes = {
+    "BGR2RGB" : cv2.COLOR_BGR2RGB,
+    "RGB2BGR" : cv2.COLOR_RGB2BGR,
+    "BGR2GRAY": cv2.COLOR_BGR2GRAY,
+    "GRAY2BGR": cv2.COLOR_GRAY2BGR,
+    "BGR2HSV" : cv2.COLOR_BGR2HSV,
+    "HSV2BGR" : cv2.COLOR_HSV2BGR,
+    "BGR2LAB" : cv2.COLOR_BGR2LAB,
+    "LAB2BGR" : cv2.COLOR_LAB2BGR,
+    "BGR2YUV" : cv2.COLOR_BGR2YUV,
+    "YUV2BGR" : cv2.COLOR_YUV2BGR,
+    "BGR2XYZ" : cv2.COLOR_BGR2XYZ,
+    "XYZ2BGR" : cv2.COLOR_XYZ2BGR,
+    "BGR2LUV" : cv2.COLOR_BGR2LUV,
+    "LUV2BGR" : cv2.COLOR_LUV2BGR,
+    "BGR2YCrCb" : cv2.COLOR_BGR2YCrCb,
+    "YCrCb2BGR" : cv2.COLOR_YCrCb2BGR,
+  }
+  if (conversion not in codes):
+    raise ValueError(f"Unknown color conversion: {conversion}")
+  # Convert PIL inputs to a numpy array first.
+  arr = np.array(img) if (not isinstance(img, np.ndarray)) else img
+  # Apply the OpenCV conversion.
+  return cv2.cvtColor(arr, codes[conversion])
+
+
+def SaveImageSafe(img, path, createDirs=True, quality=95):
+  r'''
+  Save an image to disk, creating parent directories and converting numpy inputs to PIL automatically.
+
+  Parameters:
+    img (PIL.Image.Image or numpy.ndarray): Image to save.
+    path (str): Destination file path; the extension selects the format.
+    createDirs (bool, Optional): Whether to create missing parent directories. Default is True.
+    quality (int, Optional): JPEG quality (1-100) when applicable. Default is 95.
+
+  Returns:
+    str: The path the image was written to.
+
+  Examples:
+    SaveImageSafe(arrayImage, "outputs/frames/frame-001.png")
+  '''
+
+  from PIL import Image as _Image
+
+  # Create the destination directory when requested.
+  if (createDirs):
+    parent = os.path.dirname(os.path.abspath(path))
+    os.makedirs(parent, exist_ok=True)
+  # Convert numpy arrays to PIL images (guessing RGB for 3 channels).
+  image = _Image.fromarray(img) if (isinstance(img, np.ndarray)) else img
+  # Save with format-appropriate options.
+  image.save(path, quality=quality)
+  # Return the written path for chaining.
+  return path
+
+
+def InvertColors(img):
+  r'''
+  Return the photographic negative of an image (255 - value for every channel).
+
+  Parameters:
+    img (numpy.ndarray or PIL.Image.Image): Input image.
+
+  Returns:
+    numpy.ndarray: Inverted image as a numpy array of the same shape and dtype.
+
+  Examples:
+    InvertColors(np.full((8, 8), 200, dtype=np.uint8))  # -> all 55
+  '''
+
+  # Convert PIL inputs to numpy once.
+  arr = np.array(img) if (not isinstance(img, np.ndarray)) else img
+  # Invert using lookup arithmetic that preserves the input dtype.
+  if (arr.dtype == np.uint8):
+    return cv2.bitwise_not(arr)
+  return 255 - arr
+
+
+def ApplyBinaryThreshold(img, threshold=127, maxValue=255, method="binary"):
+  r'''
+  Apply a binary threshold to a grayscale image.
+
+  Parameters:
+    img (numpy.ndarray or PIL.Image.Image): Input image (converted to grayscale if needed).
+    threshold (int, Optional): Threshold value (0-255). Default is 127.
+    maxValue (int, Optional): Value assigned to pixels above (or below) the threshold. Default is 255.
+    method (str, Optional): One of "binary" (dst = max where src > threshold), "binaryInv", "trunc", "tozero", "tozeroInv". Default is "binary".
+
+  Returns:
+    numpy.ndarray: Thresholded image.
+
+  Raises:
+    ValueError: If the method name is unknown.
+
+  Examples:
+    ApplyBinaryThreshold(grayImage, threshold=100)
+  '''
+
+  # Map friendly method names onto OpenCV threshold types.
+  types = {
+    "binary"   : cv2.THRESH_BINARY,
+    "binaryInv": cv2.THRESH_BINARY_INV,
+    "trunc"    : cv2.THRESH_TRUNC,
+    "tozero"   : cv2.THRESH_TOZERO,
+    "tozeroInv": cv2.THRESH_TOZERO_INV,
+  }
+  if (method not in types):
+    raise ValueError(f"Unknown threshold method: {method}")
+  # Convert PIL inputs to a numpy array first.
+  arr = np.array(img) if (not isinstance(img, np.ndarray)) else img
+  # Reduce to a single channel when needed.
+  if (arr.ndim == 3):
+    arr = cv2.cvtColor(arr, cv2.COLOR_RGB2GRAY)
+  # Apply the threshold.
+  _, result = cv2.threshold(arr, threshold, maxValue, types[method])
+  return result
+
+
+def CreateImageGrid(images, cols=3, cellSize=(128, 128), padPixels=4, background=(255, 255, 255)):
+  r'''
+  Arrange a sequence of images into a uniform grid on a single canvas.
+
+  Parameters:
+    images (sequence): Iterable of PIL images or numpy arrays (converted via :func:`ResizeKeepAspectRatio` to fit cells).
+    cols (int, Optional): Number of grid columns. Default is 3.
+    cellSize (tuple, Optional): (width, height) of every grid cell. Default is (128, 128).
+    padPixels (int, Optional): Padding inside each cell. Default is 4.
+    background (tuple, Optional): RGB background color of the canvas. Default is (255, 255, 255).
+
+  Returns:
+    PIL.Image.Image: The composed grid image.
+
+  Examples:
+    CreateImageGrid(images, cols=4)
+  '''
+
+  from PIL import Image as _Image
+
+  # Materialize the sequence once so len() is available.
+  images = list(images)
+  if (not images):
+    raise ValueError("At least one image is required.")
+  # Compute the grid geometry.
+  cols = max(1, int(cols))
+  rows = (len(images) + cols - 1) // cols
+  innerW = max(1, cellSize[0] - 2 * padPixels)
+  innerH = max(1, cellSize[1] - 2 * padPixels)
+  # Create the white background canvas.
+  grid = _Image.new("RGB", (cols * cellSize[0], rows * cellSize[1]), tuple(background))
+  # Paste every image, resized to fit its cell.
+  for index, image in enumerate(images):
+    cell = ResizeKeepAspectRatio(image, (innerW, innerH))
+    if (isinstance(cell, np.ndarray)):
+      cell = _Image.fromarray(cell)
+    row, col = divmod(index, cols)
+    grid.paste(cell, (col * cellSize[0] + padPixels, row * cellSize[1] + padPixels))
+  # Return the composed grid.
+  return grid
+
+
+
+def RotateImage(img, angle, expand=True, fillColor=(0, 0, 0)):
+  r'''
+  Rotate an image by an arbitrary angle around its center.
+
+  The rotation is performed with PIL (which rotates counter-clockwise for
+  positive angles) and returns the same type as the input. With ``expand``
+  the canvas grows so no pixels are clipped; otherwise the original size is
+  kept.
+
+  Parameters:
+    img (PIL.Image.Image or numpy.ndarray): Input image.
+    angle (float): Rotation angle in degrees; positive values rotate counter-clockwise.
+    expand (bool, Optional): Grow the canvas to fit the whole rotated image. Default is True.
+    fillColor (tuple, Optional): Background fill color for exposed corners. Default is black.
+
+  Returns:
+    PIL.Image.Image or numpy.ndarray: Rotated image (same type as the input).
+
+  Raises:
+    ValueError: If the angle is not a finite number.
+
+  Examples:
+    rotated = RotateImage(image, 45)
+  '''
+
+  # Import the resampling constants lazily for PIL compatibility.
+  from PIL import Image as _Image
+
+  # Guard against NaN/inf angles.
+  if (not math.isfinite(angle)):
+    raise ValueError(f"angle must be a finite number, got {angle}")
+  # Accept both PIL images and numpy arrays transparently.
+  isNumpy = isinstance(img, np.ndarray)
+  image = _Image.fromarray(img) if isNumpy else img
+  # Perform the rotation with a bicubic resample.
+  rotated = image.rotate(float(angle), resample=_Image.BICUBIC, expand=expand, fillcolor=tuple(fillColor))
+  # Return a numpy array when the input was one.
+  if (isNumpy):
+    return np.array(rotated)
+  return rotated
+
+
+def FlipImage(img, horizontal=True, vertical=False):
+  r'''
+  Flip (mirror) an image horizontally, vertically, or both.
+
+  A thin wrapper over numpy slicing that accepts PIL images and numpy arrays
+  and returns the same type it was given. When both flags are True the image
+  is rotated by 180 degrees.
+
+  Parameters:
+    img (PIL.Image.Image or numpy.ndarray): Input image.
+    horizontal (bool, Optional): Flip left-right. Default is True.
+    vertical (bool, Optional): Flip top-bottom. Default is False.
+
+  Returns:
+    PIL.Image.Image or numpy.ndarray: Flipped image (same type as the input).
+
+  Raises:
+    ValueError: If both flags are False.
+
+  Examples:
+    mirrored = FlipImage(image, horizontal=True)
+  '''
+
+  # Import PIL lazily for the input conversion.
+  from PIL import Image as _Image
+
+  # At least one direction must be requested.
+  if (not horizontal and not vertical):
+    raise ValueError("At least one of horizontal/vertical must be True")
+  # Accept both PIL images and numpy arrays transparently.
+  isNumpy = isinstance(img, np.ndarray)
+  arr = np.array(img) if (not isNumpy) else img
+  # Apply the requested flips via slicing.
+  if (horizontal):
+    arr = arr[:, ::-1, ...]
+  if (vertical):
+    arr = arr[::-1, ...]
+  # Return a numpy array when the input was one.
+  if (isNumpy):
+    return arr.copy()
+  return _Image.fromarray(arr)
+
+
+def CropToContent(img, backgroundColor=(0, 0, 0), padding=0):
+  r'''
+  Crop an image to the bounding box of its non-background content.
+
+  Scans for pixels that differ from ``backgroundColor`` (with a small
+  tolerance) and crops to their bounding box, optionally padded. Useful for
+  removing scanner margins, plot whitespace, or letterboxing.
+
+  Parameters:
+    img (PIL.Image.Image or numpy.ndarray): Input image.
+    backgroundColor (tuple or int, Optional): Background color to crop away. Default is black.
+    padding (int, Optional): Extra pixels kept on each side of the content box. Default is 0.
+
+  Returns:
+    PIL.Image.Image or numpy.ndarray: Cropped image (same type as the input).
+
+  Raises:
+    ValueError: If the image is entirely background.
+
+  Examples:
+    cropped = CropToContent(scanImage, backgroundColor=(255, 255, 255))
+  '''
+
+  # Import PIL lazily for the output conversion.
+  from PIL import Image as _Image
+
+  # Accept both PIL images and numpy arrays transparently.
+  isNumpy = isinstance(img, np.ndarray)
+  arr = np.array(img) if (not isNumpy) else img
+  # Broadcast the background color to the image shape.
+  background = np.array(backgroundColor, dtype=arr.dtype)
+  if (background.ndim == 1 and arr.ndim == 3):
+    background = background.reshape((1, 1, -1))
+  # Tolerance absorbs compression noise around the background color.
+  diff = np.abs(arr.astype(np.int32) - background.astype(np.int32))
+  if (arr.ndim == 3):
+    contentMask = (diff.sum(axis=-1) > 12)
+  else:
+    contentMask = (diff > 12)
+  # An all-background image has nothing to crop to.
+  if (not contentMask.any()):
+    raise ValueError("Image is entirely background; nothing to crop to")
+  # Bounding box of the content pixels.
+  rows = np.any(contentMask, axis=1)
+  cols = np.any(contentMask, axis=0)
+  top, bottom = np.argmax(rows), len(rows) - np.argmax(rows[::-1])
+  left, right = np.argmax(cols), len(cols) - np.argmax(cols[::-1])
+  # Apply the optional padding, clipped to the image bounds.
+  top = max(0, top - padding)
+  left = max(0, left - padding)
+  bottom = min(arr.shape[0], bottom + padding)
+  right = min(arr.shape[1], right + padding)
+  cropped = arr[top:bottom, left:right]
+  # Return a numpy array when the input was one.
+  if (isNumpy):
+    return cropped.copy()
+  return _Image.fromarray(cropped)
+
+
+def BatchProcessImages(inputDir, operation, outputDir=None, extensions=(".png", ".jpg", ".jpeg", ".tif", ".tiff", ".bmp"), includeSubdirectories=True, **kwargs):
+  r'''
+  Apply an image-processing function to every image in a directory tree.
+
+  ``operation`` is any callable that takes a numpy image (RGB order) and
+  returns a processed image (for example :func:`RotateImage` or
+  :func:`CorrectIllumination`); extra keyword arguments are forwarded to it.
+  Results are written next to the originals when no ``outputDir`` is given.
+
+  Parameters:
+    inputDir (str): Root directory containing the input images.
+    operation (callable): Function applied to each image (numpy array in, image-like out).
+    outputDir (str, Optional): Destination directory; defaults to overwriting nothing by writing to ``inputDir`` results side by side. When None, results are returned but not written.
+    extensions (tuple, Optional): Lowercase file extensions to process. Default covers PNG/JPG/JPEG/TIFF/BMP.
+    includeSubdirectories (bool, Optional): Recurse into subdirectories. Default is True.
+    **kwargs: Extra keyword arguments forwarded to ``operation``.
+
+  Returns:
+    dict: Mapping from input path to output path (or None when not written).
+
+  Raises:
+    FileNotFoundError: If the input directory does not exist.
+    ValueError: If the operation is not callable.
+
+  Examples:
+    written = BatchProcessImages("raw/", RotateImage, outputDir="rotated/", angle=90)
+  '''
+
+  # Validate the inputs before doing any work.
+  if (not os.path.isdir(inputDir)):
+    raise FileNotFoundError(f"Input directory not found: {inputDir}")
+  if (not callable(operation)):
+    raise ValueError("operation must be callable")
+  # Collect the candidate paths.
+  if (includeSubdirectories):
+    walker = os.walk(inputDir)
+  else:
+    walker = [(inputDir, [], [f for f in os.listdir(inputDir) if os.path.isfile(os.path.join(inputDir, f))])]
+  results = {}
+  for rootDir, _, fileNames in walker:
+    for fileName in fileNames:
+      if (not fileName.lower().endswith(tuple(extensions))):
+        continue
+      inputPath = os.path.join(rootDir, fileName)
+      image = cv2.imread(inputPath, cv2.IMREAD_UNCHANGED)
+      # Skip unreadable files instead of aborting the whole run.
+      if (image is None):
+        fprint(f"Warning: could not read image, skipping: {inputPath}")
+        continue
+      # OpenCV loads color as BGR; convert to RGB for the operation.
+      if (image.ndim == 3):
+        image = cv2.cvtColor(image, cv2.COLOR_BGR2RGB)
+      processed = operation(image, **kwargs)
+      # Skip operations that explicitly reject an image.
+      if (processed is None):
+        continue
+      outputPath = None
+      if (outputDir is not None):
+        relativePath = os.path.relpath(inputPath, inputDir)
+        outputPath = os.path.join(outputDir, relativePath)
+        SaveImageSafe(processed, outputPath)
+      results[inputPath] = outputPath
+  return results
+
+
+def BlurImage(img, method="gaussian", kernelSize=5, sigmaColor=75, sigmaSpace=75):
+  r'''
+  Blur an image with a selectable method.
+
+  Supports Gaussian blur, median blur (salt-and-pepper robust), and bilateral
+  edge-preserving blur, all through a single interface. The kernel size must
+  be a positive odd integer.
+
+  Parameters:
+    img (PIL.Image.Image or numpy.ndarray): Input image.
+    method (str, Optional): One of "gaussian", "median", "bilateral". Default is "gaussian".
+    kernelSize (int, Optional): Kernel size (odd, >= 1; >= 3 for bilateral). Default is 5.
+    sigmaColor (int, Optional): Bilateral color sigma; larger means more colors mix. Default is 75.
+    sigmaSpace (int, Optional): Bilateral space sigma; larger means farther pixels mix. Default is 75.
+
+  Returns:
+    numpy.ndarray: Blurred image.
+
+  Raises:
+    ValueError: If the method is unknown or the kernel size is invalid.
+
+  Examples:
+    soft = BlurImage(image, method="gaussian", kernelSize=5)
+  '''
+
+  # Convert PIL inputs to a numpy array first.
+  arr = np.array(img) if (not isinstance(img, np.ndarray)) else img
+  # Normalize and validate the method name.
+  method = str(method).lower()
+  if (method not in ("gaussian", "median", "bilateral")):
+    raise ValueError(f"method must be 'gaussian', 'median' or 'bilateral', got {method!r}")
+  # Validate the kernel size once.
+  kernelSize = int(kernelSize)
+  if (kernelSize < 1 or kernelSize % 2 == 0):
+    raise ValueError(f"kernelSize must be an odd integer >= 1, got {kernelSize}")
+  if (method == "bilateral" and kernelSize < 3):
+    raise ValueError("kernelSize must be >= 3 for bilateral blur")
+  # Dispatch to the requested OpenCV filter.
+  if (method == "gaussian"):
+    return cv2.GaussianBlur(arr, (kernelSize, kernelSize), 0)
+  if (method == "median"):
+    return cv2.medianBlur(arr, kernelSize)
+  return cv2.bilateralFilter(arr, kernelSize, sigmaColor, sigmaSpace)
+
+
+def AdjustGamma(img, gamma=1.0, maxPixelValue=255):
+  r'''
+  Apply gamma correction to an image's luminance.
+
+  Builds a lookup table mapping every pixel value through
+  ``((i / max) ** gamma) * max`` and applies it in one pass, which is much
+  faster than a per-pixel pow. Gamma < 1 brightens midtones; gamma > 1
+  darkens them.
+
+  Parameters:
+    img (PIL.Image.Image or numpy.ndarray): Input image (uint8 expected).
+    gamma (float, Optional): Gamma exponent; must be positive. Default is 1.0 (no change).
+    maxPixelValue (int, Optional): Maximum pixel value of the input range. Default is 255.
+
+  Returns:
+    numpy.ndarray: Gamma-corrected image (same dtype as the input).
+
+  Raises:
+    ValueError: If gamma is not positive.
+
+  Examples:
+    brightened = AdjustGamma(darkImage, gamma=0.5)
+  '''
+
+  # Gamma must be a positive exponent.
+  if (gamma <= 0):
+    raise ValueError(f"gamma must be positive, got {gamma}")
+  # Convert PIL inputs to a numpy array first.
+  arr = np.array(img) if (not isinstance(img, np.ndarray)) else img
+  # Build the gamma lookup table in one vectorized pass.
+  lookup = ((np.arange(0, maxPixelValue + 1) / float(maxPixelValue)) ** gamma) * maxPixelValue
+  lookup = lookup.clip(0, maxPixelValue).astype(arr.dtype)
+  # Apply the table in a single call.
+  return lookup[arr]
+
+# Re-export BRISQUE from ImagesComparisonMetrics (quality-assessment grouping).
+import HMB.ImagesComparisonMetrics as _ICM  # BRISQUE re-exported via __getattr__.
+
+
+def __getattr__(name):
+  # Re-export BRISQUE (and future cross-module aliases) lazily to keep imports clean.
+  if (name == 'BRISQUE'):
+    return _ICM.BRISQUE
+  raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+
+
+def _HasOpenCV():
+  r'''
+  Probe for an importable OpenCV without raising.
+
+  Returns:
+    bool: True when `import cv2` succeeded at least once in this process.
+
+  Examples:
+    >>> isinstance(_HasOpenCV(), bool)
+    True
+  '''
+  try:
+    import cv2 as _cv2Probe
+    return (_cv2Probe is not None)
+  except Exception:
+    return False
+
+
+def _EnsureArrayGrayscale(image):
+  r'''
+  Convert any supported image input to a 2D uint8 grayscale array.
+
+  Parameters:
+    image (PIL.Image.Image or numpy.ndarray): The input image.
+
+  Returns:
+    numpy.ndarray: Grayscale array (uint8) of shape (H, W).
+
+  Raises:
+    ValueError: If the input is neither a PIL Image nor an array.
+
+  Examples:
+    >>> from PIL import Image
+    >>> _EnsureArrayGrayscale(Image.new("L", (4, 4), 9)).shape
+    (4, 4)
+  '''
+  import numpy as np
+  if (isinstance(image, PIL.Image.Image)):
+    if (image.mode != "L"):
+      image = image.convert("L")
+    return np.asarray(image, dtype="uint8").copy()
+  arr = np.asarray(image)
+  if (arr.ndim == 2):
+    return arr.astype("uint8", copy=False)
+  if (arr.ndim == 3 and arr.shape[2] in (3, 4)):
+    trimmed = arr[:, :, :3] if (arr.shape[2] == 4) else arr
+    if (_HasOpenCV()):
+      import cv2 as _cv2
+      return _cv2.cvtColor(trimmed, _cv2.COLOR_RGB2GRAY)
+    return trimmed[:, :, 0]
+  raise ValueError(f"Unsupported image input of shape {arr.shape!r}.")
+
+
+def _EnsureArrayRGB(image):
+  r'''
+  Convert any supported image input to a 3-channel uint8 RGB array.
+
+  Parameters:
+    image (PIL.Image.Image or numpy.ndarray): The input image.
+
+  Returns:
+    numpy.ndarray: RGB array (uint8) of shape (H, W, 3).
+
+  Raises:
+    ValueError: If the input is neither a PIL Image nor an array.
+
+  Examples:
+    >>> from PIL import Image
+    >>> _EnsureArrayRGB(Image.new("L", (4, 4), 9)).shape
+    (4, 4, 3)
+  '''
+  import numpy as np
+  if (isinstance(image, PIL.Image.Image)):
+    if (image.mode != "RGB"):
+      image = image.convert("RGB")
+    return np.asarray(image, dtype="uint8").copy()
+  arr = np.asarray(image)
+  if (arr.ndim == 3 and arr.shape[2] in (3, 4)):
+    return (arr[:, :, :3] if (arr.shape[2] == 4) else arr).astype("uint8", copy=False)
+  if (arr.ndim == 2):
+    return np.stack([arr] * 3, axis=-1)
+  raise ValueError(f"Unsupported image input of shape {arr.shape!r}.")
+
+
+def _IsGrayscaleRequest(image):
+  r'''
+  Guess whether the caller means a grayscale (single-channel) operation.
+
+  Parameters:
+    image (PIL.Image.Image or numpy.ndarray): The input image.
+
+  Returns:
+    bool: True for PIL L-mode images and 2D arrays.
+
+  Examples:
+    >>> import numpy as np
+    >>> _IsGrayscaleRequest(np.zeros((4, 4), dtype="uint8"))
+    True
+  '''
+  import numpy as np
+  if (isinstance(image, PIL.Image.Image)):
+    return image.mode in ("L", "1", "LA")
+  arr = np.asarray(image)
+  return arr.ndim == 2
+
+
+# ---------------------------------------------------------------------------
+# v0.6.0 additions: image quality, thresholding, color analysis, and padding
+# helpers. All functions accept PIL Images or numpy arrays and return plain
+# dicts/arrays; OpenCV imports stay lazy so the base install stays optional.
+# ---------------------------------------------------------------------------
+def ComputeImageQualityMetrics(image):
+  r'''
+  Sharpness (Laplacian variance), brightness, and contrast in one call.
+
+  Parameters:
+    image (PIL.Image.Image or numpy.ndarray): The image to assess.
+
+  Returns:
+    dict: ``{"sharpness", "brightness", "contrast"}`` — brightness is the
+    mean intensity, contrast the intensity standard deviation.
+
+  Raises:
+    ValueError: If the image cannot be converted to grayscale.
+
+  Examples:
+    >>> from PIL import Image
+    >>> result = ComputeImageQualityMetrics(Image.new("L", (64, 64), 128))
+    >>> result["brightness"]
+    128.0
+  '''
+  import numpy as np
+  gray = _EnsureArrayGrayscale(image)
+  if (_HasOpenCV()):
+    import cv2 as _cv2
+    sharpness = float(_cv2.Laplacian(gray, _cv2.CV_64F).var())
+  else:
+    sharpness = float(np.std(np.gradient(gray.astype(float))[0]))
+  return {
+    "sharpness" : round(sharpness, 6),
+    "brightness": round(float(gray.mean()), 6),
+    "contrast"  : round(float(gray.std()), 6),
+  }
+
+
+def DetectBlur(image, threshold=100.0):
+  r'''
+  Laplacian-variance blur detection with a boolean verdict.
+
+  Parameters:
+    image (PIL.Image.Image or numpy.ndarray): The image to assess.
+    threshold (float, optional): Sharpness below this is "blurry".
+    Default is 100.0.
+
+  Returns:
+    dict: ``{"isBlurred", "sharpness", "threshold"}``.
+
+  Examples:
+    >>> from PIL import Image
+    >>> DetectBlur(Image.new("L", (32, 32), 128), threshold=10.0)["isBlurred"]
+    True
+  '''
+  metrics = ComputeImageQualityMetrics(image)
+  return {
+    "isBlurred": bool(metrics["sharpness"] < threshold),
+    "sharpness": metrics["sharpness"],
+    "threshold": float(threshold),
+  }
+
+
+def ColorClustering(image, k=5, seed=0):
+  r'''
+  K-means dominant-color extraction with proportions.
+
+  Parameters:
+    image (PIL.Image.Image or numpy.ndarray): RGB image.
+    k (int, optional): Number of clusters. Default is 5.
+    seed (int, optional): K-means seed for reproducibility. Default is 0.
+
+  Returns:
+    dict: ``{"palette": [[r, g, b], ...], "proportions": [0..1, ...]}``
+    sorted by proportion (largest first).
+
+  Raises:
+    ValueError: If ``k`` is below 1 or the image is empty.
+
+  Examples:
+    >>> from PIL import Image
+    >>> result = ColorClustering(Image.new("RGB", (64, 64), (200, 30, 30)), k=2)
+    >>> result["palette"][0]
+    [200, 30, 30]
+  '''
+  import numpy as np
+  from sklearn.cluster import KMeans
+  arr = _EnsureArrayRGB(image)
+  if (k < 1):
+    raise ValueError("ColorClustering requires k >= 1.")
+  h, w = arr.shape[:2]
+  pixels = arr.reshape(-1, 3).astype(float)
+  km = KMeans(n_clusters=k, n_init=4, random_state=seed).fit(pixels)
+  counts = np.bincount(km.labels_, minlength=k)
+  order = np.argsort(-counts)
+  palette = [[int(round(c)) for c in km.cluster_centers_[i]] for i in order]
+  proportions = [float(counts[i] / counts.sum()) for i in order]
+  return {"palette": palette, "proportions": proportions}
+
+
+def AdaptiveThreshold(image, method="otsu", blockSize=31, C=10):
+  r'''
+  Otsu and adaptive (mean/gaussian) thresholding wrappers.
+
+  Parameters:
+    image (PIL.Image.Image or numpy.ndarray): The image to threshold.
+    method (str, optional): ``"otsu"``, ``"adaptiveMean"``, or
+    ``"adaptiveGaussian"``. Default is ``"otsu"``.
+    blockSize (int, optional): Neighborhood size for adaptive methods
+    (odd). Default is 31.
+    C (float, optional): Constant subtracted from the mean. Default is 10.
+
+  Returns:
+    numpy.ndarray: A binary (uint8 0/255) mask.
+
+  Raises:
+    ValueError: If ``method`` is unknown or OpenCV is unavailable for an adaptive method.
+
+  Examples:
+    >>> from PIL import Image
+    >>> import numpy as np
+    >>> mask = AdaptiveThreshold(Image.new("L", (64, 64), 128))
+    >>> int(mask.mean()) in (0, 255)
+    True
+  '''
+  gray = _EnsureArrayGrayscale(image)
+  if (_HasOpenCV()):
+    if (method == "otsu"):
+      _, mask = cv2.threshold(gray, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
+    elif (method == "adaptiveMean"):
+      mask = cv2.adaptiveThreshold(gray, 255, cv2.ADAPTIVE_THRESH_MEAN_C, cv2.THRESH_BINARY, blockSize, C)
+    elif (method == "adaptiveGaussian"):
+      mask = cv2.adaptiveThreshold(gray, 255, cv2.ADAPTIVE_THRESH_GAUSSIAN_C, cv2.THRESH_BINARY, blockSize, C)
+    else:
+      raise ValueError(f"Unknown thresholding method {method!r}.")
+    return mask
+  # OpenCV-free fallback: fixed global threshold at the midpoint.
+  if (method != "otsu"):
+    raise ValueError(f"AdaptiveThreshold method {method!r} requires OpenCV.")
+  t = float(gray.mean())
+  return ((gray > t) * 255).astype("uint8")
+
+
+def ComputeHistogram(image, channel=None, equalize=False):
+  r'''
+  Per-channel (or grayscale) histogram with optional equalization.
+
+  Parameters:
+    image (PIL.Image.Image or numpy.ndarray): The image to inspect.
+    channel (int, optional): 0/1/2 for R/G/B, or ``None`` for grayscale.
+    equalize (bool, optional): Return the equalized image instead of the
+    original counts. Default is ``False``.
+
+  Returns:
+    dict: ``{"counts": [256 ints], "binEdges": [257 floats]}`` when
+    ``equalize`` is False, otherwise ``{"image": ndarray, "channel": ...}``.
+
+  Examples:
+    >>> from PIL import Image
+    >>> result = ComputeHistogram(Image.new("L", (16, 16), 77))
+    >>> result["counts"][77]
+    256
+  '''
+  import numpy as np
+  if (channel is None):
+    arr = _EnsureArrayGrayscale(image)
+  else:
+    arr = _EnsureArrayRGB(image)[:, :, int(channel)]
+  if (equalize):
+    if (_HasOpenCV()):
+      eq = cv2.equalizeHist(arr)
+    else:
+      # Simple fallback: stretch via the CDF (approximate equalization).
+      hist = np.bincount(arr.ravel(), minlength=256).astype(float)
+      cdf = hist.cumsum() / hist.sum()
+      lut = (cdf * 255).round().astype("uint8")
+      eq = lut[arr]
+    return {"image": eq, "channel": channel}
+  counts = np.bincount(arr.ravel(), minlength=256)
+  edges = np.linspace(0, 256, 257)
+  return {"counts": counts.tolist(), "binEdges": edges.tolist()}
+
+
+def PadToSize(image, size, mode="constant", fill=0):
+  r'''
+  Pad (or letterbox) an image to an exact target size.
+
+  Parameters:
+    image (PIL.Image.Image or numpy.ndarray): The image to pad.
+    size (tuple): Target ``(width, height)``.
+    mode (str, optional): ``"constant"``, ``"edge"``, ``"reflect"``, or
+    ``"letterbox"`` (centered with ``fill`` background). Default is
+    ``"constant"``.
+    fill (int, optional): Fill value for constant/letterbox. Default is 0.
+
+  Returns:
+    numpy.ndarray: The padded image of exactly ``size``.
+
+  Raises:
+    ValueError: If the image is larger than ``size`` or ``mode`` is unknown.
+
+  Examples:
+    >>> from PIL import Image
+    >>> import numpy as np
+    >>> out = PadToSize(Image.new("L", (10, 10), 128), (16, 16), mode="constant", fill=7)
+    >>> out.shape
+    (16, 16)
+  '''
+  import numpy as np
+  arr = _EnsureArrayGrayscale(image) if (_IsGrayscaleRequest(image)) else _EnsureArrayRGB(image)
+  targetW, targetH = int(size[0]), int(size[1])
+  h, w = arr.shape[:2]
+  if (w > targetW or h > targetH):
+    raise ValueError("PadToSize cannot pad an image larger than the target size.")
+  if (mode == "letterbox"):
+    offX, offY = (targetW - w) // 2, (targetH - h) // 2
+    canvas = np.full((targetH, targetW) + arr.shape[2:], fill, dtype=arr.dtype)
+    canvas[offY:offY + h, offX:offX + w] = arr
+    return canvas
+  padX, padY = targetW - w, targetH - h
+  before, after = (padX // 2, padX - padX // 2), (padY // 2, padY - padY // 2)
+  kw = {"mode": "constant", "constant_values": fill} if (mode == "constant") else {"mode": mode}
+  return np.pad(arr, ((after[0], after[1]), (before[0], before[1])) + ((0, 0),) * (arr.ndim - 2), **kw)
+
+
+def AutoCropBorders(image, backgroundThreshold=8, minBorder=2):
+  r'''
+  Detect and remove uniform scan borders / black edges.
+
+  Parameters:
+    image (PIL.Image.Image or numpy.ndarray): The image to crop.
+    backgroundThreshold (int, optional): Intensities below this count as
+    background. Default is 8.
+    minBorder (int, optional): Always keep at least this many pixels on
+    each side. Default is 2.
+
+  Returns:
+    dict: ``{"image": ndarray, "removed": {"left", "top", "right",
+    "bottom"}}`` — the crop kept is the bounding box of non-background
+    content.
+
+  Examples:
+    >>> from PIL import Image
+    >>> import numpy as np
+    >>> img = np.zeros((32, 32), dtype="uint8"); img[8:24, 8:24] = 200
+    >>> result = AutoCropBorders(img)
+    >>> result["image"].shape
+    (20, 20)
+  '''
+  import numpy as np
+  gray = _EnsureArrayGrayscale(image)
+  content = gray > backgroundThreshold
+  rows = np.flatnonzero(content.any(axis=1))
+  cols = np.flatnonzero(content.any(axis=0))
+  if (rows.size == 0):
+    keep = (slice(0, gray.shape[0]), slice(0, gray.shape[1]))
+  else:
+    top = max(int(rows[0]) - minBorder, 0)
+    bottom = min(int(rows[-1]) + 1 + minBorder, gray.shape[0])
+    left = max(int(cols[0]) - minBorder, 0)
+    right = min(int(cols[-1]) + 1 + minBorder, gray.shape[1])
+    keep = (slice(top, bottom), slice(left, right))
+  cropped = gray[keep]
+  return {
+    "image" : cropped,
+    "removed": {
+      "left": int(keep[1].start), "top": int(keep[0].start),
+      "right": int(gray.shape[1] - keep[1].stop), "bottom": int(gray.shape[0] - keep[0].stop),
+    },
+  }

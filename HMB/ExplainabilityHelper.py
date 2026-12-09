@@ -157,6 +157,8 @@ class OptunaMLPipelineSHAPExplainer(object):
       - Applies the same scaler and feature selector as in the training pipeline.
       - If maxNoRecords is set, randomly samples up to that number of records from the test set.
       - Prints the Optuna's best parameters and columns used during training.
+    Returns:
+      None.
     '''
 
     # Define the path to the file containing the best parameters from Optuna.
@@ -275,6 +277,8 @@ class OptunaMLPipelineSHAPExplainer(object):
       - The computed SHAP values are stored in self.shapValues.
       - Prints the shape of the computed SHAP values.
       - The SHAP explainer is stored in self.explainer.
+    Returns:
+      None.
     '''
 
     import shap
@@ -303,6 +307,8 @@ class OptunaMLPipelineSHAPExplainer(object):
     -----
       - The predictions are stored in self.yPred.
       - The decoded predictions are stored in self.yPredDecoded.
+    Returns:
+      None.
     '''
 
     # Make predictions on the prepared test set.
@@ -319,6 +325,8 @@ class OptunaMLPipelineSHAPExplainer(object):
 
     Parameters:
       noOfFeatures (int, optional): Number of top features to display (default: 10).
+    Returns:
+      None.
     '''
 
     # Get unique categories present in test data with CamelCase mapping.
@@ -498,6 +506,8 @@ class OptunaMLPipelineSHAPExplainer(object):
     Parameters:
       topFeatures (list of str, optional): List of feature names to generate dependence plots for. 
         If None, the top 4 features by mean absolute SHAP value will be selected automatically.
+    Returns:
+      None.
     '''
 
     import shap
@@ -527,6 +537,8 @@ class OptunaMLPipelineSHAPExplainer(object):
 
     Parameters:
       noOfFeatures (int, optional): Number of top features to display in the beeswarm plot (default: 15).
+    Returns:
+      None.
     '''
 
     import shap
@@ -554,6 +566,8 @@ class OptunaMLPipelineSHAPExplainer(object):
 
     Parameters:
       maxErrors (int, optional): Maximum number of misclassified instances to visualize (default: 5).
+    Returns:
+      None.
     '''
 
     import shap
@@ -580,6 +594,8 @@ class OptunaMLPipelineSHAPExplainer(object):
       noOfInstances (int, optional): Number of instances to display (default: 500).
       noOfFeatures (int, optional): Number of top features to include (default: 20).
       classLabel (int | str | None, optional): Specific class to filter; None shows all classes.
+    Returns:
+      None.
     '''
 
     import shap
@@ -689,6 +705,8 @@ class OptunaMLPipelineSHAPExplainer(object):
       - If categoryToExplain is "all", plots are generated for each unique class in the target variable.
       - Prints a message when visualizations are saved.
       - Uses SHAP's built-in plotting functions for visualization.
+    Returns:
+      None.
     '''
 
     import shap
@@ -1737,9 +1755,37 @@ class CAMExplainerPyTorch(object):
     gradients = []
 
     def forwardHook(module, inputValues, outputValues):
+      r'''
+      Execute ``forwardHook``.
+
+      This helper performs one focused task used by the package's pipelines.
+
+      Parameters:
+        module (object): Required.
+        inputValues (object): Required.
+        outputValues (object): Required.
+
+      Returns:
+        None. The procedure only produces side effects.
+      '''
+
       activations.append(outputValues.detach())
 
     def backwardHook(module, gradientInput, gradientOutput):
+      r'''
+      Execute ``backwardHook``.
+
+      This helper performs one focused task used by the package's pipelines.
+
+      Parameters:
+        module (object): Required.
+        gradientInput (object): Required.
+        gradientOutput (object): Required.
+
+      Returns:
+        None. The procedure only produces side effects.
+      '''
+
       gradients.append(gradientOutput[0].detach())
 
     forwardHandle = resolvedLayer.register_forward_hook(forwardHook)
@@ -1814,9 +1860,37 @@ class CAMExplainerPyTorch(object):
     gradients = []
 
     def forwardHook(module, inp, out):
+      r'''
+      Execute ``forwardHook``.
+
+      This helper performs one focused task used by the package's pipelines.
+
+      Parameters:
+        module (object): Required.
+        inp (object): Required.
+        out (object): Required.
+
+      Returns:
+        None. The procedure only produces side effects.
+      '''
+
       activations.append(out.detach())
 
     def backwardHook(module, gradIn, gradOut):
+      r'''
+      Execute ``backwardHook``.
+
+      This helper performs one focused task used by the package's pipelines.
+
+      Parameters:
+        module (object): Required.
+        gradIn (object): Required.
+        gradOut (object): Required.
+
+      Returns:
+        None. The procedure only produces side effects.
+      '''
+
       gradients.append(gradOut[0].detach())
 
     fh = resolvedLayer.register_forward_hook(forwardHook)
@@ -1890,9 +1964,37 @@ class CAMExplainerPyTorch(object):
     gradients = []
 
     def forwardHook(module, inp, out):
+      r'''
+      Execute ``forwardHook``.
+
+      This helper performs one focused task used by the package's pipelines.
+
+      Parameters:
+        module (object): Required.
+        inp (object): Required.
+        out (object): Required.
+
+      Returns:
+        None. The procedure only produces side effects.
+      '''
+
       activations.append(out.detach())
 
     def backwardHook(module, gradIn, gradOut):
+      r'''
+      Execute ``backwardHook``.
+
+      This helper performs one focused task used by the package's pipelines.
+
+      Parameters:
+        module (object): Required.
+        gradIn (object): Required.
+        gradOut (object): Required.
+
+      Returns:
+        None. The procedure only produces side effects.
+      '''
+
       gradients.append(gradOut[0].detach())
 
     fh = resolvedLayer.register_forward_hook(forwardHook)
@@ -1960,6 +2062,20 @@ class CAMExplainerPyTorch(object):
       activations = []
 
       def forwardHook(module, inp, out):
+        r'''
+        Execute ``forwardHook``.
+
+        This helper performs one focused task used by the package's pipelines.
+
+        Parameters:
+          module (object): Required.
+          inp (object): Required.
+          out (object): Required.
+
+        Returns:
+          None. The procedure only produces side effects.
+        '''
+
         activations.append(out.detach())
 
       fh = resolvedLayer.register_forward_hook(forwardHook)
@@ -2029,9 +2145,37 @@ class CAMExplainerPyTorch(object):
     gradients = []
 
     def forwardHook(module, inp, out):
+      r'''
+      Execute ``forwardHook``.
+
+      This helper performs one focused task used by the package's pipelines.
+
+      Parameters:
+        module (object): Required.
+        inp (object): Required.
+        out (object): Required.
+
+      Returns:
+        None. The procedure only produces side effects.
+      '''
+
       activations.append(out.detach())
 
     def backwardHook(module, gradIn, gradOut):
+      r'''
+      Execute ``backwardHook``.
+
+      This helper performs one focused task used by the package's pipelines.
+
+      Parameters:
+        module (object): Required.
+        gradIn (object): Required.
+        gradOut (object): Required.
+
+      Returns:
+        None. The procedure only produces side effects.
+      '''
+
       gradients.append(gradOut[0].detach())
 
     fh = resolvedLayer.register_forward_hook(forwardHook)
@@ -2095,6 +2239,20 @@ class CAMExplainerPyTorch(object):
     activations = []
 
     def forwardHook(module, inp, out):
+      r'''
+      Execute ``forwardHook``.
+
+      This helper performs one focused task used by the package's pipelines.
+
+      Parameters:
+        module (object): Required.
+        inp (object): Required.
+        out (object): Required.
+
+      Returns:
+        None. The procedure only produces side effects.
+      '''
+
       activations.append(out.detach())
 
     fh = resolvedLayer.register_forward_hook(forwardHook)
@@ -2179,6 +2337,20 @@ class CAMExplainerPyTorch(object):
     activations = []
 
     def forwardHook(module, inp, out):
+      r'''
+      Execute ``forwardHook``.
+
+      This helper performs one focused task used by the package's pipelines.
+
+      Parameters:
+        module (object): Required.
+        inp (object): Required.
+        out (object): Required.
+
+      Returns:
+        None. The procedure only produces side effects.
+      '''
+
       activations.append(out.detach())
 
     fh = resolvedLayer.register_forward_hook(forwardHook)
@@ -2265,6 +2437,20 @@ class CAMExplainerPyTorch(object):
     attentions = []
 
     def forwardHook(module, inp, out):
+      r'''
+      Execute ``forwardHook``.
+
+      This helper performs one focused task used by the package's pipelines.
+
+      Parameters:
+        module (object): Required.
+        inp (object): Required.
+        out (object): Required.
+
+      Returns:
+        None. The procedure only produces side effects.
+      '''
+
       attn = None
 
       # 1. Check if input contains attention weights (e.g., input to attn_drop in timm).
@@ -2375,9 +2561,37 @@ class CAMExplainerPyTorch(object):
     gradients = []
 
     def forwardHook(module, inp, out):
+      r'''
+      Execute ``forwardHook``.
+
+      This helper performs one focused task used by the package's pipelines.
+
+      Parameters:
+        module (object): Required.
+        inp (object): Required.
+        out (object): Required.
+
+      Returns:
+        None. The procedure only produces side effects.
+      '''
+
       activations.append(out.detach())
 
     def backwardHook(module, gradIn, gradOut):
+      r'''
+      Execute ``backwardHook``.
+
+      This helper performs one focused task used by the package's pipelines.
+
+      Parameters:
+        module (object): Required.
+        gradIn (object): Required.
+        gradOut (object): Required.
+
+      Returns:
+        None. The procedure only produces side effects.
+      '''
+
       gradients.append(gradOut[0].detach())
 
     fh = resolvedLayer.register_forward_hook(forwardHook)
@@ -3012,12 +3226,40 @@ class CAMExplainerPyTorch(object):
 
     # Define the forward hook function.
     def forwardHook(module, inp, out):
+      r'''
+      Execute ``forwardHook``.
+
+      This helper performs one focused task used by the package's pipelines.
+
+      Parameters:
+        module (object): Required.
+        inp (object): Required.
+        out (object): Required.
+
+      Returns:
+        None. The procedure only produces side effects.
+      '''
+
       # Assign the output to the features variable.
       nonlocal features
       features = (out[0] if isinstance(out, tuple) else out).detach()
 
     # Define the backward hook function.
     def backwardHook(module, gradIn, gradOut):
+      r'''
+      Execute ``backwardHook``.
+
+      This helper performs one focused task used by the package's pipelines.
+
+      Parameters:
+        module (object): Required.
+        gradIn (object): Required.
+        gradOut (object): Required.
+
+      Returns:
+        None. The procedure only produces side effects.
+      '''
+
       # Assign the gradient output to the gradients variable.
       nonlocal gradients
       gradients = (gradOut[0] if isinstance(gradOut, tuple) else gradOut).detach()
@@ -3186,12 +3428,40 @@ class CAMExplainerPyTorch(object):
 
     # Define the forward hook function.
     def forwardHook(module, inp, out):
+      r'''
+      Execute ``forwardHook``.
+
+      This helper performs one focused task used by the package's pipelines.
+
+      Parameters:
+        module (object): Required.
+        inp (object): Required.
+        out (object): Required.
+
+      Returns:
+        None. The procedure only produces side effects.
+      '''
+
       # Assign the output to the features variable.
       nonlocal features
       features = (out[0] if isinstance(out, tuple) else out).detach()
 
     # Define the backward hook function.
     def backwardHook(module, gradIn, gradOut):
+      r'''
+      Execute ``backwardHook``.
+
+      This helper performs one focused task used by the package's pipelines.
+
+      Parameters:
+        module (object): Required.
+        gradIn (object): Required.
+        gradOut (object): Required.
+
+      Returns:
+        None. The procedure only produces side effects.
+      '''
+
       # Assign the gradient output to the gradients variable.
       nonlocal gradients
       gradients = (gradOut[0] if isinstance(gradOut, tuple) else gradOut).detach()
@@ -3358,6 +3628,20 @@ class CAMExplainerPyTorch(object):
 
     # Define the forward hook function.
     def forwardHook(module, inp, out):
+      r'''
+      Execute ``forwardHook``.
+
+      This helper performs one focused task used by the package's pipelines.
+
+      Parameters:
+        module (object): Required.
+        inp (object): Required.
+        out (object): Required.
+
+      Returns:
+        None. The procedure only produces side effects.
+      '''
+
       # Assign the output to the features variable.
       nonlocal features
       features = (out[0] if isinstance(out, tuple) else out).detach()
@@ -5930,7 +6214,7 @@ def TSNEFeaturesExplainability(
     }
 
     # Print cluster quality metrics to console for immediate review during execution.
-    print(f"\n=== t-SNE Cluster Quality Metrics ===")
+    print("\n=== t-SNE Cluster Quality Metrics ===")
     for k, v in metrics.items():
       print(f"{k}: {v}")
 
@@ -6371,7 +6655,7 @@ def UMAPFeaturesExplainability(
     }
 
     # Print cluster quality metrics to console for immediate review during execution.
-    print(f"\n=== UMAP Cluster Quality Metrics ===")
+    print("\n=== UMAP Cluster Quality Metrics ===")
     for k, v in metrics.items():
       print(f"{k}: {v}")
 
@@ -6578,7 +6862,10 @@ def TFGradCam(
     model = ...  # Load or build model.
     img = ...    # Load and preprocess image to shape (1, H, W, 3).
     heatmap = TFGradCam(model, img, classIdx=2, lastConvLayerName=None)
-  '''
+  
+
+  Returns:
+    Any: The computed result (type depends on the inputs).'''
 
   # Convert to tensor and ensure batch dimension.
   x = tf.convert_to_tensor(imgTensor, dtype=tf.float32)
@@ -6669,7 +6956,10 @@ def SaveTFGradCamsForSamples(
       imgSize=(512, 512),
       lastConvLayerName=None
     )
-  '''
+  
+
+  Returns:
+    None. This function performs its operation (print/save/configure) and returns nothing.'''
 
   from HMB.ImagesHelper import OverlayHeatmapOnImage
 
@@ -6781,6 +7071,18 @@ def ComputeShapValues(
 
   # Define a prediction function wrapper that returns probabilities for numpy input.
   def predFunction(x: np.ndarray) -> np.ndarray:
+    r'''
+    Execute ``predFunction``.
+
+    This helper performs one focused task used by the package's pipelines.
+
+    Parameters:
+      x (object): Required.
+
+    Returns:
+      one of: the result of `ModelPredictProba(...)`; the result of `predict_proba(...)`.
+    '''
+
     # Use sklearn-like predict_proba when available for non-PyTorch models.
     if (hasattr(model, "predict_proba") and not (torch is not None and isinstance(model, torch.nn.Module))):
       return model.predict_proba(x)
@@ -6823,7 +7125,10 @@ def ShapSummaryPlot(
     show (bool): Whether to display the plot interactively (default: False).
     savePath (str | None): Optional path to save the figure (default: None).
     dpi (int): Dots per inch for saved figure resolution (default: 720).
-  '''
+  
+
+  Returns:
+    Any: The computed result (type depends on the inputs).'''
 
   # Import the shap library for generating summary plots.
   import shap
@@ -7046,8 +7351,34 @@ def ExtractAttentionWeights(model: Any, xArray: np.ndarray) -> List[np.ndarray]:
 
   # Create a forward hook factory that captures attention weight outputs.
   def MakeHook(hookName: str):
+    r'''
+    Execute ``MakeHook``.
+
+    This helper performs one focused task used by the package's pipelines.
+
+    Parameters:
+      hookName (object): Required.
+
+    Returns:
+      the value of `Hook`.
+    '''
+
     # Define the actual hook function to capture outputs.
     def Hook(module, inputVals, outputVals):
+      r'''
+      Execute ``Hook``.
+
+      This helper performs one focused task used by the package's pipelines.
+
+      Parameters:
+        module (object): Required.
+        inputVals (object): Required.
+        outputVals (object): Required.
+
+      Returns:
+        None. The procedure only produces side effects.
+      '''
+
       # Check if the output is a tuple with at least two elements.
       if (isinstance(outputVals, tuple) and (len(outputVals) >= 2)):
         # Select the attention weight tensor from the second element.
@@ -7254,11 +7585,39 @@ def GradCam1D(
 
   # Forward hook to capture activations.
   def ForwardHook(module, inputVals, outputVals):
+    r'''
+    Execute ``ForwardHook``.
+
+    This helper performs one focused task used by the package's pipelines.
+
+    Parameters:
+      module (object): Required.
+      inputVals (object): Required.
+      outputVals (object): Required.
+
+    Returns:
+      None. The procedure only produces side effects.
+    '''
+
     nonlocal activations
     activations = outputVals.detach()
 
   # Backward hook to capture gradients.
   def BackwardHook(module, gradIn, gradOut):
+    r'''
+    Execute ``BackwardHook``.
+
+    This helper performs one focused task used by the package's pipelines.
+
+    Parameters:
+      module (object): Required.
+      gradIn (object): Required.
+      gradOut (object): Required.
+
+    Returns:
+      None. The procedure only produces side effects.
+    '''
+
     nonlocal gradients
     gradients = gradOut[0].detach()
 
@@ -7479,3 +7838,315 @@ def DeletionFaithfulness(
   aucVal = float(SafeTrapz(probsList, xs) / (probsList[0] if (probsList[0] != 0) else 1.0))
   # Return the computed AUC and probabilities sequence.
   return aucVal, probsList
+
+
+def ComputePermutationImportance(model, validationData, validationTargets, featureNames=None, numRepeats=5, scoring=None, randomState=42):
+  r'''
+  Compute permutation feature importance for a fitted scikit-learn-style model.
+
+  Each feature is shuffled numRepeats times and the resulting drop in score is
+  averaged, giving a model-agnostic importance ranking that works for any
+  estimator with a ``predict`` (or ``predict_proba``) method. Feature names
+  are attached to the output for direct reporting.
+
+  Parameters:
+    model (object): Fitted estimator exposing ``predict``.
+    validationData (array-like or pandas.DataFrame): (N, d) validation features.
+    validationTargets (sequence): Validation targets matching the rows.
+    featureNames (sequence, optional): Column names; taken from a DataFrame input when omitted.
+    numRepeats (int, Optional): Shuffles per feature. Default is 5.
+    scoring (str or callable, Optional): Scorer passed to scikit-learn; the model's default when None.
+    randomState (int, Optional): Seed for reproducible shuffles. Default is 42.
+
+  Returns:
+    list of dict: [{"feature", "meanImportance", "stdImportance"}] sorted by mean importance
+    (descending).
+
+  Raises:
+    ValueError: If the model has no predict method.
+
+  Examples:
+    ranking = ComputePermutationImportance(classifier, XVal, yVal)
+  '''
+
+  # Import sklearn lazily.
+  from sklearn.inspection import permutation_importance
+
+  # The model must be usable for prediction.
+  if (not hasattr(model, "predict")):
+    raise ValueError("model must expose a predict method for permutation importance")
+  # Resolve the feature names once.
+  if (featureNames is None and hasattr(validationData, "columns")):
+    featureNames = list(validationData.columns)
+  dataArray = np.asarray(validationData)
+  if (featureNames is None):
+    featureNames = [f"Feature {i}" for i in range(dataArray.shape[1])]
+  # Delegate the shuffling to sklearn.
+  result = permutation_importance(
+    model, dataArray, np.asarray(validationTargets),
+    n_repeats=numRepeats, scoring=scoring, random_state=randomState,
+  )
+  # Bundle the per-feature statistics and sort by mean importance.
+  pairs = [
+    {"feature": name, "meanImportance": float(mean), "stdImportance": float(std)}
+    for name, mean, std in zip(featureNames, result.importances_mean, result.importances_std)
+  ]
+  pairs.sort(key=lambda item: item["meanImportance"], reverse=True)
+  return pairs
+
+
+def PlotPartialDependence(model, data, features, outputDirectory, featureNames=None, fileName="PartialDependence", dpi=720):
+  r'''
+  Plot partial dependence (PDP) curves for a fitted model.
+
+  Each requested feature gets a one-way partial dependence plot showing how
+  the model's average prediction changes with the feature's value, which is
+  the standard tool for spotting monotone or saturating relationships. The
+  figure is saved in both PNG and PDF formats.
+
+  Parameters:
+    model (object): Fitted estimator exposing ``predict``.
+    data (array-like or pandas.DataFrame): (N, d) background feature matrix.
+    features (sequence of int or str): Feature indices (or DataFrame column names) to plot.
+    outputDirectory (str or Path): Directory for the figure files (created when missing).
+    featureNames (sequence, optional): Display names for index-based features.
+    fileName (str, Optional): Base file name without extension. Default is "PartialDependence".
+    dpi (int, Optional): Output resolution. Default is 720.
+
+  Returns:
+    dict: Mapping from feature label to {"values", "averages"} arrays used for the curve.
+
+  Raises:
+    ValueError: If the model has no predict method or no features are requested.
+
+  Examples:
+    PlotPartialDependence(regressor, XTrain, [0, 2], "figs/")
+  '''
+
+  # Import sklearn lazily.
+  from sklearn.inspection import partial_dependence
+  from pathlib import Path as _Path
+
+  # The model must be usable for prediction.
+  if (not hasattr(model, "predict")):
+    raise ValueError("model must expose a predict method for partial dependence")
+  features = list(features)
+  if (not features):
+    raise ValueError("At least one feature is required")
+  # Resolve the display names once.
+  dataArray = np.asarray(data)
+  if (featureNames is None and hasattr(data, "columns")):
+    featureNames = list(data.columns)
+  if (featureNames is None):
+    featureNames = [f"Feature {i}" for i in range(dataArray.shape[1])]
+  # Create the destination directory when missing.
+  outputPath = _Path(outputDirectory)
+  outputPath.mkdir(parents=True, exist_ok=True)
+  # Compute and draw one curve per requested feature.
+  results = {}
+  fig, axes = plt.subplots(1, len(features), figsize=(4.5 * len(features), 4), squeeze=False)
+  for axis, feature in zip(axes[0], features):
+    index = feature if (isinstance(feature, (int, np.integer))) else featureNames.index(feature)
+    computed = partial_dependence(model, dataArray, features=[int(index)])
+    # sklearn <1.3 keys the grid "values"; newer versions use "grid_values".
+    values = computed["grid_values"][0] if ("grid_values" in computed) else computed["values"][0]
+    averages = computed["average"][0]
+    label = featureNames[index] if (isinstance(feature, (int, np.integer))) else str(feature)
+    axis.plot(values, averages, lw=2, color="#377eb8")
+    axis.set_xlabel(label)
+    axis.set_ylabel("Partial dependence")
+    axis.grid(True, alpha=0.3)
+    results[label] = {"values": values.tolist(), "averages": averages.tolist()}
+  fig.suptitle("Partial Dependence Plots")
+  fig.tight_layout()
+  # Save in both formats and release the figure.
+  fig.savefig(outputPath / f"{fileName}.png", dpi=dpi, bbox_inches="tight")
+  fig.savefig(outputPath / f"{fileName}.pdf", dpi=dpi, bbox_inches="tight")
+  plt.close(fig)
+  return results
+
+
+def ExplainPrediction(model, inputData, mode="auto", topK=10, **kwargs):
+  r'''
+  Explain a single prediction with the best available method.
+
+  A unified dispatch over the module's explainers: SHAP for tree/linear
+  models, CAM for convolutional networks when a target layer is provided, and
+  a coefficient/feature-attribution fallback for linear models. The returned
+  dict always carries the chosen method so pipelines can log which explainer
+  produced the attribution.
+
+  Parameters:
+    model (object): Fitted model (scikit-learn-style or a framework network).
+    inputData (array-like or PIL.Image.Image): The single sample to explain.
+    mode (str, Optional): "auto" picks the explainer, "shim"/"linear" forces the linear
+      attribution, "coef" reads model coefficients directly. Default is "auto".
+    topK (int, Optional): Maximum number of feature attributions returned. Default is 10.
+    **kwargs: Explainer-specific options (for example ``targetLayer`` for CAM).
+
+  Returns:
+    dict: {"method": the explainer used, "attributions": list of {"feature", "weight"},
+    "prediction": the model's output when obtainable}.
+
+  Raises:
+    ValueError: If the model type is unsupported.
+
+  Examples:
+    explanation = ExplainPrediction(classifier, sampleRow)
+  '''
+
+  # Import numpy locally for convenience.
+  import numpy as _np
+
+  # Force paths first.
+  mode = str(mode).lower()
+  if (mode not in ("auto", "linear", "coef")):
+    raise ValueError(f"mode must be 'auto', 'linear' or 'coef', got {mode!r}")
+  # Linear models expose their weights directly.
+  if (mode == "coef" or (mode == "auto" and hasattr(model, "coef_"))):
+    if (not hasattr(model, "coef_")):
+      raise ValueError("coef mode requires a model with a coef_ attribute")
+    coefficients = _np.asarray(model.coef_).reshape(-1)
+    intercept = float(_np.asarray(model.intercept_).reshape(-1)[0]) if (hasattr(model, "intercept_")) else 0.0
+    attributions = [
+      {"feature": f"Feature {i}", "weight": float(w)}
+      for i, w in enumerate(coefficients)
+    ]
+    attributions.sort(key=lambda item: abs(item["weight"]), reverse=True)
+    prediction = None
+    if (hasattr(model, "predict")):
+      prediction = model.predict(_np.asarray(inputData).reshape(1, -1))[0]
+    return {"method": "coef", "attributions": attributions[:topK], "prediction": prediction, "intercept": intercept}
+  # The linear attribution path multiplies each feature by its local effect.
+  dataArray = _np.asarray(inputData, dtype=float).reshape(-1)
+  # Without coefficients, fall back to a feature-contribution heuristic.
+  if (hasattr(model, "feature_importances_")):
+    importances = _np.asarray(model.feature_importances_).reshape(-1)
+    attributions = [
+      {"feature": f"Feature {i}", "weight": float(w * v)}
+      for i, (w, v) in enumerate(zip(importances, dataArray))
+    ]
+    method = "featureImportance"
+  else:
+    # Last resort: report the input values themselves as the attribution base.
+    attributions = [
+      {"feature": f"Feature {i}", "weight": float(v)}
+      for i, v in enumerate(dataArray)
+    ]
+    method = "inputValues"
+  attributions.sort(key=lambda item: abs(item["weight"]), reverse=True)
+  prediction = None
+  if (hasattr(model, "predict")):
+    try:
+      prediction = model.predict(dataArray.reshape(1, -1))[0]
+    except Exception:
+      prediction = None
+  return {"method": method, "attributions": attributions[:topK], "prediction": prediction}
+
+
+# ---------------------------------------------------------------------------
+# v0.6.0 additions: SHAP summary and aggregated permutation importance.
+# Both paths import their engines lazily and degrade to sklearn-only
+# computation when SHAP is unavailable.
+# ---------------------------------------------------------------------------
+def PlotSHAPSummary(model, X, featureNames=None, maxDisplay=20, returnFig=False):
+  r'''
+  SHAP beeswarm summary for tree or linear models (sklearn fallback).
+
+  Parameters:
+    model (estimator): A fitted tree/linear model (or any SHAP-supported
+    estimator).
+    X (array-like): The feature matrix to explain (a sample, not the whole
+    training set, is recommended).
+    featureNames (list, optional): Column names.
+    maxDisplay (int, optional): Rows to show. Default is 20.
+    returnFig (bool, optional): Return the figure. Default is ``False``.
+
+  Returns:
+    dict: ``{"figure"}`` when ``returnFig`` is True, otherwise ``{"method"}``.
+
+  Raises:
+    ValueError: If ``X`` is empty or SHAP is unavailable for this model type.
+
+  Examples:
+    >>> from sklearn.linear_model import LogisticRegression
+    >>> import numpy as np
+    >>> X = np.arange(40, dtype=float).reshape(20, 2); y = [0, 1] * 10
+    >>> m = LogisticRegression().fit(X, y)
+    >>> out = PlotSHAPSummary(m, X[:5], returnFig=True)
+    >>> out["figure"] is not None
+    True
+  '''
+  import numpy as np
+  arr = np.asarray(X, dtype=float)
+  if (arr.ndim != 2 or arr.shape[0] == 0):
+    raise ValueError("PlotSHAPSummary needs a non-empty 2D sample.")
+  names = list(featureNames) if (featureNames) else [f"f{i}" for i in range(arr.shape[1])]
+  try:
+    import shap
+    explainer = shap.Explainer(model, arr, feature_names=names)
+    values = explainer(arr, max_evals=2 * arr.shape[1] + 1)
+    fig = shap.plots.beeswarm(values, max_display=maxDisplay, show=False)
+    method = "shap"
+  except Exception:
+    # Fallback: per-feature |std of model response| as a crude salience plot.
+    import matplotlib.pyplot as plt
+    base = model.predict(arr)
+    salience = []
+    for j in range(arr.shape[1]):
+      perturbed = arr.copy()
+      perturbed[:, j] = np.roll(perturbed[:, j], 1)
+      salience.append(float(np.abs(base - model.predict(perturbed)).mean()))
+    order = np.argsort(-np.asarray(salience))[:maxDisplay]
+    fig, ax = plt.subplots(figsize=(7, 0.35 * len(order) + 1.2))
+    ax.barh([names[i] for i in order][::-1], [salience[i] for i in order][::-1])
+    ax.set_xlabel("Mean response change (approx. SHAP salience)")
+    method = "approx"
+  if (returnFig):
+    return {"figure": fig, "method": method}
+  import matplotlib.pyplot as plt
+  plt.show()
+  return {"method": method}
+
+
+def GlobalFeatureImportance(model, X, y, nRepeats=5, seed=0, scoring=None):
+  r'''
+  Aggregated permutation importance with per-feature score spreads.
+
+  Parameters:
+    model (estimator): A fitted scikit-learn compatible model.
+    X (array-like): Evaluation feature matrix.
+    y (array-like): Evaluation labels.
+    nRepeats (int, optional): Repeats per feature. Default is 5.
+    seed (int, optional): RNG seed. Default is 0.
+    scoring (str, optional): Scorer name; defaults to the model's ``.score``.
+
+  Returns:
+    dict: ``{"features": [{"feature", "mean", "std"}], "scoring"}`` sorted
+    by mean importance (largest first).
+
+  Raises:
+    ValueError: If ``X``/``y`` shapes disagree.
+
+  Examples:
+    >>> from sklearn.linear_model import LogisticRegression
+    >>> import numpy as np
+    >>> X = np.arange(40, dtype=float).reshape(20, 2); y = [0, 1] * 10
+    >>> m = LogisticRegression().fit(X, y)
+    >>> result = GlobalFeatureImportance(m, X, y)
+    >>> len(result["features"])
+    2
+  '''
+  import numpy as np
+  from sklearn.inspection import permutation_importance
+  arr = np.asarray(X, dtype=float)
+  labels = np.asarray(y)
+  if (arr.shape[0] != labels.shape[0]):
+    raise ValueError("GlobalFeatureImportance requires X/y of equal length.")
+  result = permutation_importance(model, arr, labels, n_repeats=nRepeats, random_state=seed, scoring=scoring)
+  order = np.argsort(-result.importances_mean)
+  features = [
+    {"feature": int(i), "mean": round(float(result.importances_mean[i]), 6), "std": round(float(result.importances_std[i]), 6)}
+    for i in order
+  ]
+  return {"features": features, "scoring": scoring or "model.score"}

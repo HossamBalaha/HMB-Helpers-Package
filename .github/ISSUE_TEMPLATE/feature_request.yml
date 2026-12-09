@@ -1,0 +1,74 @@
+name: "Feature request"
+description: "Propose a new helper, an API improvement, or extended behavior."
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the proposal! Describe the problem you are trying to solve
+        first — the best helper APIs come from concrete workflows, not from
+        feature names.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: "What problem are you trying to solve?"
+      description: "Describe the workflow where the current helpers fall short."
+      placeholder: "I currently have to hand-write ... every time I ..."
+    validations:
+      required: true
+
+  - type: textarea
+    id: solution
+    attributes:
+      label: "What would the ideal API look like?"
+      description: "A sketch of the function signature and its inputs/outputs (CamelCase, matching the package conventions)."
+      render: python
+      placeholder: |
+        def NewHelperName(input, option=True):
+          '''...'''
+          ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: "Alternatives you have considered"
+      description: "Existing helpers you tried, third-party libraries, or workarounds in use today."
+
+  - type: dropdown
+    id: module
+    attributes:
+      label: "Which module should host it?"
+      options:
+        - Utils
+        - ImagesHelper
+        - ImagesComparisonMetrics
+        - ImageSegmentationMetrics
+        - MachineLearningHelper
+        - PerformanceMetrics
+        - StatisticalAnalysisHelper
+        - PyTorchHelper / PyTorch pipeline
+        - TFHelper / TFUNetHelper
+        - YOLOHelper
+        - WSIHelper
+        - TextHelper / ArabicTextHelper
+        - PDFHelper
+        - AudioHelper / VideosHelper
+        - VotingHelper / MetaheuristicsHelper
+        - AgentsHelper
+        - CompressionsHelper / DatasetsHelper
+        - A brand-new module
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: "Checklist"
+      options:
+        - label: "I searched the existing issues and the documentation for this capability."
+          required: true
+        - label: "This fits the package scope (research/ML helper utilities, not application features)."
+          required: true

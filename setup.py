@@ -65,7 +65,7 @@ setup(
   # Do not install the package as a zipped egg.
   zip_safe=False,
   # Minimum supported Python version.
-  python_requires=">=3.8",
+  python_requires=">=3.10",
 
   # ✅ Minimal core: only what's needed for basic imports.
   install_requires=[
@@ -112,18 +112,23 @@ setup(
       "lion_pytorch>=0.2.4",
       "prodigyopt>=1.1.2",
       "schedulefree>=1.4.1",
+      # ONNX export: torch>=2.15 imports onnxscript inside its dynamo exporter,
+      # and both exporters serialize the graph through the onnx package.
+      # ExportModelToONNX raises a clear error naming them when absent.
+      "onnxscript>=0.1.0",
+      "onnx>=1.16.0",
     ],
     "tensorflow"  : [
-      "tensorflow>=2.12.0",
-      "tensorboard>=2.12.0",
-      "keras>=2.12.0",
-      "tf-keras>=2.21.0",
+      "tensorflow>=2.22.0",
+      "tensorboard>=2.22.0",
+      "keras>=2.22.0",
+      "tf-keras>=2.22.0",
     ],
 
     # Vision models & pretrained weights.
     "timm"        : ["timm>=1.0.26"],
     "transformers": ["transformers>=5.8.0", "sentence-transformers>=5.4.1"],
-    "ultralytics" : ["ultralytics>=8.0.0"],
+    "ultralytics" : ["ultralytics>=8.4.227"],
 
     # Medical imaging & WSI.
     "medical"     : [
@@ -138,7 +143,7 @@ setup(
       "PyMuPDF>=1.27.2.3",
       "PyPDF2>=3.0.1",
       "tabula-py>=2.10.0",
-      "jpype1>=1.7.1",
+      "jpype1>=1.8.1",
     ],
 
     # NLP & text processing.
@@ -191,7 +196,7 @@ setup(
     "utils"       : [
       "sympy>=1.14.0",
       "shapely>=2.1.2",
-      "trimesh>=4.12.2",
+      "trimesh>=5.2.2",
       "pyglet>=2.1.14",
       "split-folders>=0.6.1",
       "gputil>=1.4.0",
@@ -285,7 +290,7 @@ setup(
       "tqdm>=4.67.3",
       "sympy>=1.14.0",
       "shapely>=2.1.2",
-      "trimesh>=4.12.2",
+      "trimesh>=5.2.2",
       "pyglet>=2.1.14",
       "split-folders>=0.6.1",
       "gputil>=1.4.0",
@@ -313,8 +318,6 @@ setup(
     "Intended Audience :: Developers",
     "Intended Audience :: Science/Research",
     "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.8",
-    "Programming Language :: Python :: 3.9",
     "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",

@@ -1,15 +1,31 @@
+# Read the Docs build configuration for the HMB Helpers Package.
+# Docs live in ./source (Sphinx, furo theme) and are built for each PR and
+# branch push; the latest build of `main` is published at
+# https://hmb-helpers-package.readthedocs.io/en/latest/
 version: 2
 
+# Build the documentation on a modern image.
 build:
-  os: "ubuntu-22.04"
+  os: ubuntu-24.04
   tools:
-    python: "3.10"
+    python: "3.12"
 
+# Build the Sphinx site from the classic source/ layout.
 sphinx:
   configuration: source/conf.py
+  # Warnings stay non-fatal: autodoc imports optional frameworks that are
+  # mocked, which can emit benign import warnings.
+  fail_on_warning: false
 
+# Install the package itself (autodoc imports every module) plus the
+# documentation toolchain declared in docs-requirements.txt.
 python:
   install:
     - method: pip
       path: .
     - requirements: docs-requirements.txt
+
+# Also produce downloadable artifacts alongside the HTML site.
+formats:
+  - pdf
+  - htmlzip

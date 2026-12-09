@@ -1,79 +1,98 @@
 Examples
 ========
 
-This page lists the example scripts included with the HMB package and gives
-basic instructions to run them. Examples are grouped by platform where
-applicable and are intended as demonstrations. They may require additional
-dependencies or input data; consult the header comments of each example script
-for usage details.
+This page lists the example scripts included with the HMB package. Each script
+is self-contained and demonstrates one workflow end to end. They may require
+additional dependencies or input data; consult the header comments of each
+script for usage details.
 
-Available example scripts
--------------------------
+Running the examples
+--------------------
 
+Every script runs directly with Python from the repository root:
 
-The repository contains the following example scripts (located under ``HMB/Examples``):
+.. code-block:: bash
 
-- ``PyTorch_UNet_Segmentation.py``
-- ``TF_UNet_Training.py``
-- ``TF_UNet_EvalPredict.py``
-- ``Timm_FineTune_Classification.py``
-- ``Timm_Statistics_Analysis_Ablations.py``
-- ``Train_TF_Pretrained_Attention_Model_from_DataFrame.py``
-- ``Explain_TF_Pretrained_Attention_Model_from_DataFrame.py``
-- ``Machine_Learning_Classification_Pipeline.py``
-- ``PyTorch_Tabular_CSV_Pipeline.py``
-- ``PyTorch_Tabular_CSV_Pipeline.json``
+   python "HMB/Examples/Machine_Learning_Classification_Pipeline.py"
+
+For the three long-running training examples, per-platform wrappers exist
+under ``HMB/Examples/BAT Files`` (Windows) and ``HMB/Examples/SH Files``
+(Linux/macOS) so environments and device selection can be scripted.
+
+Reference
+---------
+
+Apply_Multi_Channel_Feature_Extractor_On_Dataset.py
+   Iterates an image dataset and extracts multi-channel features with
+   ``HandCraftedFeatures``, writing per-image feature vectors to disk for
+   downstream model training. Requires OpenCV; runtime scales with the
+   dataset size (minutes for thousands of images).
+
+Explain_TF_Pretrained_Attention_Model_from_DataFrame.py
+   Loads a pretrained TensorFlow attention model trained from a DataFrame and
+   produces attention/explainability maps for a set of samples. Requires the
+   full TensorFlow stack; runtime is seconds per sample on GPU.
+
+Machine_Learning_Classification_Pipeline.py
+   End-to-end scikit-learn pipeline: tabular data in, cross-validated
+   classifier training, metric report, and plots out. Core dependencies
+   only (numpy/pandas/scikit-learn); runtime under a minute.
+
+ModelsInferenceEfficiencyProfiling.py
+   Profiles inference latency and throughput across model candidates using
+   ``PyTorchModelMemoryProfiler``. Requires PyTorch; runtime minutes.
+
+PhikonV2_Embeddings_Extraction.py
+   Extracts PhikonV2 (Hugging Face) pathology foundation-model embeddings for
+   an image folder. Requires ``transformers`` and a GPU is recommended;
+   runtime minutes per thousand tiles.
+
+PyTorch_Tabular_CSV_Pipeline.py (+ .json config)
+   Config-driven PyTorch training pipeline for tabular CSV data — reads the
+   bundled JSON configuration, trains, and reports metrics. Requires PyTorch;
+   runtime minutes.
+
+PyTorch_UNet_Segmentation.py
+   Trains a U-Net segmentation model from the ``PyTorchUNetModelsZoo`` on a
+   folder of image/mask pairs. Requires PyTorch; runtime hours on CPU,
+   tens of minutes on GPU.
+
+TF_UNet_Training.py
+   TensorFlow counterpart of the U-Net training workflow with checkpointing
+   and TensorBoard logging. Requires TensorFlow; runtime as above.
+
+TF_UNet_EvalPredict.py
+   Evaluates a trained TensorFlow U-Net checkpoint on a test split and writes
+   masks plus segmentation metrics. Requires TensorFlow; runtime minutes.
+
+Timm_FineTune_Classification.py
+   Fine-tunes a timm vision transformer on a classification dataset.
+   Requires ``timm`` and PyTorch; runtime hours.
+
+Timm_Statistics_Analysis_Ablations.py
+   Aggregates repeated timm fine-tuning runs into statistics tables and
+   ablation plots. Requires PyTorch; runtime minutes.
+
+Train_TF_Pretrained_Attention_Model_from_DataFrame.py
+   Trains the TensorFlow attention model from scratch on a DataFrame dataset
+   with validation monitoring. Requires TensorFlow; runtime hours.
 
 Platform helper scripts
 -----------------------
 
-To simplify running the examples, the repository provides per-example wrapper
-scripts grouped by platform under the ``HMB/Examples/BAT Files`` and
-``HMB/Examples/SH Files`` directories. Each wrapper has the same base name as
-its corresponding Python example and invokes or configures that example. There
-is no single top-level "run_examples" aggregator in the project; run the
-wrapper for the example you want to execute.
+The repository provides per-example wrapper scripts. Each wrapper sets the
+interpreter, working directory, and device environment variables before
+launching its example:
 
-How to run
-----------
+- ``BAT Files/PyTorch_UNet_Segmentation.bat`` (Windows)
+- ``BAT Files/TF_UNet_EvalPredict.bat`` (Windows)
+- ``BAT Files/Timm_FineTune_Classification.bat`` (Windows)
+- ``BAT Files/Timm_Statistics_Analysis_Ablations.bat`` (Windows)
+- ``SH Files/PyTorch_UNet_Segmentation.sh`` (Linux/macOS)
 
-From the repository root on Windows (cmd.exe) you can run an example wrapper
-directly. For example, to run the Timm statistics example use the corresponding
-batch file:
+Writing your own example
+------------------------
 
-.. code-block:: bat
-
-   call "HMB\Examples\BAT Files\Timm_Statistics_Analysis_Ablations.bat"
-
-On POSIX (bash) run the matching shell wrapper, for example:
-
-.. code-block:: bash
-
-   bash "HMB/Examples/SH Files/Timm_Statistics_Analysis_Ablations.sh"
-
-If you prefer to run a single example directly, invoke the corresponding
-Python file. Quoting paths is recommended when file or folder names contain
-spaces. For example, on Windows:
-
-.. code-block:: bat
-
-   python "HMB\Examples\Timm_Statistics_Analysis_Ablations.py"
-
-or on POSIX:
-
-.. code-block:: bash
-
-   python3 "HMB/Examples/Timm_Statistics_Analysis_Ablations.py"
-
-Important
----------
-
-- Examples can require large models, GPU access, or specific dataset files and
-  therefore may not run out-of-the-box.
-- Review each example header for required environment variables, expected data
-  paths and recommended dependency versions.
-
-See also
---------
-
-- :doc:`index` (main documentation)
+New examples live in ``HMB/Examples``, import from the installed ``HMB``
+package, and keep every import at the top with a header comment describing
+the workflow, required dependencies, and expected runtime.

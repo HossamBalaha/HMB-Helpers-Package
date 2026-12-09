@@ -260,6 +260,19 @@ class FocalLossAlt(nn.Module):
     self.reduction = reduction
 
   def forward(self, inputs: torch.Tensor, targets: torch.Tensor) -> torch.Tensor:
+    r'''
+    Execute ``forward``.
+
+    This helper performs one focused task used by the package's pipelines.
+
+    Parameters:
+      inputs (object): Required.
+      targets (object): Required.
+
+    Returns:
+      one of: the result of `mean(...)`; the result of `sum(...)`; the value of `loss`.
+    '''
+
     # Expects inputs: Logits tensor of shape (batch_size, numClasses).
     # Expects targets: Class indices tensor of shape (batch_size,).
     # Returns: Loss tensor of shape () or (batch_size,) depending on reduction.
@@ -550,6 +563,8 @@ class WassersteinTopologicalLoss(torch.nn.Module):
     Parameters:
       classIndex (int): index of the class to update.
       classFeatures (Tensor): feature maps of the current class batch.
+    Returns:
+      None.
     '''
 
     # Compute the mean feature vector for the current class batch.
@@ -671,9 +686,7 @@ def ClassBalancedSupervisedContrastiveLoss(
     embeddings = torch.randn(8, 128)
     labels = torch.randint(0, 4, (8,))
     # Compute the class-balanced supervised contrastive loss.
-    loss = ClassBalancedSupervisedContrastiveLoss(embeddings, labels, temperature=0.07, beta=0.999, reduction="mean")
-    print(f"Class-balanced supervised contrastive loss: {loss.item():.6f}")
-  '''
+    loss = ClassBalancedSupervisedContrastiveLoss(embeddings, labels, temperature=0.07, beta=0.999, reduction="mean")'''
 
   # Compute the batch size.
   batchSize = embeddings.size(0)
@@ -772,13 +785,7 @@ def OrthogonalityRegularizer(weightMatrices: list[torch.Tensor], reduction: str 
     import torch
     from HMB.PyTorchClassificationLosses import OrthogonalityRegularizer
 
-    # Create two random weight matrices.
-    W1 = torch.randn(10, 5)
-    W2 = torch.randn(10, 5)
-    # Compute the orthogonality penalty.
-    penalty = OrthogonalityRegularizer([W1, W2], reduction="mean")
-    print(f"Orthogonality penalty: {penalty.item():.6f}")
-  '''
+    # Create two random weight matrices.'''
 
   # Initialize the penalty.
   totalPenalty = torch.zeros(1, device=weightMatrices[0].device)
@@ -807,3 +814,61 @@ def OrthogonalityRegularizer(weightMatrices: list[torch.Tensor], reduction: str 
   else:
     # Raise on unknown reduction.
     raise ValueError("Unknown reduction: " + str(reduction))
+
+
+def GetLossByName(lossName, **kwargs):
+  r'''
+  Instantiate a classification loss class by its friendly name.
+
+  Maps a lowercase name onto the module's loss classes so configuration files
+  and CLI arguments can select losses without importing classes manually.
+  Extra keyword arguments are forwarded to the constructor unchanged.
+
+  Parameters:
+    lossName (str): Loss name, case-insensitive; one of "crossentropy", "labelsmoothing",
+      "binaryfocal", "focal", "focalalt", "focalrobust", "wassereinertopological", or the
+      exact class name.
+    **kwargs: Constructor arguments forwarded to the loss class.
+
+  Returns:
+    nn.Module: A fresh, unconfigured loss instance.
+  Raises:
+  Examples:
+    criterion = GetLossByName("focal", gamma=2.0)
+  '''
+
+  # Name registry: friendly lowercase key -> class.
+  registry = {
+    "crossentropy": CrossEntropyLossWrapper,
+    "labelsmoothing": LabelSmoothingCrossEntropy,
+    "binaryfocal": BinaryFocalLoss,
+    "focal": FocalLoss,
+    "focalalt": FocalLossAlt,
+    "focalrobust": FocalLossRobust,
+    "wassertopological": WassersteinTopologicalLoss,
+    "wassereinertopological": WassersteinTopologicalLoss,
+  }
+  # Also accept the exact class name.
+  for cls in registry.values():
+    if (cls.__name__.lower() == str(lossName).lower().replace(" ", "")):
+      return cls(**kwargs)
+  key = str(lossName).lower().replace(" ", "").replace("_", "").replace("-", "")
+  if (key not in registry):
+    raise ValueError(f"Unknown loss name {lossName!r}; available: {ListAvailableLosses()}")
+  return registry[key](**kwargs)
+
+
+def ListAvailableLosses():
+  r'''
+  Returns:
+    Any: The computed result (type depends on the inputs).
+  List the names accepted by :func:`GetLossByName`.
+  Examples:
+    ListAvailableLosses()
+  '''
+
+  # Keep in sync with GetLossByName's registry.
+  return sorted([
+    "crossentropy", "labelsmoothing", "binaryfocal", "focal",
+    "focalalt", "focalrobust", "wassertopological",
+  ])

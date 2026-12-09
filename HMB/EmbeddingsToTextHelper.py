@@ -127,6 +127,7 @@ class EmbeddingsToTextModel(nn.Module):
       attentionMask (torch.Tensor, optional): Attention mask to indicate which tokens are valid (default: None).
       labels (torch.Tensor, optional): Labels for the causal language modeling task (default: None).
 
+
     Returns:
       transformers.modeling_outputs.Seq2SeqLMOutput: Output from the T5 model containing logits and loss. It includes the generated text and loss if labels are provided.
     '''
@@ -172,6 +173,7 @@ class EmbeddingsToTextModel(nn.Module):
       features (torch.Tensor): Input features to be projected and processed.
       **kwargs: Additional keyword arguments for the generation method.
 
+
     Returns:
       torch.Tensor: Generated text token IDs.
     '''
@@ -213,7 +215,7 @@ def TrainModel(
   numEpochs=10,  # Number of epochs to train the model (default: 10).
   learningRate=1e-4,  # Learning rate for the optimizer (default: 1e-4).
   optimizerType="adamw",  # Type of optimizer to use (default: "adamw" for AdamW).
-  # Path to save the best model state (default: "BestModel.pth" in the current directory).
+  # Path to save the best model state (default: outputPath or "BestModel.pth" in the current directory).
   modelStoragePath="BestModel.pth",  # Path to save the best model state.
   verbose=False  # Whether to print verbose output during training (default: False).
 ):
@@ -265,7 +267,9 @@ def TrainModel(
       modelStoragePath="BestModel.pth",
       verbose=True
     )
-  '''
+
+  Returns:
+    None. This function prints/saves its results and returns nothing.'''
 
   # Selects the device for training (GPU if available, otherwise CPU).
   device = torch.device("cuda" if torch.cuda.is_available() else "cpu")

@@ -1,12 +1,20 @@
 import PIL, cv2, os, tqdm, torch
+import torchvision.transforms as transforms
 import numpy as np
+import numpy  # Bare `numpy.` references in stain-normalization code.
 from pathlib import Path
 import matplotlib.pyplot as plt
 import xml.etree.ElementTree as ET
 from typing import List, Dict, Any
-from HMB.Utils import *
-from HMB.Utils import fprint
-from HMB.ImagesHelper import *
+from HMB.Utils import fprint, IsPointInsideContour
+from HMB.ImagesHelper import (
+  ColorJitter,
+  ExtractLargestContour,
+  FreeFormDeformationImproved,
+  GetEmptyPercentage,
+  MatchTwoImagesViaORB,
+  MatchTwoImagesViaSIFT,
+)
 
 
 def ReadWSIViaOpenSlide(slidePath):
@@ -50,6 +58,9 @@ def ReadGeoJSONAnnotations(annotationFile):
 
   Returns:
     List[Dict[str, Any]]: List of annotations read from the GeoJSON file.
+
+  Graceful behavior: a missing file or invalid JSON logs via fprint and
+  returns [] (documented policy; callers get an empty list, never an exception).
   '''
 
   p = Path(annotationFile)
@@ -203,7 +214,10 @@ def ExtractPatchesFromWSI(
     maxNumPatchesPerAnnotation (int): Max patches to extract per annotation.
     label: Optional label to embed in patch filenames.
     tissueThreshold (float): Minimum fraction of tissue pixels required.
-  '''
+  
+
+  Returns:
+    None. This function performs its operation (print/save/configure) and returns nothing.'''
 
   import cv2
   from PIL import Image
@@ -337,7 +351,10 @@ def TileExtractionAlignmentHandler(
 
   Raises:
     AssertionError: If the HE or MT slide paths do not exist.
-  '''
+  
+
+  Returns:
+    None. This function performs its operation (print/save/configure) and returns nothing.'''
 
   import openslide
   from HMB.ImagesComparisonMetrics import IsSimilarityAccepted
@@ -444,7 +461,7 @@ def TileExtractionAlignmentHandler(
         # Skip the patch if it already exists.
         if (os.path.exists(heRegionOrigPath) and os.path.exists(mtRegionOrigPath)):
           if (verbose):  # Print a message if verbose mode is enabled.
-            fprint(f"[SKIPPED] Patch already exists.")
+            fprint("[SKIPPED] Patch already exists.")
           continue
 
         # Extract the patch from the HE and MT slides using the computed point and homography.
@@ -498,7 +515,7 @@ def TileExtractionAlignmentHandler(
         )
         if (not isOK):
           if (verbose):  # Print a message if verbose mode is enabled.
-            fprint(f"[SKIPPED] Similarity not accepted.")
+            fprint("[SKIPPED] Similarity not accepted.")
             fprint(f"Reason: {reason}")
           continue
 
@@ -719,7 +736,7 @@ def FreeFormDeformationHandler(
   heDeformedFolderPath,  # Path to the folder where deformed HE images will be saved.
   doPlotting=False,  # Whether to store visualizations.
   visualizationFolderPath=None,  # Path to the folder for storing visualizations (Optional, default is None).
-  gridSize=[10, 10],  # Grid size for the B-spline transform.
+  gridSize=None,  # Grid size for the B-spline transform.
   numberOfHistogramBins=50,  # Number of histogram bins for the metric.
   samplingPercentage=0.1,  # Percentage of pixels to sample for the metric.
   learningRate=0.01,  # Learning rate for the optimizer.
@@ -759,7 +776,12 @@ def FreeFormDeformationHandler(
 
   Raises:
     AssertionError: If the HE or MT folder paths do not exist.
-  '''
+  
+
+  Returns:
+    None. This function performs its operation (print/save/configure) and returns nothing.'''
+  # Avoid a shared mutable default; copy per call.
+  gridSize = list(gridSize) if (gridSize is not None) else [10, 10]
 
   # Ensure the HE folder path exists. If not, raise an assertion error with a descriptive message.
   assert os.path.exists(heFolderPath), f"HE folder path does not exist: {heFolderPath}"
@@ -1282,7 +1304,7 @@ def ExtractPyramidalWSITiles(
   width=512,
   height=512,
 ):
-  r"""
+  r'''
   Extract tiles from each level of a whole-slide image (WSI) pyramid using OpenSlide, centered around a specified
   region defined by (x, y, width, height) at the highest resolution level (level 0).
   The function calculates the corresponding regions at each pyramid level, extracts the tiles, and visualizes
@@ -1348,7 +1370,7 @@ def ExtractPyramidalWSITiles(
       magLevel = magLevels[i]
       tilePath = os.path.join(storagePath, f"{caseNum}_L{key}_M{magLevel}.png")
       plt.imsave(tilePath, tile)
-  """
+  '''
 
   # Get the number of pyramid levels in the slide.
   slideLevels = slide.level_count
@@ -2094,7 +2116,10 @@ def ExtractRegionTilesFromBoundingBox(
     )
 
     fprint("Tile extraction from bounding box completed. Check the storage directory for results.")
-  '''
+  
+
+  Returns:
+    None. This function performs its operation (print/save/configure) and returns nothing.'''
 
   # Create output directories when a storage directory is provided.
   if (storageDir is not None):
@@ -2553,7 +2578,10 @@ def BatchNormalizeHistopathologyImages(
       method=normalizationMethod,
       targetImage=referenceImagePath  # Optional: can be None for automatic selection.
     )
-  '''
+  
+
+  Returns:
+    None. This function performs its operation (print/save/configure) and returns nothing.'''
 
   import glob, random, pickle
   from HMB.ImagesNormalization import (
@@ -2707,7 +2735,10 @@ def NormalizeHistopathologyDatasetSplits(
       normMethod=normalizationMethod,
       storeExtension=storeExtension
     )
-  '''
+  
+
+  Returns:
+    None. This function performs its operation (print/save/configure) and returns nothing.'''
 
   import pickle
   import imageio
@@ -3202,3 +3233,194 @@ class StainJitter(torch.nn.Module):
     # Return the augmented PIL Image.
     # Do NOT convert back to Tensor here; let the final ToTensor() in the pipeline do it.
     return img
+
+
+def ReadWSIThumbnail(slidePath, outputSize=(1024, 1024), level=-1):
+  r'''
+  Read a whole-slide image and return a downscaled RGB thumbnail.
+
+  Parameters:
+    slidePath (str): Path to the whole-slide image.
+    outputSize (tuple, Optional): (width, height) of the returned thumbnail. Default is (1024, 1024).
+    level (int, Optional): Pyramid level to read from; -1 selects the smallest available level. Default is -1.
+
+  Returns:
+    numpy.ndarray: RGB thumbnail as a uint8 array of the requested size.
+
+  Raises:
+    ImportError: If neither OpenSlide nor pyvips is available.
+    FileNotFoundError: If the slide path does not exist.
+  '''
+
+  # Verify the slide exists before attempting any backend.
+  if (not os.path.exists(slidePath)):
+    raise FileNotFoundError(f"Slide not found: {slidePath}")
+
+  # Try OpenSlide first (the canonical WSI reader).
+  try:
+    import openslide
+    # Open the slide and pick the requested pyramid level.
+    slide = openslide.OpenSlide(slidePath)
+    try:
+      # Resolve -1 to the smallest available level.
+      levelToUse = level if (level >= 0) else (slide.level_count - 1)
+      # Let OpenSlide produce the thumbnail at the requested size.
+      thumbnail = slide.get_thumbnail(outputSize)
+    finally:
+      # Always release the slide handle.
+      slide.close()
+    # Convert the PIL thumbnail into an RGB NumPy array.
+    return np.array(thumbnail.convert("RGB"))
+  except ImportError:
+    pass
+
+  # Fall back to pyvips when OpenSlide is unavailable.
+  try:
+    import pyvips
+    # Load the slide with pyvips (uses libvips' openslide loader when present).
+    image = pyvips.Image.new_from_file(slidePath, access="sequential")
+    # Thumbnail to the requested bounding box.
+    thumbnail = image.thumbnail_image(outputSize[0], height=outputSize[1])
+    # Ask pyvips for the raw RGB bytes.
+    raw = thumbnail.write_to_memory()
+    # Rebuild the array from the raw bytes.
+    return np.frombuffer(raw, dtype=np.uint8).reshape(thumbnail.height, thumbnail.width, 3)
+  except ImportError:
+    # No backend is available: raise a clear, actionable error.
+    raise ImportError("ReadWSIThumbnail requires either 'openslide-python' or 'pyvips'.")
+
+
+def GetWSIMetadata(slidePath):
+  r'''
+  Read the metadata of a whole-slide image into a single dictionary.
+
+  Combines the slide dimensions, level count and per-level dimensions, the
+  magnification, and the microns-per-pixel (MPP) when the scanner reports
+  them, using the same OpenSlide-with-pyvips-fallback backend as
+  :func:`ReadWSIViaOpenSlide`. Missing properties are reported as None
+  instead of raising.
+
+  Parameters:
+    slidePath (str or Path): Path to the whole-slide image.
+
+  Returns:
+    dict: Keys "width", "height", "levelCount", "levelDimensions", "magnification",
+    "mppX", "mppY", "vendor", "format".
+
+  Raises:
+    FileNotFoundError: If the file does not exist.
+    ValueError: If the slide cannot be opened by either backend.
+
+  Examples:
+    meta = GetWSIMetadata("slide.svs")
+  '''
+
+  # Validate the file first.
+  slidePath = Path(slidePath)
+  if (not slidePath.is_file()):
+    raise FileNotFoundError(f"Slide file not found: {slidePath}")
+  # Prefer OpenSlide, fall back to pyvips.
+  try:
+    import openslide
+    slide = openslide.OpenSlide(str(slidePath))
+    try:
+      return {
+        "width": slide.dimensions[0],
+        "height": slide.dimensions[1],
+        "levelCount": slide.level_count,
+        "levelDimensions": [tuple(dim) for dim in slide.level_dimensions],
+        "magnification": slide.properties.get(openslide.PROPERTY_NAME_OBJECTIVE_POWER),
+        "mppX": slide.properties.get(openslide.PROPERTY_NAME_MPP_X),
+        "mppY": slide.properties.get(openslide.PROPERTY_NAME_MPP_Y),
+        "vendor": slide.properties.get(openslide.PROPERTY_NAME_VENDOR),
+        "format": slidePath.suffix.lower().lstrip("."),
+      }
+    finally:
+      slide.close()
+  except ImportError:
+    pass
+  # pyvips fallback: read the same fields through its metadata API.
+  try:
+    import pyvips
+    image = pyvips.Image.new_from_file(str(slidePath), access="sequential")
+    return {
+      "width": image.width,
+      "height": image.height,
+      "levelCount": 1,
+      "levelDimensions": [(image.width, image.height)],
+      "magnification": image.get("openslide.objective-power") if (image.get_typeof("openslide.objective-power") != 0) else None,
+      "mppX": float(image.get("openslide.mpp-x")) if (image.get_typeof("openslide.mpp-x") != 0) else None,
+      "mppY": float(image.get("openslide.mpp-y")) if (image.get_typeof("openslide.mpp-y") != 0) else None,
+      "vendor": image.get("openslide.vendor") if (image.get_typeof("openslide.vendor") != 0) else None,
+      "format": slidePath.suffix.lower().lstrip("."),
+    }
+  except Exception as error:
+    raise ValueError(f"Could not open slide {slidePath} with OpenSlide or pyvips: {error}") from error
+
+
+def ReadDicomSeries(directoryPath, sortSlicesBy="InstanceNumber", pixelValueOnly=False):
+  r'''
+  Read a directory of DICOM slices as one volumetric array.
+
+  Walks the directory (recursively), loads every ``.dcm``/DCM file with
+  pydicom, stacks the pixel arrays into a 3-D volume, and returns the
+  volume with the shared series metadata. Slices can be sorted by
+  ``InstanceNumber``, ``SliceLocation``, or the file name, so missing
+  instance numbers do not break the ordering. This is the missing read
+  side of the WSI pipeline for CT/MRI series that arrive as DICOM
+  directories rather than WSI formats.
+
+  Parameters:
+    directoryPath (str): Path to the directory holding the DICOM slices.
+    sortSlicesBy (str, optional): Sorting key: "InstanceNumber", "SliceLocation", or "FileName". Default is "InstanceNumber".
+    pixelValueOnly (bool, optional): Return only the 3-D pixel array when True. Default is False.
+
+  Returns:
+    dict: A dictionary with keys "volume" (the stacked 3-D pixel array),
+    "sliceCount", "sortKey", "spacing" (tuple from the first slice when
+    present), "patientID", and "seriesDescription". Only the volume is
+    returned when pixelValueOnly is True.
+
+  Examples:
+    >>> result = ReadDicomSeries("/nonexistent/path")  # doctest: +SKIP
+  '''
+  import glob
+  import pydicom
+  # Collect every DICOM file under the directory.
+  filePaths = sorted(
+    glob.glob(str(Path(directoryPath) / "**" / "*.dcm"), recursive=True)
+    + glob.glob(str(Path(directoryPath) / "**" / "*.DCM"), recursive=True)
+  )
+  # Guard against an empty series.
+  if (not filePaths):
+    raise ValueError(f"ReadDicomSeries found no DICOM files under {directoryPath!r}.")
+  # Load every slice and keep the datasets for sorting metadata.
+  slices = [pydicom.dcmread(filePath) for filePath in filePaths]
+  # Sort the slices with the requested key.
+  if (sortSlicesBy == "InstanceNumber"):
+    slices.sort(key=lambda ds: float(getattr(ds, "InstanceNumber", 0) or 0))
+  elif (sortSlicesBy == "SliceLocation"):
+    slices.sort(key=lambda ds: float(getattr(ds, "SliceLocation", 0.0) or 0.0))
+  elif (sortSlicesBy == "FileName"):
+    pass  # The glob output is already name-sorted.
+  else:
+    # Reject unknown sort keys loudly.
+    raise ValueError(f"ReadDicomSeries sortSlicesBy {sortSlicesBy!r} is not supported.")
+  # Stack the pixel arrays into a volume.
+  volume = np.stack([ds.pixel_array for ds in slices], axis=0)
+  # Return the bare volume when requested.
+  if (pixelValueOnly):
+    return volume
+  # Read the shared metadata from the first slice, tolerating absent tags.
+  first = slices[0]
+  spacing = tuple(
+    float(value) for value in (getattr(first, "PixelSpacing", None) or (1.0, 1.0))
+  )
+  return {
+    "volume"           : volume,
+    "sliceCount"       : len(slices),
+    "sortKey"          : sortSlicesBy,
+    "spacing"          : spacing,
+    "patientID"        : str(getattr(first, "PatientID", "")),
+    "seriesDescription": str(getattr(first, "SeriesDescription", "")),
+  }

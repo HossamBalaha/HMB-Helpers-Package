@@ -6,6 +6,7 @@ import matplotlib.pyplot as plt
 from scipy.stats import skew, kurtosis, bootstrap, wilcoxon
 from HMB.PlotsHelper import GetCmapColors, GetRandomCMAPalette
 from HMB.Initializations import UpdateMatplotlibSettings
+from HMB.Utils import fprint
 
 # Parametric Methods
 # These assume an underlying probability distribution (typically normal) and often rely on parameters such as the mean and variance.
@@ -144,7 +145,7 @@ class GeneralStatisticsHelper(object):
     median = statsHelper.Median(data)
     variance = statsHelper.Variance(data, sample=True)
 
-    print(f"Mean: {mean}, Median: {median}, Sample Variance: {variance}")
+    fprint(f"Mean: {mean}, Median: {median}, Sample Variance: {variance}")
   '''
 
   # Shape (N, ROWS, COLS, CH).
@@ -174,6 +175,7 @@ class GeneralStatisticsHelper(object):
       isCovariance (bool): If True `data` is treated as a covariance matrix;
         if False `data` is treated as raw samples and the covariance will be
         computed first.
+
 
     Returns:
       numpy.ndarray: Transformed covariance matrix.
@@ -209,6 +211,7 @@ class GeneralStatisticsHelper(object):
       isMean (bool): If True `data` is treated as a mean vector; if False the
         mean will be computed via RowsMean.
 
+
     Returns:
       numpy.ndarray: Transformed mean vector.
     '''
@@ -227,6 +230,7 @@ class GeneralStatisticsHelper(object):
 
     Parameters:
       data (numpy.ndarray): 2D array representing an image or spatial distribution.
+
 
     Returns:
       float: Zeroth spatial moment (sum over pixels) which corresponds to area.
@@ -247,6 +251,7 @@ class GeneralStatisticsHelper(object):
     Parameters:
       data (numpy.ndarray): 2D array representing an image or spatial distribution.
 
+
     Returns:
       tuple: (x_centroid, y_centroid) as floats.
 
@@ -266,6 +271,7 @@ class GeneralStatisticsHelper(object):
       X (array-like): Categorical observations for variable X.
       y (array-like): Categorical observations for variable Y.
       withCorrection (bool): If True apply Yates' continuity correction.
+
 
     Returns:
       float: Chi-squared statistic.
@@ -315,6 +321,7 @@ class GeneralStatisticsHelper(object):
     Parameters:
       data (numpy.ndarray): 2D array with shape (rows, cols).
 
+
     Returns:
       numpy.ndarray: 1-D array with mean computed along axis=1.
     '''
@@ -330,6 +337,7 @@ class GeneralStatisticsHelper(object):
 
     Parameters:
       data (array-like): Input array or sequence.
+
 
     Returns:
       int: Number of elements.
@@ -351,6 +359,7 @@ class GeneralStatisticsHelper(object):
       axis (int, optional): Axis to count along.
       keepdims (bool): Whether to keep dimension for reduction.
 
+
     Returns:
       int or numpy.ndarray: Count or aggregated count depending on flags.
     '''
@@ -368,6 +377,7 @@ class GeneralStatisticsHelper(object):
 
     Parameters:
       data (numpy.ndarray): 2-D array with samples along axis 0 (shape: N x D).
+
 
     Returns:
       numpy.ndarray: Covariance matrix (D x D) computed as (X - mean).T @ (X - mean) / N.
@@ -391,6 +401,7 @@ class GeneralStatisticsHelper(object):
       bins (int): Number of histogram bins.
       range (tuple or None): Range for histogram bins.
 
+
     Returns:
       numpy.ndarray: CDF values for the histogram bins.
     '''
@@ -409,6 +420,7 @@ class GeneralStatisticsHelper(object):
       bins (int): Number of bins to use for cumulative frequency.
       returnFreqOnly (bool): If True return only the frequency array.
       returnMean (bool): If True return the mean of returned arrays instead of arrays.
+
 
     Returns:
       array or tuple: Depending on flags returns frequency array or full cumfreq output.
@@ -431,6 +443,7 @@ class GeneralStatisticsHelper(object):
       data (array-like): Input data sample.
       returnMean (bool): If True aggregate vector results into means.
 
+
     Returns:
       tuple: (nobs, mean, variance, kurtosis) where elements may be scalars or arrays depending on input.
     '''
@@ -452,6 +465,7 @@ class GeneralStatisticsHelper(object):
 
     Parameters:
       X (numpy.ndarray): Input 2D array with samples along axis 0.
+
 
     Returns:
       numpy.ndarray: Ratio of arithmetic mean to geometric mean for each column.
@@ -482,6 +496,7 @@ class GeneralStatisticsHelper(object):
       keepdims (bool): Whether to keep reduced dimensions.
       **kwargs: Additional keyword args forwarded to func.
 
+
     Returns:
       scalar or numpy.ndarray: The reduced result (optionally averaged).
     '''
@@ -504,6 +519,7 @@ class GeneralStatisticsHelper(object):
       data (array-like): Input samples.
       returnMean (bool): If True return the mean of ECDF values.
 
+
     Returns:
       numpy.ndarray or float: ECDF values array or its mean.
     '''
@@ -521,6 +537,7 @@ class GeneralStatisticsHelper(object):
     Parameters:
       data (array-like): Input probabilities or counts.
 
+
     Returns:
       float: Mean entropy value.
     '''
@@ -535,6 +552,7 @@ class GeneralStatisticsHelper(object):
 
     Parameters:
       pdf (array-like): Discrete probability distribution (must sum to 1).
+
 
     Returns:
       float: Entropy in bits.
@@ -551,6 +569,7 @@ class GeneralStatisticsHelper(object):
 
     Parameters:
       pdf (array-like): Probability distribution.
+
 
     Returns:
       float: Energy value (sum of squares).
@@ -572,6 +591,7 @@ class GeneralStatisticsHelper(object):
     Parameters:
       X (array-like): Numeric observations (1-D or 2-D flattened to 1-D).
       y (array-like): Group labels for each observation.
+
 
     Returns:
       float: F-statistic computed from between- and within-group variances.
@@ -625,6 +645,7 @@ class GeneralStatisticsHelper(object):
       range (tuple): Range for histogram.
       returnMean (bool): If True return means of histogram counts and bin edges.
 
+
     Returns:
       tuple: (hist, binEdges) or their means if returnMean=True.
     '''
@@ -642,6 +663,7 @@ class GeneralStatisticsHelper(object):
     Parameters:
       X (array-like): Input data.
       axis (int or None): Axis along which to compute percentiles.
+
 
     Returns:
       numpy.ndarray or scalar: IQR value(s).
@@ -664,6 +686,7 @@ class GeneralStatisticsHelper(object):
       perLastAxis (bool): If True operate along the last axis.
       axis (int): Axis to operate over.
       keepdims (bool): Whether to keep reduced dimensions.
+
 
     Returns:
       numpy.ndarray or scalar: Kurtosis values.
@@ -690,6 +713,7 @@ class GeneralStatisticsHelper(object):
     Parameters:
       data (array-like): Input data.
 
+
     Returns:
       scalar: Maximum value.
     '''
@@ -702,6 +726,8 @@ class GeneralStatisticsHelper(object):
     Dynamic wrapper for np.max with axis control.
 
     Parameters and returns mirror Dynamic's contract.
+    Returns:
+      See the description above for the returned value(s).
     '''
 
     result = self.Dynamic(np.max, data, returnMean, perLastAxis, axis, keepdims)
@@ -714,6 +740,7 @@ class GeneralStatisticsHelper(object):
     Parameters:
       data (array-like): Input array.
       axis (int or None): Axis to compute the mean over.
+
 
     Returns:
       numpy.ndarray or scalar: Mean value(s).
@@ -730,6 +757,7 @@ class GeneralStatisticsHelper(object):
       pdf (array-like): Probability per bin.
       range (array-like): Bin center locations or range values.
 
+
     Returns:
       float: Histogram mean.
     '''
@@ -745,6 +773,7 @@ class GeneralStatisticsHelper(object):
     Parameters:
       X (array-like): Input data.
       axis (int): Axis along which to compute MAD.
+
 
     Returns:
       numpy.ndarray or scalar: Mean absolute deviation.
@@ -769,6 +798,7 @@ class GeneralStatisticsHelper(object):
       axis (int): Axis to operate over.
       keepdims (bool): Whether to keep reduced dimensions.
 
+
     Returns:
       numpy.ndarray or scalar: MAD values.
     '''
@@ -785,6 +815,7 @@ class GeneralStatisticsHelper(object):
       X (array-like): Input array.
       axis (int): Axis along which to compute the measure.
       keepdims (bool): Keep reduced dimensions.
+
 
     Returns:
       numpy.ndarray or scalar: Robust MAD.
@@ -808,6 +839,7 @@ class GeneralStatisticsHelper(object):
       axis (int): Axis to operate over.
       keepdims (bool): Whether to keep reduced dimensions.
 
+
     Returns:
       numpy.ndarray or scalar: Robust MAD values.
     '''
@@ -826,6 +858,7 @@ class GeneralStatisticsHelper(object):
       axis (int): Axis to operate over.
       keepdims (bool): Whether to keep reduced dimensions.
 
+
     Returns:
       numpy.ndarray or scalar: Mean values.
     '''
@@ -840,6 +873,7 @@ class GeneralStatisticsHelper(object):
     Parameters:
       X (array-like): Input data.
       axis (int or None): Axis along which to compute the median.
+
 
     Returns:
       scalar or array: Median value(s).
@@ -858,6 +892,7 @@ class GeneralStatisticsHelper(object):
     Parameters:
       data (array-like): Input 1-D array.
 
+
     Returns:
       float: Median absolute deviation.
     '''
@@ -865,6 +900,42 @@ class GeneralStatisticsHelper(object):
     median = self.Median(data)
     mad = self.Median(np.abs(data - median))
     return mad
+  def CoefficientOfVariation(self, data, sample=True):
+    r'''
+    Compute the coefficient of variation (CV) for 1-D data.
+
+    The CV is the ratio of the standard deviation to the mean, expressed as a
+    fraction (multiply by 100 for a percentage). It is undefined when the mean
+    is zero.
+
+    Parameters:
+      data (array-like): Input 1-D data.
+      sample (bool, Optional): When True (default) use the sample standard deviation (ddof=1); otherwise the population one (ddof=0).
+
+
+    Returns:
+      float: The coefficient of variation.
+
+
+    Raises:
+      ValueError: If the mean of the data is zero (CV undefined) or the data has fewer than two points in sample mode.
+    '''
+
+    # Convert the input into a float NumPy array once.
+    arr = np.asarray(data, dtype=float).ravel()
+    # Sample dispersion needs at least two points.
+    if (sample and arr.size < 2):
+      raise ValueError("Sample CV requires at least two data points.")
+    # Compute the arithmetic mean.
+    mean = np.mean(arr)
+    # The CV is undefined for a zero mean.
+    if (mean == 0):
+      raise ValueError("Coefficient of variation is undefined for zero mean data.")
+    # Compute the standard deviation with the requested delta degrees of freedom.
+    std = np.std(arr, ddof=1 if (sample) else 0)
+    # Return the ratio of dispersion to central tendency.
+    return float(std / mean)
+
 
   def MedianAbsoluteDeviationDynamic(self, data, returnMean=False, perLastAxis=False, axis=None, keepdims=False):
     r'''
@@ -876,6 +947,7 @@ class GeneralStatisticsHelper(object):
       perLastAxis (bool): If True operate along the last axis.
       axis (int): Axis to operate over.
       keepdims (bool): Whether to keep reduced dimensions.
+
 
     Returns:
       numpy.ndarray or scalar: MAD values.
@@ -895,6 +967,7 @@ class GeneralStatisticsHelper(object):
       perLastAxis (bool): If True operate along the last axis.
       axis (int): Axis to operate over.
       keepdims (bool): Whether to keep reduced dimensions.
+
 
     Returns:
       numpy.ndarray or scalar: Median values.
@@ -916,6 +989,7 @@ class GeneralStatisticsHelper(object):
       axis (int or None): Axis over which to compute RMS.
       keepdims (bool): Whether to keep reduced dimensions.
 
+
     Returns:
       numpy.ndarray or scalar: RMS values.
     '''
@@ -935,6 +1009,7 @@ class GeneralStatisticsHelper(object):
       axis (int): Axis to operate over.
       keepdims (bool): Whether to keep reduced dimensions.
 
+
     Returns:
       numpy.ndarray or scalar: RMS values.
     '''
@@ -948,6 +1023,7 @@ class GeneralStatisticsHelper(object):
 
     Parameters:
       data (array-like): Input data.
+
 
     Returns:
       scalar: Minimum value.
@@ -967,6 +1043,7 @@ class GeneralStatisticsHelper(object):
       axis (int): Axis to operate over.
       keepdims (bool): Whether to keep reduced dimensions.
 
+
     Returns:
       numpy.ndarray or scalar: Minimum values.
     '''
@@ -980,6 +1057,7 @@ class GeneralStatisticsHelper(object):
 
     Parameters:
       X (array-like): 1-D integer-valued data.
+
 
     Returns:
       int: The mode (most frequent value).
@@ -998,6 +1076,7 @@ class GeneralStatisticsHelper(object):
       p (float): Percentile to compute (0-100).
       axis (int): Axis along which to compute percentile.
 
+
     Returns:
       scalar or array: Percentile value(s).
     '''
@@ -1006,7 +1085,7 @@ class GeneralStatisticsHelper(object):
     pr = np.percentile(X, p, axis=axis)
     return pr
 
-  def Percentiles(self, data, ranges=[10, 20, 30, 40, 50, 60, 70, 80, 90, 100]):
+  def Percentiles(self, data, ranges=None):
     r'''
     Convenience to compute multiple percentiles at once.
 
@@ -1014,9 +1093,12 @@ class GeneralStatisticsHelper(object):
       data (array-like): Input data.
       ranges (list): List of percentiles to compute.
 
+
     Returns:
       numpy.ndarray: Percentile values corresponding to `ranges`.
     '''
+    # Avoid a shared mutable default; copy per call.
+    ranges = list(ranges) if (ranges is not None) else [10, 20, 30, 40, 50, 60, 70, 80, 90, 100]
 
     result = np.nanpercentile(data, ranges)
     return result
@@ -1029,6 +1111,7 @@ class GeneralStatisticsHelper(object):
       X (array-like): Input data.
       q (float or array-like): Quantile(s) in [0, 1].
       axis (int): Axis to compute quantile along.
+
 
     Returns:
       scalar or array: Quantile values.
@@ -1045,6 +1128,7 @@ class GeneralStatisticsHelper(object):
     Parameters:
       X (array-like): Input data.
       axis (int): Axis along which to compute range.
+
 
     Returns:
       numpy.ndarray or scalar: Range value(s).
@@ -1063,6 +1147,7 @@ class GeneralStatisticsHelper(object):
       bins (int): Number of bins.
       returnFreqOnly (bool): If True return only frequency array.
       returnMean (bool): If True return the mean of results.
+
 
     Returns:
       array or tuple: Relative frequency outputs depending on flags.
@@ -1084,6 +1169,7 @@ class GeneralStatisticsHelper(object):
     Parameters:
       data (numpy.ndarray): 2D input array.
 
+
     Returns:
       numpy.ndarray: Mean per row.
     '''
@@ -1100,6 +1186,7 @@ class GeneralStatisticsHelper(object):
     Parameters:
       data (array-like): Input data.
       returnMean (bool): If True return mean of kurtosis results.
+
 
     Returns:
       float or numpy.ndarray: Kurtosis values.
@@ -1121,6 +1208,7 @@ class GeneralStatisticsHelper(object):
       axis (int): Axis to operate over.
       keepdims (bool): Whether to keep reduced dimensions.
 
+
     Returns:
       numpy.ndarray or scalar: Kurtosis values.
     '''
@@ -1139,6 +1227,7 @@ class GeneralStatisticsHelper(object):
       axis (int): Axis to operate over.
       keepdims (bool): Whether to keep reduced dimensions.
 
+
     Returns:
       numpy.ndarray or scalar: Kurtosis values.
     '''
@@ -1153,6 +1242,7 @@ class GeneralStatisticsHelper(object):
     Parameters:
       data (array-like): Input data.
       returnMean (bool): If True return mean of kurtosis results.
+
 
     Returns:
       float or numpy.ndarray: Kurtosis values.
@@ -1170,6 +1260,7 @@ class GeneralStatisticsHelper(object):
     Parameters:
       pdf (array-like): Probability mass per bin.
       range (array-like): Bin centers.
+
 
     Returns:
       float: Pearson kurtosis estimate from histogram.
@@ -1191,6 +1282,7 @@ class GeneralStatisticsHelper(object):
       axis (int): Axis to operate over.
       keepdims (bool): Whether to keep reduced dimensions.
 
+
     Returns:
       numpy.ndarray or scalar: Skewness values.
     '''
@@ -1205,6 +1297,7 @@ class GeneralStatisticsHelper(object):
     Parameters:
       data (array-like): Input data.
       returnMean (bool): If True return mean of skewness results.
+
 
     Returns:
       float or numpy.ndarray: Skewness values.
@@ -1223,6 +1316,7 @@ class GeneralStatisticsHelper(object):
       pdf (array-like): Probability mass per bin.
       range (array-like): Bin center locations.
 
+
     Returns:
       float: Skewness of the histogram distribution.
     '''
@@ -1238,6 +1332,7 @@ class GeneralStatisticsHelper(object):
 
     Parameters:
       data (array-like): Input image or distribution to compute entropy for.
+
 
     Returns:
       float: Mean Shannon entropy.
@@ -1259,6 +1354,7 @@ class GeneralStatisticsHelper(object):
       perLastAxis (bool): If True operate along the last axis.
       axis (int): Axis to operate over.
       keepdims (bool): Whether to keep reduced dimensions.
+
 
     Returns:
       numpy.ndarray or scalar: Skewness values.
@@ -1286,6 +1382,7 @@ class GeneralStatisticsHelper(object):
       axis (int): Axis to compute along.
       ddof (int): Degrees of freedom correction.
 
+
     Returns:
       numpy.ndarray or scalar: Standard deviation.
     '''
@@ -1296,6 +1393,8 @@ class GeneralStatisticsHelper(object):
   def StandardDeviationDynamic(self, data, ddof=0, returnMean=False, perLastAxis=False, axis=None, keepdims=False):
     r'''
     Dynamic wrapper computing standard deviation via VarianceDynamic.
+    Returns:
+      See the description above for the returned value(s).
     '''
     result = np.sqrt(self.VarianceDynamic(data, ddof, returnMean, perLastAxis, axis, keepdims))
     return result
@@ -1307,6 +1406,7 @@ class GeneralStatisticsHelper(object):
     Parameters:
       data (array-like): Input data.
 
+
     Returns:
       scalar: Sum of all elements.
     '''
@@ -1317,6 +1417,8 @@ class GeneralStatisticsHelper(object):
   def SumDynamic(self, data, returnMean=False, perLastAxis=False, axis=None, keepdims=False):
     r'''
     Dynamic wrapper for np.sum.
+    Returns:
+      See the description above for the returned value(s).
     '''
     result = self.Dynamic(np.sum, data, returnMean, perLastAxis, axis, keepdims)
     return result
@@ -1332,6 +1434,7 @@ class GeneralStatisticsHelper(object):
     Parameters:
       X (array-like): First sample array.
       y (array-like): Second sample array.
+
 
     Returns:
       float: t-statistic.
@@ -1366,6 +1469,7 @@ class GeneralStatisticsHelper(object):
       axis (int): Axis along which to compute.
       ddof (int): Degrees of freedom correction.
 
+
     Returns:
       numpy.ndarray or scalar: Variance value(s).
     '''
@@ -1381,6 +1485,7 @@ class GeneralStatisticsHelper(object):
     Parameters:
       pdf (array-like): Probability mass per bin.
       range (array-like): Bin center locations.
+
 
     Returns:
       float: Variance of the histogram distribution.
@@ -1402,6 +1507,7 @@ class GeneralStatisticsHelper(object):
       perLastAxis (bool): If True operate along the last axis.
       axis (int): Axis to operate over.
       keepdims (bool): Whether to keep reduced dimensions.
+
 
     Returns:
       numpy.ndarray or scalar: Variance values.
@@ -1432,6 +1538,7 @@ class GeneralStatisticsHelper(object):
       X (array-like): First sample.
       y (array-like): Second sample.
       value (float): Hypothesized difference (default 0.0).
+
 
     Returns:
       float: z-statistic.
@@ -1465,6 +1572,7 @@ class GeneralStatisticsHelper(object):
       data (array-like): Sample observations.
       confidence (float): Confidence level (0-1).
 
+
     Returns:
       tuple: (lower bound, upper bound)
         - float: Lower bound of the confidence interval.
@@ -1480,6 +1588,127 @@ class GeneralStatisticsHelper(object):
     return (start, end)
 
 
+
+  def ZScore(self, data, ddof=0):
+    r'''
+    Compute the classic z-score ((x - mean) / standard deviation) of a sample.
+
+    Parameters:
+      data (array-like): Sample observations.
+      ddof (int, Optional): Delta degrees of freedom for the standard deviation (0 = population, 1 = sample). Default is 0.
+
+
+    Returns:
+      numpy.ndarray: Z-score of each observation; zeros when the standard deviation is zero.
+    '''
+
+    # Convert once and compute the spread.
+    arr = np.asarray(data, dtype=float)
+    std = np.std(arr, ddof=ddof)
+    # Guard against a degenerate all-identical sample.
+    if (std == 0):
+      return np.zeros_like(arr)
+    return (arr - np.mean(arr)) / std
+
+  def RobustZScore(self, data, consistencyConstant=0.6745):
+    r'''
+    Compute the robust (median/MAD) z-score used for outlier detection.
+
+    The modified z-score is ``0.6745 * (x - median) / MAD``; the constant
+    makes the measure consistent with the classic z-score under normality.
+
+    Parameters:
+      data (array-like): Sample observations.
+      consistencyConstant (float, Optional): Consistency constant (0.6745 for normal data). Default is 0.6745.
+
+
+    Returns:
+      numpy.ndarray: Modified z-score of each observation; zeros when MAD is zero.
+    '''
+
+    # Convert once and compute robust center and spread.
+    arr = np.asarray(data, dtype=float)
+    median = np.median(arr)
+    mad = np.median(np.abs(arr - median))
+    # Guard against a degenerate median absolute deviation.
+    if (mad == 0):
+      return np.zeros_like(arr)
+    return consistencyConstant * (arr - median) / mad
+
+  def DetectOutliersIQR(self, data, k=1.5, returnMask=False):
+    r'''
+    Detect outliers using Tukey's interquartile-range (IQR) fences.
+
+    A value is an outlier when it falls below ``Q1 - k*IQR`` or above
+    ``Q3 + k*IQR`` (k = 1.5 gives the classic box-plot whiskers).
+
+    Parameters:
+      data (array-like): Sample observations.
+      k (float, Optional): IQR multiplier for the fences. Default is 1.5.
+      returnMask (bool, Optional): If True return a boolean mask aligned with the input; otherwise return the outlier values. Default is False.
+
+
+    Returns:
+      numpy.ndarray or tuple: Outlier values (or the boolean mask), optionally with (lowerFence, upperFence).
+    '''
+
+    # Convert once and compute quartiles.
+    arr = np.asarray(data, dtype=float)
+    q1, q3 = np.percentile(arr, [25, 75])
+    iqr = q3 - q1
+    lower, upper = q1 - k * iqr, q3 + k * iqr
+    # Build the boolean mask of outside-fence values.
+    mask = (arr < lower) | (arr > upper)
+    # Return in the requested shape.
+    if (returnMask):
+      return mask
+    return arr[mask]
+
+  def ShapiroWilkTest(self, data, alpha=0.05):
+    r'''
+    Run the Shapiro-Wilk test of normality.
+
+    Parameters:
+      data (array-like): Sample observations (recommended 3 <= n <= 5000).
+      alpha (float, Optional): Significance level for the normality decision. Default is 0.05.
+
+
+    Returns:
+      dict: {"statistic", "pValue", "isNormal"} where isNormal indicates p > alpha.
+    '''
+
+    # Delegate the statistic to scipy.
+    statistic, pValue = stats.shapiro(np.asarray(data, dtype=float))
+    return {
+      "statistic": float(statistic),
+      "pValue"   : float(pValue),
+      "isNormal" : bool(pValue > alpha),
+    }
+
+  def AndersonDarlingTest(self, data, dist="norm"):
+    r'''
+    Run the Anderson-Darling test of distribution fit.
+
+    Parameters:
+      data (array-like): Sample observations.
+      dist (str, Optional): Distribution to test against ("norm", "expon", "logistic", "gumbel", ...). Default is "norm".
+
+
+    Returns:
+      dict: {"statistic", "criticalValues", "significanceLevels", "rejected"} where rejected is True at the 5% level.
+    '''
+
+    # Delegate the statistic to scipy.
+    result = stats.anderson(np.asarray(data, dtype=float), dist=dist)
+    # Reject when the statistic exceeds the 5% critical value.
+    idx5 = list(result.significance_level).index(5.0) if (5.0 in list(result.significance_level)) else 2
+    rejected = bool(result.statistic > result.critical_values[idx5])
+    return {
+      "statistic"        : float(result.statistic),
+      "criticalValues"   : np.asarray(result.critical_values, dtype=float).tolist(),
+      "significanceLevels": [float(x) for x in result.significance_level],
+      "rejected"         : rejected,
+    }
 class StatisticalAnalysisFramework(object):
   r'''
   A modular validator for repeated-trial system evaluation.
@@ -1624,7 +1853,7 @@ class StatisticalAnalysisFramework(object):
       equivalenceMargin=equivalenceMargin
     )
     results = validator.RunValidation()
-    print(results)
+    fprint(results)
   '''
 
   # Initialize the validator with data and optional references.
@@ -1665,6 +1894,7 @@ class StatisticalAnalysisFramework(object):
     Execute the full validation process, including data type inference, assumption checks,
     method applicability evaluation, method assessment, test execution, and result compilation.
 
+
     Returns:
       dict: A comprehensive results dictionary containing test outcomes, execution log, and method assessments.
     '''
@@ -1690,6 +1920,8 @@ class StatisticalAnalysisFramework(object):
   def InferDataType(self):
     r'''
     Infer the data type (Binary vs Continuous) based on unique values in the input data.
+    Returns:
+      None.
     '''
 
     # Compute unique values present in the data.
@@ -1736,6 +1968,9 @@ class StatisticalAnalysisFramework(object):
       - Normality is not applicable and set to False.
       - Symmetry is treated as True by default.
       - Logs are generated indicating that normality and symmetry checks were skipped for binary data.
+
+    Returns:
+      None.
     '''
 
     from statsmodels.stats.diagnostic import lilliefors
@@ -1834,6 +2069,9 @@ class StatisticalAnalysisFramework(object):
           on the data characteristics and assumptions.
       - The results of this evaluation are stored in an `applicableMethods` dictionary mapping method names to
           boolean flags indicating applicability.
+
+    Returns:
+      None.
     '''
 
     # Initialize an applicability dictionary to record decisions.
@@ -1951,6 +2189,7 @@ class StatisticalAnalysisFramework(object):
     Parameters:
       methodName (str): The name of the method for which to generate the apply reason.
 
+
     Returns:
       str: A human-readable explanation for why the method is applied.
     '''
@@ -1960,7 +2199,7 @@ class StatisticalAnalysisFramework(object):
       return f"Applied because data is Continuous and sample size ({self.sampleSize}) <= 5000."
     # Anderson-Darling for tail-sensitive normality checks.
     if (methodName == "AndersonDarling"):
-      return f"Applied because data is Continuous and Anderson–Darling provides tail-sensitive normality diagnostics."
+      return "Applied because data is Continuous and Anderson–Darling provides tail-sensitive normality diagnostics."
     # Normality checks: DAgostinoK2 when n > 20.
     if (methodName == "DAgostinoK2"):
       return f"Applied because data is Continuous and sample size ({self.sampleSize}) > 20."
@@ -2038,6 +2277,8 @@ class StatisticalAnalysisFramework(object):
     - The resulting ``methodAssessments`` dictionary maps each method name to a dict with keys ``"Applied"`` and ``"Reason"``.
 
     This structured assessment provides clear communication of which methods were used and why, and which were not used.
+    Returns:
+      None.
     '''
 
     # Initialize the assessments' dictionary.
@@ -2067,6 +2308,7 @@ class StatisticalAnalysisFramework(object):
 
     Parameters:
       methodName (str): The name of the method for which to generate the skip reason.
+
 
     Returns:
       str: A human-readable explanation for why the method is skipped.
@@ -2112,6 +2354,9 @@ class StatisticalAnalysisFramework(object):
       - For multi-configuration tests, the appropriate methods are executed and results are stored under keys corresponding to each method.
       - For effect size calculations and variability metrics, the computed values are stored under descriptive keys in the results.
       - The method assessments are included in the results for transparency, allowing users to see which methods were applied and the reasons for their application or exclusion.
+
+    Returns:
+      None.
     '''
 
     # Prepare an output dictionary for test results.
@@ -2603,6 +2848,7 @@ class StatisticalAnalysisFramework(object):
       nBoot (int, optional): Number of bootstrap resamples to perform. Default is 5000.
       ciLevel (float, optional): Confidence level for the intervals (e.g., 0.95 for 95% CI). Default is 0.95.
 
+
     Returns:
       dict: A dictionary containing the BCa confidence intervals and point estimates for relevant statistics based on the data type (proportion for binary data, mean/median/fifth percentile for continuous data).
     '''
@@ -2612,6 +2858,22 @@ class StatisticalAnalysisFramework(object):
 
     # Define an inner function to compute a BCa CI for a statistic function.
     def bcaCI(data, statFunc, nBoot=nBoot, ciLevel=ciLevel):
+      r'''
+      Execute ``bcaCI``.
+
+      This helper performs one focused task used by the package's pipelines.
+
+      Parameters:
+        data (object): Required.
+        statFunc (object): Required.
+        nBoot (object): Default is nBoot.
+        ciLevel (object): Default is ciLevel.
+
+
+      Returns:
+        one of: None; a dict.
+      '''
+
       # Compute sample size for the provided data.
       n = len(data)
       # Return None when no data is available.
@@ -2689,6 +2951,7 @@ def CohensDPaired(a, b, ddof=1):
     b (array-like): Second set of paired observations.
     ddof (int, optional): Degrees of freedom for standard deviation (default is 1 for sample standard deviation).
 
+
   Returns:
     float: Cohen's d value for the paired samples. Returns NaN if standard deviation of differences is zero or if either input array is empty.
   '''
@@ -2717,6 +2980,7 @@ def BenjaminiHochberg(pvals):
 
   Parameters:
     pvals (array-like): List or array of p-values to adjust for multiple comparisons.
+
 
   Returns:
     np.ndarray: Array of adjusted p-values corresponding to the input p-values, controlling the false
@@ -2756,6 +3020,7 @@ def StatisticalAnalysis(results, hypothesizedMean=0, secondMetricList=None, conf
     confidenceLevel (float, optional): Confidence level for confidence intervals. Default is 0.95.
     nBootstraps (int, optional): Number of bootstrap resamples for confidence intervals. Default is 1000.
 
+
   Returns:
     dict: Dictionary containing all statistical analysis results.
 
@@ -2767,8 +3032,8 @@ def StatisticalAnalysis(results, hypothesizedMean=0, secondMetricList=None, conf
 
     results = [0.8, 0.82, 0.78, 0.81, 0.79]
     analysisReport = sah.StatisticalAnalysis(results, hypothesizedMean=0.75)
-    print("Statistical Analysis Report:")
-    print(analysisReport)
+    fprint("Statistical Analysis Report:")
+    fprint(analysisReport)
   '''
 
   import statsmodels.api as sm
@@ -2850,6 +3115,7 @@ def StatisticalAnalysis(results, hypothesizedMean=0, secondMetricList=None, conf
       nBootstraps (int, optional): Number of bootstrap resamples.
       alpha (float, optional): Significance level (default: 1 - confidenceLevel).
 
+
     Returns:
       tuple: Lower and upper bounds of the confidence interval.
     '''
@@ -2874,6 +3140,7 @@ def StatisticalAnalysis(results, hypothesizedMean=0, secondMetricList=None, conf
       nBootstraps (int, optional): Number of bootstrap resamples.
       confidenceLevel (float, optional): Confidence level for the interval.
 
+
     Returns:
       tuple: Lower and upper bounds of the confidence interval.
     '''
@@ -2889,7 +3156,7 @@ def StatisticalAnalysis(results, hypothesizedMean=0, secondMetricList=None, conf
         random_state=42,  # Optional: for reproducibility.
       )
     except Exception as e:
-      print(f"Error in bootstrap calculation: {e}")
+      fprint(f"Error in bootstrap calculation: {e}")
       return np.nan, np.nan
     return bootstrappedStats.confidence_interval.low, bootstrappedStats.confidence_interval.high
 
@@ -2900,6 +3167,7 @@ def StatisticalAnalysis(results, hypothesizedMean=0, secondMetricList=None, conf
     Parameters:
       data (array-like): Data to analyze.
       confidenceLevel (float, optional): Confidence level for the interval.
+
 
     Returns:
       tuple: Lower and upper bounds of the prediction interval.
@@ -3239,11 +3507,13 @@ def ExtractDataFromSummaryFile(file):
   Parameters:
     file (str): Path to the summary CSV file.
 
+
   Returns:
     tuple: A tuple containing:
       - history (list): A list of dictionaries, each representing a name with its metrics and trial data.
       - names (list): A list of cleaned names extracted from the file.
       - metrics (list): A list of cleaned metrics extracted from the file.
+
 
   Raises:
     FileNotFoundError: If the file does not exist.
@@ -3256,10 +3526,10 @@ def ExtractDataFromSummaryFile(file):
     import HMB.StatisticalAnalysisHelper as sah
 
     history, names, metrics = sah.ExtractDataFromSummaryFile("path/to/your/summaryFile.csv")
-    print("Names:", names)
-    print("Metrics:", metrics)
+    fprint("Names:", names)
+    fprint("Metrics:", metrics)
     for record in history:
-      print(record)
+      fprint(record)
   '''
 
   # Read all lines from the input file.
@@ -3377,7 +3647,14 @@ def PlotDistributionEDA(
       keyword="MyData",
       maxUniqueLabels=15
     )
-  '''
+
+  Raises:
+    ValueError: See the parameter validation above.
+
+  
+
+  Returns:
+    None. This function performs its operation (print/save/configure) and returns nothing.'''
 
   import seaborn as sns
 
@@ -3414,6 +3691,9 @@ def PlotDistributionEDA(
       dpi (int): Resolution for saved images (DPI).
       keyword (str): Keyword to filter columns by name.
       maxUniqueLabels (int): Maximum number of unique labels to include in the plots.
+
+    Raises:
+      ValueError: See the parameter validation above.
     '''
 
     # Filter columns based on data type and unique value count.
@@ -3438,7 +3718,7 @@ def PlotDistributionEDA(
 
     # Check if there are any columns to plot.
     if (not filteredColumns):
-      print(f"No {'numeric' if numeric else 'non-numeric'} columns found matching criteria.")
+      fprint(f"No {'numeric' if numeric else 'non-numeric'} columns found matching criteria.")
       return
 
     if (len(filteredColumns) <= 5):
@@ -3452,10 +3732,10 @@ def PlotDistributionEDA(
         "Too many columns to plot. Please reduce the number of columns or increase the figure size."
       )
 
-    print(f"Plotting {'numeric' if numeric else 'non-numeric'} columns:")
-    print(f"Number of columns for subplots: {noCols}")
-    print(f"Number of rows for subplots: {noRows}")
-    print(f"Columns to plot: {filteredColumns}")
+    fprint(f"Plotting {'numeric' if numeric else 'non-numeric'} columns:")
+    fprint(f"Number of columns for subplots: {noCols}")
+    fprint(f"Number of rows for subplots: {noRows}")
+    fprint(f"Columns to plot: {filteredColumns}")
 
     if (figsize is None):
       # Make sure figsize is a dynamic tuple based on the number of columns and rows.
@@ -3526,10 +3806,10 @@ def PlotDistributionEDA(
     )
     # Close the plot to free up memory.
     plt.close()  # Close the figure to free memory.
-    print(f"Saved: {filename}")
+    fprint(f"Saved: {filename}")
 
   # Plot the distribution of numeric columns.
-  print("Plotting numeric columns...")
+  fprint("Plotting numeric columns...")
   _PlotColumnsByType(
     df=df,  # DataFrame to analyze.
     baseDir=baseDir,  # Base directory to save the plots.
@@ -3542,7 +3822,7 @@ def PlotDistributionEDA(
     maxUniqueLabels=maxUniqueLabels,  # Maximum number of unique labels to include in the plots.
   )
   # Plot the distribution of non-numeric columns.
-  print("Plotting non-numeric columns...")
+  fprint("Plotting non-numeric columns...")
   _PlotColumnsByType(
     df=df,  # DataFrame to analyze.
     baseDir=baseDir,  # Base directory to save the plots.
@@ -3562,7 +3842,7 @@ def PlotMetrics(
   keyword="AllMetrics",  # Keyword to append to the filenames of the saved plots.
   dpi=1080,  # Dots per inch (resolution) of the saved plots.
   xTicksRotation=45,  # Rotation angle for x-axis tick labels.
-  whichToPlot=[],  # List of plot types to generate.
+  whichToPlot=None,  # List of plot types to generate.
   fontSize=14,  # Font size for the plots.
   showFigures=False,  # Whether to display the plots or not.
   storeInsideNewFolder=False,  # Whether to store the plots inside a new folder.
@@ -3658,7 +3938,13 @@ def PlotMetrics(
       fixedTicksColor="black",
       extension=".pdf"
     )
-  '''
+
+  
+
+  Returns:
+    Any: The computed result (type depends on the inputs).'''
+  # Avoid a shared mutable default; copy per call.
+  whichToPlot = list(whichToPlot) if (whichToPlot is not None) else []
 
   import seaborn as sns
   import statsmodels.api as sm
@@ -3761,12 +4047,25 @@ def PlotMetrics(
       darkColorsOnly=True,
       darknessThreshold=0.6,
     )
-    print(f"Using colormap '{cmap}' with {len(cmapColors)} colors.")
+    fprint(f"Using colormap '{cmap}' with {len(cmapColors)} colors.")
   else:
     cmapColors = ["blue"] * (len(names) * len(metrics) * 10)
-    print("Using single color 'blue' for all plots.")
+    fprint("Using single color 'blue' for all plots.")
 
   def GetTickColor(idx):
+    r'''
+    Execute ``GetTickColor``.
+
+    This helper performs one focused task used by the package's pipelines.
+
+    Parameters:
+      idx (object): Required.
+
+
+    Returns:
+      one of: a computed value; the value of `fixedTicksColor`.
+    '''
+
     if (fixedTicksColors):
       return fixedTicksColor
     else:
@@ -3782,7 +4081,7 @@ def PlotMetrics(
   # =================================================================================================================
   if ("ResidualPlots" in whichToPlot):
     try:
-      print("Generating Residual plots...")
+      fprint("Generating Residual plots...")
       # Counters for subplot grid based on total plots needed.
       totalPlots = noOfMetrics * noOfDatasets
       if (totalPlots > 0):
@@ -3851,12 +4150,12 @@ def PlotMetrics(
         plt.close()
         plt.clf()  # Clear the current figure.
       else:
-        print("ResidualPlots: No data available to plot.")
+        fprint("ResidualPlots: No data available to plot.")
     except Exception as e:
-      print(f"Error generating Residual Plots: {str(e)}")
-      print(traceback.format_exc())
-      print("Skipping Residual Plots.")
-      print("=" * 80)
+      fprint(f"Error generating Residual Plots: {str(e)}")
+      fprint(traceback.format_exc())
+      fprint("Skipping Residual Plots.")
+      fprint("=" * 80)
 
   # ===============================================================================================================
   # Q-Q Residual Plots (vs Normal Distribution)
@@ -3868,7 +4167,7 @@ def PlotMetrics(
   # ===============================================================================================================
   try:
     if ("QQResidualPlots" in whichToPlot):
-      print("Generating Q-Q Residual plots...")
+      fprint("Generating Q-Q Residual plots...")
       # Counters for subplot grid based on total plots needed.
       totalPlots = noOfMetrics * noOfDatasets
       if (totalPlots > 0):
@@ -3945,12 +4244,12 @@ def PlotMetrics(
         plt.close()  # Close the figure to free memory.
         plt.clf()  # Clear the current figure.
       else:
-        print("QQResidualPlots: No data available to plot.")
+        fprint("QQResidualPlots: No data available to plot.")
   except Exception as e:
-    print(f"Error generating Q-Q Residual Plots: {str(e)}")
-    print(traceback.format_exc())
-    print("Skipping Q-Q Residual Plots.")
-    print("=" * 80)
+    fprint(f"Error generating Q-Q Residual Plots: {str(e)}")
+    fprint(traceback.format_exc())
+    fprint("Skipping Q-Q Residual Plots.")
+    fprint("=" * 80)
 
   # ===============================================================================================================
   # Bland-Altman Plots
@@ -3959,7 +4258,7 @@ def PlotMetrics(
   # ===============================================================================================================
   try:
     if ("BlandAltmanPlots" in whichToPlot and len(metrics) >= 2):
-      print("Generating Bland-Altman plots...")
+      fprint("Generating Bland-Altman plots...")
       totalBaNeeded = sum(1 for i in range(len(metrics)) for j in range(len(metrics)) if (i < j))
       if (totalBaNeeded > 0):
         baRows = int(np.ceil(np.sqrt(totalBaNeeded)))
@@ -4002,12 +4301,12 @@ def PlotMetrics(
           plt.close()
           plt.clf()  # Clear the current figure.
     elif ("BlandAltmanPlots" in whichToPlot and len(metrics) < 2):
-      print("BlandAltmanPlots: Not enough metrics to generate the plots.")
+      fprint("BlandAltmanPlots: Not enough metrics to generate the plots.")
   except Exception as e:
-    print(f"Error generating Bland-Altman Plots: {str(e)}")
-    print(traceback.format_exc())
-    print("Skipping Bland-Altman Plots.")
-    print("=" * 80)
+    fprint(f"Error generating Bland-Altman Plots: {str(e)}")
+    fprint(traceback.format_exc())
+    fprint("Skipping Bland-Altman Plots.")
+    fprint("=" * 80)
 
   # ==============================================================================================================
   # Histograms
@@ -4016,7 +4315,7 @@ def PlotMetrics(
   # ==============================================================================================================
   try:
     if ("Histograms" in whichToPlot):
-      print("Generating histograms...")
+      fprint("Generating histograms...")
       plt.figure(figsize=(factor * noCols, factor * noRows))
       for i, metric in enumerate(metrics):
         plt.subplot(noRows, noCols, i + 1)
@@ -4047,10 +4346,10 @@ def PlotMetrics(
       plt.close()  # Close the figure to free memory.
       plt.clf()  # Clear the current figure.
   except Exception as e:
-    print(f"Error generating Histograms: {str(e)}")
-    print(traceback.format_exc())
-    print("Skipping Histograms.")
-    print("=" * 80)
+    fprint(f"Error generating Histograms: {str(e)}")
+    fprint(traceback.format_exc())
+    fprint("Skipping Histograms.")
+    fprint("=" * 80)
 
   # ==============================================================================================================
   # Boxplots
@@ -4060,7 +4359,7 @@ def PlotMetrics(
   # ==============================================================================================================
   try:
     if ("BoxPlots" in whichToPlot):
-      print("Generating boxplots...")
+      fprint("Generating boxplots...")
       plt.figure(figsize=(factor * noCols, factor * noRows))
       for i, metric in enumerate(metrics):
         plt.subplot(noRows, noCols, i + 1)
@@ -4104,10 +4403,10 @@ def PlotMetrics(
       plt.close()  # Close the figure to free memory.
       plt.clf()  # Clear the current figure.
   except Exception as e:
-    print(f"Error generating Box Plots: {str(e)}")
-    print(traceback.format_exc())
-    print("Skipping Box Plots.")
-    print("=" * 80)
+    fprint(f"Error generating Box Plots: {str(e)}")
+    fprint(traceback.format_exc())
+    fprint("Skipping Box Plots.")
+    fprint("=" * 80)
 
   # ==============================================================================================================
   # Violin Plots
@@ -4117,7 +4416,7 @@ def PlotMetrics(
   # ==============================================================================================================
   try:
     if ("ViolinPlots" in whichToPlot):
-      print("Generating violin plots...")
+      fprint("Generating violin plots...")
       plt.figure(figsize=(factor * noCols, factor * noRows))
       for i, metric in enumerate(metrics):
         plt.subplot(noRows, noCols, i + 1)
@@ -4150,10 +4449,10 @@ def PlotMetrics(
       plt.close()  # Close the figure to free memory.
       plt.clf()  # Clear the current figure.
   except Exception as e:
-    print(f"Error generating Violin Plots: {str(e)}")
-    print(traceback.format_exc())
-    print("Skipping Violin Plots.")
-    print("=" * 80)
+    fprint(f"Error generating Violin Plots: {str(e)}")
+    fprint(traceback.format_exc())
+    fprint("Skipping Violin Plots.")
+    fprint("=" * 80)
 
   # ==============================================================================================================
   # Q-Q Plots
@@ -4163,7 +4462,7 @@ def PlotMetrics(
   # ==============================================================================================================
   try:
     if ("QQPlots" in whichToPlot):
-      print("Generating Q-Q plots...")
+      fprint("Generating Q-Q plots...")
       plt.figure(figsize=(factor * noCols, factor * noRows))
       for i, metric in enumerate(metrics):
         plt.subplot(noRows, noCols, i + 1)
@@ -4186,10 +4485,10 @@ def PlotMetrics(
       plt.close()  # Close the figure to free memory.
       plt.clf()  # Clear the current figure.
   except Exception as e:
-    print(f"Error generating Q-Q Plots: {str(e)}")
-    print(traceback.format_exc())
-    print("Skipping Q-Q Plots.")
-    print("=" * 80)
+    fprint(f"Error generating Q-Q Plots: {str(e)}")
+    fprint(traceback.format_exc())
+    fprint("Skipping Q-Q Plots.")
+    fprint("=" * 80)
 
   # ==============================================================================================================
   # Density Plots (KDE)
@@ -4199,7 +4498,7 @@ def PlotMetrics(
   # ==============================================================================================================
   try:
     if ("DensityPlots" in whichToPlot):
-      print("Generating density plots...")
+      fprint("Generating density plots...")
       plt.figure(figsize=(8 * noCols, 8 * noRows))
       for i, metric in enumerate(metrics):
         plt.subplot(noRows, noCols, i + 1)
@@ -4250,10 +4549,10 @@ def PlotMetrics(
       plt.close()  # Close the figure to free memory.
       plt.clf()  # Clear the current figure.
   except Exception as e:
-    print(f"Error generating Density Plots: {str(e)}")
-    print(traceback.format_exc())
-    print("Skipping Density Plots.")
-    print("=" * 80)
+    fprint(f"Error generating Density Plots: {str(e)}")
+    fprint(traceback.format_exc())
+    fprint("Skipping Density Plots.")
+    fprint("=" * 80)
 
   # ==============================================================================================================
   # Scatter Plots
@@ -4262,7 +4561,7 @@ def PlotMetrics(
   # ==============================================================================================================
   try:
     if ("ScatterPlots" in whichToPlot):
-      print("Generating scatter plots...")
+      fprint("Generating scatter plots...")
       # --- Calculate the number of unique pairs to determine subplot grid ---
       uniquePairs = [(i, j) for i in range(len(metrics)) for j in range(len(metrics)) if (i < j)]
       numPairs = len(uniquePairs)
@@ -4314,12 +4613,12 @@ def PlotMetrics(
         plt.close()
         plt.clf()  # Clear the current figure.
       else:
-        print("ScatterPlots: Not enough metrics to generate pairs for plotting.")
+        fprint("ScatterPlots: Not enough metrics to generate pairs for plotting.")
   except Exception as e:
-    print(f"Error generating Scatter Plots: {str(e)}")
-    print(traceback.format_exc())
-    print("Skipping Scatter Plots.")
-    print("=" * 80)
+    fprint(f"Error generating Scatter Plots: {str(e)}")
+    fprint(traceback.format_exc())
+    fprint("Skipping Scatter Plots.")
+    fprint("=" * 80)
 
   # ==============================================================================================================
   # Line Plots (Trend Analysis)
@@ -4328,7 +4627,7 @@ def PlotMetrics(
   # ==============================================================================================================
   try:
     if ("LinePlots" in whichToPlot):
-      print("Generating line plots...")
+      fprint("Generating line plots...")
       plt.figure(figsize=(factor * noCols, factor * noRows))
       for i, metric in enumerate(metrics):
         plt.subplot(noRows, noCols, i + 1)
@@ -4356,10 +4655,10 @@ def PlotMetrics(
       plt.close()  # Close the figure to free memory.
       plt.clf()  # Clear the current figure.
   except Exception as e:
-    print(f"Error generating Line Plots: {str(e)}")
-    print(traceback.format_exc())
-    print("Skipping Line Plots.")
-    print("=" * 80)
+    fprint(f"Error generating Line Plots: {str(e)}")
+    fprint(traceback.format_exc())
+    fprint("Skipping Line Plots.")
+    fprint("=" * 80)
 
   # ==============================================================================================================
   # Bar Plots
@@ -4368,7 +4667,7 @@ def PlotMetrics(
   # ==============================================================================================================
   try:
     if ("BarPlots" in whichToPlot):
-      print("Generating bar plots...")
+      fprint("Generating bar plots...")
       plt.figure(figsize=(factor * noCols, factor * noRows))
       for i, metric in enumerate(metrics):
         plt.subplot(noRows, noCols, i + 1)
@@ -4391,10 +4690,10 @@ def PlotMetrics(
       plt.close()  # Close the figure to free memory.
       plt.clf()  # Clear the current figure.
   except Exception as e:
-    print(f"Error generating Bar Plots: {str(e)}")
-    print(traceback.format_exc())
-    print("Skipping Bar Plots.")
-    print("=" * 80)
+    fprint(f"Error generating Bar Plots: {str(e)}")
+    fprint(traceback.format_exc())
+    fprint("Skipping Bar Plots.")
+    fprint("=" * 80)
 
   # ==============================================================================================================
   # Correlation Heatmaps
@@ -4403,7 +4702,7 @@ def PlotMetrics(
   # ==============================================================================================================
   try:
     if ("CorrelationHeatmaps" in whichToPlot and len(metrics) > 1):
-      print("Generating correlation heatmaps...")
+      fprint("Generating correlation heatmaps...")
       for i, dataset in enumerate(data):
         plt.figure(figsize=(factor * noCols, factor * noRows))
         df = pd.DataFrame({metric: dataset[metric]["Trials"] for metric in metrics})
@@ -4419,12 +4718,12 @@ def PlotMetrics(
         plt.close()  # Close the figure to free memory.
         plt.clf()  # Clear the current figure.
     elif ("CorrelationHeatmaps" in whichToPlot and len(metrics) <= 1):
-      print("CorrelationHeatmaps: Not enough metrics to generate the plots.")
+      fprint("CorrelationHeatmaps: Not enough metrics to generate the plots.")
   except Exception as e:
-    print(f"Error generating Correlation Heatmaps: {str(e)}")
-    print(traceback.format_exc())
-    print("Skipping Correlation Heatmaps.")
-    print("=" * 80)
+    fprint(f"Error generating Correlation Heatmaps: {str(e)}")
+    fprint(traceback.format_exc())
+    fprint("Skipping Correlation Heatmaps.")
+    fprint("=" * 80)
 
   # ==============================================================================================================
   # Pair Plots (Pairwise Relationships)
@@ -4433,7 +4732,7 @@ def PlotMetrics(
   # ==============================================================================================================
   try:
     if ("PairPlots" in whichToPlot):
-      print("Generating pair plots...")
+      fprint("Generating pair plots...")
       for i, dataset in enumerate(data):
         df = pd.DataFrame({metric: dataset[metric]["Trials"] for metric in metrics})
         sns.pairplot(df)
@@ -4447,10 +4746,10 @@ def PlotMetrics(
         plt.close()  # Close the figure to free memory.
         plt.clf()  # Clear the current figure.
   except Exception as e:
-    print(f"Error generating Pair Plots: {str(e)}")
-    print(traceback.format_exc())
-    print("Skipping Pair Plots.")
-    print("=" * 80)
+    fprint(f"Error generating Pair Plots: {str(e)}")
+    fprint(traceback.format_exc())
+    fprint("Skipping Pair Plots.")
+    fprint("=" * 80)
 
   # ==============================================================================================================
   # CDF Plots
@@ -4459,7 +4758,7 @@ def PlotMetrics(
   # ==============================================================================================================
   try:
     if ("CDFPlots" in whichToPlot):
-      print("Generating CDF plots...")
+      fprint("Generating CDF plots...")
       plt.figure(figsize=(factor * noCols, factor * noRows))
       for i, metric in enumerate(metrics):
         plt.subplot(noRows, noCols, i + 1)
@@ -4484,10 +4783,10 @@ def PlotMetrics(
       plt.close()  # Close the figure to free memory.
       plt.clf()  # Clear the current figure.
   except Exception as e:
-    print(f"Error generating CDF Plots: {str(e)}")
-    print(traceback.format_exc())
-    print("Skipping CDF Plots.")
-    print("=" * 80)
+    fprint(f"Error generating CDF Plots: {str(e)}")
+    fprint(traceback.format_exc())
+    fprint("Skipping CDF Plots.")
+    fprint("=" * 80)
 
   # ==============================================================================================================
   # ECDF Plots
@@ -4496,7 +4795,7 @@ def PlotMetrics(
   # ==============================================================================================================
   try:
     if ("ECDFPlots" in whichToPlot):
-      print("Generating ECDF plots...")
+      fprint("Generating ECDF plots...")
       plt.figure(figsize=(factor * noCols, factor * noRows))
       for i, metric in enumerate(metrics):
         plt.subplot(noRows, noCols, i + 1)
@@ -4521,10 +4820,10 @@ def PlotMetrics(
       plt.close()  # Close the figure to free memory.
       plt.clf()  # Clear the current figure.
   except Exception as e:
-    print(f"Error generating ECDF Plots: {str(e)}")
-    print(traceback.format_exc())
-    print("Skipping ECDF Plots.")
-    print("=" * 80)
+    fprint(f"Error generating ECDF Plots: {str(e)}")
+    fprint(traceback.format_exc())
+    fprint("Skipping ECDF Plots.")
+    fprint("=" * 80)
 
   # ==============================================================================================================
   # Swarm Plots
@@ -4533,7 +4832,7 @@ def PlotMetrics(
   # ==============================================================================================================
   try:
     if ("SwarmPlots" in whichToPlot):
-      print("Generating swarm plots...")
+      fprint("Generating swarm plots...")
       plt.figure(figsize=(factor * noCols, factor * noRows))
       for i, metric in enumerate(metrics):
         plt.subplot(noRows, noCols, i + 1)
@@ -4563,10 +4862,10 @@ def PlotMetrics(
       plt.close()  # Close the figure to free memory.
       plt.clf()  # Clear the current figure.
   except Exception as e:
-    print(f"Error generating Swarm Plots: {str(e)}")
-    print(traceback.format_exc())
-    print("Skipping Swarm Plots.")
-    print("=" * 80)
+    fprint(f"Error generating Swarm Plots: {str(e)}")
+    fprint(traceback.format_exc())
+    fprint("Skipping Swarm Plots.")
+    fprint("=" * 80)
 
   # ==============================================================================================================
   # Pie Charts
@@ -4576,7 +4875,7 @@ def PlotMetrics(
   # ==============================================================================================================
   try:
     if ("PieCharts" in whichToPlot):
-      print("Generating pie charts...")
+      fprint("Generating pie charts...")
       for i, dataset in enumerate(data):
         # Calculate the mean value for each metric within the current dataset.
         sizes = [np.mean(dataset[metric]["Trials"]) for metric in metrics]
@@ -4584,13 +4883,13 @@ def PlotMetrics(
         # Handle potential issues with data for pie charts.
         # Check for non-positive values which can cause issues or misleading representations.
         if (any(s <= 0 for s in sizes)):
-          print(f"Warning: Non-positive values found for dataset '{names[i]}'. Pie chart might be misleading or empty.")
+          fprint(f"Warning: Non-positive values found for dataset '{names[i]}'. Pie chart might be misleading or empty.")
           # Optionally, you could filter out non-positive values or adjust them.
           # For now, we'll proceed but matplotlib will handle <=0 values by not showing them or showing warnings.
 
         # Ensure there is data to plot.
         if (sum(sizes) <= 0):
-          print(f"Warning: Sum of sizes is zero or negative for dataset '{names[i]}'. Skipping Pie Chart.")
+          fprint(f"Warning: Sum of sizes is zero or negative for dataset '{names[i]}'. Skipping Pie Chart.")
           continue  # Skip plotting this dataset.
 
         # Create the figure with the specified size
@@ -4630,10 +4929,10 @@ def PlotMetrics(
         plt.close()  # Close the figure to free memory.
         plt.clf()  # Clear the current figure.
   except Exception as e:
-    print(f"Error generating Pie Charts: {str(e)}")
-    print(traceback.format_exc())
-    print("Skipping Pie Charts.")
-    print("=" * 80)
+    fprint(f"Error generating Pie Charts: {str(e)}")
+    fprint(traceback.format_exc())
+    fprint("Skipping Pie Charts.")
+    fprint("=" * 80)
 
   # ==============================================================================================================
   # Area Plots
@@ -4642,7 +4941,7 @@ def PlotMetrics(
   # ==============================================================================================================
   try:
     if ("AreaPlots" in whichToPlot):
-      print("Generating area plots...")
+      fprint("Generating area plots...")
       plt.figure(figsize=(factor * 2, factor * 2))
       for i, metric in enumerate(metrics):
         plt.subplot(noRows, noCols, i + 1)
@@ -4670,10 +4969,10 @@ def PlotMetrics(
       plt.close()  # Close the figure to free memory.
       plt.clf()  # Clear the current figure.
   except Exception as e:
-    print(f"Error generating Area Plots: {str(e)}")
-    print(traceback.format_exc())
-    print("Skipping Area Plots.")
-    print("=" * 80)
+    fprint(f"Error generating Area Plots: {str(e)}")
+    fprint(traceback.format_exc())
+    fprint("Skipping Area Plots.")
+    fprint("=" * 80)
 
   # ==============================================================================================================
   # Hexbin Plots
@@ -4683,7 +4982,7 @@ def PlotMetrics(
   try:
     if ("HexbinPlots" in whichToPlot):
       # Print a message indicating the start of hexbin plot generation.
-      print("Generating hexbin plots...")
+      fprint("Generating hexbin plots...")
       # Count the number of unique pairs for subplots.
       uniquePairs = [(i, j) for i in range(len(metrics)) for j in range(len(metrics)) if (i < j)]
       numPairs = len(uniquePairs)
@@ -4746,12 +5045,12 @@ def PlotMetrics(
         plt.close()  # Close the figure to free memory.
         plt.clf()  # Clear the current figure.
       else:
-        print("HexbinPlots: Not enough metrics to generate pairs for plotting.")
+        fprint("HexbinPlots: Not enough metrics to generate pairs for plotting.")
   except Exception as e:
-    print(f"Error generating Hexbin Plots: {str(e)}")
-    print(traceback.format_exc())
-    print("Skipping Hexbin Plots.")
-    print("=" * 80)
+    fprint(f"Error generating Hexbin Plots: {str(e)}")
+    fprint(traceback.format_exc())
+    fprint("Skipping Hexbin Plots.")
+    fprint("=" * 80)
 
   # ==============================================================================================================
   # Contour Plots
@@ -4761,7 +5060,7 @@ def PlotMetrics(
   # ==============================================================================================================
   try:
     if ("ContourPlots" in whichToPlot and noOfMetrics >= 2):
-      print("Generating contour plots...")
+      fprint("Generating contour plots...")
       for i, dataset in enumerate(data):
         plt.figure(figsize=(factor * 5, factor * 5))
         x = np.array(dataset[metrics[0]]["Trials"])
@@ -4781,12 +5080,12 @@ def PlotMetrics(
         plt.close()  # Close the figure to free memory.
         plt.clf()  # Clear the current figure.
     elif ("ContourPlots" in whichToPlot and noOfMetrics < 2):
-      print("ContourPlots: Not enough metrics to generate the plots.")
+      fprint("ContourPlots: Not enough metrics to generate the plots.")
   except Exception as e:
-    print(f"Error generating Contour Plots: {str(e)}")
-    print(traceback.format_exc())
-    print("Skipping Contour Plots.")
-    print("=" * 80)
+    fprint(f"Error generating Contour Plots: {str(e)}")
+    fprint(traceback.format_exc())
+    fprint("Skipping Contour Plots.")
+    fprint("=" * 80)
 
   # ==============================================================================================================
   # Strip Plots
@@ -4794,7 +5093,7 @@ def PlotMetrics(
   # ==============================================================================================================
   try:
     if ("StripPlots" in whichToPlot):
-      print("Generating strip plots...")
+      fprint("Generating strip plots...")
       plt.figure(figsize=(factor * noCols, factor * noRows))
       for i, metric in enumerate(metrics):
         plt.subplot(noRows, noCols, i + 1)
@@ -4821,10 +5120,10 @@ def PlotMetrics(
       plt.close()  # Close the figure to free memory.
       plt.clf()  # Clear the current figure.
   except Exception as e:
-    print(f"Error generating Strip Plots: {str(e)}")
-    print(traceback.format_exc())
-    print("Skipping Strip Plots.")
-    print("=" * 80)
+    fprint(f"Error generating Strip Plots: {str(e)}")
+    fprint(traceback.format_exc())
+    fprint("Skipping Strip Plots.")
+    fprint("=" * 80)
 
   # ==============================================================================================================
   # Dot Plots
@@ -4832,7 +5131,7 @@ def PlotMetrics(
   # ==============================================================================================================
   try:
     if ("DotPlots" in whichToPlot):
-      print("Generating dot plots...")
+      fprint("Generating dot plots...")
       plt.figure(figsize=(factor * noCols, factor * noRows))
       for i, metric in enumerate(metrics):
         plt.subplot(noRows, noCols, i + 1)
@@ -4853,10 +5152,10 @@ def PlotMetrics(
       plt.close()  # Close the figure to free memory.
       plt.clf()  # Clear the current figure.
   except Exception as e:
-    print(f"Error generating Dot Plots: {str(e)}")
-    print(traceback.format_exc())
-    print("Skipping Dot Plots.")
-    print("=" * 80)
+    fprint(f"Error generating Dot Plots: {str(e)}")
+    fprint(traceback.format_exc())
+    fprint("Skipping Dot Plots.")
+    fprint("=" * 80)
 
   # ==============================================================================================================
   # Stacked Bar Plots
@@ -4864,7 +5163,7 @@ def PlotMetrics(
   # ==============================================================================================================
   try:
     if ("StackedBarPlots" in whichToPlot):
-      print("Generating stacked bar plots...")
+      fprint("Generating stacked bar plots...")
       means = np.array([[np.mean(dataset[metric]["Trials"]) for metric in metrics] for dataset in data])
       plt.figure(figsize=(factor * 2, factor * 2))
       bottom = np.zeros(len(data))
@@ -4892,10 +5191,10 @@ def PlotMetrics(
       plt.close()  # Close the figure to free memory.
       plt.clf()  # Clear the current figure.
   except Exception as e:
-    print(f"Error generating Stacked Bar Plots: {str(e)}")
-    print(traceback.format_exc())
-    print("Skipping Stacked Bar Plots.")
-    print("=" * 80)
+    fprint(f"Error generating Stacked Bar Plots: {str(e)}")
+    fprint(traceback.format_exc())
+    fprint("Skipping Stacked Bar Plots.")
+    fprint("=" * 80)
 
   # ==============================================================================================================
   # Stacked Area Plots
@@ -4904,7 +5203,7 @@ def PlotMetrics(
   try:
     if ("StackedAreaPlots" in whichToPlot):
       # Print a message indicating the start of stacked area plot generation.
-      print("Generating stacked area plots...")
+      fprint("Generating stacked area plots...")
       # Loop through each dataset to create a stacked area plot.
       for i, dataset in enumerate(data):
         # Create a new figure for the stacked area plot.
@@ -4941,10 +5240,10 @@ def PlotMetrics(
         plt.close()  # Close the figure to free memory.
         plt.clf()  # Clear the current figure.
   except Exception as e:
-    print(f"Error generating Stacked Area Plots: {str(e)}")
-    print(traceback.format_exc())
-    print("Skipping Stacked Area Plots.")
-    print("=" * 80)
+    fprint(f"Error generating Stacked Area Plots: {str(e)}")
+    fprint(traceback.format_exc())
+    fprint("Skipping Stacked Area Plots.")
+    fprint("=" * 80)
 
   # ==============================================================================================================
   # Histogram2DPlots
@@ -4953,7 +5252,7 @@ def PlotMetrics(
   try:
     if ("Histogram2DPlots" in whichToPlot):
       # Print a message indicating the start of 2D histogram plot generation.
-      print("Generating 2D histogram plots...")
+      fprint("Generating 2D histogram plots...")
       # Create a list of all unique pairs of metrics (i, j) where i < j.
       uniquePairs = [(i, j) for i in range(len(metrics)) for j in range(len(metrics)) if (i < j)]
       # Count the number of unique pairs.
@@ -5007,12 +5306,12 @@ def PlotMetrics(
         plt.close()  # Close the figure to free memory.
         plt.clf()  # Clear the current figure.
       else:
-        print("Histogram2DPlots: Not enough metrics to generate pairs for plotting.")
+        fprint("Histogram2DPlots: Not enough metrics to generate pairs for plotting.")
   except Exception as e:
-    print(f"Error generating 2D Histogram Plots: {str(e)}")
-    print(traceback.format_exc())
-    print("Skipping 2D Histogram Plots.")
-    print("=" * 80)
+    fprint(f"Error generating 2D Histogram Plots: {str(e)}")
+    fprint(traceback.format_exc())
+    fprint("Skipping 2D Histogram Plots.")
+    fprint("=" * 80)
 
   # ==============================================================================================================
   # StepPlots
@@ -5020,7 +5319,7 @@ def PlotMetrics(
   # ==============================================================================================================
   try:
     if ("StepPlots" in whichToPlot):
-      print("Generating step plots...")
+      fprint("Generating step plots...")
       # Create a new figure for the step plots.
       plt.figure(figsize=(factor * noCols, factor * noRows))
       # Loop through each metric to create a subplot for each.
@@ -5061,17 +5360,17 @@ def PlotMetrics(
       plt.close()  # Close the figure to free memory.
       plt.clf()  # Clear the current figure.
   except Exception as e:
-    print(f"Error generating Step Plots: {str(e)}")
-    print(traceback.format_exc())
-    print("Skipping Step Plots.")
-    print("=" * 80)
+    fprint(f"Error generating Step Plots: {str(e)}")
+    fprint(traceback.format_exc())
+    fprint("Skipping Step Plots.")
+    fprint("=" * 80)
 
   # ==============================================================================================================
   # Raincloud Plots
   # ==============================================================================================================
   try:
     if ("RaincloudPlots" in whichToPlot):
-      print("Generating raincloud plots...")
+      fprint("Generating raincloud plots...")
       try:
         # Use Seaborn's violinplot + stripplot for a modern raincloud plot (ptitprince is not required)
         for i, metric in enumerate(metrics):
@@ -5152,19 +5451,19 @@ def PlotMetrics(
         plt.close()  # Close the figure to free memory.
         plt.clf()  # Clear the current figure.
       except Exception as e:
-        print(f"RaincloudPlots: {e}")
+        fprint(f"RaincloudPlots: {e}")
   except Exception as e:
-    print(f"Error generating Raincloud Plots: {str(e)}")
-    print(traceback.format_exc())
-    print("Skipping Raincloud Plots.")
-    print("=" * 80)
+    fprint(f"Error generating Raincloud Plots: {str(e)}")
+    fprint(traceback.format_exc())
+    fprint("Skipping Raincloud Plots.")
+    fprint("=" * 80)
 
   # ==============================================================================================================
   # Andrews Curves
   # ==============================================================================================================
   try:
     if ("AndrewsCurves" in whichToPlot):
-      print("Generating Andrews curves...")
+      fprint("Generating Andrews curves...")
       for i, dataset in enumerate(data):
         df = pd.DataFrame({metric: dataset[metric]["Trials"] for metric in metrics})
         df["Group"] = names[i]
@@ -5180,7 +5479,7 @@ def PlotMetrics(
           plt.close()
           plt.clf()
         except Exception as e:
-          print(f"AndrewsCurves: {e}")
+          fprint(f"AndrewsCurves: {e}")
       # Create a combined Andrews curves plot for all datasets.
       plt.figure(figsize=(factor * 2, factor * 2))
       combinedDF = pd.DataFrame()
@@ -5199,19 +5498,19 @@ def PlotMetrics(
         plt.close()  # Close the figure to free memory.
         plt.clf()  # Clear the current figure.
       except Exception as e:
-        print(f"AndrewsCurves Combined: {e}")
+        fprint(f"AndrewsCurves Combined: {e}")
   except Exception as e:
-    print(f"Error generating Andrews Curves: {str(e)}")
-    print(traceback.format_exc())
-    print("Skipping Andrews Curves.")
-    print("=" * 80)
+    fprint(f"Error generating Andrews Curves: {str(e)}")
+    fprint(traceback.format_exc())
+    fprint("Skipping Andrews Curves.")
+    fprint("=" * 80)
 
   # ==============================================================================================================
   # Parallel Coordinates
   # ==============================================================================================================
   try:
     if ("ParallelCoordinates" in whichToPlot):
-      print("Generating parallel coordinates plots...")
+      fprint("Generating parallel coordinates plots...")
       for i, dataset in enumerate(data):
         df = pd.DataFrame({metric: dataset[metric]["Trials"] for metric in metrics})
         df["Group"] = names[i]
@@ -5227,19 +5526,19 @@ def PlotMetrics(
           plt.close()  # Close the figure to free memory.
           plt.clf()  # Clear the current figure.
         except Exception as e:
-          print(f"ParallelCoordinates: {e}")
+          fprint(f"ParallelCoordinates: {e}")
   except Exception as e:
-    print(f"Error generating Parallel Coordinates: {str(e)}")
-    print(traceback.format_exc())
-    print("Skipping Parallel Coordinates.")
-    print("=" * 80)
+    fprint(f"Error generating Parallel Coordinates: {str(e)}")
+    fprint(traceback.format_exc())
+    fprint("Skipping Parallel Coordinates.")
+    fprint("=" * 80)
 
   # ==============================================================================================================
   # Radar (Spider) Plots
   # ==============================================================================================================
   try:
     if ("RadarPlots" in whichToPlot):
-      print("Generating radar plots...")
+      fprint("Generating radar plots...")
       for i, dataset in enumerate(data):
         values = [np.mean(dataset[metric]["Trials"]) for metric in metrics]
         values += values[:1]  # close the circle
@@ -5299,17 +5598,17 @@ def PlotMetrics(
       plt.close()  # Close the figure to free memory.
       plt.clf()  # Clear the current figure.
   except Exception as e:
-    print(f"Error generating Radar Plots: {str(e)}")
-    print(traceback.format_exc())
-    print("Skipping Radar Plots.")
-    print("=" * 80)
+    fprint(f"Error generating Radar Plots: {str(e)}")
+    fprint(traceback.format_exc())
+    fprint("Skipping Radar Plots.")
+    fprint("=" * 80)
 
   # ==============================================================================================================
   # Boxen Plots
   # ==============================================================================================================
   try:
     if ("BoxenPlots" in whichToPlot):
-      print("Generating boxen plots...")
+      fprint("Generating boxen plots...")
       plt.figure(figsize=(factor * noCols, factor * noRows))
       for i, metric in enumerate(metrics):
         plt.subplot(noRows, noCols, i + 1)
@@ -5333,17 +5632,17 @@ def PlotMetrics(
       plt.close()  # Close the figure to free memory.
       plt.clf()  # Clear the current figure.
   except Exception as e:
-    print(f"Error generating Boxen Plots: {str(e)}")
-    print(traceback.format_exc())
-    print("Skipping Boxen Plots.")
-    print("=" * 80)
+    fprint(f"Error generating Boxen Plots: {str(e)}")
+    fprint(traceback.format_exc())
+    fprint("Skipping Boxen Plots.")
+    fprint("=" * 80)
 
   # ==============================================================================================================
   # Lollipop Plots
   # ==============================================================================================================
   try:
     if ("LollipopPlots" in whichToPlot):
-      print("Generating lollipop plots...")
+      fprint("Generating lollipop plots...")
       plt.figure(figsize=(factor * noCols, factor * noRows))
       for i, metric in enumerate(metrics):
         plt.subplot(noRows, noCols, i + 1)
@@ -5361,17 +5660,17 @@ def PlotMetrics(
       plt.close()  # Close the figure to free memory.
       plt.clf()  # Clear the current figure.
   except Exception as e:
-    print(f"Error generating Lollipop Plots: {str(e)}")
-    print(traceback.format_exc())
-    print("Skipping Lollipop Plots.")
-    print("=" * 80)
+    fprint(f"Error generating Lollipop Plots: {str(e)}")
+    fprint(traceback.format_exc())
+    fprint("Skipping Lollipop Plots.")
+    fprint("=" * 80)
 
   # ==============================================================================================================
   # Slope Charts
   # ==============================================================================================================
   try:
     if ("SlopeCharts" in whichToPlot and len(metrics) >= 2):
-      print("Generating slope charts...")
+      fprint("Generating slope charts...")
       for i, dataset in enumerate(data):
         plt.figure(figsize=(factor, factor))
         y1 = np.mean(dataset[metrics[0]]["Trials"])
@@ -5388,17 +5687,17 @@ def PlotMetrics(
         plt.close()  # Close the figure to free memory.
         plt.clf()  # Clear the current figure.
   except Exception as e:
-    print(f"Error generating Slope Charts: {str(e)}")
-    print(traceback.format_exc())
-    print("Skipping Slope Charts.")
-    print("=" * 80)
+    fprint(f"Error generating Slope Charts: {str(e)}")
+    fprint(traceback.format_exc())
+    fprint("Skipping Slope Charts.")
+    fprint("=" * 80)
 
   # ==============================================================================================================
   # Dumbbell Plots
   # ==============================================================================================================
   try:
     if ("DumbbellPlots" in whichToPlot and len(metrics) >= 2):
-      print("Generating dumbbell plots...")
+      fprint("Generating dumbbell plots...")
       for i, dataset in enumerate(data):
         plt.figure(figsize=(factor, factor))
         y1 = np.mean(dataset[metrics[0]]["Trials"])
@@ -5416,17 +5715,17 @@ def PlotMetrics(
         plt.close()  # Close the figure to free memory.
         plt.clf()  # Clear the current figure.
   except Exception as e:
-    print(f"Error generating Dumbbell Plots: {str(e)}")
-    print(traceback.format_exc())
-    print("Skipping Dumbbell Plots.")
-    print("=" * 80)
+    fprint(f"Error generating Dumbbell Plots: {str(e)}")
+    fprint(traceback.format_exc())
+    fprint("Skipping Dumbbell Plots.")
+    fprint("=" * 80)
 
   # ==============================================================================================================
   # Treemap Plots
   # ==============================================================================================================
   try:
     if ("TreemapPlots" in whichToPlot):
-      print("Generating treemap plots...")
+      fprint("Generating treemap plots...")
       try:
         import squarify
         for i, dataset in enumerate(data):
@@ -5443,21 +5742,21 @@ def PlotMetrics(
           plt.close()  # Close the figure to free memory.
           plt.clf()  # Clear the current figure.
       except ImportError:
-        print("squarify is required for TreemapPlots. Install with 'pip install squarify'. Skipping.")
+        fprint("squarify is required for TreemapPlots. Install with 'pip install squarify'. Skipping.")
       except Exception as e:
-        print(f"TreemapPlots: {e}")
+        fprint(f"TreemapPlots: {e}")
   except Exception as e:
-    print(f"Error generating Treemap Plots: {str(e)}")
-    print(traceback.format_exc())
-    print("Skipping Treemap Plots.")
-    print("=" * 80)
+    fprint(f"Error generating Treemap Plots: {str(e)}")
+    fprint(traceback.format_exc())
+    fprint("Skipping Treemap Plots.")
+    fprint("=" * 80)
 
   # ==============================================================================================================
   # Sunburst Plots
   # ==============================================================================================================
   try:
     if ("SunburstPlots" in whichToPlot):
-      print("Generating sunburst plots...")
+      fprint("Generating sunburst plots...")
       try:
         import plotly.graph_objects as go
         for i, dataset in enumerate(data):
@@ -5473,15 +5772,804 @@ def PlotMetrics(
           keywordRep = keyword.replace("\n", "_")
           fig.write_image(f"SunburstPlot_{names[i]}_{keywordRep}.png")
       except ImportError:
-        print("plotly is required for SunburstPlots. Install with 'pip install plotly'. Skipping.")
+        fprint("plotly is required for SunburstPlots. Install with 'pip install plotly'. Skipping.")
       except Exception as e:
-        print(f"SunburstPlots: {e}")
+        fprint(f"SunburstPlots: {e}")
   except Exception as e:
-    print(f"Error generating Sunburst Plots: {str(e)}")
-    print(traceback.format_exc())
-    print("Skipping Sunburst Plots.")
-    print("=" * 80)
+    fprint(f"Error generating Sunburst Plots: {str(e)}")
+    fprint(traceback.format_exc())
+    fprint("Skipping Sunburst Plots.")
+    fprint("=" * 80)
 
   # Change back to the original directory.
   if (storeInsideNewFolder and newFolderName):
     os.chdir(originalDir)
+
+
+def CalculateCorrelation(x, y, method="pearson"):
+  r'''
+  Compute the correlation between two numeric sequences.
+
+  A single entry point for the three classic correlation coefficients:
+  Pearson (linear relationship), Spearman (monotonic rank relationship), and
+  Kendall's tau (ordinal concordance). The data is validated before the test
+  and the result always reports the coefficient with its p-value.
+
+  Parameters:
+    x (array-like): First numeric sequence.
+    y (array-like): Second numeric sequence (same length as x).
+    method (str, Optional): "pearson", "spearman", or "kendall". Default is "pearson".
+
+
+  Returns:
+    dict: {"coefficient": float, "pValue": float, "method": method, "n": sample count}.
+    Constant inputs yield NaN values rather than an error.
+
+
+  Raises:
+    ValueError: If the method is unknown or the sequences differ in length.
+
+  Examples:
+    CalculateCorrelation(heights, weights, method="spearman")
+  '''
+
+  # Validate the method name first.
+  method = str(method).lower()
+  if (method not in ("pearson", "spearman", "kendall")):
+    raise ValueError(f"method must be 'pearson', 'spearman' or 'kendall', got {method!r}")
+  # Convert and validate the inputs.
+  xArr = np.asarray(x, dtype=float)
+  yArr = np.asarray(y, dtype=float)
+  if (xArr.shape != yArr.shape):
+    raise ValueError(f"x and y must have the same length, got {xArr.size} and {yArr.size}")
+  # Map the method onto its scipy implementation.
+  testFn = {"pearson": stats.pearsonr, "spearman": stats.spearmanr, "kendall": stats.kendalltau}[method]
+  # Constant inputs make the coefficient undefined; report NaN instead.
+  if (np.std(xArr) == 0 or np.std(yArr) == 0):
+    return {"coefficient": float("nan"), "pValue": float("nan"), "method": method, "n": int(xArr.size)}
+  result = testFn(xArr, yArr)
+  return {"coefficient": float(result.statistic), "pValue": float(result.pvalue), "method": method, "n": int(xArr.size)}
+
+
+def CalculateCorrelationMatrix(dataFrame, method="pearson", plot=True, outputDirectory=None, fileName="CorrelationMatrix", dpi=720):
+  r'''
+  Compute (and optionally plot) a correlation matrix for a numeric DataFrame.
+
+  Pairwise correlations are computed for all numeric columns with the
+  requested method, missing values are dropped pairwise, and the result is
+  returned as a square DataFrame. When ``plot`` is True a labeled heatmap is
+  saved in both PNG and PDF formats.
+
+  Parameters:
+    dataFrame (pandas.DataFrame): Input data; non-numeric columns are ignored.
+    method (str, Optional): "pearson", "spearman", or "kendall". Default is "pearson".
+    plot (bool, Optional): Save a heatmap of the matrix. Default is True.
+    outputDirectory (str or Path, Optional): Directory for the heatmap files (required when plot is True).
+    fileName (str, Optional): Base file name for the heatmap. Default is "CorrelationMatrix".
+    dpi (int, Optional): Heatmap resolution. Default is 720.
+
+
+  Returns:
+    pandas.DataFrame: The square correlation matrix.
+
+
+  Raises:
+    ValueError: If the method is unknown, or fewer than two numeric columns exist, or plot is True without an output directory..
+
+  Examples:
+    matrix = CalculateCorrelationMatrix(df, method="spearman", plot=False)
+  '''
+
+  # Validate the method name first.
+  method = str(method).lower()
+  if (method not in ("pearson", "spearman", "kendall")):
+    raise ValueError(f"method must be 'pearson', 'spearman' or 'kendall', got {method!r}")
+  # Keep only the numeric columns.
+  numericFrame = dataFrame.select_dtypes(include=[np.number])
+  if (len(numericFrame.columns) < 2):
+    raise ValueError("Need at least two numeric columns to compute a correlation matrix")
+  # Compute the pairwise matrix, dropping missing values pairwise.
+  matrix = numericFrame.corr(method=method, min_periods=2)
+  # Plot the heatmap when requested.
+  if (plot):
+    if (outputDirectory is None):
+      raise ValueError("outputDirectory is required when plot=True")
+    from pathlib import Path as _Path
+    outputPath = _Path(outputDirectory)
+    outputPath.mkdir(parents=True, exist_ok=True)
+    plt.figure(figsize=(max(6, 0.6 * len(matrix.columns)), max(5, 0.5 * len(matrix.columns))))
+    image = plt.imshow(matrix.values, vmin=-1, vmax=1, cmap="coolwarm")
+    plt.colorbar(image)
+    # Annotate each cell with its coefficient.
+    for i in range(len(matrix.columns)):
+      for j in range(len(matrix.columns)):
+        plt.text(j, i, f"{matrix.values[i, j]:.2f}", ha="center", va="center", fontsize=8)
+    plt.xticks(range(len(matrix.columns)), matrix.columns, rotation=45, ha="right")
+    plt.yticks(range(len(matrix.columns)), matrix.columns)
+    plt.title(f"{method.title()} Correlation Matrix")
+    plt.tight_layout()
+    plt.savefig(outputPath / f"{fileName}.png", dpi=dpi, bbox_inches="tight")
+    plt.savefig(outputPath / f"{fileName}.pdf", dpi=dpi, bbox_inches="tight")
+    plt.close()
+  return matrix
+
+
+def MannWhitneyUTest(sample1, sample2, alternative="two-sided"):
+  r'''
+  Run the Mann-Whitney U test (Wilcoxon rank-sum) for two independent samples.
+
+  The non-parametric test checks whether one sample tends to have larger
+  values than the other, making no normality assumption. Ties are handled
+  with the normal approximation with continuity correction.
+
+  Parameters:
+    sample1 (array-like): First sample.
+    sample2 (array-like): Second sample.
+    alternative (str, Optional): "two-sided", "less", or "greater". Default is "two-sided".
+
+
+  Returns:
+    dict: {"statistic": U, "pValue": float, "alternative": the alternative used}.
+
+
+  Raises:
+    ValueError: If the alternative is unknown.
+
+  Examples:
+    MannWhitneyUTest(groupA, groupB)
+  '''
+
+  # Validate the alternative hypothesis name.
+  alternative = str(alternative).lower()
+  if (alternative not in ("two-sided", "less", "greater")):
+    raise ValueError(f"alternative must be 'two-sided', 'less' or 'greater', got {alternative!r}")
+  # Convert the samples once.
+  a = np.asarray(sample1, dtype=float)
+  b = np.asarray(sample2, dtype=float)
+  # Delegate to scipy with the requested alternative.
+  result = stats.mannwhitneyu(a, b, alternative=alternative)
+  return {"statistic": float(result.statistic), "pValue": float(result.pvalue), "alternative": alternative}
+
+
+def KruskalWallisTest(*samples):
+  r'''
+  Run the Kruskal-Wallis H test for equal medians across three or more groups.
+
+  The non-parametric generalization of one-way ANOVA ranks all values
+  together and tests whether at least one group differs. Pairwise follow-ups
+  (for example :func:`MannWhitneyUTest` with a correction) are left to the
+  caller.
+
+  Parameters:
+    *samples (array-like): Two or more independent samples.
+
+
+  Returns:
+    dict: {"statistic": H, "pValue": float, "k": number of groups, "n": total values}.
+
+
+  Raises:
+    ValueError: If fewer than two samples are given.
+
+  Examples:
+    KruskalWallisTest(groupA, groupB, groupC)
+  '''
+
+  # The test needs at least two groups to compare.
+  if (len(samples) < 2):
+    raise ValueError(f"At least two samples are required, got {len(samples)}")
+  # Convert every sample once.
+  arrays = [np.asarray(s, dtype=float) for s in samples]
+  # Delegate to scipy.
+  result = stats.kruskal(*arrays)
+  return {
+    "statistic": float(result.statistic),
+    "pValue": float(result.pvalue),
+    "k": len(arrays),
+    "n": int(sum(a.size for a in arrays)),
+  }
+
+
+def PerformPowerAnalysis(effectSize, alpha=0.05, power=0.8, alternative="two-sided"):
+  r'''
+  Compute the sample size or achieved power of a two-sample t-test design.
+
+  Given exactly one unknown among effect size, alpha, power, and sample size
+  (per group), the function solves for it using the standard two-sample
+  formula. This wrapper always takes the effect size and returns the required
+  per-group n for the requested alpha and power.
+
+  Parameters:
+    effectSize (float): Cohen's d (difference in units of pooled standard deviation); must be nonzero.
+    alpha (float, Optional): Type I error rate. Default is 0.05.
+    power (float, Optional): Desired statistical power. Default is 0.8.
+    alternative (str, Optional): "two-sided" or "larger" (one-sided). Default is "two-sided".
+
+
+  Returns:
+    dict: {"sampleSizePerGroup": required n (int), "effectSize": d, "alpha": alpha, "power": power}.
+
+
+  Raises:
+    ValueError: If effectSize is zero, alpha/power are outside (0, 1), or the alternative is unknown.
+
+  Examples:
+    PerformPowerAnalysis(effectSize=0.5)  # -> ~64 per group
+  '''
+
+  # Import the statsmodels power machinery lazily (optional dependency).
+  from statsmodels.stats.power import TTestIndPower
+
+  # Validate the design parameters.
+  effectSize = float(effectSize)
+  if (effectSize == 0):
+    raise ValueError("effectSize must be nonzero; a zero effect needs no test")
+  if (not 0 < alpha < 1):
+    raise ValueError(f"alpha must be in (0, 1), got {alpha}")
+  if (not 0 < power < 1):
+    raise ValueError(f"power must be in (0, 1), got {power}")
+  alternative = str(alternative).lower()
+  if (alternative not in ("two-sided", "larger")):
+    raise ValueError(f"alternative must be 'two-sided' or 'larger', got {alternative!r}")
+  # Solve for the per-group sample size.
+  analysis = TTestIndPower()
+  n = analysis.solve_power(effect_size=abs(effectSize), alpha=alpha, power=power, ratio=1.0, alternative=alternative)
+  return {"sampleSizePerGroup": int(np.ceil(n)), "effectSize": effectSize, "alpha": alpha, "power": power}
+
+
+# ---------------------------------------------------------------------------
+# v0.6.0 additions: classical inference tests and descriptive tables.
+# Every helper is self-contained, returns plain dicts/DataFrames (they
+# serialize directly to JSON/CSV), and imports scipy/statsmodels lazily so
+# the base install stays framework-free.
+# ---------------------------------------------------------------------------
+def ChiSquareTest(table, alpha=0.05):
+  r'''
+  Run a chi-square test of independence on a contingency table.
+
+  Parameters:
+    table (array-like): A 2D contingency table of observed counts.
+    alpha (float, optional): Significance level for the verdict. Default is 0.05.
+
+
+  Returns:
+    dict: Keys ``statistic``, ``pValue``, ``dof``, ``cramersV``, and
+    ``significant`` (True when ``pValue < alpha``).
+
+
+  Raises:
+    ValueError: If ``table`` is not 2D with at least 2 rows and 2 columns.
+
+  Examples:
+    >>> result = ChiSquareTest([[8, 2], [1, 9]])
+    >>> round(result["pValue"], 4)
+    0.007
+  '''
+  import numpy as np
+  from scipy.stats import chi2_contingency
+  observed = np.asarray(table)
+  if (observed.ndim != 2 or observed.shape[0] < 2 or observed.shape[1] < 2):
+    raise ValueError("ChiSquareTest expects a 2D table with at least 2 rows and 2 columns.")
+  statistic, pValue, dof, expected = chi2_contingency(observed)
+  # Cramer's V effect size: sqrt(chi2 / (n * min(r-1, c-1))).
+  n = float(observed.sum())
+  minDim = min(observed.shape[0] - 1, observed.shape[1] - 1)
+  cramersV = float(np.sqrt(statistic / (n * minDim))) if (n > 0 and minDim > 0) else 0.0
+  return {
+    "statistic"  : float(statistic),
+    "pValue"     : float(pValue),
+    "dof"        : int(dof),
+    "cramersV"   : cramersV,
+    "significant": bool(pValue < alpha),
+  }
+
+
+def ANOVATest(*groups, alpha=0.05):
+  r'''
+  One-way ANOVA across two or more groups with a Welch fallback.
+
+  Levene's test decides the path: when group variances differ significantly
+  the Alexander-Govern Welch ANOVA replaces the classical F test, and the
+  report says which method ran.
+
+  Parameters:
+    *groups (array-like): Two or more samples of observations.
+    alpha (float, optional): Significance level for the verdict. Default is 0.05.
+
+
+  Returns:
+    dict: Keys ``statistic``, ``pValue``, ``method`` (``"classic"`` or
+    ``"welch"``), ``variancesEqual`` (the Levene verdict), and ``significant``.
+
+
+  Raises:
+    ValueError: If fewer than two non-empty groups are supplied.
+
+  Examples:
+    >>> import numpy as np
+    >>> rng = np.random.default_rng(11)
+    >>> a = rng.normal(5.0, 1.0, 50)
+    >>> b = rng.normal(5.05, 1.0, 50)
+    >>> c = rng.normal(4.98, 1.0, 50)
+    >>> result = ANOVATest(a, b, c)
+    >>> result["significant"]
+    False
+  '''
+  import numpy as np
+  from scipy.stats import levene, f_oneway, alexandergovern
+  cleaned = [np.asarray(g, dtype=float).ravel() for g in groups if len(g) > 0]
+  if (len(cleaned) < 2):
+    raise ValueError("ANOVATest requires at least two non-empty groups.")
+  leveneStat, leveneP = levene(*cleaned)
+  equalVariances = bool(leveneP >= alpha)
+  if (equalVariances):
+    method = "classic"
+    statistic, pValue = f_oneway(*cleaned)
+  else:
+    method = "welch"
+    res = alexandergovern(*cleaned)
+    statistic, pValue = res.statistic, res.pvalue
+  return {
+    "statistic"     : float(statistic),
+    "pValue"        : float(pValue),
+    "method"        : method,
+    "variancesEqual": equalVariances,
+    "significant"   : bool(pValue < alpha),
+  }
+
+
+def NormalityTests(sample, alpha=0.05):
+  r'''
+  Run Shapiro-Wilk, D'Agostino K-squared, and Anderson-Darling tests.
+
+  Tests that need more observations than supplied are skipped and simply do
+  not appear in the result dict.
+
+  Parameters:
+    sample (array-like): The sample to test (8+ observations for Shapiro,
+    20+ for D'Agostino and Anderson).
+    alpha (float, optional): Significance level. Default is 0.05.
+
+
+  Returns:
+    dict: One sub-dict per available test (``statistic``, ``pValue``, and
+    ``isNormal`` each), plus the summary key ``allNormal``.
+
+
+  Raises:
+    ValueError: If fewer than 3 observations are supplied.
+
+  Examples:
+    >>> import numpy as np
+    >>> rng = np.random.default_rng(0)
+    >>> result = NormalityTests(rng.normal(size=200))
+    >>> result["allNormal"]
+    True
+  '''
+  import numpy as np
+  from scipy.stats import shapiro, normaltest, anderson
+  data = np.asarray(sample, dtype=float).ravel()
+  if (data.size < 3):
+    raise ValueError("NormalityTests requires at least 3 observations.")
+  out = {}
+  if (data.size >= 8):
+    stat, p = shapiro(data)
+    out["shapiro"] = {"statistic": float(stat), "pValue": float(p), "isNormal": bool(p >= alpha)}
+  if (data.size >= 20):
+    stat, p = normaltest(data)
+    out["dagostino"] = {"statistic": float(stat), "pValue": float(p), "isNormal": bool(p >= alpha)}
+    ad = anderson(data)
+    # The 5% critical value sits at index 2 of the default significance list.
+    adNormal = bool(ad.statistic < ad.critical_values[2])
+    out["anderson"] = {"statistic": float(ad.statistic), "pValue": None, "isNormal": adNormal}
+  out["allNormal"] = bool(out) and all(t["isNormal"] for t in out.values())
+  return out
+
+
+def PostHocTests(*groups, alpha=0.05):
+  r'''
+  Pairwise post-hoc comparisons: Tukey HSD or Dunn with BH correction.
+
+  The normal path (all groups pass Shapiro) runs Tukey HSD via statsmodels;
+  otherwise the Dunn test with Benjamini-Hochberg correction runs via
+  scikit-posthocs. Both need optional installs and are imported lazily.
+
+  Parameters:
+    *groups (array-like): Two or more samples.
+    alpha (float, optional): Significance level. Default is 0.05.
+
+
+  Returns:
+    dict: ``{"method": "tukey"|"dunn", "pairs": [{"groupA", "groupB",
+    "pValue", "significant"}]}``.
+
+
+  Raises:
+    ValueError: If fewer than two non-empty groups are supplied.
+
+  Examples:
+    >>> result = PostHocTests([1, 2, 3], [4, 5, 6])
+    >>> len(result["pairs"])
+    1
+  '''
+  import numpy as np
+  import itertools
+  from scipy.stats import shapiro
+  cleaned = [np.asarray(g, dtype=float).ravel() for g in groups if len(g) > 0]
+  if (len(cleaned) < 2):
+    raise ValueError("PostHocTests requires at least two non-empty groups.")
+  normal = all(g.size >= 8 and shapiro(g).pvalue >= alpha for g in cleaned)
+  pairs = []
+  if (normal):
+    from statsmodels.stats.multicomp import pairwise_tukeyhsd
+    values = np.concatenate(cleaned)
+    labels = np.concatenate([[i] * len(g) for i, g in enumerate(cleaned)])
+    table = pairwise_tukeyhsd(values, labels, alpha=alpha)
+    for row in table.summary().data[1:]:
+      a, b, p = int(row[0]), int(row[1]), float(row[3])
+      pairs.append({"groupA": a, "groupB": b, "pValue": p, "significant": bool(p < alpha)})
+    method = "tukey"
+  else:
+    try:
+      from scikit_posthocs import posthoc_dunn
+      table = posthoc_dunn([list(g) for g in cleaned], p_adjust="fdr_bh")
+      method = "dunn"
+      for a, b in itertools.combinations(range(len(cleaned)), 2):
+        p = float(table.iloc[a, b])
+        pairs.append({"groupA": a, "groupB": b, "pValue": p, "significant": bool(p < alpha)})
+    except ImportError:
+      # Pure-scipy fallback: pairwise Mann-Whitney U + Benjamini-Hochberg.
+      from scipy.stats import mannwhitneyu
+      raw = []
+      for a, b in itertools.combinations(range(len(cleaned)), 2):
+        stat, p = mannwhitneyu(cleaned[a], cleaned[b], alternative="two-sided")
+        raw.append((a, b, float(p)))
+      method = "dunn-mw"
+      # Benjamini-Hochberg correction over the pairwise p-values.
+      order = sorted(range(len(raw)), key=lambda i: raw[i][2])
+      m = len(raw) or 1
+      adjusted = [0.0] * len(raw)
+      running = 0.0
+      for rankIdx in reversed(order):
+        running = max(running, raw[rankIdx][2] * m / (rankIdx + 1))
+        adjusted[rankIdx] = min(running, 1.0)
+      for (a, b, _), adj in zip(raw, adjusted):
+        pairs.append({"groupA": a, "groupB": b, "pValue": round(adj, 6), "significant": bool(adj < alpha)})
+  return {"method": method, "pairs": pairs}
+
+
+def EffectSize(table=None, groups=None):
+  r'''
+  Effect size for a contingency table (Cramer's V) or groups (eta-squared).
+
+  Exactly one of ``table`` and ``groups`` must be provided.
+
+  Parameters:
+    table (array-like, optional): Contingency table for Cramer's V.
+    groups (sequence of array-like, optional): Groups for one-way eta-squared.
+
+
+  Returns:
+    dict: ``{"metric": "cramersV"|"etaSquared", "value": float}``.
+
+
+  Raises:
+    ValueError: If neither or both inputs are provided.
+
+  Examples:
+    >>> EffectSize(table=[[8, 2], [1, 9]])["metric"]
+    'cramersV'
+  '''
+  import numpy as np
+  from scipy.stats import chi2_contingency
+  if ((table is None) == (groups is None)):
+    raise ValueError("Provide exactly one of table= or groups=.")
+  if (table is not None):
+    observed = np.asarray(table)
+    statistic, _, _, _ = chi2_contingency(observed)
+    n = float(observed.sum())
+    minDim = min(observed.shape[0] - 1, observed.shape[1] - 1)
+    value = float(np.sqrt(statistic / (n * minDim))) if (n > 0 and minDim > 0) else 0.0
+    return {"metric": "cramersV", "value": value}
+  cleaned = [np.asarray(g, dtype=float).ravel() for g in groups if len(g) > 0]
+  if (len(cleaned) < 2):
+    raise ValueError("EffectSize needs at least two non-empty groups.")
+  allValues = np.concatenate(cleaned)
+  grandMean = float(allValues.mean())
+  ssTotal = float(((allValues - grandMean) ** 2).sum())
+  ssBetween = sum(float(len(g)) * (float(g.mean()) - grandMean) ** 2 for g in cleaned)
+  value = float(ssBetween / ssTotal) if (ssTotal > 0) else 0.0
+  return {"metric": "etaSquared", "value": value}
+
+
+def BootstrapConfidenceInterval(data, statistic=None, nBoot=2000, alpha=0.05, seed=0):
+  r'''
+  Percentile bootstrap confidence interval for any statistic.
+
+  Parameters:
+    data (array-like): The sample to resample.
+    statistic (callable, optional): Maps a 1D array to a float. Defaults to
+    the arithmetic mean.
+    nBoot (int, optional): Number of resamples. Default is 2000.
+    alpha (float, optional): Error rate; the interval is [alpha/2, 1-alpha/2]. Default is 0.05 (a 95% interval).
+    seed (int, optional): RNG seed for reproducibility. Default is 0.
+
+
+  Returns:
+    dict: ``{"estimate", "low", "high", "level", "nBoot"}``.
+
+
+  Raises:
+    ValueError: If ``data`` is empty or ``nBoot`` is below 100.
+
+  Examples:
+    >>> result = BootstrapConfidenceInterval([1, 2, 3, 4, 5], nBoot=500)
+    >>> result["low"] <= result["estimate"] <= result["high"]
+    True
+  '''
+  import numpy as np
+  values = np.asarray(data, dtype=float).ravel()
+  if (values.size == 0):
+    raise ValueError("BootstrapConfidenceInterval needs a non-empty sample.")
+  if (nBoot < 100):
+    raise ValueError("nBoot must be at least 100 for a stable interval.")
+  if (statistic is None):
+    def defaultStatistic(x):
+      """Default estimator: the arithmetic mean."""
+      return float(np.mean(x))
+    statistic = defaultStatistic
+  rng = np.random.default_rng(seed)
+  estimates = np.empty(nBoot, dtype=float)
+  for i in range(nBoot):
+    estimates[i] = statistic(rng.choice(values, size=values.size, replace=True))
+  low, high = np.quantile(estimates, [alpha / 2.0, 1.0 - alpha / 2.0])
+  return {
+    "estimate": statistic(values),
+    "low"     : float(low),
+    "high"    : float(high),
+    "level"   : 1.0 - alpha,
+    "nBoot"   : int(nBoot),
+  }
+
+
+def FisherExactTest(table, alpha=0.05):
+  r'''
+  Fisher exact test for a 2x2 table with an odds-ratio confidence interval.
+
+  The interval is a Wald interval on ``log(oddsRatio)`` with the Haldane 0.5
+  small-sample correction, which behaves far better than the raw Wald
+  interval for sparse tables.
+
+  Parameters:
+    table (array-like): A 2x2 contingency table.
+    alpha (float, optional): Significance level. Default is 0.05.
+
+
+  Returns:
+    dict: ``{"oddsRatio", "ciLow", "ciHigh", "pValue", "significant"}``.
+
+
+  Raises:
+    ValueError: If the table is not 2x2.
+
+  Examples:
+    >>> result = FisherExactTest([[8, 2], [1, 9]])
+    >>> result["significant"]
+    True
+  '''
+  import numpy as np
+  from scipy.stats import fisher_exact, norm
+  observed = np.asarray(table)
+  if (observed.shape != (2, 2)):
+    raise ValueError("FisherExactTest expects a 2x2 table.")
+  oddsRatio, pValue = fisher_exact(observed)
+  a, b, c, d = (float(observed[0, 0]), float(observed[0, 1]),
+                float(observed[1, 0]), float(observed[1, 1]))
+  lor = np.log(((a + 0.5) * (d + 0.5)) / ((b + 0.5) * (c + 0.5)))
+  se = float(np.sqrt(1.0 / (a + 0.5) + 1.0 / (b + 0.5) + 1.0 / (c + 0.5) + 1.0 / (d + 0.5)))
+  z = norm.ppf(1.0 - alpha / 2.0)
+  ciLow = float(np.exp(lor - z * se))
+  ciHigh = float(np.exp(lor + z * se))
+  return {
+    "oddsRatio"  : float(oddsRatio),
+    "ciLow"      : ciLow,
+    "ciHigh"     : ciHigh,
+    "pValue"     : float(pValue),
+    "significant": bool(pValue < alpha),
+  }
+
+
+def OutlierDetection(data, method="iqr", zThreshold=3.0, iqrFactor=1.5):
+  r'''
+  Detect outliers via IQR, z-score, or MAD rules.
+
+  Parameters:
+    data (array-like): 1D observations.
+    method (str, optional): One of ``"iqr"``, ``"zscore"``, or ``"mad"``.
+    Default is ``"iqr"``.
+    zThreshold (float, optional): Cutoff for the z-score and MAD methods.
+    Default is 3.0.
+    iqrFactor (float, optional): IQR fence multiplier. Default is 1.5.
+
+
+  Returns:
+    dict: ``{"indices", "values", "reasons", "cleaned"}`` where ``cleaned``
+    excludes the flagged indices.
+
+
+  Raises:
+    ValueError: If ``data`` is empty or ``method`` is unknown.
+
+  Examples:
+    >>> result = OutlierDetection([1, 2, 3, 100])
+    >>> 3 in result["indices"]
+    True
+  '''
+  import numpy as np
+  values = np.asarray(data, dtype=float).ravel()
+  if (values.size == 0):
+    raise ValueError("OutlierDetection needs a non-empty sample.")
+  methodKey = str(method).lower()
+  if (methodKey == "iqr"):
+    q1, q3 = np.quantile(values, [0.25, 0.75])
+    iqr = q3 - q1
+    mask = (values < q1 - iqrFactor * iqr) | (values > q3 + iqrFactor * iqr)
+    reason = "outside IQR fences"
+  elif (methodKey == "zscore"):
+    mean, std = float(values.mean()), float(values.std(ddof=0))
+    if (std == 0):
+      mask = np.zeros(values.shape, dtype=bool)
+    else:
+      mask = np.abs((values - mean) / std) > zThreshold
+    reason = "z-score beyond threshold"
+  elif (methodKey == "mad"):
+    median = float(np.median(values))
+    mad = float(np.median(np.abs(values - median)))
+    if (mad == 0):
+      mask = np.zeros(values.shape, dtype=bool)
+    else:
+      # 0.6745 is the 75th percentile of the standard normal distribution.
+      mask = (0.6745 * (values - median) / mad) > zThreshold
+    reason = "robust z (MAD) beyond threshold"
+  else:
+    raise ValueError(f"Unknown outlier method {method!r} (use iqr, zscore, or mad).")
+  indices = np.flatnonzero(mask)
+  return {
+    "indices": [int(i) for i in indices],
+    "values" : [float(values[i]) for i in indices],
+    "reasons": [reason] * int(mask.sum()),
+    "cleaned": values[~mask].tolist(),
+  }
+
+
+def DescriptiveTable(data):
+  r'''
+  One-call descriptive statistics table for a 1D sample.
+
+  Parameters:
+    data (array-like): The sample to summarize (4+ observations).
+
+
+  Returns:
+    pandas.DataFrame: A single-row frame with N, mean, SD, SEM, median, IQR,
+    min, max, skew, kurtosis, and a bootstrap 95% CI of the mean.
+
+
+  Raises:
+    ValueError: If fewer than 4 observations are supplied.
+
+  Examples:
+    >>> table = DescriptiveTable([1, 2, 3, 4, 5])
+    >>> float(table["mean"].iloc[0])
+    3.0
+  '''
+  import numpy as np
+  import pandas as pd
+  from scipy.stats import skew, kurtosis
+  values = np.asarray(data, dtype=float).ravel()
+  if (values.size < 4):
+    raise ValueError("DescriptiveTable needs at least 4 observations.")
+  ci = BootstrapConfidenceInterval(values, nBoot=500, seed=0)
+  return pd.DataFrame([{
+    "N"       : int(values.size),
+    "mean"    : float(values.mean()),
+    "sd"      : float(values.std(ddof=1)),
+    "sem"     : float(values.std(ddof=1) / np.sqrt(values.size)),
+    "median"  : float(np.median(values)),
+    "iqr"     : float(np.subtract(*np.quantile(values, [0.75, 0.25]))),
+    "min"     : float(values.min()),
+    "max"     : float(values.max()),
+    "skew"    : float(skew(values, bias=False)),
+    "kurtosis": float(kurtosis(values, bias=False)),
+    "ci95Low" : ci["low"],
+    "ci95High": ci["high"],
+  }])
+
+
+def MultipleComparisonCorrection(pValues, method="bh", alpha=0.05):
+  r'''
+  Correct a family of p-values for multiple comparisons.
+
+  Wraps the three classical correction families in one interface: Bonferroni
+  (multiply by the number of tests), Holm-Bonferroni (step-down, uniformly
+  more powerful than Bonferroni), and Benjamini-Hochberg (step-up, controls
+  the false discovery rate instead of the family-wise error rate). The input
+  order is preserved in all outputs.
+
+  Parameters:
+    pValues (sequence of float): The raw p-values of the family, in the order the tests were run.
+    method (str, optional): One of "bonferroni", "holm", or "bh". Default is "bh".
+    alpha (float, optional): Significance threshold used for the significance flags. Default is 0.05.
+
+  Returns:
+    dict: A dictionary with keys "corrected" (the corrected p-values, same
+    order as the input), "rejectNull" (a list of booleans marking the
+    comparisons that remain significant), "method", and "alpha".
+
+  Examples:
+    >>> result = MultipleComparisonCorrection([0.01, 0.04, 0.03, 0.005], method="bonferroni")
+    >>> result["corrected"] == [0.04, 0.16, 0.12, 0.02]
+    True
+    >>> result = MultipleComparisonCorrection([0.01, 0.04, 0.03, 0.005], method="holm")
+    >>> round(result["corrected"][0], 6) <= 0.04
+    True
+    >>> result = MultipleComparisonCorrection([0.01, 0.04, 0.03, 0.005], method="bh")
+    >>> result["corrected"] == [0.02, 0.04, 0.04, 0.02]
+    True
+  '''
+  # Materialize the input p-values once.
+  values = [float(p) for p in pValues]
+  # Guard against a degenerate empty family.
+  if (not values):
+    return {"corrected": [], "rejectNull": [], "method": method, "alpha": alpha}
+  # Guard against out-of-range p-values.
+  if (any((p < 0.0 or p > 1.0) for p in values)):
+    raise ValueError("MultipleComparisonCorrection requires p-values in [0, 1].")
+  # Number of comparisons in the family.
+  m = len(values)
+
+  # Bonferroni: scale every p-value by the family size, capped at 1.
+  if (method == "bonferroni"):
+    corrected = [min(1.0, p * m) for p in values]
+
+  # Holm-Bonferroni: step-down walk over ascending p-values.
+  elif (method == "holm"):
+    # Sort the indices by ascending p-value.
+    order = sorted(range(m), key=lambda i: values[i])
+    stepMax = 0.0
+    correctedSorted = {}
+    for rank, index in enumerate(order):
+      # Each step scales by the remaining family size and is monotone.
+      candidate = (m - rank) * values[index]
+      stepMax = max(stepMax, candidate)
+      correctedSorted[index] = min(1.0, stepMax)
+    # Restore the original input order.
+    corrected = [correctedSorted[i] for i in range(m)]
+
+  # Benjamini-Hochberg: step-up walk over ascending p-values.
+  elif (method == "bh"):
+    # Sort the indices by ascending p-value.
+    order = sorted(range(m), key=lambda i: values[i])
+    runningMin = 1.0
+    correctedSorted = {}
+    for rank in range(m - 1, -1, -1):
+      index = order[rank]
+      # Each step scales by m / rank, the step-up monotone walk.
+      candidate = values[index] * m / (rank + 1)
+      runningMin = min(runningMin, candidate)
+      correctedSorted[index] = min(1.0, runningMin)
+    # Restore the original input order.
+    corrected = [correctedSorted[i] for i in range(m)]
+
+  # Reject anything not covered by the three implemented families.
+  else:
+    raise ValueError(f"MultipleComparisonCorrection method {method!r} is not supported (use 'bonferroni', 'holm', or 'bh').")
+
+  # Flag the comparisons that remain significant after the correction.
+  rejectNull = [p <= alpha for p in corrected]
+  return {
+    "corrected" : corrected,
+    "rejectNull": rejectNull,
+    "method"    : method,
+    "alpha"     : alpha,
+  }

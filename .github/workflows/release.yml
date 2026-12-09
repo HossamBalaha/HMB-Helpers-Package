@@ -1,0 +1,87 @@
+# Release pipeline for the HMB Helpers Package.
+#
+# WHAT HAPPENS (the whole flow, end to end):
+#   1. TRIGGER — pushing a tag named v<version> (for example v0.6.0) starts
+#      the pipeline. The tag must match HMB/version.py exactly.
+#   2. GUARD — the version consistency check refuses to build when the tag
+#      and the package version diverge (releases are single-sourced from
+#      HMB/version.py).
+#   3. BUILD — the sdist and wheel are built and validated with twine, then
+#      the exact artifacts that passed validation are published.
+#   4. PUBLISH (optional) — when the PYPI_API_TOKEN secret is configured on
+#      the repository, the distributions are uploaded to PyPI; otherwise the
+#      job publishes only the GitHub Release and says so in the log. This
+#      keeps the pipeline safe to enable on forks without secrets.
+#
+# ONE-TIME SETUP — none for GitHub Releases. For PyPI publishing, add the
+# PYPI_API_TOKEN secret (Settings → Secrets and variables → Actions).
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      # Required to create the GitHub Release and upload its assets.
+      contents: write
+    steps:
+      # Check out the repository sources at the tagged commit.
+      - uses: actions/checkout@v4
+      # Set up the build interpreter.
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      # Refuse to build a release whose tag does not match the package version.
+      - name: Refresh CITATION.cff release date
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import datetime, re, pathlib
+          p = pathlib.Path('CITATION.cff')
+          text = p.read_text(encoding='utf-8')
+          today = datetime.date.today().isoformat()
+          text, n = re.subn(r'date-released: "[^"]+"', f'date-released: "{today}"', text)
+          p.write_text(text, encoding='utf-8')
+          assert n == 1, 'CITATION.cff date-released not found'
+          print(f'Refreshed date-released to {today}')
+          PY
+      - name: Verify tag matches package version
+        run: |
+          TAG="${GITHUB_REF_NAME#v}"
+          VERSION=$(python -c "import re;print(re.search(r'__version__\s*=\s*[\"\']([^\"\']+)', open('HMB/version.py').read(), re.MULTILINE).group(1))")
+          echo "Tag: ${TAG}, package version: ${VERSION}"
+          if [ "${TAG}" != "${VERSION}" ]; then
+            echo "::error::Tag v${TAG} does not match HMB/version.py ${VERSION}"
+            exit 1
+          fi
+      # Build the distributions and validate their metadata.
+      - name: Build and check distributions
+        run: |
+          python -m pip install --upgrade pip build twine
+          python -m build
+          twine check dist/*
+      # Upload to PyPI only when the token secret exists; otherwise skip
+      # loudly so the run log states exactly what was and was not published.
+      - name: Publish to PyPI (when token configured)
+        env:
+          TWINE_USERNAME: __token__
+          TWINE_PASSWORD: ${{ secrets.PYPI_API_TOKEN }}
+        run: |
+          if [ -z "${TWINE_PASSWORD}" ]; then
+            echo "PYPI_API_TOKEN secret not configured; skipping PyPI upload."
+            echo "The GitHub Release below still contains the built artifacts."
+          else
+            twine upload dist/*
+          fi
+      # Create the GitHub Release with the built distributions attached.
+      - name: Create GitHub Release with artifacts
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*
+          generate_release_notes: true
+          draft: false
+          prerelease: ${{ contains(github.ref_name, '-') }}

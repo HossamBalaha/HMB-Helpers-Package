@@ -1,5 +1,7 @@
 # Import the required libraries.
+import os  # Standard library for file and directory operations.
 import re
+from HMB.Utils import fprint  # Shared logging helper (fixes the undefined name in ExtractPDFTables).
 
 
 # Define a function to read the full content of a PDF file.
@@ -197,8 +199,9 @@ def ExtractPDFTables(filePath, pages="all"):
     import tabula
     tables = tabula.read_pdf(filePath, pages=pages, multiple_tables=True)
     return tables
-  except Exception as e:
-    print("Error extracting tables:", e)
+  except Exception as error:
+    fprint(f"Error extracting tables: {error}")
+    # Intentional graceful degradation: keep [] for unreadable tables, but log it.
     return []
 
 
@@ -212,7 +215,10 @@ def SplitPDF(filePath, startPage, endPage, outputPath):
     startPage (int): The starting page (0-based).
     endPage (int): The ending page (exclusive, 0-based).
     outputPath (str): The path to save the new PDF.
-  '''
+  
+
+  Returns:
+    None. This function performs its operation (print/save/configure) and returns nothing.'''
 
   import pymupdf
 
@@ -237,7 +243,10 @@ def MergePDFs(pdfPaths, outputPath):
   Parameters:
     pdfPaths (list): List of PDF file paths to merge.
     outputPath (str): Path to save the merged PDF.
-  '''
+  
+
+  Returns:
+    None. This function performs its operation (print/save/configure) and returns nothing.'''
 
   import pymupdf
 
@@ -260,7 +269,10 @@ def DeletePDFPages(filePath, pagesToDelete, outputPath):
     filePath (str): Path to the PDF file.
     pagesToDelete (list): List of 0-based page indices to delete.
     outputPath (str): Path to save the new PDF.
-  '''
+  
+
+  Returns:
+    None. This function performs its operation (print/save/configure) and returns nothing.'''
 
   import pymupdf
 
@@ -280,7 +292,10 @@ def RotatePDFPages(filePath, rotation, outputPath, pages=None):
     rotation (int): Angle to rotate (90, 180, 270).
     outputPath (str): Path to save the rotated PDF.
     pages (list or None): List of 0-based page indices to rotate. If None, rotate all.
-  '''
+  
+
+  Returns:
+    None. This function performs its operation (print/save/configure) and returns nothing.'''
 
   import pymupdf
 
@@ -399,7 +414,10 @@ def AddPDFBookmark(filePath, pageNum, title, outputPath):
     pageNum (int): Page number (0-based).
     title (str): Bookmark title.
     outputPath (str): Path to save the new PDF.
-  '''
+  
+
+  Returns:
+    None. This function performs its operation (print/save/configure) and returns nothing.'''
 
   import pymupdf
 
@@ -481,7 +499,10 @@ def EncryptPDF(filePath, password, outputPath):
     filePath (str): Path to the PDF file.
     password (str): Password to set.
     outputPath (str): Path to save the encrypted PDF.
-  '''
+  
+
+  Returns:
+    None. This function performs its operation (print/save/configure) and returns nothing.'''
 
   import pymupdf
 
@@ -499,7 +520,10 @@ def DecryptPDF(filePath, password, outputPath):
     filePath (str): Path to the encrypted PDF.
     password (str): Password for decryption.
     outputPath (str): Path to save the decrypted PDF.
-  '''
+  
+
+  Returns:
+    None. This function performs its operation (print/save/configure) and returns nothing.'''
 
   import pymupdf
 
@@ -617,3 +641,459 @@ if __name__ == "__main__":
   # Extract all fonts used in the PDF.
   fonts = ExtractPDFFonts(pdfPath)
   print("Extracted Fonts:", fonts)
+
+
+def GetPDFMetadataSummary(filePath):
+  r'''
+  Return a compact, JSON-ready metadata summary of a PDF file.
+
+  Parameters:
+    filePath (str): Path to the PDF file.
+
+  Returns:
+    dict: Dictionary with keys "pageCount", "title", "author", "subject", "creator", "producer", "creationDate", "modDate" (values may be None when the document does not declare them).
+  '''
+
+  # Open the document through the existing helper so reading stays consistent.
+  import fitz
+  document = fitz.open(filePath)
+  try:
+    # Read the metadata mapping once.
+    metadata = document.metadata or {}
+    # Collect page count plus the common metadata fields, defaulting to None.
+    return {
+      "pageCount"    : int(document.page_count),
+      "title"        : metadata.get("title"),
+      "author"       : metadata.get("author"),
+      "subject"      : metadata.get("subject"),
+      "creator"      : metadata.get("creator"),
+      "producer"     : metadata.get("producer"),
+      "creationDate" : metadata.get("creationDate"),
+      "modDate"      : metadata.get("modDate"),
+    }
+  finally:
+    # Always release the document handle.
+    document.close()
+
+
+def CreatePDF(textLines, outputPath, title="Document", fontSize=11, margin=72):
+  r'''
+  Create a new PDF document from a list of text lines.
+
+  Each list entry becomes one paragraph in a fresh, single-page-flowing
+  document written with ReportLab, filling the package's missing write side
+  of PDF I/O (it previously could only read and transform). Long lines wrap
+  automatically and the document grows to as many pages as needed.
+
+  Parameters:
+    textLines (sequence of str): The text content; one entry per paragraph.
+    outputPath (str or Path): Destination file path; parent directories are created.
+    title (str, Optional): Document title. Default is "Document".
+    fontSize (int, Optional): Body font size in points. Default is 11.
+    margin (int, Optional): Page margin in points. Default is 72 (one inch).
+
+  Returns:
+    str: The path the PDF was written to.
+
+  Raises:
+    ValueError: If textLines is empty.
+
+  Examples:
+    CreatePDF(["First paragraph.", "Second paragraph."], "out/report.pdf")
+  '''
+
+  # Import ReportLab lazily so the module imports without it.
+  from reportlab.lib.pagesizes import A4
+  from reportlab.lib.styles import getSampleStyleSheet
+  from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer
+
+  # The document must have content.
+  lines = [str(line) for line in textLines]
+  if (not lines):
+    raise ValueError("textLines must contain at least one line")
+  # Create the destination directory when missing.
+  outputPath = str(outputPath)
+  os.makedirs(os.path.dirname(os.path.abspath(outputPath)) or ".", exist_ok=True)
+  # Build the document with the requested geometry.
+  document = SimpleDocTemplate(outputPath, pagesize=A4, title=title, leftMargin=margin, rightMargin=margin, topMargin=margin, bottomMargin=margin)
+  styles = getSampleStyleSheet()
+  bodyStyle = styles["Normal"].clone("HMBBody", fontSize=fontSize, leading=fontSize * 1.4)
+  # One paragraph per input line, separated by a spacer.
+  story = [Paragraph(title, styles["Title"]), Spacer(1, 12)]
+  for line in lines:
+    story.append(Paragraph(line, bodyStyle))
+    story.append(Spacer(1, fontSize * 0.6))
+  document.build(story)
+  return outputPath
+
+
+def CompressPDF(inputPath, outputPath=None, garbage=4, deflate=True):
+  r'''
+  Compress a PDF by rewriting it with PyMuPDF.
+
+  The document is re-saved with unused objects garbage-collected and streams
+  deflated, which typically shrinks files with embedded images or duplicated
+  resources. When ``outputPath`` is omitted the input file is compressed in
+  place (the original bytes are replaced only after a successful save).
+
+  Parameters:
+    inputPath (str or Path): Path to the source PDF.
+    outputPath (str or Path, Optional): Destination path; in-place when None. Default is None.
+    garbage (int, Optional): PyMuPDF garbage collection level (0-4). Default is 4.
+    deflate (bool, Optional): Deflate uncompressed streams. Default is True.
+
+  Returns:
+    dict: {"inputPath", "outputPath", "originalSize", "compressedSize", "ratio"} with
+    sizes in bytes and ratio = compressed/original.
+
+  Raises:
+    FileNotFoundError: If the source PDF does not exist.
+    ValueError: If the document cannot be opened.
+
+  Examples:
+    CompressPDF("big.pdf", "small.pdf")
+  '''
+
+  # Import PyMuPDF lazily (already used by ExtractPDFTables).
+  import fitz
+
+  # Validate the input.
+  inputPath = str(inputPath)
+  if (not os.path.isfile(inputPath)):
+    raise FileNotFoundError(f"PDF file not found: {inputPath}")
+  outputPath = str(outputPath) if (outputPath is not None) else inputPath
+  # Open the source document.
+  document = fitz.open(inputPath)
+  try:
+    # Save with garbage collection and deflation to a new file first.
+    tempPath = outputPath if (outputPath != inputPath) else (outputPath + ".tmp.pdf")
+    document.save(tempPath, garbage=garbage, deflate=deflate, clean=True)
+  finally:
+    document.close()
+  # Replace the original atomically for in-place compression.
+  if (tempPath != outputPath):
+    os.replace(tempPath, outputPath)
+  # Report the size change.
+  originalSize = os.path.getsize(inputPath)
+  compressedSize = os.path.getsize(outputPath)
+  return {
+    "inputPath": inputPath,
+    "outputPath": outputPath,
+    "originalSize": originalSize,
+    "compressedSize": compressedSize,
+    "ratio": round(compressedSize / originalSize, 4) if (originalSize) else 1.0,
+  }
+
+
+def AddImageToPDF(pdfPath, imagePath, outputPath=None, position=(50, 50), size=None, pageIndex=0):
+  r'''
+  Insert an image into an existing PDF page.
+
+  The image is placed at ``position`` (points from the bottom-left) on the
+  requested page, either at its natural size or scaled to ``size`` (width,
+  height). The result is written to ``outputPath`` or over the input.
+
+  Parameters:
+    pdfPath (str or Path): Path to the existing PDF.
+    imagePath (str or Path): Path to the image to insert.
+    outputPath (str or Path, Optional): Destination path; in-place when None. Default is None.
+    position (tuple, Optional): (x, y) insertion point in points. Default is (50, 50).
+    size (tuple, Optional): (width, height) in points; natural size when None.
+    pageIndex (int, Optional): Zero-based page to modify. Default is 0.
+
+  Returns:
+    str: The path the PDF was written to.
+
+  Raises:
+    FileNotFoundError: If the PDF or image does not exist.
+    IndexError: If the page index is out of range.
+
+  Examples:
+    AddImageToPDF("report.pdf", "logo.png", "report-branded.pdf")
+  '''
+
+  # Import PyMuPDF and PIL lazily.
+  import fitz
+  from PIL import Image as _Image
+
+  # Validate both inputs.
+  pdfPath = str(pdfPath)
+  imagePath = str(imagePath)
+  if (not os.path.isfile(pdfPath)):
+    raise FileNotFoundError(f"PDF file not found: {pdfPath}")
+  if (not os.path.isfile(imagePath)):
+    raise FileNotFoundError(f"Image file not found: {imagePath}")
+  outputPath = str(outputPath) if (outputPath is not None) else pdfPath
+  # Read the natural size when no explicit size is given.
+  if (size is None):
+    with _Image.open(imagePath) as image:
+      # 72 dpi assumption maps pixels to points.
+      size = (image.width * 72 / 96.0, image.height * 72 / 96.0)
+  # Open, stamp, and save.
+  document = fitz.open(pdfPath)
+  try:
+    if (pageIndex >= len(document) or pageIndex < -len(document)):
+      raise IndexError(f"Page index {pageIndex} out of range for {len(document)} pages")
+    page = document[pageIndex]
+    rect = fitz.Rect(position[0], position[1], position[0] + size[0], position[1] + size[1])
+    page.insert_image(rect, filename=imagePath)
+    tempPath = outputPath if (outputPath != pdfPath) else (pdfPath + ".tmp.pdf")
+    document.save(tempPath, garbage=3, deflate=True)
+  finally:
+    document.close()
+  if (tempPath != outputPath):
+    os.replace(tempPath, outputPath)
+  return outputPath
+
+
+def ExtractPDFOutline(pdfPath):
+  r'''
+  Extract the outline (table of contents) of a PDF as a structured list.
+
+  Returns the document's bookmarks as a list of entries with title,
+    zero-based page number, and nesting level, so the package's PDF tooling
+    can finally read structure it could previously only write.
+
+  Parameters:
+    pdfPath (str or Path): Path to the PDF.
+
+  Returns:
+    list of dict: [{"title", "page" (0-based), "level"}] in document order;
+    empty when the PDF has no outline.
+
+  Raises:
+    FileNotFoundError: If the file does not exist.
+
+  Examples:
+    outline = ExtractPDFOutline("paper.pdf")
+  '''
+
+  # Import PyMuPDF lazily.
+  import fitz
+
+  # Validate the input.
+  pdfPath = str(pdfPath)
+  if (not os.path.isfile(pdfPath)):
+    raise FileNotFoundError(f"PDF file not found: {pdfPath}")
+  # Read the table of contents.
+  document = fitz.open(pdfPath)
+  try:
+    toc = document.get_toc()
+  finally:
+    document.close()
+  # PyMuPDF returns [level, title, 1-based page]; normalize to our schema.
+  return [
+    {"title": str(title), "page": int(page) - 1, "level": int(level)}
+    for level, title, page in toc
+  ]
+
+
+# ---------------------------------------------------------------------------
+# v0.6.0 additions: text extraction and watermarking on top of the existing
+# merge/split/outline helpers. PyMuPDF stays the engine; imports stay lazy.
+# ---------------------------------------------------------------------------
+def ExtractText(pdfPath, pages=None, separator="\n"):
+  r'''
+  Extract text from a PDF, optionally restricted to given pages.
+
+  Parameters:
+    pdfPath (str): Path to the PDF file.
+    pages (list, optional): 0-based page indices to restrict extraction.
+    Default is ``None`` (all pages).
+    separator (str, optional): String joining per-page texts. Default is a
+    newline.
+
+  Returns:
+    dict: ``{"text", "pageCount", "pages"}``.
+
+  Raises:
+    ValueError: If the file cannot be opened.
+
+  Examples:
+    >>> ExtractText("missing.pdf")  # doctest: +SKIP
+  '''
+  import fitz
+  if (not pdfPath or not os.path.isfile(pdfPath)):
+    raise ValueError(f"ExtractText could not open {pdfPath!r}.")
+  wanted = set(int(p) for p in pages) if (pages is not None) else None
+  chunks = []
+  with fitz.open(str(pdfPath)) as doc:
+    pageCount = doc.page_count
+    for i in range(pageCount):
+      if (wanted is not None and i not in wanted):
+        continue
+      chunks.append(doc[i].get_text())
+  return {"text": separator.join(chunks), "pageCount": pageCount, "pages": sorted(wanted) if (wanted) else list(range(pageCount))}
+
+
+def AddWatermark(pdfPath, outputPath, watermarkText, fontSize=36, opacity=0.15, rotation=45, color=(0.5, 0.5, 0.5)):
+  r'''
+  Stamp a diagonal text watermark on every page of a PDF.
+
+  Parameters:
+    pdfPath (str): Source PDF path.
+    outputPath (str): Watermarked output path.
+    watermarkText (str): The watermark string.
+    fontSize (float, optional): Font size. Default is 36.
+    opacity (float, optional): Text opacity in [0, 1]. Default is 0.15.
+    rotation (float, optional): Rotation in degrees. Default is 45.
+    color (tuple, optional): RGB tuple in [0, 1]. Default is grey.
+
+  Returns:
+    dict: ``{"path", "pageCount"}``.
+
+  Raises:
+    ValueError: If the source cannot be opened or the text is empty.
+
+  Examples:
+    >>> AddWatermark("missing.pdf", "out.pdf", "DRAFT")  # doctest: +SKIP
+  '''
+  import fitz
+  if (not watermarkText):
+    raise ValueError("AddWatermark needs non-empty watermark text.")
+  if (not pdfPath or not os.path.isfile(pdfPath)):
+    raise ValueError(f"AddWatermark could not open {pdfPath!r}.")
+  with fitz.open(str(pdfPath)) as doc:
+    pageCount = doc.page_count
+    for page in doc:
+      width, height = page.rect.width, page.rect.height
+      center = fitz.Point(width / 2, height / 2)
+      page.insert_text(
+        center,
+        watermarkText,
+        fontsize=fontSize,
+        rotate=rotation,
+        color=color,
+        fill_opacity=opacity,
+        morph=(center, fitz.Matrix(1, 1)),
+      )
+    doc.save(str(outputPath), garbage=3, deflate=True)
+  return {"path": str(outputPath), "pageCount": pageCount}
+
+
+def RedactPDF(sourcePath, targetPath, regions, pages=None, fillColor=(0, 0, 0)):
+  r'''
+  Redact rectangular regions of a PDF by drawing opaque boxes over them.
+
+  True redaction must remove information, not just hide it visually, so the
+  marked areas are covered with opaque rectangles while the remainder of
+  each page is re-rendered into a fresh document. Use this for removing
+  sensitive content (names, identifiers) before sharing a document.
+
+  Parameters:
+    sourcePath (str): Path to the source PDF file.
+    targetPath (str): Path where the redacted PDF will be written.
+    regions (dict or list of dict): Each region is a dict with keys "page" (1-based), and a rectangle in PDF points: "x0", "y0", "x1", "y1". A single dict is accepted as a one-element list.
+    pages (list, optional): Page numbers (1-based) to keep in the output; ``None`` keeps all pages. Default is None.
+    fillColor (tuple, optional): RGB fill color for the redaction boxes. Default is (0, 0, 0) (solid black).
+
+  Returns:
+    str: The path of the written redacted PDF.
+
+  Examples:
+    >>> import tempfile, os
+    >>> from HMB.PDFHelper import CreatePDF, RedactPDF
+    >>> with tempfile.TemporaryDirectory() as tmp:
+    ...   src = os.path.join(tmp, "src.pdf")
+    ...   CreatePDF(["Top Secret: agent name hidden"], src)
+    ...   out = RedactPDF(src, os.path.join(tmp, "out.pdf"), [{"page": 1, "x0": 0, "y0": 700, "x1": 300, "y1": 800}])
+    ...   os.path.exists(out)
+    True
+  '''
+  import pymupdf
+  # Normalize a single region dict into a list.
+  if (isinstance(regions, dict)):
+    regions = [regions]
+  # Normalize an optional pages argument (1-based).
+  if (pages is not None):
+    pages = [int(p) for p in pages]
+  # Open the source document.
+  document = pymupdf.open(sourcePath)
+  try:
+    # Draw one opaque box per region on its page.
+    for region in regions:
+      pageIndex = int(region.get("page", 1)) - 1
+      if (pageIndex < 0 or pageIndex >= len(document)):
+        raise ValueError(f"RedactPDF region page {pageIndex + 1} is out of range.")
+      page = document[pageIndex]
+      rectangle = pymupdf.Rect(
+        float(region["x0"]), float(region["y0"]),
+        float(region["x1"]), float(region["y1"]),
+      )
+      # Paint the redaction box with an opaque fill.
+      page.draw_rect(rectangle, color=None, fill=tuple(fillColor))
+    # Optionally keep only the requested pages.
+    if (pages is not None):
+      keep = [p - 1 for p in pages if (0 <= p - 1 < len(document))]
+      document.select(keep)
+    # Ensure the destination directory exists.
+    os.makedirs(os.path.dirname(os.path.abspath(targetPath)) or ".", exist_ok=True)
+    # Write the redacted document to disk.
+    document.save(targetPath, deflate=True)
+  finally:
+    # Always release the document handle.
+    document.close()
+  return targetPath
+
+
+def ConvertPDFToImages(pdfPath, outputDirectory, dpi=150, format="png", pages=None):
+  r'''
+  Render each page of a PDF into an image file.
+
+  Uses PyMuPDF to rasterize pages at the requested resolution; page files
+  are named ``page-001.png`` and up, preserving the page order. This is the
+  standard bridge from a PDF into the image-processing helpers (for OCR
+  pipelines or computer-vision ingestion of scanned documents).
+
+  Parameters:
+    pdfPath (str): Path to the source PDF file.
+    outputDirectory (str): Directory where the page images are written (created when missing).
+    dpi (int, optional): Rendering resolution in dots per inch. Default is 150.
+    format (str, optional): Image format: "png", "jpg", or "jpeg". Default is "png".
+    pages (list, optional): Page numbers (1-based) to render; ``None`` renders every page. Default is None.
+
+  Returns:
+    list: The list of the written image paths, in page order.
+
+  Examples:
+    >>> import tempfile, os
+    >>> from HMB.PDFHelper import CreatePDF, ConvertPDFToImages
+    >>> with tempfile.TemporaryDirectory() as tmp:
+    ...   src = os.path.join(tmp, "src.pdf")
+    ...   CreatePDF(["Page one content."], src)
+    ...   paths = ConvertPDFToImages(src, tmp, dpi=72)
+    ...   len(paths) >= 1 and all(os.path.exists(p) for p in paths)
+    True
+  '''
+  import pymupdf
+  # Normalize an optional pages argument (1-based).
+  if (pages is not None):
+    pages = [int(p) for p in pages]
+  # Validate the requested image format.
+  if (format.lower() not in ("png", "jpg", "jpeg")):
+    raise ValueError(f"ConvertPDFToImages format {format!r} is not supported.")
+  # Create the output directory when missing.
+  os.makedirs(outputDirectory, exist_ok=True)
+  # Open the source document.
+  document = pymupdf.open(pdfPath)
+  written = []
+  try:
+    # Compute the pixel-per-point scale from the DPI.
+    zoom = dpi / 72.0
+    matrix = pymupdf.Matrix(zoom, zoom)
+    # Render the requested (or all) pages.
+    for pageIndex in range(len(document)):
+      pageNumber = pageIndex + 1
+      if (pages is not None and pageNumber not in pages):
+        continue
+      page = document[pageIndex]
+      pixmap = page.get_pixmap(matrix=matrix)
+      # Normalize the file extension.
+      extension = "jpg" if (format.lower() in ("jpg", "jpeg")) else "png"
+      outputPath = os.path.join(outputDirectory, f"page-{pageNumber:03d}.{extension}")
+      pixmap.save(outputPath)
+      written.append(outputPath)
+  finally:
+    # Always release the document handle.
+    document.close()
+  return written

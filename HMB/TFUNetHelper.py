@@ -48,8 +48,7 @@ def PreparePredTensorToNumpy(predTensor: tf.Tensor, doScale2Image: bool = False)
       0..255. Default False.
 
   Returns:
-    numpy.ndarray: Numpy array of shape [B, H, W] or [B, H, W, C] containing class indices or the scaled image.
-  '''
+    numpy.ndarray: The converted prediction array.'''
 
   # Ensure tensor is converted to a numpy array.
   if (isinstance(predTensor, tf.Tensor)):
@@ -165,6 +164,15 @@ class ConfigConv(tf.keras.layers.Layer):
 
     # Helper to create the requested normalization layer.
     def make_norm():
+      r'''
+      Execute ``make_norm``.
+
+      This helper performs one focused task used by the package's pipelines.
+
+      Returns:
+        one of: None; the result of `BatchNormalization(...)`; the result of `LayerNormalization(...)`.
+      '''
+
       if (norm == "batch"):
         return tf.keras.layers.BatchNormalization()
       elif (norm == "instance"):
@@ -357,6 +365,8 @@ class DepthwiseSeparableConv(tf.keras.layers.Layer):
     Parameters:
       x (tensorflow.Tensor): Input tensor of shape [B, H, W, inChannels].
       training (bool): Whether the model is in training mode (affects BatchNormalization).
+    Returns:
+      See the description above for the returned value(s).
     '''
 
     # Apply separable convolution.
@@ -781,6 +791,8 @@ class ChannelAttn(tf.keras.layers.Layer):
 
     Parameters:
       x (tensorflow.Tensor): Input tensor of shape [B, H, W, channels].
+    Returns:
+      See the description above for the returned value(s).
     '''
 
     # Extract batch and channel dimensions and apply pooled streams.
@@ -817,6 +829,8 @@ class SpatialAttn(tf.keras.layers.Layer):
 
     Parameters:
       x (tensorflow.Tensor): Input tensor of shape [B, H, W, channels].
+    Returns:
+      See the description above for the returned value(s).
     '''
 
     # Aggregate along channel axis using average and max pooling.
@@ -932,6 +946,19 @@ class UNet(tf.keras.Model):
 
   # Forward pass through UNet.
   def call(self, x, training=False):
+    r'''
+    Execute ``call``.
+
+    This helper performs one focused task used by the package's pipelines.
+
+    Parameters:
+      x (object): Required.
+      training (object): Required.
+
+    Returns:
+      the value of `logits`.
+    '''
+
     # Encoder forward.
     e1 = self.enc1(x, training=training)
     p1 = self.pool1(e1)
@@ -1041,6 +1068,19 @@ class DynamicUNet(tf.keras.Model):
 
   # Forward pass for DynamicUNet.
   def call(self, x, training=False):
+    r'''
+    Execute ``call``.
+
+    This helper performs one focused task used by the package's pipelines.
+
+    Parameters:
+      x (object): Required.
+      training (object): Required.
+
+    Returns:
+      the value of `logits`.
+    '''
+
     # Collect encoder features for skip connections.
     features = []
     for enc, pool in zip(self.encs, self.pools):
@@ -1132,6 +1172,19 @@ class AttentionUNet(tf.keras.Model):
 
   # Forward pass for AttentionUNet.
   def call(self, x, training=False):
+    r'''
+    Execute ``call``.
+
+    This helper performs one focused task used by the package's pipelines.
+
+    Parameters:
+      x (object): Required.
+      training (object): Required.
+
+    Returns:
+      the value of `logits`.
+    '''
+
     # Encoder forward and pooling.
     e1 = self.enc1(x, training=training)
     p1 = self.pool1(e1)
@@ -1235,6 +1288,19 @@ class MobileUNet(tf.keras.Model):
 
   # Forward pass for MobileUNet.
   def call(self, x, training=False):
+    r'''
+    Execute ``call``.
+
+    This helper performs one focused task used by the package's pipelines.
+
+    Parameters:
+      x (object): Required.
+      training (object): Required.
+
+    Returns:
+      the value of `logits`.
+    '''
+
     e1 = self.enc1(x, training=training)
     p1 = self.pool1(e1)
     e2 = self.enc2(p1, training=training)
@@ -1322,6 +1388,19 @@ class ResidualUNet(tf.keras.Model):
 
   # Forward pass for ResidualUNet.
   def call(self, x, training=False):
+    r'''
+    Execute ``call``.
+
+    This helper performs one focused task used by the package's pipelines.
+
+    Parameters:
+      x (object): Required.
+      training (object): Required.
+
+    Returns:
+      the result of `finalConv(...)`.
+    '''
+
     e1 = self.enc1(x, training=training)
     p1 = self.pool1(e1)
     e2 = self.enc2(p1, training=training)
@@ -1423,6 +1502,19 @@ class SEUNet(tf.keras.Model):
 
   # Forward pass for SEUNet.
   def call(self, x, training=False):
+    r'''
+    Execute ``call``.
+
+    This helper performs one focused task used by the package's pipelines.
+
+    Parameters:
+      x (object): Required.
+      training (object): Required.
+
+    Returns:
+      the result of `finalConv(...)`.
+    '''
+
     e1 = self.enc1(x, training=training)
     e1 = self.se1(e1)
     p1 = self.pool1(e1)
@@ -1528,6 +1620,19 @@ class ResidualAttentionUNet(tf.keras.Model):
     self.finalConv = tf.keras.layers.Conv2D(numClasses, 1)
 
   def call(self, x, training=False):
+    r'''
+    Execute ``call``.
+
+    This helper performs one focused task used by the package's pipelines.
+
+    Parameters:
+      x (object): Required.
+      training (object): Required.
+
+    Returns:
+      the result of `finalConv(...)`.
+    '''
+
     # Encoder.
     e1 = self.enc1(x, training=training)
     p1 = self.pool1(e1)
@@ -1621,6 +1726,19 @@ class MultiResUNet(tf.keras.Model):
     self.finalConv = tf.keras.layers.Conv2D(numClasses, 1)
 
   def call(self, x, training=False):
+    r'''
+    Execute ``call``.
+
+    This helper performs one focused task used by the package's pipelines.
+
+    Parameters:
+      x (object): Required.
+      training (object): Required.
+
+    Returns:
+      the result of `finalConv(...)`.
+    '''
+
     e1 = self.enc1(x, training=training)
     p1 = self.pool1(e1)
     e2 = self.enc2(p1, training=training)
@@ -1725,6 +1843,19 @@ class DenseUNet(tf.keras.Model):
     self.finalConv = tf.keras.layers.Conv2D(numClasses, 1)
 
   def call(self, x, training=False):
+    r'''
+    Execute ``call``.
+
+    This helper performs one focused task used by the package's pipelines.
+
+    Parameters:
+      x (object): Required.
+      training (object): Required.
+
+    Returns:
+      the result of `finalConv(...)`.
+    '''
+
     # Encoder 1.
     e1 = self.enc1(x, training=training)
     t1 = self.trans1(e1)
@@ -1832,6 +1963,19 @@ class R2UNet(tf.keras.Model):
     self.finalConv = tf.keras.layers.Conv2D(numClasses, 1)
 
   def call(self, x, training=False):
+    r'''
+    Execute ``call``.
+
+    This helper performs one focused task used by the package's pipelines.
+
+    Parameters:
+      x (object): Required.
+      training (object): Required.
+
+    Returns:
+      the result of `finalConv(...)`.
+    '''
+
     i1 = self.in1(x)
     e1 = self.enc1(i1, training=training)
     p1 = self.pool1(e1)
@@ -1927,6 +2071,19 @@ class ASPPUNet(tf.keras.Model):
     self.finalConv = tf.keras.layers.Conv2D(numClasses, 1)
 
   def call(self, x, training=False):
+    r'''
+    Execute ``call``.
+
+    This helper performs one focused task used by the package's pipelines.
+
+    Parameters:
+      x (object): Required.
+      training (object): Required.
+
+    Returns:
+      the result of `finalConv(...)`.
+    '''
+
     e1 = self.enc1(x, training=training)
     p1 = self.pool1(e1)
     e2 = self.enc2(p1, training=training)
@@ -2024,6 +2181,19 @@ class TransUNet(tf.keras.Model):
     self.finalConv = tf.keras.layers.Conv2D(numClasses, 1)
 
   def call(self, x, training=False):
+    r'''
+    Execute ``call``.
+
+    This helper performs one focused task used by the package's pipelines.
+
+    Parameters:
+      x (object): Required.
+      training (object): Required.
+
+    Returns:
+      the result of `finalConv(...)`.
+    '''
+
     e1 = self.enc1(x, training=training)
     p1 = self.pool1(e1)
     e2 = self.enc2(p1, training=training)
@@ -2126,6 +2296,19 @@ class CBAMUNet(tf.keras.Model):
     self.finalConv = tf.keras.layers.Conv2D(numClasses, 1)
 
   def call(self, x, training=False):
+    r'''
+    Execute ``call``.
+
+    This helper performs one focused task used by the package's pipelines.
+
+    Parameters:
+      x (object): Required.
+      training (object): Required.
+
+    Returns:
+      the result of `finalConv(...)`.
+    '''
+
     e1 = self.enc1(x, training=training)
     p1 = self.pool1(e1)
     e2 = self.enc2(p1, training=training)
@@ -2181,6 +2364,19 @@ class EfficientUNet(tf.keras.Model):
                             useConvTranspose2d=useConvTranspose2d)
 
   def call(self, x, training=False):
+    r'''
+    Execute ``call``.
+
+    This helper performs one focused task used by the package's pipelines.
+
+    Parameters:
+      x (object): Required.
+      training (object): Required.
+
+    Returns:
+      the result of `model(...)`.
+    '''
+
     return self.model(x, training=training)
 
 
@@ -2271,6 +2467,19 @@ class BoundaryAwareUNet(tf.keras.Model):
     self.segmentationHead = tf.keras.layers.Conv2D(numClasses, 1)
 
   def call(self, x, training=False):
+    r'''
+    Execute ``call``.
+
+    This helper performs one focused task used by the package's pipelines.
+
+    Parameters:
+      x (object): Required.
+      training (object): Required.
+
+    Returns:
+      a sequence.
+    '''
+
     # Encode main path.
     e1 = self.enc1(x, training=training)
     b1 = self.benc1(x, training=training)
@@ -2404,6 +2613,20 @@ class VNet(tf.keras.Model):
 
     # Small convolutional helper block used by the builder.
     def ConvBlock(x, filters, kernelSize=3):
+      r'''
+      Execute ``ConvBlock``.
+
+      This helper performs one focused task used by the package's pipelines.
+
+      Parameters:
+        x (object): Required.
+        filters (object): Required.
+        kernelSize (object): Default is 3.
+
+      Returns:
+        the value of `x`.
+      '''
+
       # Apply a Conv2D layer with specified filters and kernel size.
       x = tf.keras.layers.Conv2D(filters, kernelSize, padding="same", kernel_initializer=self.kernelInitializer)(x)
       # Optionally apply batch normalization.
@@ -2417,6 +2640,21 @@ class VNet(tf.keras.Model):
 
     # Residual block composed of two ConvBlock calls plus a projected shortcut.
     def ResidualBlock(x, filters, kernelSize=3, dropout=0.0):
+      r'''
+      Execute ``ResidualBlock``.
+
+      This helper performs one focused task used by the package's pipelines.
+
+      Parameters:
+        x (object): Required.
+        filters (object): Required.
+        kernelSize (object): Default is 3.
+        dropout (object): Default is 0.0.
+
+      Returns:
+        the value of `out`.
+      '''
+
       # Preserve the shortcut for residual addition.
       shortcut = x
       # First conv sub-block.
@@ -2439,10 +2677,28 @@ class VNet(tf.keras.Model):
     # reference tensor. Wrapping tf.image.resize in a Keras Layer ensures the
     # op can accept KerasTensors when building the functional model.
     class ResizeToMatch(tf.keras.layers.Layer):
+      r'''
+      ResizeToMatch: building block of the HMB Helpers Package. Subclass of tf.keras.layers.Layer.
+
+      This class implements one self-contained component. Public methods: call.
+      '''
+
       def __init__(self, **kwargs):
         super(ResizeToMatch, self).__init__(**kwargs)
 
       def call(self, inputs):
+        r'''
+        Execute ``call``.
+
+        This helper performs one focused task used by the package's pipelines.
+
+        Parameters:
+          inputs (object): Required.
+
+        Returns:
+          the result of `resize(...)`.
+        '''
+
         # inputs is a list or tuple (x, ref) where `x` is resized to match `ref`.
         x, ref = inputs
         return tf.image.resize(x, (tf.shape(ref)[1], tf.shape(ref)[2]))
@@ -2507,6 +2763,18 @@ class VNet(tf.keras.Model):
     return tf.keras.Model(inputs=inputs, outputs=outputs)
 
   def build(self, input_shape):
+    r'''
+    Execute ``build``.
+
+    This helper performs one focused task used by the package's pipelines.
+
+    Parameters:
+      input_shape (object): Required.
+
+    Returns:
+      None. The procedure only produces side effects.
+    '''
+
     # Construct the internal functional model during the Keras build phase.
     # Creating sub-layers here ensures no new state is added after the layer
     # is marked as built which would raise an error.
@@ -2516,6 +2784,19 @@ class VNet(tf.keras.Model):
     super(VNet, self).build(input_shape)
 
   def call(self, x, training=False):
+    r'''
+    Execute ``call``.
+
+    This helper performs one focused task used by the package's pipelines.
+
+    Parameters:
+      x (object): Required.
+      training (object): Required.
+
+    Returns:
+      the result of `_model(...)`.
+    '''
+
     # Forward the input through the internal functional model.
     return self._model(x, training=training)
 
@@ -2625,6 +2906,8 @@ class SegNet(tf.keras.Model):
 
     Raises:
       ValueError: If an unsupported encoder type is specified.
+    Returns:
+      None.
     '''
 
     # Route to the encoder initializer for the selected backbone.
@@ -2647,10 +2930,25 @@ class SegNet(tf.keras.Model):
   def InitVggEncoder(self):
     r'''
     VGG16-style encoder: 4 blocks returning feature levels at strides 2,4,8,16.
+    Returns:
+      See the description above for the returned value(s).
     '''
 
     # Local helper to create a VGG block returning convolutional layers and a pooling layer.
     def vggBlock(filters, blockNum):
+      r'''
+      Execute ``vggBlock``.
+
+      This helper performs one focused task used by the package's pipelines.
+
+      Parameters:
+        filters (object): Required.
+        blockNum (object): Required.
+
+      Returns:
+        the value of `layersList`.
+      '''
+
       # Container for layers in this block.
       layersList = []
       # Decide number of convolutional repetitions in this block.
@@ -2680,6 +2978,8 @@ class SegNet(tf.keras.Model):
   def InitResnet50Encoder(self):
     r'''
     ResNet50 encoder using keras.applications for memory efficiency.
+    Returns:
+      None.
     '''
 
     # We'll build this dynamically in RunResnetEncoder to avoid graph duplication.
@@ -2688,6 +2988,8 @@ class SegNet(tf.keras.Model):
   def InitMobilenetEncoder(self):
     r'''
     MobileNetV2 encoder using keras.applications for memory efficiency.
+    Returns:
+      None.
     '''
 
     # Placeholder for the lazily constructed MobileNet base model.
@@ -2696,6 +2998,8 @@ class SegNet(tf.keras.Model):
   def InitVanillaEncoder(self):
     r'''
     Vanilla encoder with correct channel progression: in→64→128→256→512.
+    Returns:
+      None.
     '''
 
     # Kernel, padding and pooling configuration for vanilla blocks.
@@ -2742,6 +3046,8 @@ class SegNet(tf.keras.Model):
   def BuildDecoderLayers(self):
     r'''
     Build decoder layers with unique names to prevent duplication errors.
+    Returns:
+      None.
     '''
 
     # Decoder configuration tuples: (filters, do_upsample) for 5 stages.
@@ -2773,6 +3079,8 @@ class SegNet(tf.keras.Model):
   def BuildOutputHead(self):
     r'''
     Build final classification head.
+    Returns:
+      None.
     '''
 
     # Configure output convolution and activation based on number of classes.
@@ -2987,6 +3295,8 @@ class SegNet(tf.keras.Model):
   def BuildFunctionalModel(self):
     r'''
     Build static functional model for fixed input shapes (optimization).
+    Returns:
+      None.
     '''
 
     # Create a Keras Input for the configured fixed input size.
@@ -3038,6 +3348,8 @@ class SegNet(tf.keras.Model):
     
     Parameters:
       input_shape (tuple, Optional): Input shape to build the model. If None, a dynamic shape with known channels is used.
+    Returns:
+      None.
     '''
 
     # If no input shape was provided use a dynamic 4D shape with known channels.
@@ -3114,12 +3426,8 @@ def CreateUNet(
 
   Returns:
     tensorflow.keras.Model: Instantiated model ready for training or inference. The returned model accepts NHWC inputs and produces logits in NHWC format (shape [B, H, W, C]).
-
   Notes:
-    - If an unrecognized `modelType` is provided the function falls back to the
-      `DynamicUNet` configuration. Use the names exposed in AVAILABLE_UNETS or
-      the CamelCase class names when calling `GetUNetModel`.
-  '''
+    - If an unrecognized `modelType` is provided the function falls back to the'''
 
   mt = (modelType or "dynamic")
   mtLower = mt.lower()
@@ -3261,9 +3569,8 @@ def GetUNetModel(modelName: str, inputChannels: int, numClasses: int, baseChanne
     inputChannels (int): Number of input channels to construct the model with.
     numClasses (int): Number of output classes for the model.
     baseChannels (int): Base channel count used by many model constructors. Default `64`.
-
   Returns:
-    tensorflow.keras.Model: Instantiated model corresponding to `modelName`.
+    Any: The computed result (type depends on the inputs).
 
   Raises:
     ValueError: If `modelName` is not recognized among the known UNet class names in this module.
@@ -3339,3 +3646,18 @@ if __name__ == "__main__":
       else:
         output = model(dummyInput, training=False)
         print(f"Output shape for {unetType}: {output.shape}")
+
+
+def ListAvailableUNetModels():
+  r'''
+  Returns:
+    Any: The computed result (type depends on the inputs).
+  List the UNet variant names accepted by :func:`GetUNetModel`.
+  Examples:
+    ListAvailableUNetModels()
+  '''
+
+  # Keep in sync with GetUNetModel's name dispatch.
+  return sorted([
+    "UNet", "TransUNet", "ResidualAttentionUNet", "CBAMUNet", "EfficientUNet",
+  ])

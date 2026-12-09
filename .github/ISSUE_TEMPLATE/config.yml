@@ -1,0 +1,17 @@
+# Issue intake configuration for the HMB Helpers Package.
+#
+# Two intake paths:
+#   - "Bug report" — anything reproducible against this repository's helper
+#     modules, tests, packaging, or documentation.
+#   - "Feature request" — proposals for new helpers or behavior changes.
+#
+# Security reports deliberately have NO issue template: SECURITY.md directs
+# them to the maintainer's email instead of public issues.
+blank_issues_enabled: false
+contact_links:
+  - name: "🔒 Security vulnerability (do NOT open an issue)"
+    url: "https://github.com/HossamBalaha/HMB-Helpers-Package/blob/main/SECURITY.md"
+    about: "Please follow SECURITY.md and email the maintainer instead of opening a public issue."
+  - name: "💬 Questions about usage"
+    url: "https://github.com/HossamBalaha/HMB-Helpers-Package/discussions"
+    about: "Ask usage questions in Discussions; issues are for reproducible defects and feature proposals."

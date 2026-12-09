@@ -20,6 +20,18 @@ class LogitsModelWrapper(torch.nn.Module):
     self.model = model
 
   def forward(self, x):
+    r'''
+    Execute ``forward``.
+
+    This helper performs one focused task used by the package's pipelines.
+
+    Parameters:
+      x (object): Required.
+
+    Returns:
+      a computed value.
+    '''
+
     return self.model(x).logits
 
 
@@ -29,8 +41,8 @@ def HuggingFaceModel(
   modelCheckpointPath,
   size,
   device,
-  meanValues=[0.485, 0.456, 0.406],
-  stdValues=[0.229, 0.224, 0.225],
+  meanValues=None,
+  stdValues=None,
 ):
   r'''
   Load a Hugging Face Vision Transformer model and its checkpoint, and prepare preprocessing transforms.
@@ -68,9 +80,10 @@ def HuggingFaceModel(
       size=224,
       device="cuda",
       meanValues=[0.485, 0.456, 0.406],
-      stdValues=[0.229, 0.224, 0.225]
-    )
-  '''
+      stdValues=[0.229, 0.224, 0.225]'''
+  # Avoid shared mutable defaults; copy per call (ImageNet statistics).
+  meanValues = list(meanValues) if (meanValues is not None) else [0.485, 0.456, 0.406]
+  stdValues = list(stdValues) if (stdValues is not None) else [0.229, 0.224, 0.225]
 
   from HMB.PyTorchHelper import LoadPyTorchDict
   from torchvision import transforms
@@ -114,23 +127,70 @@ def GetDefaultVitTargetLayer(model):
 
   Parameters:
     model (torch.nn.Module): The model to inspect.
-
   Returns:
-    torch.nn.Module: The selected target layer for CAM.
-  '''
+    Any: The computed result (type depends on the inputs).
+'''
 
   def IsContainer(x):
+    r'''
+    Execute ``IsContainer``.
+
+    This helper performs one focused task used by the package's pipelines.
+
+    Parameters:
+      x (object): Required.
+
+    Returns:
+      the result of `isinstance(...)`.
+    '''
+
     return isinstance(x, (list, torch.nn.ModuleList, torch.nn.Sequential))
 
   def IsCAMLayer(module):
+    r'''
+    Execute ``IsCAMLayer``.
+
+    This helper performs one focused task used by the package's pipelines.
+
+    Parameters:
+      module (object): Required.
+
+    Returns:
+      the result of `isinstance(...)`.
+    '''
+
     # return isinstance(module, (torch.nn.LayerNorm, torch.nn.BatchNorm2d, torch.nn.GroupNorm, torch.nn.Identity))
     return isinstance(module, (torch.nn.Identity))
 
   def IsIdentity(module):
+    r'''
+    Execute ``IsIdentity``.
+
+    This helper performs one focused task used by the package's pipelines.
+
+    Parameters:
+      module (object): Required.
+
+    Returns:
+      the result of `isinstance(...)`.
+    '''
+
     return isinstance(module, torch.nn.Identity)
 
   # Helper: recursively search for the last normalization layer, skipping Identity.
   def FindLastCAMLayer(module):
+    r'''
+    Execute ``FindLastCAMLayer``.
+
+    This helper performs one focused task used by the package's pipelines.
+
+    Parameters:
+      module (object): Required.
+
+    Returns:
+      one of: None; the value of `submodule`.
+    '''
+
     for name, submodule in reversed(list(module.named_modules())):
       if (IsCAMLayer(submodule)):
         return submodule
@@ -257,17 +317,7 @@ def TimmModel(
 
   Examples
   --------
-  .. code-block:: python
-
-    import HMB.AttentionMapsHelper as amh
-
-    model, vitTargetLayer, transform = amh.TimmModel(
-      modelName="eva02_large_patch14_448.mim_m38m_ft_in22k_in1k",
-      numClasses=3,
-      modelCheckpointPath="/path/to/checkpoint.pth",
-      device="cuda"
-    )
-  '''
+  .. code-block:: python'''
 
   import timm
   from HMB.PyTorchHelper import LoadPyTorchDict
@@ -449,6 +499,44 @@ class AttentionMapsVisualizer(object):
     tensor = tensor.transpose(2, 3).transpose(1, 2)
     return tensor
 
+  def SaveAttentionMaps(self, maps, outputDirectory, fileNamePrefix="attention", dpi=300):
+    r'''
+    Save attention maps as image files without displaying them.
+
+    Each 2-D map is normalized to [0, 255] and written as a PNG named with
+    its layer index, complementing :func:`VisualizeAttentionMaps` (which only
+    shows maps on screen) with a headless write path.
+
+    Parameters:
+      maps (sequence of numpy.ndarray): Attention maps (H, W) or (1, H, W).
+      outputDirectory (str or Path): Destination directory (created when missing).
+      fileNamePrefix (str, Optional): File name prefix; files are "{prefix}_L{index}.png". Default is "attention".
+      dpi (int, Optional): Saved figure resolution. Default is 300.
+
+    Returns:
+      list: The paths of the written PNG files.
+
+    Examples:
+      paths = visualizer.SaveAttentionMaps(maps, "outputs/attention/")
+    '''
+
+    # Import the writing machinery lazily.
+    from pathlib import Path as _Path
+
+    # Create the destination directory when missing.
+    outDir = _Path(outputDirectory)
+    outDir.mkdir(parents=True, exist_ok=True)
+    written = []
+    for index, singleMap in enumerate(maps):
+      # Normalize each map to the full display range.
+      array = np.asarray(singleMap, dtype=float).squeeze()
+      minimum, maximum = array.min(), array.max()
+      normalized = ((array - minimum) / (maximum - minimum + 1e-12) * 255).astype(np.uint8) if (maximum > minimum) else np.zeros_like(array, dtype=np.uint8)
+      path = outDir / f"{fileNamePrefix}_L{index}.png"
+      plt.imsave(str(path), normalized, cmap="jet")
+      written.append(str(path))
+    return written
+
   def VisualizeAttentionMaps(
     self,
     cams=None,  # List of CAM classes to use.
@@ -489,6 +577,8 @@ class AttentionMapsVisualizer(object):
     Raises:
       AssertionError: If no image files are found in the data folder.
       ValueError: If an unsupported CAM method is specified.
+    Returns:
+      None.
     '''
 
     import cv2

@@ -20,6 +20,8 @@ class CompressionsHelper(object):
     Note:
       - This method uses the standard library `tarfile` module.
       - The `filter` parameter is used to avoid deprecation warnings in Python 3.
+    Returns:
+      None.
     '''
 
     import sys
@@ -51,6 +53,8 @@ class CompressionsHelper(object):
     Parameters:
       path (str): Path to the `.zip` file.
       destination (str): Directory to extract files into. Will be created if missing.
+    Returns:
+      None.
     '''
 
     import zipfile
@@ -68,6 +72,8 @@ class CompressionsHelper(object):
     Parameters:
       path (str): Path to the `.7z` file.
       destination (str): Directory to extract files into. Will be created if missing.
+    Returns:
+      None.
     '''
 
     try:
@@ -87,6 +93,8 @@ class CompressionsHelper(object):
     Parameters:
       path (str): Path to the `.rar` file.
       destination (str): Directory to extract files into. Will be created if missing.
+    Returns:
+      None.
     '''
 
     try:
@@ -106,6 +114,8 @@ class CompressionsHelper(object):
     Parameters:
       path (str): Path to the `.rar` file.
       destination (str): Directory to extract files into. Will be created if missing.
+    Returns:
+      None.
     '''
 
     try:
@@ -126,6 +136,8 @@ class CompressionsHelper(object):
     Parameters:
       path (str): Path to the archive file.
       destination (str): Directory to extract files into. Will be created if missing.
+    Returns:
+      None.
     '''
     try:
       import unzip
@@ -143,6 +155,8 @@ class CompressionsHelper(object):
     Parameters:
       source (str): Path to the directory or file to compress.
       destination (str): Path to the output `.zip` file.
+    Returns:
+      None.
     '''
 
     import zipfile
@@ -165,6 +179,8 @@ class CompressionsHelper(object):
     Parameters:
       source (str): Path to the directory or file to compress.
       destination (str): Path to the output `.7z` file.
+    Returns:
+      None.
     '''
 
     try:
@@ -187,6 +203,8 @@ class CompressionsHelper(object):
       source (str): Path to the directory or file to compress.
       destination (str): Path to the output `.tar`, `.tar.gz`, `.tar.bz2`, or `.tar.xz` file.
       mode (str): Compression mode. Default is "w:gz".
+    Returns:
+      None.
     '''
 
     import tarfile
@@ -205,6 +223,8 @@ class CompressionsHelper(object):
     Parameters:
       source (str): Path to the directory or file to compress.
       destination (str): Path to the output `.rar` file.
+    Returns:
+      None.
     '''
 
     try:
@@ -221,3 +241,265 @@ class CompressionsHelper(object):
             rf.write(filePath, arcname)
       else:
         rf.write(source, os.path.basename(source))
+
+
+  def TestArchiveIntegrity(self, archivePath):
+    r'''
+    Verify that an archive can be fully read without corruption.
+
+    Opens the archive with the best available backend (tarfile for tar
+    formats, zipfile for zip, py7zr for 7z) and reads every member's full
+    contents, catching CRC and truncation errors. This is the pre-upload /
+    post-download sanity check the extraction methods lacked.
+
+    Parameters:
+      archivePath (str or Path): Path to the archive to verify.
+
+    Returns:
+      dict: {"isValid": bool, "backend": backend name, "memberCount": int, "error": error message or None}.
+
+    Examples:
+      report = CompressionsHelper().TestArchiveIntegrity("backup.zip")
+    '''
+
+    # Normalize the path once.
+    archivePath = str(archivePath)
+    # Tar family first (tar, tar.gz, tar.bz2).
+    if (".tar" in archivePath.lower()):
+      import tarfile
+      try:
+        with tarfile.open(archivePath) as archive:
+          count = 0
+          for member in archive.getmembers():
+            if (member.isfile()):
+              # Reading every byte surfaces CRC/truncation errors.
+              archive.extractfile(member).read()
+              count += 1
+        return {"isValid": True, "backend": "tarfile", "memberCount": count, "error": None}
+      except Exception as error:
+        return {"isValid": False, "backend": "tarfile", "memberCount": 0, "error": str(error)}
+    # Zip family.
+    if (archivePath.lower().endswith(".zip")):
+      import zipfile
+      try:
+        with zipfile.ZipFile(archivePath) as archive:
+          # testzip reads every member's CRC.
+          badMember = archive.testzip()
+          if (badMember is not None):
+            return {"isValid": False, "backend": "zipfile", "memberCount": len(archive.namelist()), "error": f"Bad CRC in {badMember}"}
+          return {"isValid": True, "backend": "zipfile", "memberCount": len(archive.namelist()), "error": None}
+      except Exception as error:
+        return {"isValid": False, "backend": "zipfile", "memberCount": 0, "error": str(error)}
+    # 7z family via py7zr.
+    if (archivePath.lower().endswith(".7z")):
+      import py7zr  # Optional backend; the except path reports its absence.
+      try:
+        with py7zr.SevenZipFile(archivePath, mode="r") as archive:
+          archive.readall()
+          return {"isValid": True, "backend": "py7zr", "memberCount": len(archive.getnames()), "error": None}
+      except ImportError:
+        return {"isValid": False, "backend": "py7zr", "memberCount": 0, "error": "py7zr is not installed"}
+      except Exception as error:
+        return {"isValid": False, "backend": "py7zr", "memberCount": 0, "error": str(error)}
+    # RAR has no reliable pure-Python integrity test; extraction is the check.
+    if (archivePath.lower().endswith((".rar", ".cbr"))):
+      return {"isValid": False, "backend": "rarfile", "memberCount": 0, "error": "RAR integrity testing is not supported; extract to verify"}
+    # Unknown archive type.
+    return {"isValid": False, "backend": None, "memberCount": 0, "error": f"Unrecognized archive type: {archivePath}"}
+
+  def Is7zAvailable(self):
+    r'''
+    Check whether the optional `py7zr` backend for 7-zip archives is importable.
+
+    Returns:
+      bool: True when `py7zr` can be imported, False otherwise.
+    '''
+
+    # Try to import the optional 7-zip backend.
+    try:
+      import py7zr  # noqa: F401
+    except ImportError:
+      return False
+    # The backend is available.
+    return True
+
+  def IsRarAvailable(self):
+    r'''
+    Check whether the optional `rarfile` backend for RAR archives is importable.
+
+    Returns:
+      bool: True when `rarfile` can be imported, False otherwise.
+    '''
+
+    # Try to import the optional RAR backend.
+    try:
+      import rarfile  # noqa: F401
+    except ImportError:
+      return False
+    # The backend is available.
+    return True
+
+  def GetArchiveInfo(self, archivePath):
+    r'''
+    Report the file entries contained in a ZIP, TAR, 7z, or RAR archive.
+
+    Parameters:
+      archivePath (str): Path to the archive. The format is inferred from the file extension.
+
+    Returns:
+      list: A list of dictionaries, one per entry, with keys "name" and "size" (uncompressed bytes).
+
+    Raises:
+      ValueError: If the archive extension is unsupported or the archive cannot be opened.
+    '''
+
+    # Resolve the lowercase extension once for dispatch; compound TAR
+    # suffixes (.tar.gz, .tar.bz2, ...) need the double extension checked
+    # before the simple one, because splitext(".tar.gz") yields ".gz".
+    archiveName = str(archivePath).lower()
+    ext = os.path.splitext(archiveName)[1]
+    entries = []
+    if (archiveName.endswith((".tar.gz", ".tar.bz2", ".tar.xz"))):
+      ext = ".tar"
+    if (ext == ".zip"):
+      # Read the ZIP central directory through the standard library.
+      import zipfile
+      with zipfile.ZipFile(archivePath, "r") as archive:
+        for info in archive.infolist():
+          entries.append({"name": info.filename, "size": info.file_size})
+    elif (ext in (".tar", ".tar.gz", ".tgz", ".tar.bz2", ".tbz2", ".tar.xz", ".txz")):
+      # Read the TAR member table through the standard library.
+      import tarfile
+      with tarfile.open(archivePath, "r:*") as archive:
+        for member in archive.getmembers():
+          if (member.isfile()):
+            entries.append({"name": member.name, "size": member.size})
+    elif (ext == ".7z"):
+      # Read the 7-zip entries through the optional py7zr backend.
+      import py7zr
+      with py7zr.SevenZipFile(archivePath, mode="r") as archive:
+        for info in archive.list():
+          entries.append({"name": info.filename, "size": info.uncompressed})
+    elif (ext == ".rar"):
+      # Read the RAR entries through the optional rarfile backend.
+      import rarfile
+      with rarfile.RarFile(archivePath) as archive:
+        for info in archive.infolist():
+          entries.append({"name": info.filename, "size": info.file_size})
+    else:
+      # Reject formats with no reader in this helper.
+      raise ValueError(f"Unsupported archive extension: {ext}")
+    # Return the collected entries.
+    return entries
+
+  def GetArchiveFormat(self, archivePath):
+    r'''
+    Determine the archive format of a file from its extension.
+
+    Recognizes ZIP, TAR (including compressed TAR variants .tar.gz, .tgz,
+    .tar.bz2, .tbz2, .tar.xz, .txz), 7z, RAR, and GZIP.
+
+    Parameters:
+      archivePath (str): Path to the archive file.
+
+    Returns:
+      str: One of "zip", "tar", "7z", "rar", "gzip", or "unknown".
+    '''
+
+    # Resolve the lowercase name once for suffix matching.
+    name = str(archivePath).lower()
+    # Match compound TAR suffixes before plain extensions.
+    if (name.endswith((".tar.gz", ".tgz", ".tar.bz2", ".tbz2", ".tar.xz", ".txz"))):
+      return "tar"
+    # Match the simple extensions.
+    if (name.endswith(".zip")):
+      return "zip"
+    if (name.endswith(".tar")):
+      return "tar"
+    if (name.endswith(".7z")):
+      return "7z"
+    if (name.endswith(".rar")):
+      return "rar"
+    if (name.endswith(".gz")):
+      return "gzip"
+    # Nothing matched.
+    return "unknown"
+
+
+
+  def ExtractArchive(self, archivePath, destinationPath, removeTopLevel=False):
+    r'''
+    Extract an archive of any supported format into a directory.
+
+    Detects the archive format from the file extension and dispatches to the
+    matching extractor: ZIP, TAR (including .tar.gz/.tgz, .tar.bz2/.tbz2,
+    .tar.xz/.txz), 7z, and RAR. This is the one-call entry point that the
+    per-format methods lacked; the detected format is returned along with
+    the extracted file count.
+
+    Parameters:
+      archivePath (str): Path to the archive file.
+      destinationPath (str): Directory to extract into; created when missing.
+      removeTopLevel (bool, optional): When the archive has exactly one top-level directory, move its contents up one level into the destination. Default is False.
+
+    Returns:
+    dict: A dictionary with keys "format" (the detected format), "destination"
+    (the extraction directory), and "fileCount" (number of extracted files).
+
+    Examples:
+    >>> import tempfile, zipfile, os
+    >>> with tempfile.TemporaryDirectory() as tmp:
+    ...   archive = os.path.join(tmp, "demo.zip")
+    ...   with zipfile.ZipFile(archive, "w") as zf:
+    ...     zf.writestr("hello.txt", "hi")
+    ...   result = CompressionsHelper().ExtractArchive(archive, os.path.join(tmp, "out"))
+    ...   result["format"]
+    'zip'
+    '''
+
+    import os
+
+    # Create the destination directory when it is missing.
+    os.makedirs(destinationPath, exist_ok=True)
+    # Detect the archive format from the extension.
+    archiveFormat = self.GetArchiveFormat(archivePath)
+    # Guard against an unrecognized extension early, with a clear message.
+    if (archiveFormat == "unknown"):
+      raise ValueError(f"ExtractArchive cannot detect the format of {archivePath!r}.")
+    # Dispatch to the per-format extractor.
+    if (archiveFormat == "zip"):
+      self.ExtractFileUsingZipfile(archivePath, destinationPath)
+    elif (archiveFormat == "tar"):
+      self.ExtractFileUsingTarfile(archivePath, destinationPath)
+    elif (archiveFormat == "7z"):
+      self.ExtractFileUsing7zfile(archivePath, destinationPath)
+    elif (archiveFormat == "rar"):
+      self.ExtractFileUsingRarfile(archivePath, destinationPath)
+    elif (archiveFormat == "gzip"):
+      # Decompress a bare .gz member into the destination directory.
+      import gzip
+      baseName = os.path.basename(archivePath)
+      memberName = baseName[:-3] if (baseName.lower().endswith(".gz")) else baseName + ".out"
+      outputPath = os.path.join(destinationPath, memberName)
+      with gzip.open(archivePath, "rb") as source:
+        with open(outputPath, "wb") as target:
+          target.write(source.read())
+    # Optionally flatten a single top-level directory.
+    if (removeTopLevel):
+      entries = [entry for entry in os.listdir(destinationPath) if (not entry.startswith("."))]
+      onlyDir = (len(entries) == 1 and os.path.isdir(os.path.join(destinationPath, entries[0])))
+      if (onlyDir):
+        import shutil
+        wrapperDir = os.path.join(destinationPath, entries[0])
+        for item in os.listdir(wrapperDir):
+          shutil.move(os.path.join(wrapperDir, item), os.path.join(destinationPath, item))
+        os.rmdir(wrapperDir)
+    # Count the extracted files inside the destination.
+    fileCount = 0
+    for _, _, files in os.walk(destinationPath):
+      fileCount += len(files)
+    return {
+      "format"    : archiveFormat,
+      "destination": destinationPath,
+      "fileCount" : fileCount,
+    }

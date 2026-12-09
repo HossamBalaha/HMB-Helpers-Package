@@ -236,6 +236,18 @@ class MLPModel(nn.Module):
     self.net = nn.Sequential(*layers)
 
   def forward(self, x: torch.Tensor) -> torch.Tensor:
+    r'''
+    Execute ``forward``.
+
+    This helper performs one focused task used by the package's pipelines.
+
+    Parameters:
+      x (object): Required.
+
+    Returns:
+      the result of `net(...)`.
+    '''
+
     # Ensure input is float tensor.
     x = x.float()
     # Pass input through the sequential network and return logits.
@@ -291,6 +303,18 @@ class TCNModel(nn.Module):
 
   # Define the forward pass for TCNModel.
   def forward(self, x: torch.Tensor) -> torch.Tensor:
+    r'''
+    Execute ``forward``.
+
+    This helper performs one focused task used by the package's pipelines.
+
+    Parameters:
+      x (object): Required.
+
+    Returns:
+      the result of `fc(...)`.
+    '''
+
     # Expects x: Tensor of shape (batch_size, inputSize).
     # Returns logits: Tensor of shape (batch_size, numClasses).
     # Convert to (batch, 1, features) for Conv1d input.
@@ -336,6 +360,18 @@ class TabTransformerModel(nn.Module):
   # Expects x: Tensor of shape (batch_size, inputSize).
   # Returns logits: Tensor of shape (batch_size, numClasses).
   def forward(self, x: torch.Tensor) -> torch.Tensor:
+    r'''
+    Execute ``forward``.
+
+    This helper performs one focused task used by the package's pipelines.
+
+    Parameters:
+      x (object): Required.
+
+    Returns:
+      the result of `classifier(...)`.
+    '''
+
     # Ensure input is float tensor.
     x = x.float()
     # Reshape to (batch, inputSize, 1) to embed each feature separately.
@@ -388,6 +424,18 @@ class FTTransformerModel(nn.Module):
     self.classifier = nn.Sequential(nn.LayerNorm(embedDim), nn.Linear(embedDim, numClasses))
 
   def forward(self, x: torch.Tensor) -> torch.Tensor:
+    r'''
+    Execute ``forward``.
+
+    This helper performs one focused task used by the package's pipelines.
+
+    Parameters:
+      x (object): Required.
+
+    Returns:
+      the result of `classifier(...)`.
+    '''
+
     # X: (batch, features).
     x = x.float()
     # Embed each feature independently: (batch, features, 1) -> (batch, features, embedDim).
@@ -429,6 +477,18 @@ class GANDALFModel(nn.Module):
     self.classifier = nn.Sequential(nn.LayerNorm(hidden), nn.Linear(hidden, numClasses))
 
   def forward(self, x: torch.Tensor) -> torch.Tensor:
+    r'''
+    Execute ``forward``.
+
+    This helper performs one focused task used by the package's pipelines.
+
+    Parameters:
+      x (object): Required.
+
+    Returns:
+      the result of `classifier(...)`.
+    '''
+
     # X: (batch, features).
     x = x.float()
     # Compute gates per feature using vectorized operation.
@@ -487,6 +547,18 @@ class HybridCNNTransformerModel(nn.Module):
     self.classifier = nn.Sequential(nn.LayerNorm(embedDim), nn.Linear(embedDim, numClasses))
 
   def forward(self, x: torch.Tensor) -> torch.Tensor:
+    r'''
+    Execute ``forward``.
+
+    This helper performs one focused task used by the package's pipelines.
+
+    Parameters:
+      x (object): Required.
+
+    Returns:
+      the result of `classifier(...)`.
+    '''
+
     # Expects x: Tensor of shape (batch_size, inputSize).
     # Convert to (batch, 1, features) for Conv1d input.
     x = x.float().unsqueeze(1)
@@ -577,6 +649,18 @@ class VAEAnomalyDetector(nn.Module):
 
   # Forward pass producing reconstruction, mean, and log-variance.
   def forward(self, x: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
+    r'''
+    Execute ``forward``.
+
+    This helper performs one focused task used by the package's pipelines.
+
+    Parameters:
+      x (object): Required.
+
+    Returns:
+      a sequence.
+    '''
+
     # Ensure input is float tensor.
     x = x.float()
     # Encode input into hidden representation.
@@ -627,6 +711,18 @@ class VAEClassifier(nn.Module):
     self.classifier = nn.Linear(inputSize, numClasses)
 
   def forward(self, x: torch.Tensor) -> torch.Tensor:
+    r'''
+    Execute ``forward``.
+
+    This helper performs one focused task used by the package's pipelines.
+
+    Parameters:
+      x (object): Required.
+
+    Returns:
+      the result of `classifier(...)`.
+    '''
+
     recon, mu, logvar = self.vae(x)
     return self.classifier(recon)
 
@@ -661,6 +757,18 @@ class ContrastiveEncoder(nn.Module):
 
   # Forward pass that returns normalized encoder embedding and projection.
   def forward(self, x: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
+    r'''
+    Execute ``forward``.
+
+    This helper performs one focused task used by the package's pipelines.
+
+    Parameters:
+      x (object): Required.
+
+    Returns:
+      a sequence.
+    '''
+
     # Ensure input is float tensor.
     x = x.float()
     # Encode input to embedding space.
@@ -700,6 +808,18 @@ class ContrastiveClassifier(nn.Module):
     self.classifier = nn.Linear(embDim, numClasses)
 
   def forward(self, x: torch.Tensor) -> torch.Tensor:
+    r'''
+    Execute ``forward``.
+
+    This helper performs one focused task used by the package's pipelines.
+
+    Parameters:
+      x (object): Required.
+
+    Returns:
+      the value of `logits`.
+    '''
+
     # Ensure input is float tensor.
     x = x.float()
     # Validate that input is 2D to prevent batch dimension loss.
@@ -759,6 +879,22 @@ class GNNModel(nn.Module):
     self, x: torch.Tensor, adj: torch.Tensor = None, edgeIndex: torch.Tensor = None,
     edgeWeight: torch.Tensor = None, batch: torch.Tensor = None
   ) -> torch.Tensor:
+    r'''
+    Execute ``forward``.
+
+    This helper performs one focused task used by the package's pipelines.
+
+    Parameters:
+      x (object): Required.
+      adj (object): Required.
+      edgeIndex (object): Default is None.
+      edgeWeight (object): Default is None.
+      batch (object): Default is None.
+
+    Returns:
+      the result of `classifier(...)`.
+    '''
+
     # Ensure input is float tensor.
     x = x.float()
     # Handle 3D input by reshaping to 2D for GNN layers.
@@ -1001,6 +1137,18 @@ class ResidualBlock(nn.Module):
     self.activation = nn.ReLU()
 
   def forward(self, x: torch.Tensor) -> torch.Tensor:
+    r'''
+    Execute ``forward``.
+
+    This helper performs one focused task used by the package's pipelines.
+
+    Parameters:
+      x (object): Required.
+
+    Returns:
+      the value of `out`.
+    '''
+
     # Expects x: Tensor of shape (batch_size, inFeatures).
     # Returns: Tensor of shape (batch_size, outFeatures).
     # Compute main transformation path.
@@ -1054,6 +1202,18 @@ class ResNetTabularModel(nn.Module):
     )
 
   def forward(self, x: torch.Tensor) -> torch.Tensor:
+    r'''
+    Execute ``forward``.
+
+    This helper performs one focused task used by the package's pipelines.
+
+    Parameters:
+      x (object): Required.
+
+    Returns:
+      the result of `classifier(...)`.
+    '''
+
     # Expects x: Tensor of shape (batch_size, inputSize).
     # Returns logits: Tensor of shape (batch_size, numClasses).
     # Ensure input is float tensor.
@@ -1101,6 +1261,18 @@ class AutoIntAttentionLayer(nn.Module):
     self.dropout = nn.Dropout(dropout)
 
   def forward(self, x: torch.Tensor) -> torch.Tensor:
+    r'''
+    Execute ``forward``.
+
+    This helper performs one focused task used by the package's pipelines.
+
+    Parameters:
+      x (object): Required.
+
+    Returns:
+      the value of `out`.
+    '''
+
     # Expects x: Tensor of shape (batch_size, numFeatures, embedDim).
     # Returns: Tensor of shape (batch_size, numFeatures, embedDim).
     batchSize, numFeatures, _ = x.shape
@@ -1169,6 +1341,18 @@ class AutoIntModel(nn.Module):
     )
 
   def forward(self, x: torch.Tensor) -> torch.Tensor:
+    r'''
+    Execute ``forward``.
+
+    This helper performs one focused task used by the package's pipelines.
+
+    Parameters:
+      x (object): Required.
+
+    Returns:
+      the result of `classifier(...)`.
+    '''
+
     # Expects x: Tensor of shape (batch_size, inputSize).
     # Returns logits: Tensor of shape (batch_size, numClasses).
     # Ensure input is float tensor.
@@ -1218,6 +1402,18 @@ class SAINTIntersampleAttention(nn.Module):
     self.dropout = nn.Dropout(dropout)
 
   def forward(self, x: torch.Tensor) -> torch.Tensor:
+    r'''
+    Execute ``forward``.
+
+    This helper performs one focused task used by the package's pipelines.
+
+    Parameters:
+      x (object): Required.
+
+    Returns:
+      the value of `out`.
+    '''
+
     # Expects x: Tensor of shape (batch_size, numFeatures, embedDim).
     # Returns: Tensor of shape (batch_size, numFeatures, embedDim).
     batchSize, numFeatures, _ = x.shape
@@ -1298,6 +1494,18 @@ class SAINTModel(nn.Module):
     )
 
   def forward(self, x: torch.Tensor) -> torch.Tensor:
+    r'''
+    Execute ``forward``.
+
+    This helper performs one focused task used by the package's pipelines.
+
+    Parameters:
+      x (object): Required.
+
+    Returns:
+      the result of `classifier(...)`.
+    '''
+
     # Expects x: Tensor of shape (batch_size, inputSize).
     # Returns logits: Tensor of shape (batch_size, numClasses).
     # Ensure input is float tensor.
@@ -1346,6 +1554,18 @@ class ShapeFunctionNet(nn.Module):
     )
 
   def forward(self, x: torch.Tensor) -> torch.Tensor:
+    r'''
+    Execute ``forward``.
+
+    This helper performs one focused task used by the package's pipelines.
+
+    Parameters:
+      x (object): Required.
+
+    Returns:
+      the result of `net(...)`.
+    '''
+
     # Expects x: Tensor of shape (batch_size, 1).
     # Returns: Tensor of shape (batch_size, outputDim).
     return self.net(x)
@@ -1384,6 +1604,18 @@ class NeuralAdditiveModel(nn.Module):
     self.bias = nn.Parameter(torch.zeros(numClasses))
 
   def forward(self, x: torch.Tensor) -> torch.Tensor:
+    r'''
+    Execute ``forward``.
+
+    This helper performs one focused task used by the package's pipelines.
+
+    Parameters:
+      x (object): Required.
+
+    Returns:
+      a computed value.
+    '''
+
     # Expects x: Tensor of shape (batch_size, inputSize).
     # Returns logits: Tensor of shape (batch_size, numClasses).
     # Ensure input is float tensor.
@@ -1427,6 +1659,19 @@ class CrossLayer(nn.Module):
     self.bias = nn.Parameter(torch.zeros(inputSize, 1))
 
   def forward(self, x0: torch.Tensor, xl: torch.Tensor) -> torch.Tensor:
+    r'''
+    Execute ``forward``.
+
+    This helper performs one focused task used by the package's pipelines.
+
+    Parameters:
+      x0 (object): Required.
+      xl (object): Required.
+
+    Returns:
+      a computed value.
+    '''
+
     # Expects x0: Original input (batch, inputSize).
     # Expects xl: Current layer output (batch, inputSize).
     # Returns: Crossed output (batch, inputSize).
@@ -1484,6 +1729,18 @@ class DeepCrossNetwork(nn.Module):
     self.classifier = nn.Linear(inputSize + currSize, numClasses)
 
   def forward(self, x: torch.Tensor) -> torch.Tensor:
+    r'''
+    Execute ``forward``.
+
+    This helper performs one focused task used by the package's pipelines.
+
+    Parameters:
+      x (object): Required.
+
+    Returns:
+      the result of `classifier(...)`.
+    '''
+
     # Expects x: Tensor of shape (batch_size, inputSize).
     # Returns logits: Tensor of shape (batch_size, numClasses).
     # Ensure input is float tensor.
@@ -1732,8 +1989,7 @@ def GetModel(name: str, inputSize: int, numClasses: int) -> nn.Module:
     numClasses (int): Number of output classes for classification models.
 
   Returns:
-    nn.Module: Instantiated PyTorch model corresponding to `name`.
-  '''
+    torch.nn.Module: The instantiated model.'''
 
   # Select and instantiate a model by its CamelCase name key.
   if (name == "MLPModel"):
@@ -1877,3 +2133,21 @@ if (__name__ == "__main__"):
   print("\n" + "=" * 60)
   print("PyTorchTabularModelsZoo validation complete.")
   print("=" * 60)
+
+
+def ListAvailableModels():
+  r'''
+  List the tabular model names accepted by :func:`GetModel`.
+
+  Returns:
+    list: Sorted model names usable with the factory.
+
+  Examples:
+    ListAvailableModels()
+  '''
+
+  # Keep in sync with GetModel's name dispatch.
+  return sorted([
+    "MLPModel", "TCNModel", "TabTransformerModel", "FTTransformer",
+    "GANDALF", "HybridCNNTransformer", "VAEAnomalyDetector", "ContrastiveEncoder",
+  ])

@@ -80,6 +80,15 @@ class ResourceMonitor:
     os.makedirs(self.outputDirectory, exist_ok=True)
 
   def ProbePsutil(self) -> bool:
+    r'''
+    Execute ``ProbePsutil``.
+
+    This helper performs one focused task used by the package's pipelines.
+
+    Returns:
+      constant (bool).
+    '''
+
     # Probe the psutil availability and prime the CPU percent counter.
     try:
       # Import psutil lazily so the module loads without the dependency.
@@ -96,6 +105,15 @@ class ResourceMonitor:
       return False
 
   def ProbeNvml(self) -> tuple:
+    r'''
+    Execute ``ProbeNvml``.
+
+    This helper performs one focused task used by the package's pipelines.
+
+    Returns:
+      a sequence.
+    '''
+
     # Probe the NVML handle and the CUDA device availability.
     import torch
 
@@ -131,6 +149,15 @@ class ResourceMonitor:
       return None, True
 
   def ReadGpuPowerWatts(self) -> Optional[float]:
+    r'''
+    Execute ``ReadGpuPowerWatts``.
+
+    This helper performs one focused task used by the package's pipelines.
+
+    Returns:
+      one of: None; a computed value.
+    '''
+
     # Read the instantaneous GPU power draw in watts.
     if (not self.gpuAvailable):
       # Return None when no GPU exists on the host.
@@ -156,6 +183,15 @@ class ResourceMonitor:
     return (float(utilization) / 100.0) * self.gpuTdpWatts
 
   def SampleOnce(self) -> None:
+    r'''
+    Execute ``SampleOnce``.
+
+    This helper performs one focused task used by the package's pipelines.
+
+    Returns:
+      None. The procedure only produces side effects.
+    '''
+
     # Collect one resource sample and integrate it into the energy totals.
     now = time.time()
     cpuUtilization = None
@@ -211,6 +247,15 @@ class ResourceMonitor:
       handle.write(row + "\n")
 
   def SamplingLoop(self) -> None:
+    r'''
+    Execute ``SamplingLoop``.
+
+    This helper performs one focused task used by the package's pipelines.
+
+    Returns:
+      None. The procedure only produces side effects.
+    '''
+
     # Run the sampling loop until the stop flag is raised.
     while (not self.stopRequested.is_set()):
       # Collect one resource sample.
@@ -219,6 +264,15 @@ class ResourceMonitor:
       self.stopRequested.wait(self.samplingIntervalSeconds)
 
   def Start(self) -> "ResourceMonitor":
+    r'''
+    Execute ``Start``.
+
+    This helper performs one focused task used by the package's pipelines.
+
+    Returns:
+      the value of `self`.
+    '''
+
     # Start the background sampling thread and the total timer.
     self.startTimestamp = time.time()
     # Write the CSV header row.
@@ -240,6 +294,15 @@ class ResourceMonitor:
     return self
 
   def Stop(self) -> float:
+    r'''
+    Execute ``Stop``.
+
+    This helper performs one focused task used by the package's pipelines.
+
+    Returns:
+      one of: a computed value; constant (float).
+    '''
+
     # Stop the sampling thread and resolve the total monitored duration.
     if (self.thread is None):
       # Return a zero duration for an unstarted monitor.
@@ -258,10 +321,34 @@ class ResourceMonitor:
     return self.totalSeconds
 
   def BeginPhase(self, phaseName: str) -> None:
+    r'''
+    Execute ``BeginPhase``.
+
+    This helper performs one focused task used by the package's pipelines.
+
+    Parameters:
+      phaseName (object): Required.
+
+    Returns:
+      None. The procedure only produces side effects.
+    '''
+
     # Mark the start of one named execution phase.
     self.phaseStarts[phaseName] = time.time()
 
   def EndPhase(self, phaseName: str) -> Optional[float]:
+    r'''
+    Execute ``EndPhase``.
+
+    This helper performs one focused task used by the package's pipelines.
+
+    Parameters:
+      phaseName (object): Required.
+
+    Returns:
+      one of: None; the value of `duration`.
+    '''
+
     # Mark the end of one named execution phase and store its duration.
     startTimestamp = self.phaseStarts.pop(phaseName, None)
     # Guard against an unmatched phase end.
@@ -276,6 +363,15 @@ class ResourceMonitor:
     return duration
 
   def BuildProfile(self) -> Dict[str, Any]:
+    r'''
+    Execute ``BuildProfile``.
+
+    This helper performs one focused task used by the package's pipelines.
+
+    Returns:
+      a dict.
+    '''
+
     # Assemble the integrated resource profile dictionary.
     sampleCount = len(self.sampleTimestamps)
     # Compute the guarded mean CPU utilization.
@@ -320,6 +416,18 @@ class ResourceMonitor:
     }
 
   def WriteProfile(self, profilePath: Optional[str] = None) -> str:
+    r'''
+    Execute ``WriteProfile``.
+
+    This helper performs one focused task used by the package's pipelines.
+
+    Parameters:
+      profilePath (object): Required.
+
+    Returns:
+      the value of `resolvedPath`.
+    '''
+
     # Persist the integrated resource profile as a JSON artifact.
     resolvedPath = profilePath or os.path.join(self.outputDirectory, self.profileFileName)
     # Assemble the integrated profile.
@@ -330,6 +438,15 @@ class ResourceMonitor:
     return resolvedPath
 
   def LogSummary(self) -> None:
+    r'''
+    Execute ``LogSummary``.
+
+    This helper performs one focused task used by the package's pipelines.
+
+    Returns:
+      None. The procedure only produces side effects.
+    '''
+
     # Log a one-line human-readable resource summary.
     profile = self.BuildProfile()
     # Log the total time, energy, and CO2 estimate in one line.

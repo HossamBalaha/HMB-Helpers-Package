@@ -5,6 +5,325 @@ All notable changes to the **HMB Helpers Package** will be documented in this fi
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.6.0] - 2026-12-08
+
+### Added
+
+- `HMB/Utils.py`: Added 17 new utility functions covering safe file writes and general-purpose
+  helpers. `AtomicWriteText`, `AtomicWriteJson`, and `AtomicWriteYaml` write through a temporary
+  file and an atomic `os.replace`, so concurrent readers never observe partially written files.
+  `Slugify`, `TruncateText`, `FormatBytes`, and `ParseSizeString` provide string/size formatting;
+  `IsIterable` and `ChunkIterable` provide iteration helpers; `RetryCall` adds exponential-backoff
+  retries; `GetTimestamp` and `GetUniquePath` generate collision-free run artifacts;
+  `ReadFileWithFallbackEncodings` decodes files of unknown encoding; `DeepMergeDicts` merges
+  configuration trees; and `Clamp`, `Rescale`, `NormalizeList` handle numeric range mapping.
+- `HMB/CompressionsHelper.py`: Added `Is7zAvailable` and `IsRarAvailable` backend probes plus
+  `GetArchiveInfo`, which reports the file entries (name and uncompressed size) inside ZIP, TAR,
+  7z, and RAR archives with the format inferred from the extension.
+- `HMB/ImagesComparisonMetrics.py` (`ORBFeatureMatchCount`): Added an ORB-based similarity helper
+  that counts descriptor matches surviving Lowe's ratio test between two images.
+- `HMB/ImagesComparisonMetrics.py` (`HammingHashDistance`): Added a perceptual-hash (DCT-based)
+  Hamming distance so large image sets can be screened for near-duplicates cheaply.
+- `HMB/ImagesHelper.py`: Added `ComputeImageStatistics` (min/max/mean/std/median over all pixels),
+  `PadToSquare` (centered padding with optional offset reporting), and `EnsureGrayscale`
+  (idempotent grayscale conversion handling alpha and 3-channel inputs).
+- `HMB/PerformanceMetrics.py`: Added `BalancedAccuracyScore` and `CohenKappaScore` wrappers so the
+  two most requested chance-corrected classification metrics are available next to the existing
+  confusion-matrix report.
+- `HMB/StatisticalAnalysisHelper.py` (`GeneralStatisticsHelper.CoefficientOfVariation`): Added a
+  CV method with sample/population switch and explicit guards for zero means and tiny samples.
+- `HMB/MetaheuristicsHelper.py`: Added `GeneticAlgorithmOptimizer` (real-coded GA with rank
+  selection, flat crossover, uniform mutation, and elitism) and `ParticleSwarmOptimizer`
+  (inertia/cognitive/social PSO), both returning the best solution, its fitness, and the
+  convergence history.
+- `HMB/WSIHelper.py` (`ReadWSIThumbnail`): Added a whole-slide thumbnail reader that works through
+  OpenSlide with a pyvips fallback and returns an RGB array at the requested size.
+- `HMB/TextHelper.py`: Added `StripAccents` (Unicode NFD accent removal) and `IsBlankString`
+  (whitespace-aware blank check).
+- `HMB/PDFHelper.py` (`GetPDFMetadataSummary`): Added a compact, JSON-ready metadata summary
+  (page count, title, author, dates, producer) for PDF documents.
+- `HMB/PyTorchHelper.py`: Added `GetAutoDevice` (cuda/mps/cpu preference order) and `ModelSummary`
+  (per-tensor parameter report with trainable/non-trainable totals).
+- `HMB/ImagesHelper.py`: Added illumination and resolution conditioning plus spatial descriptors migrated from
+  the legacy Common helpers: `CorrectIllumination`/`CorrectIlluminationFolder` (flat-field Gaussian division),
+  `RescaleToMpp`/`RescaleToMppFolder` (physical microns-per-pixel rescaling), `GetTissueMask`/`IsTissueTile`
+  (intensity-based foreground masking and tile keeping), `CalculateFractalDimension` (box-counting dimension of
+  any binary mask), and `CalculatePairwiseDistances` (symmetric Euclidean distance matrix for point sets).
+  `ConvertColorSpace` gained six codes: BGR2XYZ/XYZ2BGR, BGR2LUV/LUV2BGR, BGR2YCrCb/YCrCb2BGR.
+- `HMB/DatasetsHelper.py`: Added dataset-level utilities migrated from the legacy Common helpers:
+  `MergeDatasetClasses` (copy/move class folders into coarser label groups across splits), `LoadEmbeddingsLUT`
+  (read a `{case: vector}` pickle lookup table with first-token class labels), `CombineEmbeddingsLUTs`
+  (concat/average multiple LUTs aligned by case key, with optional persistence), and
+  `GetBalancedSubsetIndices` (seeded, class-balanced index draw from any label sequence).
+- **Utility-layer additions (~60 helpers across 30 modules)**: statistics gained `CalculateCorrelation`
+  (Pearson/Spearman/Kendall), `CalculateCorrelationMatrix` (with heatmap), `MannWhitneyUTest`,
+  `KruskalWallisTest`, and `PerformPowerAnalysis`; `PerformanceMetrics` gained
+  `ComputeRegressionMetrics`, `ComputeClassificationReport`, `ComputeAUROCMultiClass`, and
+  `PlotPrecisionRecallMultiClass`; image modules gained `MultiScaleSSIM`, `ComputeDifferenceMap`,
+  `BatchCompareImages`, `ComputeSurfaceDice`, and `ComputeSegmentationMetricsTable`.
+- **Missing write/read paths**: `ImagesHelper` gained `RotateImage`, `FlipImage`, `CropToContent`,
+  `BatchProcessImages`, `BlurImage`, and `AdjustGamma`; `PlotsHelper` gained scatter/box/area/violin
+  plots; `AudioHelper` gained `SaveAudio`, `PlotWaveform`, `ResampleAudio`, and
+  `CalculateAudioSNR`; `VideosHelper` gained `GetVideoMetadata`, `ResizeVideo`, and
+  `ConcatenateVideos`; `PDFHelper` gained `CreatePDF`, `CompressPDF`, `AddImageToPDF`, and
+  `ExtractPDFOutline`.
+- **Text and string utilities**: `StringsHelper` gained `GetLongestCommonSubsequence`,
+  `GetLevenshteinDistance`, and `IsBalancedBrackets`; `TextHelper` gained `ExtractDates`,
+  `GetNGrams`, `CalculateReadability`, and `DetectLanguageScript`; `Utils` gained `DownloadFile`,
+  `ReadExcelFile`, and `GetEnvVariable`.
+- **ML and explainability**: `MachineLearningHelper` gained `PerformClustering`, `SaveMLModel`/
+  `LoadMLModel`, `PlotLearningCurve`, and `ComputeClassWeights`; `ExplainabilityHelper` gained
+  `ComputePermutationImportance`, `PlotPartialDependence`, and `ExplainPrediction`.
+- **Factory/discovery helpers**: `GetLossByName` + `ListAvailableLosses` in all three loss modules;
+  `ListAvailableModels`/`ListAvailableUNetModels` for every model zoo; `GetScheduler` +
+  `ListAvailableSchedulers` and `GetTFDeviceName`; `ConvertBoundingBoxFormat` +
+  `ValidateYoloLabels` (YOLO); `GetWSIMetadata` (WSI); `SaveNormalizer`/`LoadNormalizer`;
+  `StackingVoting` + `EvaluateVotingMethods`; `TrainAgent`/`SaveAgent`/`LoadAgent`/
+  `PlotEpisodeRewards` (RL); `PlotConvergenceCurve` (metaheuristics); `NGTDMFeatures` (texture);
+  `SaveAttentionMaps`; `TestArchiveIntegrity`; `ListSupportedAugmentations`;
+  `GetSystemInfo`/`GetGPUInfo`.
+- **Code fixes (22)**: five duplicated `SafeCall` placeholder copies replaced with the shared
+  `HMB.Utils` helper; `SentenceTokeize` renamed to `SentenceTokenize` (with a deprecated alias);
+  import-time `COLORS` shuffle moved to a per-call `ShuffleColors(seed)`; bare `except:` clauses
+  narrowed to `Exception` (PyTorchHelper, TFHelper, MachineLearningHelper); the stale quantization
+  review marker was resolved;
+  `ExtractPDFTables` logs via `fprint`; `ComputeECE`'s legacy `nBins` marked deprecated;
+  `HistoryPlotter` renamed `PlotTrainingHistory` (alias kept); `SaveFigureRGBA`'s hardcoded dpi
+  documented; `SafeReadCsv` retry documented and logged; `BRISQUE` placement noted and re-exported
+  from ImagesHelper; `ReadGeoJSONAnnotations` graceful-[] policy documented; YOLO None-return
+  policy documented; `ReadVideo` raises on unreadable files; hardcoded `BestModel.pth` and
+  thread-count defaults parameterized; `ParseSizeString` annotation fixed to str; dead VotingHelper
+  phase code renamed; the UNet comment corrected to exact-match semantics.
+- **Documentation**: docstring quote style unified to `r'''` across the 8 holdout modules (79
+  docstrings); 34 docstrings gained Raises sections; Sphinx gained Architecture and Changelog pages
+  plus enriched FAQ entries.
+- **GitHub Pages**: refreshed test/LOC figures, added a What's-new section, a modules badge,
+  per-group documentation links, a copy-paste quickstart, a client-side module filter, and a PyPI
+  QR code.
+- **Repository/CI**: PR template added; the CI core test list extended to the three new test files;
+  the coverage ratchet rose 3 -> 16 (measured 16.44% branch coverage); a Sphinx linkcheck job was
+  added to docs.yml; a `make test-migration` target added. The pyflakes budget dropped 133 -> 122.
+
+- **Consolidated improvement batch (58 new helpers)**: statistics gained
+  `ChiSquareTest`, `ANOVATest` (Levene-gated Welch fallback), `NormalityTests`,
+  `PostHocTests` (Tukey + Dunn/BH), `EffectSize`, `BootstrapConfidenceInterval`,
+  `FisherExactTest`, `OutlierDetection`, and `DescriptiveTable`;
+  `PerformanceMetrics` gained `CohensKappa`, `BalancedAccuracy`,
+  `ComputeCalibrationMetrics` (ECE+Brier+NLL), `TopKAccuracy`,
+  `ComputeDetectionMetrics`, and `RocCurveData`; `ImagesHelper` gained the
+  quality/threshold/cluster/pad/autocrop set; `ImagesComparisonMetrics` gained
+  ORB, color-aware histograms, FSIM, and the all-metrics table;
+  `ImageSegmentationMetrics` gained boundary, instance, and multi-class
+  metrics; `MachineLearningHelper` gained stratified splitting, leakage
+  detection, cross-validation, and feature selection; `TextHelper` gained
+  keyword extraction, summarization, similarity, entity extraction, and text
+  statistics; `Utils` gained `FindDuplicates`, `Retry`, `TimeIt`,
+  `WriteYamlFile`, and `Flatten`; `PlotsHelper` gained ROC/CM/learning-curve
+  plots and `SaveFigureBundle`; and the audio/video/PDF/explainability modules
+  gained their write-and-analysis paths.
+- **Bug fix**: `OptunaTuningClassificationTesting` referenced an undefined
+  `pm` variable (latent `NameError`); the metrics dict is now materialized
+  before use.
+- **Console discipline**: 546 bare `print()` calls migrated to `fprint` across
+  six pipeline modules so all library output honors `SetVerbosity`.
+- **Tests**: the two per-batch improvement test files were consolidated into
+  one `tests/Test_Improvements.py` (63 preserved + 37 new tests); the CI list
+  and Makefile targets follow the single file.
+- **HeavyTests**: the suite is now shipped with the repository (three test
+  modules, 12 tests) while staying excluded from the main run —
+  `pytest.ini` pins `testpaths = tests` and `check_repo.py` enforces the
+  exclusion.
+- **Version plumbing**: `make sync-version` +
+  `.github/scripts/sync_version.py` propagate `HMB/version.py` into every
+  version-literal surface; `check_repo.py` verifies page freshness (test
+  count, module count, `og:description`) so the site can no longer go stale.
+- **Repository/CI**: `requirements-dev.txt` (one dev-dependency list),
+  `.pre-commit-config.yaml`, a `pip-audit` job, nitpicky Sphinx builds, and a
+  `DEPLOYMENT.md` that ships with sdists and renders as a Sphinx page.
+- **Documentation**: every public function now documents its return; new
+  `APIIndex`, `SymbolsGlossary` (848 symbols), and `Deployment` pages; two new
+  FAQ entries; the mypy typing-pilot section in CONTRIBUTING.
+- **GitHub Pages**: refreshed `og:description` (stale 731+ figure), added
+  `twitter:image` + `og:image:alt`, OS-preference dark-mode bootstrap,
+  lazy QR images, docs preconnect, and a release-feed link.
+- Repository governance: Added `.github/FUNDING.yml`, issue templates (`bug_report.yml`,
+  `feature_request.yml`, `config.yml` with a security contact link), `stale.yml` issue/PR hygiene
+  workflow, `docs.yml` documentation build workflow, and `release.yml` tag-driven release
+  pipeline with a tag/version consistency guard. Added `.github/scripts/check_repo.py` (governance
+  surface validation) and `.github/scripts/smoke_test.py` (module import smoke test that treats
+  missing optional frameworks as skips). Added `.env.example` documenting every environment
+  variable the package reads, and `.lint-warning-budget` establishing the pyflakes ratchet.
+
+- **v0.6.0 completion round (deferred promises landed)**: the round-1 proposal items that
+  never shipped under any name are now in: `GreyWolfOptimizer`, `WhaleOptimization`, and
+  `HarrisHawksOptimization` (MetaheuristicsHelper); `ExportModelToONNX`, `WarmupScheduler`,
+  `GradientAccumulationSupport`, and `TestTimeAugmentation` (PyTorchHelper);
+  `NormalizeUnicode`, `GetGitInfo`, `GetEnvironmentReport`, and `FormatTimeDelta` (Utils);
+  `MultipleComparisonCorrection` with the Bonferroni/Holm/BH trio (StatisticalAnalysisHelper);
+  `TemperatureScaling` and `ComputeYoudensJ` (PerformanceMetrics); `ComputeHaarPSI`
+  (ImagesComparisonMetrics); `ComputePanopticQuality` (ImageSegmentationMetrics); `RedactPDF`
+  and `ConvertPDFToImages` (PDFHelper); `ReadDicomSeries` (WSIHelper, DICOM series volumes);
+  and `ExtractArchive` (CompressionsHelper, one-call format-detecting dispatch).
+- **v0.6.0 completion round (documentation debt)**: 133 public docstrings that lacked a
+  Returns section gained one, and the five previously undocumented inner helpers are
+  documented, so every return-bearing public function now declares its return contract.
+
+### Changed
+
+- **Dependency floors (dependabot #7-#10 plus the follow-up bumps)**: `tensorflow` minimum raised
+  to `>=2.22.0` (was `>=2.12.0` in the extra and unpinned in requirements), `tensorboard` to
+  `>=2.22.0` (was `>=2.12.0`), `keras` floor to `>=2.22.0` in the tensorflow extra, `tf-keras`
+  pinned to `2.22.0` (was `2.21.0`), `setuptools` build requirement raised to `>=84.2.1` (was
+  `>=61.0`), `trimesh` to `5.2.2` (was `4.12.2`) with extras floors moved to `>=5.2.2`, `jpype1`
+  to `1.8.1` (was `1.7.1`) with extras floors at `>=1.8.1`, and `ultralytics` to `8.4.227`
+  (was `8.4.220`) with extras floors raised accordingly.
+- **Python version floor**: `python_requires` raised from `>=3.8` to `>=3.10`, matching the CI
+  matrix (3.10/3.11/3.12) and the floors of the core scientific dependencies (`numpy>=1.26.4`,
+  `scikit-learn>=1.7.2`). The 3.8/3.9 trove classifiers were removed and the README badge and
+  docs prerequisites were updated to 3.10+.
+- Continuous integration (`ci.yml`) now runs a dedicated `static-checks` job before the test
+  matrix: full-tree byte-compilation, a pyflakes undefined-name gate, the lint budget ratchet,
+  and the repository structure check. The packaging job uploads built distributions as artifacts.
+- `HMB/version.py`, `setup.py`, `README.md`, `CITATION.cff`, and `source/index.rst` all now carry
+  version `0.6.0`, single-sourced from `HMB/version.py`.
+- `MANIFEST.in` now ships the governance documents (CITATION.cff, SECURITY.md,
+  CODE_OF_CONDUCT.md, DISCLAIMER.md, ARCHITECTURE.md, ATTRIBUTION.md), the configuration files
+  (`.env.example`, `.readthedocs.yaml`, `.lint-warning-budget`), and the `.github` CI surface in
+  source distributions.
+- `docs-requirements.txt` no longer installs the unused `sphinx-rtd-theme`; the documentation
+  builds with `furo` (the theme `source/conf.py` actually selects).
+- `.readthedocs.yaml` modernized: ubuntu-24.04 image, Python 3.12 toolchain, and PDF/HTMLZIP
+  output formats enabled.
+- `.github/dependabot.yml`: enabled the `github-actions` ecosystem now that the repository ships
+  a full workflow suite.
+
+### Fixed
+
+- `HMB/HandCraftedFeatures.py` (`ShapeFeatures3D`): Fixed a latent `NameError` — `trimesh` was
+  used to build the marching-cubes mesh but never imported. The import now happens lazily inside
+  the function, so the optional 3D dependency is only required when 3D shape features are
+  requested.
+- `HMB/ImagesComparisonMetrics.py` (`GradientMagnitudeSimilarityDeviation`): Fixed a latent
+  `NameError` — the metric referenced an undefined `sobel` helper. Gradients are now computed
+  with `cv2.Sobel` (CV_64F, ksize=3), matching the module's existing OpenCV conventions.
+- **Mutable default arguments removed from 16 public APIs** (shared-list/dict bugs): the
+  defaults were replaced with `None` sentinels plus a per-call copy, preserving the documented
+  default behavior exactly. Affected functions: `MachineLearningHelper.GetFilteredClassifiers`,
+  `GetFilteredRegressors`, `GetMLClassificationModelObject`, `GetMLRegressorModelObject`,
+  `OptunaTuningClassificationTesting`, `OptunaTuningClassificationTrials`,
+  `OptunaTuningClassificationTrialsStatistics`, `TFHelper.TrainPretrainedAttentionModelFromDataFrame`,
+  `EvaluatePretrainedAttentionModelFromDataFrame`, `CompileTrainTFUNetModel`,
+  `PyTorchTrainingPipeline.ImageryInferenceWithPlots`, `StatisticalAnalysisHelper.Percentiles`,
+  `PlotMetrics`, `WSIHelper.FreeFormDeformationHandler`, `ImagesHelper.ReadVolumeSpecificClasses`,
+  `FreeFormDeformationImproved`, `AttentionMapsHelper.HuggingFaceModel` (mean/std lists), and
+  `DatasetsHelper.__init__` (`requiredSplits` set).
+- `HMB/Utils.py` (`LoadYaml`): switched from `yaml.load(..., Loader=yaml.FullLoader)` to
+  `yaml.safe_load`, preventing arbitrary object construction from untrusted YAML files.
+- `HMB/Utils.py` (`SaveYaml`): fixed a nested double-open — the non-safe branch opened the
+  target file a second time inside the outer `with`, truncating the outer handle and leaking it.
+  The file is now opened exactly once for both dumpers.
+- `HMB/Utils.py` (`WriteTextFile`, `ReadTextFile`, `LoadYaml`, `SaveYaml`): all text-mode file
+  operations now pass `encoding="utf-8"` explicitly so non-ASCII content round-trips identically
+  on every platform instead of depending on the locale default.
+- `HMB/YOLOHelper.py` (two sites): fixed environment variable mangling — CamelCase keys were
+  uppercased directly (`CudaVisibleDevices` -> `CUDAVISIBLEDEVICES`, an invalid variable that
+  libraries silently ignore). Keys are now converted to the underscore form the underlying
+  libraries read (`CUDA_VISIBLE_DEVICES`, `CUDA_LAUNCH_BLOCKING`, `TORCH_USE_CUDA_DSA`).
+
+- `HMB/AudioHelper.py`: Fixed two latent `NameError` crashes — `SplitAudio` and
+  `ComputeSpectrogram` referenced a module-level `os` that was only imported as a
+  function-local `_os` alias elsewhere in the file. `os` is now imported at module scope
+  (and the `_os` alias removed).
+- `CITATION.cff`: Fixed the stale DOI — the identifiers block still pointed at the v0.4.0
+  Zenodo record (10.5281/zenodo.22961799) while every other surface carries the current
+  concept DOI (10.5281/zenodo.24689040).
+- `HMB/PyTorchHelper.py` (`TestTimeAugmentation`): Fixed the inverse-transform table for the
+  dihedral variants (transposeFlipH/V pairs are mutual inverses), and device inference no
+  longer raises on parameter-free models.
+
+- `HMB/PlotsHelper.py` (`PlotBoxPlot`): Fixed the `TypeError: boxplot() got an unexpected keyword
+  argument 'labels'` on matplotlib >= 3.9 — the tick-label argument is now passed under its current
+  name (`tick_labels`) with the legacy spelling as a fallback, so the helper works from old
+  versions through 3.11 where the old name is removed.
+- `HMB/PyTorchHelper.py` (`ExportModelToONNX`): Fixed the hard dependency crash on torch>=2.15 —
+  `torch.onnx.export` imports `onnxscript` unconditionally in its dynamo exporter, raising
+  `ModuleNotFoundError` in environments without it. The helper now falls back to the legacy
+  TorchScript exporter (`dynamo=False`) automatically and only raises a clear, actionable error
+  when even that path is unavailable; `onnxscript` was also added to the `pytorch` extra.
+- Sphinx build errors (6 errors, 14 warnings — now 0/0): the `heading_offset` include option
+  (myst-parser v5.2 supports it only in the hyphenated `heading-offset` form, and only inside
+  Markdown) was replaced by converting `Architecture.rst`/`Changelog.rst` into myst `.md` wrappers
+  — this also fixes the empty `Architecture.html`/`Changelog.html` pages; the SymbolsGlossary
+  header row declared 3 columns while body rows have 4 (added the missing `Page` header);
+  `index.rst` carried stray toctree lines and a dangling underline under "Getting Help"; a bare
+  `coef_` in `GetFeatureImportances` was an RST reference; the duplicate-definition myst warnings
+  from the empty `[//]: # ()` template comments in the changelog scaffold were removed; and the
+  docutils definition-list warnings (broken multi-line `Raises:`/`Parameters:` continuations in
+  six docstrings) were joined into single lines.
+- Documentation: the `Deployment` page was removed with all of its mentions (index toctree,
+  APIIndex pointer, README quick table row, Makefile comment) — release procedures live in the
+  repository release workflow itself, and the page had no matching source document.
+
+- `HMB/PyTorchHelper.py` (`ExportModelToONNX`): The export now preflights the ONNX exporter
+  packages before calling torch, so an environment missing them raises one actionable
+  `ModuleNotFoundError` naming the missing packages and the install command
+  (`pip install onnxscript onnx`) instead of a deep traceback from torch internals — the legacy
+  TorchScript exporter also requires `onnx` to serialize the graph, not just `onnxscript`.
+  `onnx>=1.16.0` was added to the `pytorch` extra alongside `onnxscript`, and the export round-trip
+  test now skips its load assertions when the optional ONNX stack is absent while still asserting
+  the clear error path.
+- `make.bat`: Rewritten to mirror the Makefile gates on Windows instead of the stock Sphinx-only
+  template: `make docs` now runs the actual HTML build (`python -m sphinx -b html source
+  build\html`) — previously any non-Sphinx target fell through to `sphinx-build -M docs`, which
+  failed with "Builder name docs not registered" — and `test`, `fast-test`, `test-migration`,
+  `lint` (pyflakes budget + undefined-names gate), `type`, `check`, `smoke`, `coverage`,
+  `build`/`wheel`, `clean`, and `sync-version` all match their Makefile counterparts.
+
+- `make.bat` (lint target): The gate now fails loudly when `pyflakes` is not
+  installed instead of silently printing `No module named pyflakes` and reporting a
+  false `0`/`OK` — the preflight `python -m pyflakes --version` check exits with an
+  actionable install hint. `pyflakes` was also added to `docs-requirements.txt` so
+  documentation environments can run the same lint gate locally.
+- `source/modules.rst`: Converted to an orphan page (table-of-links, no toctree).
+  It previously repeated all 44 module entries from the `index.rst` toctree, which
+  emitted 44 "document is referenced in multiple toctrees" consistency warnings on
+  every `make docs` run; the canonical navigation stays in `index.rst`.
+- `source/index.rst`: Landing-page redesign in the numpy/scikit-learn style: badge
+  row extended with the Read the Docs and Zenodo DOI badges, tabbed quick-start
+  (install / first five minutes / jump to API), six `sphinx-design` capability cards
+  with per-domain deep links, a five-minute runnable example, and a card-based
+  "where to go next" grid; the navigation reorganized into Getting Started /
+  Reference / API Reference toctree captions.
+- `docs/index.html` (GitHub Pages landing page): Added valid JSON-LD structured data
+  (`SoftwareApplication` + `Person` with the author's verified ORCID, Google Scholar,
+  and ResearchGate profiles), `og:site_name` / `og:logo`, and an `author` link to the
+  portfolio; `README.md` gained the Buy Me A Coffee sponsor badge aligning with
+  `.github/FUNDING.yml` and the site's support section.
+
+### Security
+
+- `LoadYaml` now uses `yaml.safe_load` (see Fixed). The change removes the only unsafe
+  deserialization path in the package's public API.
+
+### Maintenance
+
+- Established the lint warning budget (`.lint-warning-budget`) at the 2026-12-08 baseline of 331
+  non-undefined-name pyflakes findings; the CI ratchet only allows the number to decrease.
+
+### Housekeeping
+
+- The two leftover per-round test files (`tests/Test_Improvements_Round1.py`,
+  `tests/Test_Improvements_Round2.py`) were deleted: every one of their 63 tests was
+  already merged into `tests/Test_Improvements.py`, so the suite ran them twice. The
+  "one consolidated improvements suite" claim now matches the tree.
+- `check_repo.py` gained a README-BibTeX <-> CITATION.cff version/DOI guard
+  (`CheckReadmeBibtexMatchesCitation`) so the DOI drift class of bug fails CI loudly.
+- The CI pinned test list in `ci.yml` now carries the sync note pointing at `make
+  fast-test` and the suite inventory, so a new `Test_*.py` file cannot silently not run.
+- `MANIFEST.in`, `check_repo.py`, `source/Deployment.rst`, and the Makefile no longer
+  reference the external `DEPLOYMENT.md` (the file never shipped in the archive; the
+  Sphinx `Deployment` page is now the authoritative guide).
+
 ## [0.5.0] - 2026-11-30
 
 ### Added
@@ -734,30 +1053,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Comprehensive test suite, documentation, and PyPI distribution.
 - Zenodo archival record for long-term citation.
 
-[//]: # (### Changed)
-
-[//]: # (- )
-
-[//]: # ()
-
-[//]: # (### Deprecated)
-
-[//]: # (- )
-
-[//]: # ()
-
-[//]: # (### Removed)
-
-[//]: # (- )
-
-[//]: # ()
-
-[//]: # (### Fixed)
-
-[//]: # (- )
-
-[//]: # ()
-
-[//]: # (### Security)
-
-[//]: # (-)
+[0.6.0]: https://github.com/HossamBalaha/HMB-Helpers-Package/releases/tag/v0.6.0
+[0.5.0]: https://github.com/HossamBalaha/HMB-Helpers-Package/releases/tag/v0.5.0
+[0.4.0]: https://github.com/HossamBalaha/HMB-Helpers-Package/releases/tag/v0.4.0
+[0.3.0]: https://github.com/HossamBalaha/HMB-Helpers-Package/releases/tag/v0.3.0
+[0.2.0]: https://github.com/HossamBalaha/HMB-Helpers-Package/releases/tag/v0.2.0
+[0.1.0]: https://github.com/HossamBalaha/HMB-Helpers-Package/releases/tag/v0.1.0
+[0.6.0...0.5.0]: https://github.com/HossamBalaha/HMB-Helpers-Package/compare/v0.6.0...v0.5.0
+[0.5.0...0.4.0]: https://github.com/HossamBalaha/HMB-Helpers-Package/compare/v0.5.0...v0.4.0
+[0.4.0...0.3.0]: https://github.com/HossamBalaha/HMB-Helpers-Package/compare/v0.4.0...v0.3.0
+[0.3.0...0.2.0]: https://github.com/HossamBalaha/HMB-Helpers-Package/compare/v0.3.0...v0.2.0
+[0.2.0...0.1.0]: https://github.com/HossamBalaha/HMB-Helpers-Package/compare/v0.2.0...v0.1.0

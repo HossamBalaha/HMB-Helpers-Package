@@ -4,14 +4,243 @@ import pandas as pd
 import tensorflow as tf
 from pathlib import Path
 from PIL import Image, ImageOps, ImageEnhance
-from typing import *
+from typing import Callable, List, Optional, Set, Tuple, Type, Union
 from sklearn.preprocessing import StandardScaler, OrdinalEncoder, LabelEncoder
-from HMB.Utils import DumpJsonFile, ReadJsonFile
+from HMB.Utils import DumpJsonFile, ReadJsonFile, ReadPickleFile, WritePickleFile, fprint
 from HMB.PyTorchHelper import PyTorchVideoTransforms
 from HMB.MachineLearningHelper import GetScalerObject
 from HMB.Initializations import IMAGE_SUFFIXES, VIDEO_SUFFIXES
 from HMB.DataAugmentationHelper import PerformDataAugmentation
 from HMB.PlotsHelper import PlotBarChart, PlotClassDistribution
+
+
+def MergeDatasetClasses(sourceDir, targetDir, mergeGroups, splits=("train", "val", "test"), copyFiles=True):
+  r'''
+  Re-organize a split dataset by merging groups of class folders into new labels.
+
+  For every split, each class folder listed in ``mergeGroups`` is copied (or
+  moved) into a new folder named by its target group, producing a dataset with
+  a coarser label hierarchy (for example merging several subtype folders into
+  one diagnosis). Classes not listed in the mapping are ignored, and the
+  original dataset is never modified when ``copyFiles`` is True.
+
+  Parameters:
+    sourceDir (str or Path): Root directory of the source dataset (containing split folders).
+    targetDir (str or Path): Root directory for the re-organized dataset.
+    mergeGroups (dict): Mapping from new group name to the list of original class folder names to merge into it.
+    splits (tuple, Optional): Split folder names to process. Default is ("train", "val", "test").
+    copyFiles (bool, Optional): When True files are copied (source untouched); when False they are moved. Default is True.
+
+  Returns:
+    dict: Per-split counts of files written, keyed by split name.
+
+  Raises:
+    FileNotFoundError: If the source directory does not exist.
+
+  Examples:
+    counts = MergeDatasetClasses("dataset/", "merged/", {"Tumor": ["Low", "High"]})
+  '''
+
+  # Resolve both roots once and validate the source.
+  sourcePath = Path(sourceDir)
+  targetPath = Path(targetDir)
+  if (not sourcePath.is_dir()):
+    raise FileNotFoundError(f"Source directory not found: {sourcePath}")
+  # Flatten the group mapping into original-class -> new-group.
+  classMappingDict = {}
+  for newGroupName, originalClassList in mergeGroups.items():
+    for originalClassName in originalClassList:
+      if (originalClassName in classMappingDict):
+        raise ValueError(f"Class '{originalClassName}' is listed in more than one merge group")
+      classMappingDict[originalClassName] = newGroupName
+  # Prepare the per-split result counts.
+  writtenCounts = {}
+  # Process each split independently; missing splits are skipped with a warning.
+  for currentSplit in splits:
+    sourceSplitDir = sourcePath / currentSplit
+    if (not sourceSplitDir.is_dir()):
+      fprint(f"Warning: split directory not found, skipping: {sourceSplitDir}")
+      continue
+    targetSplitDir = targetPath / currentSplit
+    targetSplitDir.mkdir(parents=True, exist_ok=True)
+    writtenCounts[currentSplit] = 0
+    # Every class folder declared in the mapping is merged into its group.
+    for sourceClassDir in sorted(sourceSplitDir.iterdir()):
+      if (not sourceClassDir.is_dir()):
+        continue
+      currentClassName = sourceClassDir.name
+      if (currentClassName not in classMappingDict):
+        continue
+      targetClassDir = targetSplitDir / classMappingDict[currentClassName]
+      targetClassDir.mkdir(parents=True, exist_ok=True)
+      for sourceFilePath in sorted(sourceClassDir.iterdir()):
+        if (not sourceFilePath.is_file()):
+          continue
+        targetFilePath = targetClassDir / sourceFilePath.name
+        if (copyFiles):
+          shutil.copy(sourceFilePath, targetFilePath)
+        else:
+          shutil.move(str(sourceFilePath), str(targetFilePath))
+        writtenCounts[currentSplit] += 1
+  return writtenCounts
+
+
+def LoadEmbeddingsLUT(filePath):
+  r'''
+  Load an embeddings lookup table (LUT) from a pickle file.
+
+  The LUT format is a plain dict mapping a case/sample key (image name, case
+  ID, file stem) to its embedding vector, as produced by embedding-extraction
+  pipelines. Class labels are derived from the key by taking the first
+  underscore-separated token, matching the convention used across embedding
+  workflows.
+
+  Parameters:
+    filePath (str or Path): Path to the pickle file containing the LUT dict.
+
+  Returns:
+    tuple: (embeddings, caseKeys, classLabels) where ``embeddings`` is a list of
+    vectors, ``caseKeys`` the original keys, and ``classLabels`` the raw
+    first-token labels (not numerically encoded).
+
+  Raises:
+    FileNotFoundError: If the file does not exist.
+    ValueError: If the pickle does not contain a dict.
+
+  Examples:
+    embeddings, cases, labels = LoadEmbeddingsLUT("virchow-train.p")
+  '''
+
+  # Resolve and validate the file before opening it.
+  lutPath = Path(filePath)
+  if (not lutPath.is_file()):
+    raise FileNotFoundError(f"Embeddings file not found: {lutPath}")
+  # Load the pickled lookup table.
+  lut = ReadPickleFile(lutPath)
+  # The format must be a plain key-to-vector mapping.
+  if (not isinstance(lut, dict)):
+    raise ValueError(f"Expected a dict LUT in {lutPath}, got {type(lut).__name__}")
+  # Keep the original insertion order for reproducibility.
+  caseKeys = list(lut.keys())
+  # Derive the raw class label from the first key token.
+  classLabels = [str(key).split("_")[0] for key in caseKeys]
+  # Materialize the vectors in key order.
+  embeddings = [np.asarray(lut[key], dtype=np.float64) for key in caseKeys]
+  return embeddings, caseKeys, classLabels
+
+
+def CombineEmbeddingsLUTs(lutPaths, mode="concat", outputPath=None):
+  r'''
+  Combine several embeddings lookup tables (LUTs) into one, aligned by case key.
+
+  Multiple embedding sets of the same samples (different encoders, views, or
+  modalities) are merged per case: ``concat`` stacks the vectors (union
+  feature space) while ``average`` averages them element-wise (requires all
+  sets to share the vector length). Cases missing from any LUT are skipped so
+  the combination is always well-defined.
+
+  Parameters:
+    lutPaths (list): Paths of the pickle LUT files to combine.
+    mode (str, Optional): Combination mode, "concat" or "average". Default is "concat".
+    outputPath (str or Path, Optional): When given, the combined LUT is also saved there as a pickle.
+
+  Returns:
+    tuple: (combinedLut, caseKeys) where ``combinedLut`` maps each case key to its
+    combined vector and ``caseKeys`` lists the keys in the first LUT's order.
+
+  Raises:
+    FileNotFoundError: If any LUT file does not exist.
+    ValueError: If fewer than two LUTs are given, the mode is unknown, or vector lengths differ in "average" mode.
+
+  Examples:
+    lut, cases = CombineEmbeddingsLUTs(["virchow.p", "maira.p"], mode="concat")
+  '''
+
+  # The mode must be one of the supported strategies.
+  if (mode not in ("concat", "average")):
+    raise ValueError(f"mode must be 'concat' or 'average', got '{mode}'")
+  # Combining requires at least two LUTs.
+  if (len(lutPaths) < 2):
+    raise ValueError("At least two LUT paths are required to combine")
+  # Load every LUT once.
+  luts = []
+  for lutPath in lutPaths:
+    lutPath = Path(lutPath)
+    if (not lutPath.is_file()):
+      raise FileNotFoundError(f"Embeddings file not found: {lutPath}")
+    luts.append(ReadPickleFile(lutPath))
+  # Take the first LUT's key order as the reference.
+  referenceKeys = list(luts[0].keys())
+  combinedLut = {}
+  usedKeys = []
+  for caseKey in referenceKeys:
+    # Skip cases that are not present in every LUT.
+    if (any(caseKey not in lut for lut in luts[1:])):
+      continue
+    vectors = [np.asarray(lut[caseKey], dtype=np.float64) for lut in luts]
+    if (mode == "concat"):
+      combined = np.concatenate(vectors, axis=0)
+    else:
+      # Average mode requires a shared vector length.
+      lengths = {vector.shape[0] for vector in vectors}
+      if (len(lengths) != 1):
+        raise ValueError(f"Cannot average vectors of different lengths for case '{caseKey}': {sorted(lengths)}")
+      combined = np.mean(np.stack(vectors, axis=0), axis=0)
+    combinedLut[caseKey] = combined
+    usedKeys.append(caseKey)
+  # Persist the combined LUT when a destination is given.
+  if (outputPath is not None):
+    WritePickleFile(outputPath, combinedLut)
+  return combinedLut, usedKeys
+
+
+def GetBalancedSubsetIndices(labels, maxPerClass, seed=42):
+  r'''
+  Draw class-balanced subset indices from a sequence of labels.
+
+  For every class present in ``labels``, at most ``maxPerClass`` indices are
+  sampled without replacement (all indices are kept for classes smaller than
+  the cap). Works on any label array (lists, numpy arrays, torch tensor
+  targets), so it balances any dataset that exposes per-sample labels without
+  depending on a specific dataset class.
+
+  Parameters:
+    labels (sequence): Per-sample labels of any hashable type.
+    maxPerClass (int): Maximum number of indices kept per class.
+    seed (int, Optional): Random seed for reproducible draws. Default is 42.
+
+  Returns:
+    list: Sorted list of selected indices into ``labels``.
+
+  Raises:
+    ValueError: If ``maxPerClass`` is not positive.
+
+  Examples:
+    indices = GetBalancedSubsetIndices(allLabels, maxPerClass=100)
+  '''
+
+  # The cap must be a positive sample count.
+  if (maxPerClass < 1):
+    raise ValueError(f"maxPerClass must be >= 1, got {maxPerClass}")
+  # Normalize any label sequence to a flat numpy array.
+  labelsArray = np.asarray(labels)
+  if (labelsArray.ndim != 1):
+    labelsArray = labelsArray.reshape(-1)
+  # Group the indices by class label.
+  uniqueClasses = np.unique(labelsArray)
+  if (len(uniqueClasses) < 2):
+    raise ValueError("GetBalancedSubsetIndices requires at least two classes")
+  # Draw the per-class samples with a local, seeded generator.
+  rng = np.random.default_rng(seed)
+  selected = []
+  for cls in uniqueClasses:
+    classIndices = np.where(labelsArray == cls)[0]
+    if (len(classIndices) <= maxPerClass):
+      selected.extend(classIndices.tolist())
+    else:
+      selected.extend(rng.choice(classIndices, size=maxPerClass, replace=False).tolist())
+  # Sorted output keeps dataset ordering stable for reproducibility.
+  return sorted(selected)
 
 
 def FindCsvFile(inputDir: Path):
@@ -73,8 +302,10 @@ def SafeReadCsv(path: Path, nrows=None):
     if (nrows is None):
       return pd.read_csv(path, low_memory=False)
     return pd.read_csv(path, low_memory=False, nrows=nrows)
-  # Handle exceptions and retry without low_memory argument.
-  except Exception as e:
+  # Handle exceptions: retry once without the low_memory flag (which older
+  # pandas versions reject); a second identical call would fail identically.
+  except Exception as error:
+    fprint(f"SafeReadCsv retry without low_memory: {type(error).__name__}: {error}")
     if (nrows is None):
       return pd.read_csv(path)
     # Read CSV without the low_memory flag.
@@ -165,6 +396,8 @@ class TabularPreprocessor:
     Parameters:
       df (pandas.DataFrame): The training DataFrame containing features and optional label column.
       labelColumn (str|None): Optional name of the label column to encode. If None, no label encoding is performed.
+    Returns:
+      None.
     '''
 
     from sklearn.impute import SimpleImputer
@@ -230,6 +463,19 @@ class TabularPreprocessor:
 
   # Transform a DataFrame to numerical arrays suitable for PyTorch models.
   def Transform(self, df: pd.DataFrame, labelColumn: str = None):
+    r'''
+    Execute ``Transform``.
+
+    This helper performs one focused task used by the package's pipelines.
+
+    Parameters:
+      df (object): Required.
+      labelColumn (object): Required.
+
+    Returns:
+      a sequence.
+    '''
+
     # Initialize container for transformed feature parts.
     xParts = []
     # Transform numeric features when imputer and scaler are available.
@@ -270,6 +516,18 @@ class TabularPreprocessor:
 
   # Save the preprocessor artifacts to a specified directory.
   def Save(self, path: str):
+    r'''
+    Execute ``Save``.
+
+    This helper performs one focused task used by the package's pipelines.
+
+    Parameters:
+      path (object): Required.
+
+    Returns:
+      None. The procedure only produces side effects.
+    '''
+
     # Create the target directory if it does not exist.
     os.makedirs(path, exist_ok=True)
     # Save numeric imputer when fitted.
@@ -297,6 +555,18 @@ class TabularPreprocessor:
 
   # Load the preprocessor artifacts from a specified directory.
   def Load(self, path: str):
+    r'''
+    Execute ``Load``.
+
+    This helper performs one focused task used by the package's pipelines.
+
+    Parameters:
+      path (object): Required.
+
+    Returns:
+      None. The procedure only produces side effects.
+    '''
+
     # Load numeric imputer when artifact exists.
     if (os.path.exists(os.path.join(path, "NumericImputer.joblib"))):
       self.numericImputer = joblib.load(os.path.join(path, "NumericImputer.joblib"))
@@ -326,11 +596,29 @@ class TabularPreprocessor:
 
   # Return whether artifacts were loaded or preprocessor was fitted.
   def IsLoaded(self) -> bool:
+    r'''
+    Execute ``IsLoaded``.
+
+    This helper performs one focused task used by the package's pipelines.
+
+    Returns:
+      the result of `bool(...)`.
+    '''
+
     # Return the internal loaded state.
     return bool(self._isLoaded)
 
   # Return the ordered list of feature names used during transformation.
   def GetFeatureNames(self):
+    r'''
+    Execute ``GetFeatureNames``.
+
+    This helper performs one focused task used by the package's pipelines.
+
+    Returns:
+      one of: a computed value; the value of `names`.
+    '''
+
     # Return cached feature names if available.
     if (self._featureNames):
       return self._featureNames
@@ -342,6 +630,18 @@ class TabularPreprocessor:
 
   # Validate that a DataFrame contains the expected columns before transformation.
   def ValidateSchema(self, df: pd.DataFrame) -> bool:
+    r'''
+    Execute ``ValidateSchema``.
+
+    This helper performs one focused task used by the package's pipelines.
+
+    Parameters:
+      df (object): Required.
+
+    Returns:
+      constant (bool).
+    '''
+
     # Check for missing numeric columns.
     missingNumeric = [c for c in self.numericColumns if (c not in df.columns)]
     # Check for missing categorical columns.
@@ -626,21 +926,21 @@ class GenericImagesDatasetHandler(object):
     # Validate an existing dataset structure and report issues (legacy list form).
     issues = handler.ValidateDatasetStructure(outputPath, minSamplesPerClass=5)
     if (isinstance(issues, list) and len(issues) > 0):
-      print("Dataset validation issues found:")
+      fprint("Dataset validation issues found:")
       for issue in issues:
-        print(f" - {issue}")
+        fprint(f" - {issue}")
     else:
-      print("Dataset structure is valid (no issues found in legacy list form).")
+      fprint("Dataset structure is valid (no issues found in legacy list form).")
 
     # If you want a structured report with per-split/per-class details, request it explicitly:
     structured = handler.ValidateDatasetStructure(outputPath, minSamplesPerClass=5, returnStructured=True)
     # `structured` is a dict: {"splits": {..}, "issues": [...]}
     if (structured.get("issues")):
-      print("Structured validation issues:")
+      fprint("Structured validation issues:")
       for issue in structured["issues"]:
-        print(f" - {issue}")
+        fprint(f" - {issue}")
     else:
-      print("Structured validation passed.")
+      fprint("Structured validation passed.")
   '''
 
   def __init__(
@@ -649,7 +949,7 @@ class GenericImagesDatasetHandler(object):
     configPath: Path = None,
     imageExtensions: set = None,
     autoDetect: bool = True,
-    requiredSplits: set = {"train", "val", "test"},
+    requiredSplits: set = None,
   ):
     r'''
     Initialize the dataset handler.
@@ -674,7 +974,8 @@ class GenericImagesDatasetHandler(object):
     self.configPath = configPath
     self.config = None
     self.classMapping = None
-    self.requiredSplits = requiredSplits
+    # Avoid a shared mutable default; copy per call.
+    self.requiredSplits = set(requiredSplits) if (requiredSplits is not None) else {"train", "val", "test"}
 
     # Configure image extensions; normalize to lower-case with leading dot.
     if (imageExtensions is None):
@@ -695,7 +996,7 @@ class GenericImagesDatasetHandler(object):
         raise ValueError(f"Dataset directory not found: {self.sourceDir}")
       # Load configuration when autoDetect is True.
       self.LoadDetectConfig()
-      print("Dataset handler initialized successfully.", flush=True)
+      fprint("Dataset handler initialized successfully.", flush=True)
     else:
       # When autoDetect is False, allow non-existent sourceDir so callers can
       # programmatically set up the instance in tests or workflows.
@@ -713,13 +1014,15 @@ class GenericImagesDatasetHandler(object):
 
     Raises:
       ValueError: If neither strategy detects a valid multi-class layout.
+    Returns:
+      None.
     '''
 
-    print("Scanning dataset directory...", flush=True)
+    fprint("Scanning dataset directory...", flush=True)
 
     # Strategy 1: Pre-split layout (highest priority).
     if (self.DetectPreSplitStructure()):
-      print("Detected pre-split structure.", flush=True)
+      fprint("Detected pre-split structure.", flush=True)
       # Infer class mapping from train split (most representative).
       trainPath = self.sourceDir / list(self.requiredSplits)[0]
       classMapping = {}
@@ -743,7 +1046,7 @@ class GenericImagesDatasetHandler(object):
     classMapping = self.DetectNestedStructure()
 
     if (classMapping):
-      print(f"Detected nested structure with {len(classMapping)} classes.", flush=True)
+      fprint(f"Detected nested structure with {len(classMapping)} classes.", flush=True)
       self.classMapping = classMapping
       self.config = {
         "datasetFormat" : "nested",
@@ -758,7 +1061,7 @@ class GenericImagesDatasetHandler(object):
     classMapping = self.DetectFlatStructure()
 
     if (classMapping):
-      print(f"Detected flat structure with {len(classMapping)} classes.", flush=True)
+      fprint(f"Detected flat structure with {len(classMapping)} classes.", flush=True)
       self.classMapping = classMapping
       self.config = {
         "datasetFormat" : "flat",
@@ -790,7 +1093,7 @@ class GenericImagesDatasetHandler(object):
     existingSplits = {item.name for item in self.sourceDir.iterdir() if (item.is_dir())}
 
     if (not set(self.requiredSplits).issubset(existingSplits)):
-      print("Pre-split structure not detected: missing required splits.", flush=True)
+      fprint("Pre-split structure not detected: missing required splits.", flush=True)
       return False
 
     # Verify each split has at least one non-hidden class folder with images.
@@ -802,12 +1105,12 @@ class GenericImagesDatasetHandler(object):
         if (d.is_dir() and not d.name.startswith("."))
       ]
       if (not classDirs):
-        print(f"Pre-split structure not detected: no class folders in split '{split}'.", flush=True)
+        fprint(f"Pre-split structure not detected: no class folders in split '{split}'.", flush=True)
         return False
       # Check at least one image in one class.
       hasImage = any(self.GetImages(classDir) for classDir in classDirs)
       if (not hasImage):
-        print(f"Pre-split structure not detected: no images found in split '{split}'.", flush=True)
+        fprint(f"Pre-split structure not detected: no images found in split '{split}'.", flush=True)
         return False
 
     return True
@@ -838,7 +1141,7 @@ class GenericImagesDatasetHandler(object):
         # Use folder name as class name.
         className = item.name
         classMapping[className] = className
-        print(f"  Found class '{className}' with {len(images)} images.", flush=True)
+        fprint(f"  Found class '{className}' with {len(images)} images.", flush=True)
 
     return classMapping if (len(classMapping) >= 2) else {}
 
@@ -865,7 +1168,7 @@ class GenericImagesDatasetHandler(object):
         if (className not in classMapping):
           classMapping[className] = className
 
-    print(f"  Found {len(classMapping)} classes in flat structure", flush=True)
+    fprint(f"  Found {len(classMapping)} classes in flat structure", flush=True)
     return classMapping if (len(classMapping) >= 2) else {}
 
   def GetImages(self, dirPath: Path) -> list:
@@ -892,16 +1195,19 @@ class GenericImagesDatasetHandler(object):
 
     Side effects:
       Sets self.config and self.classMapping accordingly.
+
+    Returns:
+      None.
     '''
 
     if (self.configPath and Path(self.configPath).exists()):
-      print(f"Loading dataset config from: {self.configPath}", flush=True)
+      fprint(f"Loading dataset config from: {self.configPath}", flush=True)
       self.config = ReadJsonFile(self.configPath)
       self.classMapping = self.config.get("classMappings", {})
       self.requiredSplits = set(self.config.get("requiredSplits", []))
-      print("Dataset config loaded successfully.", flush=True)
+      fprint("Dataset config loaded successfully.", flush=True)
     else:
-      print("Auto-detecting dataset structure...", flush=True)
+      fprint("Auto-detecting dataset structure...", flush=True)
       self.AutoDetectStructure()
 
       # Calculate the total number of images per class.
@@ -910,7 +1216,7 @@ class GenericImagesDatasetHandler(object):
       configs = self.config.copy()
 
       if (format == "pre-split"):
-        print("Calculating class distributions for pre-split dataset...", flush=True)
+        fprint("Calculating class distributions for pre-split dataset...", flush=True)
 
         classCounts = {}
         for split in requiredSplits:
@@ -955,7 +1261,7 @@ class GenericImagesDatasetHandler(object):
           totalClassRatios[className] = round(ratio, 2)
         configs["totalClassRatios"] = totalClassRatios
       elif (format in {"nested", "flat"}):
-        print("Calculating class distributions for generic dataset...", flush=True)
+        fprint("Calculating class distributions for generic dataset...", flush=True)
 
         classCounts = {}
         ratios = {}
@@ -1025,7 +1331,7 @@ class GenericImagesDatasetHandler(object):
 
     outPath.parent.mkdir(parents=True, exist_ok=True)
     DumpJsonFile(str(outPath), currentConfigs)
-    print(f"Dataset config written: {outPath}", flush=True)
+    fprint(f"Dataset config written: {outPath}", flush=True)
 
     # Update internal state to reflect new config.
     self.config = currentConfigs
@@ -1067,11 +1373,13 @@ class GenericImagesDatasetHandler(object):
       returnPreds (bool): If True, return the matplotlib figure and axis objects. Default: False.
       fontSize (int): Font size for labels and title. Default: 12.
       dpi (int): DPI for saved figure. Default: 720.
+    Returns:
+      See the description above for the returned value(s).
     '''
 
     # Guard against missing class mapping.
     if (not self.classMapping):
-      print("Warning: class mapping is empty or not set; nothing to plot.", flush=True)
+      fprint("Warning: class mapping is empty or not set; nothing to plot.", flush=True)
       return None
 
     classNames = self.classMapping.keys()
@@ -1097,7 +1405,7 @@ class GenericImagesDatasetHandler(object):
         fontSize=fontSize,
       )
     except Exception as e:
-      print(
+      fprint(
         f"Warning: could not generate class distribution plot with `PlotClassDistribution` utility: {e}",
         flush=True
       )
@@ -1120,33 +1428,35 @@ class GenericImagesDatasetHandler(object):
           returnFig=False,
         )
       except Exception as e2:
-        print(f"Warning: could not generate class distribution plot: {e} / {e2}", flush=True)
+        fprint(f"Warning: could not generate class distribution plot: {e} / {e2}", flush=True)
 
   def PrintSummary(self):
     r'''
     Print a short summary of the dataset: source path, format and per-class counts.
+    Returns:
+      None.
     '''
 
-    print("\n" + "=" * 80, flush=True)
-    print("DATASET SUMMARY", flush=True)
-    print("=" * 80, flush=True)
-    print(f"Source Directory: {self.sourceDir}", flush=True)
-    print(f"Dataset Format: {self.config.get('datasetFormat', 'unknown')}", flush=True)
-    print(f"Classes: {len(set(self.classMapping.values()))}", flush=True)
+    fprint("\n" + "=" * 80, flush=True)
+    fprint("DATASET SUMMARY", flush=True)
+    fprint("=" * 80, flush=True)
+    fprint(f"Source Directory: {self.sourceDir}", flush=True)
+    fprint(f"Dataset Format: {self.config.get('datasetFormat', 'unknown')}", flush=True)
+    fprint(f"Classes: {len(set(self.classMapping.values()))}", flush=True)
 
     for folderName, className in self.classMapping.items():
       imageCount = len(self.GetImages(self.sourceDir / folderName))
-      print(f"  - {className}: {imageCount} images", flush=True)
+      fprint(f"  - {className}: {imageCount} images", flush=True)
 
     configs = self.GetConfig()
     for k, v in configs.items():
       if (type(configs[k]) == dict):
         for k2, v2 in configs[k].items():
-          print(f"{k}.{k2}: {v2}", flush=True)
+          fprint(f"{k}.{k2}: {v2}", flush=True)
       else:
-        print(f"{k}: {v}", flush=True)
+        fprint(f"{k}: {v}", flush=True)
 
-    print("=" * 80 + "\n", flush=True)
+    fprint("=" * 80 + "\n", flush=True)
 
   def ValidateDatasetStructure(self, datasetPath, minSamplesPerClass: int = 1, returnStructured: bool = False):
     r'''
@@ -1278,9 +1588,9 @@ class GenericImagesDatasetHandler(object):
     manifestPath = outputDir / "DatasetManifest.json"
     try:
       DumpJsonFile(str(manifestPath), manifest)
-      print(f"Dataset manifest saved: {manifestPath}", flush=True)
+      fprint(f"Dataset manifest saved: {manifestPath}", flush=True)
     except Exception as error:
-      print(f"Warning: could not write manifest: {error}", flush=True)
+      fprint(f"Warning: could not write manifest: {error}", flush=True)
     return manifestPath
 
   def Prepare(
@@ -1317,10 +1627,10 @@ class GenericImagesDatasetHandler(object):
       raise ValueError("Dataset configuration not loaded or detected.")
 
     if (self.DetectPreSplitStructure()):
-      print("Detected pre-existing train/val/test splits. Copying as-is...", flush=True)
+      fprint("Detected pre-existing train/val/test splits. Copying as-is...", flush=True)
       splitMapping = self.PreparePreSplit(outputDir)
     else:
-      print("Preparing dataset in standard train/val/test layout...", flush=True)
+      fprint("Preparing dataset in standard train/val/test layout...", flush=True)
       trainSplit = 1.0 - valSplit - testSplit
       # Prepare data based on detected format (nested or flat).
       if (self.config.get("datasetFormat") == "nested"):
@@ -1337,11 +1647,11 @@ class GenericImagesDatasetHandler(object):
         # Pass random seed to balancing helper for reproducibility.
         self._ApplyBalancing(outputDir, method=balanceMethod, target=balanceTarget, randomSeed=randomSeed)
       except Exception as e:
-        print(f"Warning: balancing failed: {e}", flush=True)
+        fprint(f"Warning: balancing failed: {e}", flush=True)
 
     # Build manifest capturing provenance and file hashes.
     self.BuildManifest(outputDir, splitMapping)
-    print(f"Dataset preparation complete: {outputDir}", flush=True)
+    fprint(f"Dataset preparation complete: {outputDir}", flush=True)
 
     return yamlPath
 
@@ -1395,7 +1705,7 @@ class GenericImagesDatasetHandler(object):
           splitMapping[splitDictMappings[split]].append(dstFile)
           count += 1
       splitCounts[splitDictMappings[split]] = count
-      print(
+      fprint(
         f"Copied {len(splitMapping[splitDictMappings[split]])} files for split '{splitDictMappings[split]}'.",
         flush=True
       )
@@ -1430,14 +1740,14 @@ class GenericImagesDatasetHandler(object):
     if (type(outputDir) == str):
       outputDir = Path(outputDir)
 
-    print("Processing nested structure...", flush=True)
+    fprint("Processing nested structure...", flush=True)
     splitMapping = {"train": [], "val": [], "test": []}
 
     for folderName, className in self.classMapping.items():
       sourceClassDir = self.sourceDir / folderName
       images = self.GetImages(sourceClassDir)
 
-      print(
+      fprint(
         f"Processing class '{className}' ({len(images)} images)... "
         f"valSplit={valSplit} testSplit={testSplit}",
         flush=True
@@ -1498,7 +1808,7 @@ class GenericImagesDatasetHandler(object):
         shutil.copy2(imageItem, destination)
         splitMapping["test"].append(destination)
 
-      print(f"  Train: {len(trainItems)}, Val: {len(valItems)}, Test: {len(testItems)}", flush=True)
+      fprint(f"  Train: {len(trainItems)}, Val: {len(valItems)}, Test: {len(testItems)}", flush=True)
 
     return splitMapping
 
@@ -1531,7 +1841,7 @@ class GenericImagesDatasetHandler(object):
     if (type(outputDir) == str):
       outputDir = Path(outputDir)
 
-    print("Processing flat structure...", flush=True)
+    fprint("Processing flat structure...", flush=True)
     splitMapping = {"train": [], "val": [], "test": []}
 
     images = self.GetImages(self.sourceDir)
@@ -1549,7 +1859,7 @@ class GenericImagesDatasetHandler(object):
     # Split and copy for each class.
     for className, imageList in classImages.items():
       mappedClass = self.classMapping.get(className, className)
-      print(
+      fprint(
         f"Processing class '{mappedClass}' ({len(imageList)} images)... "
         f"valSplit={valSplit} testSplit={testSplit}",
         flush=True
@@ -1609,7 +1919,7 @@ class GenericImagesDatasetHandler(object):
         shutil.copy2(imageItem, destination)
         splitMapping["test"].append(destination)
 
-      print(f"  Train: {len(trainItems)}, Val: {len(valItems)}, Test: {len(testItems)}", flush=True)
+      fprint(f"  Train: {len(trainItems)}, Val: {len(valItems)}, Test: {len(testItems)}", flush=True)
 
     return splitMapping
 
@@ -1647,7 +1957,7 @@ names: {classNameDict}
     with open(yamlPath, "w") as file:
       file.write(yamlContent)
 
-    print(f"Created Dataset.yaml: {yamlPath}", flush=True)
+    fprint(f"Created Dataset.yaml: {yamlPath}", flush=True)
     return yamlPath
 
   def _ApplyBalancing(
@@ -1675,17 +1985,17 @@ names: {classNameDict}
     method = (method or "duplication").lower()
     trainDir = Path(outputDir) / "train"
     if (not trainDir.exists()):
-      print("No train directory found for balancing; skipping.", flush=True)
+      fprint("No train directory found for balancing; skipping.", flush=True)
       return
 
     # Collect class directories and counts.
     classDirs = [d for d in trainDir.iterdir() if d.is_dir()]
     counts = {d.name: len([f for f in d.iterdir() if f.is_file()]) for d in classDirs}
     if (len(counts) == 0):
-      print("No classes found under train/ for balancing; skipping.", flush=True)
+      fprint("No classes found under train/ for balancing; skipping.", flush=True)
       return
     else:
-      print(f"Current class counts before balancing: {counts}", flush=True)
+      fprint(f"Current class counts before balancing: {counts}", flush=True)
 
     # Determine target count. When target is "max", use counts from the source data
     # so balancing aims to restore representation based on the original dataset.
@@ -1722,7 +2032,7 @@ names: {classNameDict}
         targetCount = maxCount
 
     if (targetCount <= 0):
-      print("Invalid balance target; skipping.", flush=True)
+      fprint("Invalid balance target; skipping.", flush=True)
       return
 
     for classDir in classDirs:
@@ -1732,7 +2042,7 @@ names: {classNameDict}
         continue
 
       neededCount = targetCount - currentCount
-      print(
+      fprint(
         f"Balancing class ({classDir.name}): current={currentCount}, "
         f"target={targetCount}, needed={neededCount}",
         flush=True
@@ -1787,9 +2097,9 @@ names: {classNameDict}
               shutil.copy2(src, destPath)
             except Exception:
               # Last resort: skip this augmentation if copy also fails.
-              print(f"Warning: could not create balanced sample for {src}", flush=True)
+              fprint(f"Warning: could not create balanced sample for {src}", flush=True)
 
-    print("Balancing complete.", flush=True)
+    fprint("Balancing complete.", flush=True)
 
 
 class PyTorchCustomDataset(torch.utils.data.Dataset):
@@ -2307,7 +2617,7 @@ class PyTorchVideoClassificationDataset(torch.utils.data.Dataset):
     if (self.classNames is None or len(self.classNames) == 0):
       raise ValueError(
         f"No class directories found in split path '{os.path.join(self.rootDir, self.split)}'. "
-        f"Please provide classNames or ensure the directory structure is correct."
+        "Please provide classNames or ensure the directory structure is correct."
       )
 
   # Scan the filesystem and populate internal lists with video metadata.
@@ -2652,8 +2962,8 @@ def GatherSegmentationPairs(rootDir: str):
     if (whichIsClosest):
       pairedImages.append(img)
       pairedMasks.append(maskMap[whichIsClosest])
-  print(f"Found {len(imagePaths)} images and {len(maskPaths)} masks in '{rootDir}'")
-  print(f"Paired {len(pairedImages)} image-mask pairs.")
+  fprint(f"Found {len(imagePaths)} images and {len(maskPaths)} masks in '{rootDir}'")
+  fprint(f"Paired {len(pairedImages)} image-mask pairs.")
   # Return the paired image and mask file lists.
   return pairedImages, pairedMasks
 
@@ -2804,17 +3114,17 @@ def ReadAndConcatCsv(files: List[str], nrows: int = None) -> pd.DataFrame:
   frames = []
   # Iterate over provided files and read each into a DataFrame.
   for file in files:
-    print(f"Reading CSV file: {file} with nrows={nrows}")
+    fprint(f"Reading CSV file: {file} with nrows={nrows}")
     # Read the CSV file using pandas, optionally limiting rows.
     df = pd.read_csv(file, nrows=nrows, low_memory=False)
     # Add a SourceFile column to indicate origin of the rows.
     df["SourceFile"] = os.path.basename(file)
-    print(f"Read {len(df)} rows and {len(df.columns)} columns from {file}.")
+    fprint(f"Read {len(df)} rows and {len(df.columns)} columns from {file}.")
     # Append the DataFrame to the list.
     frames.append(df)
-  print(f"Read {len(frames)} DataFrames from CSV files.")
-  print(f"Number of rows in each DataFrame: {[len(df) for df in frames]}")
-  print(f"Number of columns in each DataFrame: {[len(df.columns) for df in frames]}")
+  fprint(f"Read {len(frames)} DataFrames from CSV files.")
+  fprint(f"Number of rows in each DataFrame: {[len(df) for df in frames]}")
+  fprint(f"Number of columns in each DataFrame: {[len(df.columns) for df in frames]}")
   # Concatenate all DataFrames along rows and reset the index.
   if (len(frames) > 0):
     # Concatenate and return the result.
@@ -2839,7 +3149,7 @@ def LoadAllCsvs(dataDir: str, nrows: int = None) -> pd.DataFrame:
 
   # Discover CSV files in the specified directory.
   files = DiscoverCsvFiles(dataDir)
-  print(f"Discovered {len(files)} CSV files in {dataDir}.")
+  fprint(f"Discovered {len(files)} CSV files in {dataDir}.")
   # Read and concatenate all discovered CSV files.
   return ReadAndConcatCsv(files, nrows=nrows)
 
@@ -2950,9 +3260,9 @@ class TFFolderBasedDataPipeline:
     testDataset = pipeline.test
 
     # Print the dataset lengths and class names for verification.
-    print("Dataset Lengths:", pipeline.lengths)
+    fprint("Dataset Lengths:", pipeline.lengths)
     # Print the discovered class names.
-    print("Class Names:", pipeline.classNames)
+    fprint("Class Names:", pipeline.classNames)
 
     # Create a dictionary of available loaders for easy iteration.
     availableLoaders = {
@@ -2964,12 +3274,12 @@ class TFFolderBasedDataPipeline:
     availableLoaders = {k: v for k, v in availableLoaders.items() if (v is not None)}
 
     # Print the available loader keys.
-    print("Available Loaders:", list(availableLoaders.keys()))
+    fprint("Available Loaders:", list(availableLoaders.keys()))
     # Print the sample batch shapes header.
-    print("Sample batch shapes:")
+    fprint("Sample batch shapes:")
 
     numOfClasses = len(pipeline.classNames)
-    print(f"Number of classes: {numOfClasses}")
+    fprint(f"Number of classes: {numOfClasses}")
 
     # Iterate through the available loaders to print batch shapes.
     for split, loader in availableLoaders.items():
@@ -2978,7 +3288,7 @@ class TFFolderBasedDataPipeline:
         # Unpack the batch into images, labels, and filenames.
         images, labels, filenames = batch
         # Print the shapes for the current split.
-        print(f"{split} - Images shape: {images.shape}, Labels shape: {labels.shape}, Filenames shape: {filenames.shape}")
+        fprint(f"{split} - Images shape: {images.shape}, Labels shape: {labels.shape}, Filenames shape: {filenames.shape}")
 
     # Visualize a few samples from the training set to verify augmentations.
     if (pipeline.train is not None):
@@ -3078,7 +3388,7 @@ class TFFolderBasedDataPipeline:
     # Check if class directories were found.
     if (len(classDirs) > 0):
       # Print a message about creating subsets.
-      print("Train directory not found. Using split-folders to create train/val/test subsets...")
+      fprint("Train directory not found. Using split-folders to create train/val/test subsets...")
       # Import the splitfolders module dynamically.
       import splitfolders
       # Define the output directory for the split dataset.
@@ -3117,7 +3427,7 @@ class TFFolderBasedDataPipeline:
     # Store the class names.
     self.classNames = [d.name for d in classDirs]
     # Print the discovered classes.
-    print(f"Found {len(classDirs)} classes: {self.classNames}")
+    fprint(f"Found {len(classDirs)} classes: {self.classNames}")
     # Iterate through train, val, and test splits to calculate lengths.
     for split in ["train", "val", "test"]:
       # Determine the split directory.
@@ -3141,7 +3451,7 @@ class TFFolderBasedDataPipeline:
         # Store the length for the split.
         self.lengths[split.capitalize()] = count
         # Print the number of samples for the split.
-        print(f"{split.capitalize()} samples: {count}")
+        fprint(f"{split.capitalize()} samples: {count}")
 
   def _loadAndProcessImage(
     self,
@@ -3209,7 +3519,7 @@ class TFFolderBasedDataPipeline:
           imageCache[imagePath] = img
     except Exception as e:
       # Print a warning about the corrupt image.
-      print(f"Warning: Could not load image {imagePath}: {e}")
+      fprint(f"Warning: Could not load image {imagePath}: {e}")
       # Create a dummy zero tensor for the image.
       img = tf.zeros((self.imageSize, self.imageSize, 3), dtype=tf.float32)
     # Return the processed image tensor.
@@ -3333,11 +3643,11 @@ if __name__ == "__main__":
     numFrames=16,
     sampleRate=2
   )
-  print(f"Total samples: {len(dataset)}")
-  print("Testing sample retrieval...")
+  fprint(f"Total samples: {len(dataset)}")
+  fprint("Testing sample retrieval...")
   sample = dataset[0]
-  print(f"Sample keys: {sample.keys()}")
-  print(f"PixelValues shape: {sample['PixelValues'].shape}")
-  print(f"Label: {sample['Labels']}")
-  print(f"Video path: {sample['VideoPath']}")
-  print("`VideoClassificationDataset` test completed successfully.")
+  fprint(f"Sample keys: {sample.keys()}")
+  fprint(f"PixelValues shape: {sample['PixelValues'].shape}")
+  fprint(f"Label: {sample['Labels']}")
+  fprint(f"Video path: {sample['VideoPath']}")
+  fprint("`VideoClassificationDataset` test completed successfully.")

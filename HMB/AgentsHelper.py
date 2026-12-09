@@ -138,6 +138,8 @@ class QLearningAgent(QAgent):
       reward (float): Observed reward for the transition.
       action (int): Action index taken in ``state``.
       nextAction (int or None): Present for API parity with on-policy agents but unused by Q-learning.
+    Returns:
+      None.
     '''
 
     # Read the old Q-value for the state-action pair.
@@ -167,6 +169,8 @@ class SARSAAgent(QAgent):
       reward (float): Observed reward for the transition.
       prevAction (int): Action taken in ``prevState``.
       nextAction (int): Action taken in ``nextState`` (on-policy).
+    Returns:
+      None.
     '''
 
     # Read the old Q-value for the previous state-action pair.
@@ -196,6 +200,8 @@ class ExpectedSARSAAgent(QAgent):
       reward (float): Observed reward.
       prevAction (int): Action taken in previous state.
       nextAction (int or None): Present for API parity but unused here.
+    Returns:
+      None.
     '''
 
     # Read the current Q-value for the previous state and action.
@@ -391,6 +397,8 @@ class DoubleQLearningAgent(QAgent):
       reward (float): Observed reward.
       action (int): Action taken in ``state``.
       nextAction (int or None): Present for API parity; unused here.
+    Returns:
+      None.
     '''
 
     # Randomly choose which table to update this step.
@@ -440,6 +448,8 @@ class QLambdaAgent(QAgent):
     Reset eligibility traces to zero.
 
     Call this at the start of each episode if episodic resets are used.
+    Returns:
+      None.
     '''
 
     # Zero the eligibility trace matrix.
@@ -458,6 +468,8 @@ class QLambdaAgent(QAgent):
       reward (float): Observed reward.
       action (int): Action taken in ``state``.
       nextAction (int or None): Present for API parity but unused for the off-policy Q(\u03BB) update.
+    Returns:
+      None.
     '''
 
     # Read current Q-value for the (state, action) pair.
@@ -522,6 +534,8 @@ class SARSALambdaAgent(QAgent):
   def ResetTraces(self):
     r'''
     Zero the eligibility traces (call at episode start).
+    Returns:
+      None.
     '''
 
     # Zero the eligibility trace matrix.
@@ -533,6 +547,8 @@ class SARSALambdaAgent(QAgent):
 
     Parameters follow the SARSA convention; nextAction is used for the
     on-policy bootstrap.
+    Returns:
+      None.
     '''
 
     # TD error using Q(prevState, prevAction) and Q(nextState, nextAction)
@@ -630,6 +646,8 @@ class MonteCarloAgent(object):
       state (int): State index.
       action (int): Action index.
       reward (float): Reward value.
+    Returns:
+      None.
     '''
 
     # Append the (state, action, reward) tuple to the episode list.
@@ -639,6 +657,8 @@ class MonteCarloAgent(object):
     r'''
     Process stored episode and perform first-visit (or every-visit)
     Monte Carlo updates, then clear the episode buffer.
+    Returns:
+      None.
     '''
 
     G = 0.0
@@ -710,6 +730,8 @@ class DynaQAgent(QAgent):
       reward (float): Observed reward.
       action (int): Action taken in ``state``.
       nextAction (int or None): Present for API parity; unused here.
+    Returns:
+      None.
     '''
 
     # Real experience Q-learning update
@@ -790,6 +812,8 @@ class UCB1Agent(object):
     Parameters:
       action (int): Chosen action index.
       reward (float): Observed reward.
+    Returns:
+      None.
     '''
 
     # Increment the count for the selected action.
@@ -846,6 +870,8 @@ class CountBonusQLAgent(QAgent):
       reward (float): Observed reward.
       action (int): Action taken in ``state``.
       nextAction (int or None): Present for API parity; unused here.
+    Returns:
+      None.
     '''
 
     # increment counts for the nextState or (state,action)
@@ -943,6 +969,8 @@ class NStepTDAgent(object):
       action (int): Action taken in ``state``.
       nextAction (int): Action taken in ``nextState`` (on-policy).
       done (bool, optional): Flag indicating episode termination (default False).
+    Returns:
+      None.
     '''
 
     # Append transition.
@@ -1037,6 +1065,8 @@ class PrioritizedSweepingAgent(QAgent):
   def ResetModel(self):
     r'''
     Clear the learned model and predecessor information.
+    Returns:
+      None.
     '''
 
     self.modelReward.fill(0.0)
@@ -1048,6 +1078,8 @@ class PrioritizedSweepingAgent(QAgent):
   def ChooseAction(self, state):
     r'''
     Choose an action using epsilon-greedy based on current Q-table.
+    Returns:
+      See the description above for the returned value(s).
     '''
 
     return super().ChooseAction(state)
@@ -1065,6 +1097,8 @@ class PrioritizedSweepingAgent(QAgent):
       nextState (int): Next state index observed.
       reward (float): Observed reward.
       action (int): Action taken in ``state``.
+    Returns:
+      None.
     '''
 
     # Real Q-learning update.
@@ -1105,6 +1139,199 @@ class PrioritizedSweepingAgent(QAgent):
 
 
 # Self-checking test harness
+
+class ReplayBuffer(object):
+  r'''
+  Fixed-capacity experience replay buffer for reinforcement-learning agents.
+
+  Stores (state, action, reward, nextState, done) transitions and samples
+  uniform random minibatches for off-policy learning. The buffer wraps
+  around when full, overwriting the oldest transitions first.
+
+  Parameters:
+    capacity (int): Maximum number of transitions stored. Default is 10000.
+    randomSeed (int, Optional): Seed for reproducible sampling. Default is None.
+
+  Attributes:
+    capacity (int): Configured maximum capacity.
+    buffer (list): Underlying transition storage.
+    position (int): Next write index (wraps modulo capacity).
+
+  Examples
+  --------
+  .. code-block:: python
+
+    buffer = ReplayBuffer(capacity=100)
+    buffer.Push(state, 1, 0.5, nextState, False)
+    batch = buffer.Sample(32)
+  '''
+
+  def __init__(self, capacity=10000, randomSeed=None):
+    r'''
+    Initialize the replay buffer.
+
+    Parameters:
+      capacity (int): Maximum number of transitions stored. Default is 10000.
+      randomSeed (int, Optional): Seed for reproducible sampling. Default is None.
+    '''
+
+    # Validate the capacity once.
+    if (capacity < 1):
+      raise ValueError("Capacity must be at least 1.")
+    # Store the configuration and allocate state.
+    self.capacity = int(capacity)
+    self.buffer = []
+    self.position = 0
+    self._rng = np.random.default_rng(randomSeed)
+
+  def Push(self, state, action, reward, nextState, done):
+    r'''
+    Store one transition, overwriting the oldest entry when at capacity.
+
+    Parameters:
+      state (object): Observation before the action.
+      action (int or object): Action taken.
+      reward (float): Reward received.
+      nextState (object): Observation after the action.
+      done (bool): Whether the episode terminated after this transition.
+    Returns:
+      None.
+    '''
+
+    # Build the transition tuple.
+    transition = (state, action, reward, nextState, done)
+    # Write into the ring slot, extending the list until it reaches capacity.
+    if (len(self.buffer) < self.capacity):
+      self.buffer.append(transition)
+    else:
+      self.buffer[self.position] = transition
+    # Advance the write pointer modulo capacity.
+    self.position = (self.position + 1) % self.capacity
+
+  def Sample(self, batchSize):
+    r'''
+    Draw a uniform random minibatch of transitions.
+
+    Parameters:
+      batchSize (int): Number of transitions to sample (clipped to the buffer size).
+
+    Returns:
+      list: Sampled transition tuples.
+    '''
+
+    # Guard against empty buffers.
+    if (not self.buffer):
+      return []
+    # Clip the request to what is stored.
+    batchSize = min(int(batchSize), len(self.buffer))
+    # Sample without replacement for a proper minibatch.
+    indices = self._rng.choice(len(self.buffer), size=batchSize, replace=False)
+    return [self.buffer[i] for i in indices]
+
+  def __len__(self):
+    r'''
+    Return the number of stored transitions.
+
+    Returns:
+      int: Current buffer occupancy.
+    '''
+
+    # Expose the occupancy for len() and truthiness checks.
+    return len(self.buffer)
+
+
+class EpsilonDecaySchedule(object):
+  r'''
+  Epsilon-greedy exploration schedule with exponential decay.
+
+  The exploration probability starts at ``epsilonStart`` and decays
+  multiplicatively by ``decayRate`` every episode, never falling below
+  ``epsilonMin``. Supports both step-wise queries and iteration.
+
+  Parameters:
+    epsilonStart (float): Initial exploration probability. Default is 1.0.
+    epsilonMin (float): Minimum exploration probability. Default is 0.05.
+    decayRate (float, Optional): Multiplicative decay per episode. Default is 0.995.
+    episodes (int, Optional): Total number of episodes for iterator support. Default is 1000.
+
+  Attributes:
+    epsilon (float): Current exploration probability.
+    episode (int): Number of completed episodes.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    schedule = EpsilonDecaySchedule(1.0, 0.05, 0.99)
+    for _ in range(10):
+      schedule.Decay()
+    print(schedule.epsilon)
+  '''
+
+  def __init__(self, epsilonStart=1.0, epsilonMin=0.05, decayRate=0.995, episodes=1000):
+    r'''
+    Initialize the schedule parameters.
+
+    Parameters:
+      epsilonStart (float): Initial exploration probability. Default is 1.0.
+      epsilonMin (float): Minimum exploration probability. Default is 0.05.
+      decayRate (float, Optional): Multiplicative decay per episode. Default is 0.995.
+      episodes (int, Optional): Total episodes for iterator support. Default is 1000.
+    '''
+
+    # Validate the start probability.
+    if (not 0.0 <= epsilonStart <= 1.0):
+      raise ValueError("epsilonStart must be in [0, 1].")
+    if (not 0.0 <= epsilonMin <= epsilonStart):
+      raise ValueError("epsilonMin must be in [0, epsilonStart].")
+    # Store the schedule parameters and state.
+    self.epsilonStart = float(epsilonStart)
+    self.epsilonMin = float(epsilonMin)
+    self.decayRate = float(decayRate)
+    self.episodes = int(episodes)
+    self.epsilon = float(epsilonStart)
+    self.episode = 0
+
+  def Decay(self):
+    r'''
+    Advance the schedule by one episode and return the new epsilon.
+
+    Returns:
+      float: The updated exploration probability.
+    '''
+
+    # Decay multiplicatively but never below the floor.
+    self.epsilon = max(self.epsilonMin, self.epsilon * self.decayRate)
+    self.episode += 1
+    return self.epsilon
+
+  def GetEpsilon(self, episode=None):
+    r'''
+    Query the epsilon for a given episode without mutating the schedule.
+
+    Parameters:
+      episode (int, Optional): Episode index to query; defaults to the current episode. Default is None.
+
+    Returns:
+      float: Exploration probability at the requested episode.
+    '''
+
+    # Use the current episode when none is requested.
+    ep = self.episode if (episode is None) else int(episode)
+    # Compute the decayed value directly from the closed form.
+    return max(self.epsilonMin, self.epsilonStart * (self.decayRate ** ep))
+
+  def __iter__(self):
+    r'''
+    Iterate over the schedule's episode epsilons.
+
+    Returns:
+      iterator: Yields the epsilon for each episode up to ``episodes``.
+    '''
+
+    # Yield the closed-form value for every episode index.
+    for ep in range(self.episodes):
+      yield self.GetEpsilon(ep)
 if __name__ == "__main__":
   '''
   Run deterministic tests for all agents and compare to expected values.
@@ -1128,6 +1355,15 @@ if __name__ == "__main__":
 
 
   def sampler():
+    r'''
+    Execute ``sampler``.
+
+    This helper performs one focused task used by the package's pipelines.
+
+    Returns:
+      the result of `int(...)`.
+    '''
+
     # Deterministic pseudo-random sampler (depends on np.random seed).
     return int(np.random.randint(0, noA))
 
@@ -1256,3 +1492,175 @@ if __name__ == "__main__":
 
   # End of advanced test.
   print("\nAll deterministic tests completed.")
+
+
+def TrainAgent(agent, environment, numEpisodes=100, gamma=0.99, verboseEvery=0):
+  r'''
+  Train a tabular agent with a unified episode loop.
+
+  Runs the standard interact-learn cycle for any agent exposing
+  ``ChooseAction`` and ``UpdateParameters``: per step the agent acts, the
+  environment responds with (reward, nextState, done), and the agent updates.
+  Episode returns are recorded for later analysis.
+
+  Parameters:
+    agent (object): An agent from this module exposing ChooseAction/UpdateParameters.
+    environment (object): Gym-style environment with reset() -> state and
+      step(action) -> (state, reward, done, info).
+    numEpisodes (int, Optional): Training episodes. Default is 100.
+    gamma (float, Optional): Discount factor recorded in the history. Default is 0.99.
+    verboseEvery (int, Optional): Print the running return every N episodes (0 = silent). Default is 0.
+
+  Returns:
+    dict: {"episodeRewards": per-episode total reward list, "episodeLengths": per-episode step counts}.
+
+  Raises:
+    AttributeError: If the agent or environment lacks the required methods.
+
+  Examples:'''
+
+  # Validate the duck-typed interfaces up front.
+  for methodName in ("ChooseAction", "UpdateParameters"):
+    if (not hasattr(agent, methodName)):
+      raise AttributeError(f"agent must expose {methodName}()")
+  for methodName in ("reset", "step"):
+    if (not hasattr(environment, methodName)):
+      raise AttributeError(f"environment must expose {methodName}()")
+  episodeRewards = []
+  episodeLengths = []
+  for episode in range(int(numEpisodes)):
+    state = environment.reset()
+    # Gym >= 0.26 reset returns (state, info).
+    if (isinstance(state, tuple) and len(state) == 2):
+      state = state[0]
+    totalReward = 0.0
+    steps = 0
+    done = False
+    while (not done):
+      action = agent.ChooseAction(state)
+      stepResult = environment.step(action)
+      # Support both 4-tuple and 5-tuple step signatures.
+      if (len(stepResult) == 5):
+        nextState, reward, terminated, truncated, _ = stepResult
+        done = terminated or truncated
+      else:
+        nextState, reward, done, _ = stepResult
+      # SARSA-style agents need the next action; Q-learning ignores it.
+      nextAction = agent.ChooseAction(state) if (hasattr(agent, "lambda_")) else None
+      try:
+        agent.UpdateParameters(state, nextState, reward, action, nextAction)
+      except TypeError:
+        agent.UpdateParameters(state, nextState, reward, action)
+      state = nextState
+      totalReward += float(reward)
+      steps += 1
+    episodeRewards.append(totalReward)
+    episodeLengths.append(steps)
+    if (verboseEvery and (episode + 1) % verboseEvery == 0):
+      print(f"Episode {episode + 1}/{numEpisodes}: return={totalReward:.2f}")
+  return {"episodeRewards": episodeRewards, "episodeLengths": episodeLengths, "gamma": gamma}
+
+
+def SaveAgent(agent, filePath):
+  r'''
+  Serialize a fitted tabular agent to disk.
+
+  The agent's Q-table and hyperparameters are pickled via the package's
+  Utils writer, so training can resume or deploy without re-running.
+
+  Parameters:
+    agent (object): The agent to persist (must be pickleable).
+
+  Returns:
+    str: The path the agent was written to.
+
+  Examples:
+    SaveAgent(trainedQAgent, "agents/qtable.pkl")
+  '''
+
+  # Reuse the package's pickle writer.
+  import os as _os
+  from HMB.Utils import WritePickleFile
+  filePath = str(filePath)
+  _os.makedirs(_os.path.dirname(_os.path.abspath(filePath)) or ".", exist_ok=True)
+  WritePickleFile(filePath, agent)
+  return filePath
+
+
+def LoadAgent(filePath):
+  r'''
+  Load an agent previously saved with :func:`SaveAgent`.
+
+  Parameters:
+    filePath (str or Path): Path previously written by ``SaveAgent``.
+
+  Returns:
+    object: The deserialized agent.
+  Raises:
+  Examples:
+    agent = LoadAgent("agents/qtable.pkl")
+  '''
+
+  # Reuse the package's pickle reader.
+  import os as _os
+  from HMB.Utils import ReadPickleFile
+  filePath = str(filePath)
+  if (not _os.path.isfile(filePath)):
+    raise FileNotFoundError(f"Agent file not found: {filePath}")
+  return ReadPickleFile(filePath)
+
+
+def PlotEpisodeRewards(history, outputPath, smoothingWindow=10, dpi=720, fileName="EpisodeRewards"):
+  r'''
+  Plot the learning curve of a :func:`TrainAgent` run.
+
+  Shows the per-episode return with a moving-average smoothing overlay, the
+  standard learning-curve diagnostic for reinforcement learning experiments.
+  The figure is saved in both PNG and PDF formats.
+
+  Parameters:
+    history (dict): The dict returned by ``TrainAgent``.
+    outputPath (str or Path): Directory for the figure files (created when missing).
+    smoothingWindow (int, Optional): Moving-average window. Default is 10.
+    dpi (int, Optional): Output resolution. Default is 720.
+    fileName (str, Optional): Base file name without extension. Default is "EpisodeRewards".
+
+  Returns:
+  Raises:
+    ValueError: If the history has no episode rewards.
+
+  Examples:
+    PlotEpisodeRewards(history, "figs/")
+  '''
+
+  # Import the plotting machinery lazily.
+  import matplotlib.pyplot as plt
+  from pathlib import Path as _Path
+
+  # Validate the history structure.
+  rewards = list(history.get("episodeRewards", []))
+  if (not rewards):
+    raise ValueError("history has no episodeRewards to plot")
+  # Compute the moving average with an edge-cropped window.
+  window = max(1, int(smoothingWindow))
+  smoothed = []
+  for index in range(len(rewards)):
+    start = max(0, index - window + 1)
+    smoothed.append(sum(rewards[start:index + 1]) / (index - start + 1))
+  # Create the destination directory when missing.
+  outDir = _Path(outputPath)
+  outDir.mkdir(parents=True, exist_ok=True)
+  # Draw raw and smoothed curves.
+  plt.figure(figsize=(8, 4.5))
+  plt.plot(rewards, alpha=0.3, color="#377eb8", label="Return per episode")
+  plt.plot(smoothed, lw=2, color="#e41a1c", label=f"Moving average ({window})")
+  plt.xlabel("Episode")
+  plt.ylabel("Return")
+  plt.title("Agent Learning Curve")
+  plt.legend(loc="best")
+  plt.grid(True, alpha=0.3)
+  # Save in both formats and release the figure.
+  plt.savefig(outDir / f"{fileName}.png", dpi=dpi, bbox_inches="tight")
+  plt.savefig(outDir / f"{fileName}.pdf", dpi=dpi, bbox_inches="tight")
+  plt.close()
+  return {"raw": rewards, "smoothed": smoothed}

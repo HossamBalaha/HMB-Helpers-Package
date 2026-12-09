@@ -59,6 +59,18 @@ class DoubleConv(nn.Module):
 
   # Forward pass through the double conv block.
   def forward(self, x):
+    r'''
+    Execute ``forward``.
+
+    This helper performs one focused task used by the package's pipelines.
+
+    Parameters:
+      x (object): Required.
+
+    Returns:
+      the result of `net(...)`.
+    '''
+
     # Return the processed tensor.
     return self.net(x)
 
@@ -105,6 +117,18 @@ class ConfigConv(nn.Module):
 
     # Helper to choose normalization layer.
     def make_norm(ch):
+      r'''
+      Execute ``make_norm``.
+
+      This helper performs one focused task used by the package's pipelines.
+
+      Parameters:
+        ch (object): Required.
+
+      Returns:
+        one of: the result of `BatchNorm2d(...)`; the result of `Identity(...)`; the result of `InstanceNorm2d(...)`.
+      '''
+
       # Use BatchNorm when requested.
       if (norm == "batch"):
         return nn.BatchNorm2d(ch)
@@ -127,6 +151,18 @@ class ConfigConv(nn.Module):
 
   # Forward pass for the configurable conv block.
   def forward(self, x):
+    r'''
+    Execute ``forward``.
+
+    This helper performs one focused task used by the package's pipelines.
+
+    Parameters:
+      x (object): Required.
+
+    Returns:
+      one of: the result of `relu(...)`; the value of `out`.
+    '''
+
     # Compute the core block output.
     out = self.net(x)
     # Apply dropout when configured.
@@ -180,6 +216,18 @@ class ResidualBlock(nn.Module):
 
   # Forward pass for residual block.
   def forward(self, x):
+    r'''
+    Execute ``forward``.
+
+    This helper performs one focused task used by the package's pipelines.
+
+    Parameters:
+      x (object): Required.
+
+    Returns:
+      the result of `relu(...)`.
+    '''
+
     # Preserve identity for skip connection.
     identity = x
     # First conv->bn->relu.
@@ -241,6 +289,19 @@ class AttentionGate(nn.Module):
 
   # Forward pass for attention gate.
   def forward(self, g, x):
+    r'''
+    Execute ``forward``.
+
+    This helper performs one focused task used by the package's pipelines.
+
+    Parameters:
+      g (object): Required.
+      x (object): Required.
+
+    Returns:
+      a computed value.
+    '''
+
     # Map gating signal.
     g1 = self.W_g(g)
     # Map skip features.
@@ -287,6 +348,18 @@ class DepthwiseSeparableConv(nn.Module):
 
   # Forward pass for depthwise separable conv.
   def forward(self, x):
+    r'''
+    Execute ``forward``.
+
+    This helper performs one focused task used by the package's pipelines.
+
+    Parameters:
+      x (object): Required.
+
+    Returns:
+      the result of `relu(...)`.
+    '''
+
     # Apply depthwise convolution.
     x = self.dw(x)
     # Apply pointwise convolution.
@@ -335,6 +408,18 @@ class SEBlock(nn.Module):
 
   # Forward pass for SE block.
   def forward(self, x):
+    r'''
+    Execute ``forward``.
+
+    This helper performs one focused task used by the package's pipelines.
+
+    Parameters:
+      x (object): Required.
+
+    Returns:
+      a computed value.
+    '''
+
     # Read batch and channel dimensions from input tensor.
     b, c, _, _ = x.size()
     # Apply global average pooling and flatten to (B, C).
@@ -419,6 +504,18 @@ class MultiResBlock(nn.Module):
 
   # Forward pass through MultiRes block.
   def forward(self, x):
+    r'''
+    Execute ``forward``.
+
+    This helper performs one focused task used by the package's pipelines.
+
+    Parameters:
+      x (object): Required.
+
+    Returns:
+      the result of `relu(...)`.
+    '''
+
     # Process input through 3x3 path.
     path1 = self.conv3x3(x)
     # Process input through 5x5 path.
@@ -489,6 +586,18 @@ class DenseBlock(nn.Module):
 
   # Forward pass through Dense block.
   def forward(self, x):
+    r'''
+    Execute ``forward``.
+
+    This helper performs one focused task used by the package's pipelines.
+
+    Parameters:
+      x (object): Required.
+
+    Returns:
+      the result of `cat(...)`.
+    '''
+
     # Initialize list to accumulate feature maps.
     features = [x]
     # Process through each bottleneck layer sequentially.
@@ -535,6 +644,18 @@ class RecurrentConvLayer(nn.Module):
 
   # Forward pass through recurrent layer.
   def forward(self, x):
+    r'''
+    Execute ``forward``.
+
+    This helper performs one focused task used by the package's pipelines.
+
+    Parameters:
+      x (object): Required.
+
+    Returns:
+      the value of `hidden`.
+    '''
+
     # Initialize hidden state with input features.
     hidden = x
     # Iterate for T timesteps with state feedback.
@@ -617,6 +738,18 @@ class ASPP(nn.Module):
 
   # Forward pass through ASPP.
   def forward(self, x):
+    r'''
+    Execute ``forward``.
+
+    This helper performs one focused task used by the package's pipelines.
+
+    Parameters:
+      x (object): Required.
+
+    Returns:
+      the result of `project(...)`.
+    '''
+
     # Extract spatial dimensions for later upsampling.
     h, w = x.size(2), x.size(3)
     # Apply 1x1 convolution branch.
@@ -682,6 +815,18 @@ class PatchEmbedding(nn.Module):
 
   # Forward pass for patch embedding.
   def forward(self, x):
+    r'''
+    Execute ``forward``.
+
+    This helper performs one focused task used by the package's pipelines.
+
+    Parameters:
+      x (object): Required.
+
+    Returns:
+      a sequence.
+    '''
+
     # Apply convolutional patch projection.
     x = self.proj(x)
     # Extract spatial dimensions of patch grid.
@@ -749,6 +894,18 @@ class TransformerBlock(nn.Module):
 
   # Forward pass through transformer block.
   def forward(self, x):
+    r'''
+    Execute ``forward``.
+
+    This helper performs one focused task used by the package's pipelines.
+
+    Parameters:
+      x (object): Required.
+
+    Returns:
+      the value of `x`.
+    '''
+
     # Apply pre-normalization before attention.
     xNorm = self.norm1(x)
     # Compute self-attention with residual connection.
@@ -794,6 +951,18 @@ class CBAM(nn.Module):
 
   # Forward pass through CBAM.
   def forward(self, x):
+    r'''
+    Execute ``forward``.
+
+    This helper performs one focused task used by the package's pipelines.
+
+    Parameters:
+      x (object): Required.
+
+    Returns:
+      the value of `x`.
+    '''
+
     # Apply channel attention refinement.
     x = self.channelAttn(x)
     # Apply spatial attention refinement.
@@ -836,6 +1005,18 @@ class ChannelAttn(nn.Module):
 
   # Forward pass through channel attention.
   def forward(self, x):
+    r'''
+    Execute ``forward``.
+
+    This helper performs one focused task used by the package's pipelines.
+
+    Parameters:
+      x (object): Required.
+
+    Returns:
+      a computed value.
+    '''
+
     # Extract batch and channel dimensions.
     b, c, _, _ = x.size()
     # Apply global average pooling and flatten.
@@ -887,6 +1068,18 @@ class SpatialAttn(nn.Module):
 
   # Forward pass through spatial attention.
   def forward(self, x):
+    r'''
+    Execute ``forward``.
+
+    This helper performs one focused task used by the package's pipelines.
+
+    Parameters:
+      x (object): Required.
+
+    Returns:
+      a computed value.
+    '''
+
     # Apply channel-wise average pooling.
     avgPooled = torch.mean(x, dim=1, keepdim=True)
     # Apply channel-wise max pooling.
@@ -1017,6 +1210,18 @@ class UNet(nn.Module):
 
   # Forward pass for UNet returns logits with shape [B, numClasses, H, W].
   def forward(self, x):
+    r'''
+    Execute ``forward``.
+
+    This helper performs one focused task used by the package's pipelines.
+
+    Parameters:
+      x (object): Required.
+
+    Returns:
+      the value of `logits`.
+    '''
+
     # Run encoder stage 1 and store features.
     e1 = self.enc1.forward(x)
     # Downsample after encoder stage 1.
@@ -1185,6 +1390,18 @@ class DynamicUNet(nn.Module):
 
   # Forward pass for DynamicUNet.
   def forward(self, x):
+    r'''
+    Execute ``forward``.
+
+    This helper performs one focused task used by the package's pipelines.
+
+    Parameters:
+      x (object): Required.
+
+    Returns:
+      the value of `logits`.
+    '''
+
     # Collect encoder features for skip connections.
     features = []
     for enc, pool in zip(self.encs, self.pools):
@@ -1311,6 +1528,18 @@ class AttentionUNet(nn.Module):
 
   # Forward pass for AttentionUNet.
   def forward(self, x):
+    r'''
+    Execute ``forward``.
+
+    This helper performs one focused task used by the package's pipelines.
+
+    Parameters:
+      x (object): Required.
+
+    Returns:
+      the value of `logits`.
+    '''
+
     # Encode with pooling at each stage and collect features.
     e1 = self.enc1.forward(x)
     p1 = self.pool1(e1)
@@ -1495,6 +1724,18 @@ class MobileUNet(nn.Module):
 
   # Forward pass for MobileUNet.
   def forward(self, x):
+    r'''
+    Execute ``forward``.
+
+    This helper performs one focused task used by the package's pipelines.
+
+    Parameters:
+      x (object): Required.
+
+    Returns:
+      the value of `logits`.
+    '''
+
     # Encoder forward and pooling.
     e1 = self.enc1(x)
     p1 = self.pool1(e1)
@@ -1666,6 +1907,18 @@ class ResidualUNet(nn.Module):
 
   # Forward pass for the nested ResidualUNet.
   def forward(self, x):
+    r'''
+    Execute ``forward``.
+
+    This helper performs one focused task used by the package's pipelines.
+
+    Parameters:
+      x (object): Required.
+
+    Returns:
+      the result of `finalConv(...)`.
+    '''
+
     # Encoder forward passes.
     e1 = self.enc1.forward(x)
     p1 = self.pool1(e1)
@@ -1856,6 +2109,18 @@ class SEUNet(nn.Module):
 
   # Forward pass for SEUNet.
   def forward(self, x):
+    r'''
+    Execute ``forward``.
+
+    This helper performs one focused task used by the package's pipelines.
+
+    Parameters:
+      x (object): Required.
+
+    Returns:
+      the result of `finalConv(...)`.
+    '''
+
     # Encode level 1 and apply SE.
     e1 = self.enc1.forward(x)
     # Recalibrate channels at level 1.
@@ -2068,6 +2333,18 @@ class ResidualAttentionUNet(nn.Module):
 
   # Forward pass for ResidualAttentionUNet.
   def forward(self, x):
+    r'''
+    Execute ``forward``.
+
+    This helper performs one focused task used by the package's pipelines.
+
+    Parameters:
+      x (object): Required.
+
+    Returns:
+      the result of `finalConv(...)`.
+    '''
+
     # Encode level 1 using residual block and pool.
     e1 = self.enc1.forward(x)
     # Pool after level 1.
@@ -2251,6 +2528,18 @@ class MultiResUNet(nn.Module):
 
   # Forward pass.
   def forward(self, x):
+    r'''
+    Execute ``forward``.
+
+    This helper performs one focused task used by the package's pipelines.
+
+    Parameters:
+      x (object): Required.
+
+    Returns:
+      the result of `finalConv(...)`.
+    '''
+
     # Encoder path.
     e1 = self.enc1.forward(x)
     p1 = self.pool1(e1)
@@ -2404,6 +2693,18 @@ class DenseUNet(nn.Module):
 
   # Forward pass.
   def forward(self, x):
+    r'''
+    Execute ``forward``.
+
+    This helper performs one focused task used by the package's pipelines.
+
+    Parameters:
+      x (object): Required.
+
+    Returns:
+      the result of `finalConv(...)`.
+    '''
+
     # Encoder 1.
     e1 = self.enc1(x)
     t1 = self.trans1(e1)
@@ -2525,6 +2826,18 @@ class R2UNet(nn.Module):
 
   # Forward pass for R2UNet.
   def forward(self, x):
+    r'''
+    Execute ``forward``.
+
+    This helper performs one focused task used by the package's pipelines.
+
+    Parameters:
+      x (object): Required.
+
+    Returns:
+      the result of `finalConv(...)`.
+    '''
+
     # Project and recurrent encode.
     i1 = self.in1.forward(x)
     e1 = self.enc1.forward(i1)
@@ -2627,6 +2940,18 @@ class ASPPUNet(nn.Module):
 
   # Forward pass for ASPPUNet.
   def forward(self, x):
+    r'''
+    Execute ``forward``.
+
+    This helper performs one focused task used by the package's pipelines.
+
+    Parameters:
+      x (object): Required.
+
+    Returns:
+      the result of `finalConv(...)`.
+    '''
+
     # Encoder.
     e1 = self.enc1.forward(x)
     p1 = self.pool1(e1)
@@ -2734,6 +3059,18 @@ class TransUNet(nn.Module):
 
   # Forward pass for TransUNet.
   def forward(self, x):
+    r'''
+    Execute ``forward``.
+
+    This helper performs one focused task used by the package's pipelines.
+
+    Parameters:
+      x (object): Required.
+
+    Returns:
+      the result of `finalConv(...)`.
+    '''
+
     # Encoder.
     e1 = self.enc1.forward(x)
     p1 = self.pool1(e1)
@@ -2839,6 +3176,18 @@ class CBAMUNet(nn.Module):
 
   # Forward pass for CBAMUNet.
   def forward(self, x):
+    r'''
+    Execute ``forward``.
+
+    This helper performs one focused task used by the package's pipelines.
+
+    Parameters:
+      x (object): Required.
+
+    Returns:
+      the result of `finalConv(...)`.
+    '''
+
     # Encode.
     e1 = self.enc1.forward(x)
     p1 = self.pool1(e1)
@@ -2947,6 +3296,18 @@ class EfficientUNet(nn.Module):
 
   # Forward pass for EfficientUNet.
   def forward(self, x):
+    r'''
+    Execute ``forward``.
+
+    This helper performs one focused task used by the package's pipelines.
+
+    Parameters:
+      x (object): Required.
+
+    Returns:
+      the result of `forward(...)`.
+    '''
+
     # Forward through underlying MobileUNet.
     return self.model.forward(x)
 
@@ -3083,6 +3444,18 @@ class BoundaryAwareUNet(nn.Module):
 
   # Forward pass through boundary-aware U-Net.
   def forward(self, x):
+    r'''
+    Execute ``forward``.
+
+    This helper performs one focused task used by the package's pipelines.
+
+    Parameters:
+      x (object): Required.
+
+    Returns:
+      a sequence.
+    '''
+
     # Extract original spatial dimensions.
     hOrig = x.shape[2]
     # Extract original width dimension.
@@ -3248,6 +3621,18 @@ class VNet(nn.Module):
     self.finalConv = nn.Conv2d(channels, numClasses, kernel_size=1)
 
   def forward(self, x):
+    r'''
+    Execute ``forward``.
+
+    This helper performs one focused task used by the package's pipelines.
+
+    Parameters:
+      x (object): Required.
+
+    Returns:
+      the value of `logits`.
+    '''
+
     features = []
     for enc, pool in zip(self.encs, self.pools):
       x = enc.forward(x)
@@ -3298,8 +3683,7 @@ def CreateUNet(
     modelType (str): Case-insensitive model selection string, e.g. "dynamic".
 
   Returns:
-    nn.Module: Instantiated UNet variant ready for training or inference.
-  '''
+    torch.nn.Module: The configured U-Net model.'''
 
   # Keep the incoming modelType flexible and prepare lower-case matcher.
   mt = (modelType or "dynamic")
@@ -3468,12 +3852,11 @@ def GetUNetModel(modelName: str, inputChannels: int, numClasses: int, baseChanne
     inputChannels (int): Number of input channels for the model.
     numClasses (int): Number of output classes for the model.
     baseChannels (int): Base number of channels for the model. Default is 64.
-
   Returns:
-    nn.Module: An instance of the requested UNet variant.
-  '''
+    Any: The computed result (type depends on the inputs).
+'''
 
-  # Return UNet when the requested model name contains 'unet'.
+  # Return UNet when the requested model name equals 'unet' exactly (case-sensitive); use ListAvailableUNetModels() for the accepted names.
   if (modelName == "ResidualAttentionUNet"):
     # Instantiate and return a Residual Attention UNet model.
     return ResidualAttentionUNet(inputChannels, numClasses, baseChannels)
@@ -3563,3 +3946,20 @@ if __name__ == "__main__":
       else:
         print(f"Output shape: {output.shape}")
       print("-" * 50)
+
+
+def ListAvailableUNetModels():
+  r'''
+  List the UNet variant names accepted by :func:`GetUNetModel`.
+  Returns:
+    Any: The computed result (type depends on the inputs).
+
+  Examples:
+    ListAvailableUNetModels()
+  '''
+
+  # Keep in sync with GetUNetModel's name dispatch.
+  return sorted([
+    "UNet", "TransUNet", "ResidualAttentionUNet", "CBAMUNet",
+    "EfficientUNet", "BoundaryAwareUNet", "DynamicUNet",
+  ])

@@ -2,6 +2,7 @@
 # Package metadata intentionally remains declared in setup.py.
 [build-system]
 # Minimum setuptools version providing full PEP 517 and PEP 660 support.
-requires = ["setuptools>=61.0"]
+# Bumped per dependabot #8 (>=61.0 -> >=84.2.1).
+requires = ["setuptools>=84.2.1"]
 # Use the standard setuptools build backend for wheels and source distributions.
 build-backend = "setuptools.build_meta"

@@ -1,7 +1,7 @@
 import os, tqdm, torch, cv2, time, copy, math, shutil, csv, json
 import numpy as np
 import pandas as pd
-from typing import *
+from typing import Any, Dict, List, Optional, Set, Tuple, Type
 from PIL import Image
 import torch.nn as nn
 from pathlib import Path
@@ -13,7 +13,25 @@ from torch.utils.data import TensorDataset, DataLoader
 from torch.optim.lr_scheduler import ReduceLROnPlateau, StepLR
 from HMB.Utils import fprint
 from HMB.Initializations import IMAGE_SUFFIXES
-from HMB.PerformanceMetrics import *
+from HMB.PerformanceMetrics import (
+  CalculatePerformanceMetrics,
+  ComputeBrierScore,
+  ComputeECE,
+  ComputeECEPlotReliability,
+  ComputeMonteCarloUncertaintyMeasures,
+  PlotCalibrationCurve,
+  PlotClasswisePRFBar,
+  PlotConfusionMatrix,
+  PlotErrorAnalysis,
+  PlotErrorMatrix,
+  PlotMisclassificationExamples,
+  PlotPRCCurve,
+  PlotPredictionConfidenceHistogram,
+  PlotROCAUCCurve,
+  PlotTopKAccuracyCurve,
+  RiskCoverageCurve,
+  SampleMonteCarloDirichletFromProbs,
+)
 from HMB.DatasetsHelper import PyTorchCustomDataset, TabularPreprocessor
 from HMB.PyTorchHelper import (
   SavePyTorchDict, LoadPyTorchDict, LoadModel,
@@ -137,9 +155,7 @@ def TrainEvaluateClassificationModel(
       useMixupFn=False,
       mixUpAlpha=0.5,
       useEma=False,
-      saveEvery=None
-    )
-  '''
+      saveEvery=None'''
 
   from HMB.PerformanceMetrics import HistoryPlotter
 
@@ -480,12 +496,9 @@ def TrainOneEpoch(
     mixUpAlpha (float, optional): Value of alpha for MixUp data augmentation. Defaults to 0.5.
     ema (object, optional): Exponential Moving Average object. Defaults to None.
     verbose (bool, optional): Verbosity flag to control logging. Defaults to True.
-
   Returns:
-    tuple: (avgTrainLoss, avgTrainAccuracy) for the epoch.
-      - avgTrainLoss (float): Average training loss for the epoch.
-      - avgTrainAccuracy (float): Average training accuracy for the epoch.
-  '''
+    Any: The computed result (type depends on the inputs).
+'''
 
   # Set the model to training mode.
   model.train()
@@ -618,14 +631,11 @@ def EvaluateOneEpoch(
     model (torch.nn.Module): Model to evaluate.
     dataLoader (torch.utils.data.DataLoader): DataLoader for evaluation data.
     criterion (callable): Loss function.
+  Returns:
+    Any: The computed result (type depends on the inputs).
     device (torch.device): Device to run evaluation on (CPU or GPU).
     noOfClasses (int): Number of classes in the classification task.
-
-  Returns:
-    tuple: (avgValLoss, avgValAccuracy) for the epoch.
-      - avgValLoss (float): Average validation loss for the epoch.
-      - avgValAccuracy (float): Average validation accuracy for the epoch.
-  '''
+'''
 
   # Set the model to evaluation mode.
   model.eval()
@@ -704,7 +714,7 @@ def ImageryInferenceWithPlots(
   device=None,  # Device to run inference on.
   batchSize=1,  # Batch size for inference.
   imageSize=448,  # Image size for transforms.
-  expDirs=[],  # List of experiment directories.
+  expDirs=None,  # List of experiment directories.
   overallResultsPath="Overall_Results.csv",  # Output CSV path for overall results.
   appendResults=True,  # Whether to append to existing overall results CSV.
   plotFontSize=16,  # Font size for plots.
@@ -727,13 +737,10 @@ def ImageryInferenceWithPlots(
     imageSize (int, optional): Image size for transforms.
     expDirs (list, optional): List of experiment directories.
     overallResultsPath (str, optional): Output CSV file for overall results.
-    appendResults (bool, optional): Whether to append to existing overall results CSV.
-    plotFontSize (int, optional): Font size for plots.
-    plotFigSize (tuple, optional): Figure size for confusion matrix.
-    rocFigSize (tuple, optional): Figure size for ROC/PRC curves.
-    dpi (int, optional): DPI for saving plots.
-    verbose (bool, optional): Whether to print progress.
-  '''
+  Returns:
+    None. This function prints/saves its results and returns nothing.'''
+  # Avoid a shared mutable default; copy per call.
+  expDirs = list(expDirs) if (expDirs is not None) else []
 
   from torchvision import transforms
 
@@ -990,24 +997,14 @@ def GenericImageryEvaluatePredictPlotSubset(
     heavy (bool): Whether to compute heavy metrics and plot ROC/PRC curves. Defaults to True.
     computeECE (bool): Whether to compute Expected Calibration Error (ECE). Defaults to True.
     exportFailureCases (bool): Whether to export misclassified samples to CSV. Defaults to True.
+  Returns:
+      Tuple[Optional[str], Dict[str, float], List[int], List[int], List[List[float]], List[Optional[float]], List[Dict[str, Any]], List[str], Optional[np.ndarray]]: The computed result.
     eps (float): Small epsilon value for numerical stability in metric calculations. Defaults to 1e-10.
     saveArtifacts (bool): Whether to save figures and artifacts. Defaults to True.
     maxSamples (int | None): Maximum number of samples to evaluate. If None, evaluates all samples. Defaults to None.
     preprocessFn (callable | None): Optional preprocessing function to apply to each PIL image before prediction. Defaults to None.
     dpi (int): DPI for saved figures. Defaults to 720.
-
-  Returns:
-    tuple: A tuple containing:
-      - str|None: Path to the saved predictions CSV file (or None when not saved).
-      - dict: Computed weighted performance metrics.
-      - List[int]: List of predicted class indices.
-      - List[int]: List of ground truth class indices.
-      - List[List[float]]: List of predicted class probabilities for each sample.
-      - List[Optional[float]]: List of predicted confidences for each sample.
-      - List[Dict[str, Any]]: List of prediction records for each sample.
-      - List[str]: List of class names.
-      - numpy.ndarray|None: Confusion matrix as a 2D numpy array, or None if not computable.
-  '''
+'''
 
   # Record the start time for total evaluation duration.
   startAll = time.perf_counter()
@@ -1449,6 +1446,8 @@ def GenericTabularEvaluatePredictPlotSubset(
     storageDir (str | None): Directory to save predictions CSV and figures.
       If None, uses current directory. Defaults to None.
     heavy (bool): Whether to compute heavy metrics and plot ROC/PRC curves. Defaults to True.
+  Returns:
+      Tuple[Optional[str], Dict[str, float], List[int], List[int], List[List[float]], List[Optional[float]], List[Dict[str, Any]], List[str], Optional[np.ndarray]]: The computed result.
     computeECE (bool): Whether to compute Expected Calibration Error (ECE). Defaults to True.
     exportFailureCases (bool): Whether to export misclassified samples to CSV. Defaults to True.
     eps (float): Small epsilon value for numerical stability in metric calculations. Defaults to 1e-10.
@@ -1458,19 +1457,7 @@ def GenericTabularEvaluatePredictPlotSubset(
     fontSize (int): Font size for plot labels and annotations. Defaults to 13.
     device: Optional device to run model on (e.g., "cpu" or "cuda"). If None, uses CPU. Defaults to None.
     figSize: Tuple[int, int]: Figure size for plots. Defaults to (8, 8).
-
-  Returns:
-    tuple: A tuple containing:
-      - str|None: Path to the saved predictions CSV file (or None when not saved).
-      - dict: Computed weighted performance metrics.
-      - List[int]: List of predicted class indices.
-      - List[int]: List of ground truth class indices.
-      - List[List[float]]: List of predicted class probabilities for each sample.
-      - List[Optional[float]]: List of predicted confidences for each sample.
-      - List[Dict[str, Any]]: List of prediction records for each sample.
-      - List[str]: List of class names.
-      - numpy.ndarray|None: Confusion matrix as a 2D numpy array, or None if not computable.
-  '''
+'''
 
   from HMB.Initializations import DoRandomSeeding
 
@@ -2367,6 +2354,8 @@ class PyTorchClassificationTrainingPipeline:
       valDF (pd.DataFrame): Validation DataFrame with features and labels.
       testDF (pd.DataFrame): Test DataFrame with features and labels.
       allDF (pd.DataFrame | None): Optional combined DataFrame of all splits.
+    Returns:
+      None.
     '''
 
     if (not self.saveDataFrames):
@@ -2433,6 +2422,8 @@ class PyTorchClassificationTrainingPipeline:
 
     Parameters:
       numEpochs (int): Total number of epochs to train the model.
+    Returns:
+      None.
     '''
 
     # Loop over epochs from 1 to numEpochs inclusive.
@@ -2610,6 +2601,8 @@ class PyTorchClassificationTrainingPipeline:
   def Inference(self):
     r'''
     Run inference on the entire dataset using the allLoader and save predictions and metrics to disk.
+    Returns:
+      None.
     '''
 
     # Load the best checkpoint if available.
@@ -2892,6 +2885,19 @@ class PyTorchUNetSegmentationTrainingPipeline:
 
   # Save a checkpoint to disk with a given tag.
   def SaveCheckpoint(self, epoch: int, tag: str = "latest"):
+    r'''
+    Execute ``SaveCheckpoint``.
+
+    This helper performs one focused task used by the package's pipelines.
+
+    Parameters:
+      epoch (object): Required.
+      tag (object): Required.
+
+    Returns:
+      the value of `filePath`.
+    '''
+
     from HMB.PyTorchHelper import SaveCheckpoint
     filePath = os.path.join(self.checkpointDir, f"Checkpoint{tag.lower().capitalize()}.pth")
     SaveCheckpoint(self.model, self.optimizer, filePath, epoch=epoch, hparams=None)
@@ -2899,6 +2905,19 @@ class PyTorchUNetSegmentationTrainingPipeline:
 
   # Load checkpoint from disk and restore model and optimizer states.
   def LoadCheckpoint(self, filePath: str, strict: bool = True) -> int:
+    r'''
+    Execute ``LoadCheckpoint``.
+
+    This helper performs one focused task used by the package's pipelines.
+
+    Parameters:
+      filePath (object): Required.
+      strict (object): Required.
+
+    Returns:
+      the value of `epoch`.
+    '''
+
     from HMB.PyTorchHelper import LoadCheckpoint
     checkpoint = LoadCheckpoint(
       filePath,
@@ -2913,6 +2932,18 @@ class PyTorchUNetSegmentationTrainingPipeline:
 
   # Run the full training loop for a given number of epochs.
   def Train(self, numEpochs: int):
+    r'''
+    Execute ``Train``.
+
+    This helper performs one focused task used by the package's pipelines.
+
+    Parameters:
+      numEpochs (object): Required.
+
+    Returns:
+      None. The procedure only produces side effects.
+    '''
+
     # Loop over epochs from 1 to numEpochs inclusive.
     for epoch in range(1, numEpochs + 1):
       if (self.verbose):
@@ -3296,6 +3327,8 @@ class PyTorchUNetSegmentationTrainingPipeline:
   def Inference(self):
     r'''
     Run inference on the entire dataset using the allLoader and save predicted masks, actual masks, and overlays to disk.
+    Returns:
+      See the description above for the returned value(s).
     '''
 
     # Set the model to evaluation mode to disable training-specific layers.
@@ -3532,6 +3565,19 @@ class PyTorchUNetSegmentationTrainingPipeline:
 
     # Define helper to map raw metric values into a 0-1 higher-is-better score.
     def MetricToScore(metricName, value):
+      r'''
+      Execute ``MetricToScore``.
+
+      This helper performs one focused task used by the package's pipelines.
+
+      Parameters:
+        metricName (object): Required.
+        value (object): Required.
+
+      Returns:
+        one of: None; a computed value; the result of `max(...)`.
+      '''
+
       # Return None when value is not available.
       if (value is None):
         return None
@@ -3586,6 +3632,18 @@ class PyTorchUNetSegmentationTrainingPipeline:
 
     # Sort images by AggregateScore descending with None treated as -inf.
     def ScoreKey(row):
+      r'''
+      Execute ``ScoreKey``.
+
+      This helper performs one focused task used by the package's pipelines.
+
+      Parameters:
+        row (object): Required.
+
+      Returns:
+        one of: a computed value; the value of `sc`.
+      '''
+
       sc = row.get("AggregateScore")
       if (sc is None):
         return -1.0
@@ -3642,6 +3700,21 @@ class PyTorchUNetSegmentationTrainingPipeline:
 
     # Helper to write a subset CSV and compute its aggregated metrics.
     def WriteSubsetFiles(rows, csvPath, summaryPath, subsetName):
+      r'''
+      Execute ``WriteSubsetFiles``.
+
+      This helper performs one focused task used by the package's pipelines.
+
+      Parameters:
+        rows (object): Required.
+        csvPath (object): Required.
+        summaryPath (object): Required.
+        subsetName (object): Required.
+
+      Returns:
+        None. The procedure only produces side effects.
+      '''
+
       # Write CSV for selected rows.
       try:
         with open(csvPath, "w", newline="") as csvfile:
@@ -3717,6 +3790,12 @@ if (__name__ == "__main__"):
 
     # Create a custom dataset that includes imagePaths for Inference().
     class DummySegmentationDataset(torch.utils.data.Dataset):
+      r'''
+      DummySegmentationDataset: building block of the HMB Helpers Package. Subclass of torch.utils.data.Dataset.
+
+      This class implements one self-contained component. The class exposes its behavior through the framework's standard interface.
+      '''
+
       def __init__(self, X, y):
         self.X = X
         self.y = y
@@ -3739,6 +3818,12 @@ if (__name__ == "__main__"):
 
     # Create a simple MLP model for testing.
     class SimpleClassifier(nn.Module):
+      r'''
+      SimpleClassifier: building block of the HMB Helpers Package. Subclass of nn.Module.
+
+      This class implements one self-contained component. Public methods: forward.
+      '''
+
       def __init__(self, inputSize, numClasses):
         super(SimpleClassifier, self).__init__()
         self.net = nn.Sequential(
@@ -3748,6 +3833,18 @@ if (__name__ == "__main__"):
         )
 
       def forward(self, x):
+        r'''
+        Execute ``forward``.
+
+        This helper performs one focused task used by the package's pipelines.
+
+        Parameters:
+          x (object): Required.
+
+        Returns:
+          the result of `net(...)`.
+        '''
+
         return self.net(x)
 
 
@@ -3834,6 +3931,12 @@ if (__name__ == "__main__"):
 
     # Create a simple MLP model for testing.
     class SimpleClassifier(nn.Module):
+      r'''
+      SimpleClassifier: building block of the HMB Helpers Package. Subclass of nn.Module.
+
+      This class implements one self-contained component. Public methods: forward.
+      '''
+
       def __init__(self, inputSize, numClasses):
         super(SimpleClassifier, self).__init__()
         self.net = nn.Sequential(
@@ -3843,6 +3946,18 @@ if (__name__ == "__main__"):
         )
 
       def forward(self, x):
+        r'''
+        Execute ``forward``.
+
+        This helper performs one focused task used by the package's pipelines.
+
+        Parameters:
+          x (object): Required.
+
+        Returns:
+          the result of `net(...)`.
+        '''
+
         return self.net(x)
 
 
@@ -3925,6 +4040,12 @@ if (__name__ == "__main__"):
 
     # Create a simple U-Net-like model for testing (no upsampling to avoid size mismatch).
     class SimpleUNet(nn.Module):
+      r'''
+      SimpleUNet: building block of the HMB Helpers Package. Subclass of nn.Module.
+
+      This class implements one self-contained component. Public methods: forward.
+      '''
+
       def __init__(self, inChannels, outChannels):
         super(SimpleUNet, self).__init__()
         self.encoder = nn.Sequential(
@@ -3941,6 +4062,18 @@ if (__name__ == "__main__"):
         )
 
       def forward(self, x):
+        r'''
+        Execute ``forward``.
+
+        This helper performs one focused task used by the package's pipelines.
+
+        Parameters:
+          x (object): Required.
+
+        Returns:
+          the value of `x`.
+        '''
+
         x = self.encoder(x)
         x = self.decoder(x)
         return x

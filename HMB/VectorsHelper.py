@@ -217,18 +217,35 @@ class VectorsHelper(object):
     return v / n
 
 
+
+  def VectorStandardize(self, vector, ddof=0):
+    r"""
+    Standardize a vector to zero mean and unit variance (z-score standardization).
+
+    Unlike :meth:`NormalizeVector` (which scales to unit length), this
+    method recenters the vector, so the result generally has a different
+    direction.
+
+    Parameters:
+      vector (array-like): Input vector to standardize.
+      ddof (int, Optional): Delta degrees of freedom for the variance (0 = population, 1 = sample). Default is 0.
+
+    Returns:
+      numpy.ndarray: Standardized vector; a zero vector is returned unchanged (zeros).
+    """
+
+    v = np.asarray(vector, dtype=float)
+    std = np.std(v, ddof=ddof)
+    # Guard against a degenerate (constant) vector.
+    if (std == 0):
+      return np.zeros_like(v)
+    return (v - np.mean(v)) / std
 if __name__ == "__main__":
-  # SafeCall helper used to call methods and gracefully report failures.
+  # Use the shared SafeCall from HMB.Utils (fixes the duplicated placeholder copy).
+  from HMB.Utils import SafeCall as _SafeCallDemo
   def SafeCall(name, fn, *args, **kwargs):
-    try:
-      res = fn(*args, **kwargs)
-      print(f"{name} ->", res)
-      print("-" * 40)
-      return res
-    except Exception as e:
-      print(f"{name} raised {type(e).__name__}:", e)
-      print("-" * 40)
-      return None
+    '''Demo wrapper delegating to HMB.Utils.SafeCall.'''
+    return _SafeCallDemo(name, fn, *args, **kwargs)
 
 
   vh = VectorsHelper()

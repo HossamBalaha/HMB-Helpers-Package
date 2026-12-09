@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<!--
+  The 404 page for the HMB Helpers Package GitHub Pages site.
+
+  Rules this file follows (the kit's own lessons):
+    - Self-contained: no external assets, no framework, no tracking — the
+      error page must render even if everything else is broken.
+    - The "back to the site" link is relative ("./") because the site is
+      served under /HMB-Helpers-Package/ and the 404 can surface at any depth.
+    - robots: noindex — an error page must never enter search indexes.
+    - Inline <style> only: a <link> to a stylesheet is one more thing that
+      can 404 inside a 404.
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#111827" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f8fafc" media="(prefers-color-scheme: light)">
+  <title>404 — Page not found | HMB Helpers Package</title>
+  <style>
+    :root { color-scheme: light dark; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #f8fafc;
+      color: #111827;
+    }
+    @media (prefers-color-scheme: dark) {
+      body { background: #111827; color: #f8fafc; }
+      a { color: #93c5fd; }
+      code { color: #fdba74; }
+    }
+    main { text-align: center; padding: 2.5rem 1.5rem; max-width: 34rem; }
+    .status { font-size: clamp(4rem, 12vw, 6rem); font-weight: 700; letter-spacing: -0.05em; }
+    .status small { font-size: 1rem; font-weight: 500; display: block; letter-spacing: 0; margin-top: 0.25rem; opacity: 0.7; }
+    p { margin: 1.25rem 0 0; line-height: 1.6; opacity: 0.9; }
+    a.back {
+      display: inline-block;
+      margin-top: 2rem;
+      padding: 0.6rem 1.4rem;
+      border-radius: 0.5rem;
+      background: #2563eb;
+      color: #ffffff;
+      text-decoration: none;
+      font-weight: 600;
+    }
+    a.back:hover { background: #1d4ed8; }
+    a:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.9em; }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="status">404<small>Page not found</small></div>
+    <p>The page you asked for does not exist under this site.</p>
+    <p>If a link brought you here, the address it used is stale —
+      the page may have been renamed or moved. The landing page is always at:</p>
+    <p><code>hossambalaha.github.io/HMB-Helpers-Package/</code></p>
+    <p><a class="back" href="./">Back to the landing page</a></p>
+  </main>
+</body>
+</html>

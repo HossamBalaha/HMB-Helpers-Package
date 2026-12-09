@@ -11,6 +11,7 @@ from tensorflow.nn import depth_to_space
 from tensorflow.keras.utils import Sequence
 from tensorflow.keras.utils import get_custom_objects
 from tensorflow.keras.backend import clear_session
+from HMB.Utils import fprint
 
 
 def MCDropoutPredictions(model, genObj, steps, T=30):
@@ -131,7 +132,10 @@ def SaveTopUncertainImages(
     topN (int): Number of top uncertain images to save.
     imgSize (tuple): (height, width) for resizing images.
     dpi (int): Dots per inch for saved figure.
-  '''
+  
+
+  Returns:
+    None. This function performs its operation (print/save/configure) and returns nothing.'''
 
   import matplotlib.pyplot as plt
 
@@ -346,23 +350,23 @@ def BuildPretrainedAttentionModel(
   if (attentionBlockStr == "CBAM"):
     from HMB.TFAttentionBlocks import CBAMBlock
     attnBlock = CBAMBlock(ratio=8, kernelSize=7)
-    print("Using CBAM attention block with ratio=8 and kernel size=7.")
+    fprint("Using CBAM attention block with ratio=8 and kernel size=7.")
   elif (attentionBlockStr == "BAM"):
     from HMB.TFAttentionBlocks import BAMBlock
     attnBlock = BAMBlock(reduction=16, dilationRates=(1, 2, 4))
-    print("Using BAM attention block with reduction=16 and dilation rates (1, 2, 4).")
+    fprint("Using BAM attention block with reduction=16 and dilation rates (1, 2, 4).")
   elif (attentionBlockStr == "SE"):
     from HMB.TFAttentionBlocks import SEBlock
     attnBlock = SEBlock(ratio=16)
-    print("Using SE attention block with ratio=16.")
+    fprint("Using SE attention block with ratio=16.")
   elif (attentionBlockStr == "ECA"):
     from HMB.TFAttentionBlocks import ECABlock
     attnBlock = ECABlock(gamma=2, b=1)
-    print("Using ECA attention block with gamma=2 and b=1.")
+    fprint("Using ECA attention block with gamma=2 and b=1.")
   elif (attentionBlockStr == "GC"):
     from HMB.TFAttentionBlocks import GCBlock
     attnBlock = GCBlock(reduction=16)
-    print("Using GC attention block with reduction=16.")
+    fprint("Using GC attention block with reduction=16.")
   else:
     raise ValueError(f"Unsupported attention block: {attentionBlockStr}")
 
@@ -411,12 +415,12 @@ def BuildPretrainedAttentionModel(
   # Calculate the trainable parameters.
   trainableParams = sum([tf.keras.backend.count_params(p) for p in model.trainable_weights])
   # Print the model creation details.
-  print(
+  fprint(
     f"Created model: {baseModelString} | pretrained={pretrained} | freezeBackbone={freezeBackbone} | "
     f"attentionBlock={attentionBlockStr} | inputShape={inputShape} | numClasses={numClasses}"
   )
   # Print the parameter counts.
-  print(f"  Total params: {totalParams:,} | Trainable params after freeze: {trainableParams:,}")
+  fprint(f"  Total params: {totalParams:,} | Trainable params after freeze: {trainableParams:,}")
 
   return model
 
@@ -533,7 +537,7 @@ def CreateFitPretrainedAttentionModel(
   )
 
   if (initialEpochs <= 0):
-    print("Skipping initial training phase since initialEpochs <= 0.")
+    fprint("Skipping initial training phase since initialEpochs <= 0.")
     history = None
   else:
     # Step 1: Frozen training.
@@ -584,9 +588,9 @@ def CreateFitPretrainedAttentionModel(
   )
 
   # Load the best model weights after training.
-  # model.load_weights(f"BestModel.weights.h5") --- IGNORE ---
+  # model.load_weights("BestModel.weights.h5") --- IGNORE ---
   if (modelCheckpointPath is None):
-    modelCheckpointPath = os.path.join(storageDir, f"BestModel.keras")
+    modelCheckpointPath = os.path.join(storageDir, "BestModel.keras")
   model = tf.keras.models.load_model(modelCheckpointPath)  # Load the best saved model.
 
   configs = {
@@ -607,7 +611,7 @@ def CreateFitPretrainedAttentionModel(
 
 def TrainPretrainedAttentionModelFromDataFrame(
   dataFrame,
-  columnsMap={"imagePath": "image_path", "categoryEncoded": "category_encoded", "split": "split"},
+  columnsMap=None,
   labelEncoder=None,
   imgShape=(512, 512, 3),
   batchSize=32,
@@ -646,7 +650,12 @@ def TrainPretrainedAttentionModelFromDataFrame(
     storageDir (str): Directory where training history and results will be saved.
     dpi (int): Dots per inch for saving figures.
     verbose (int): Verbosity level for training (0 = silent, 1 = progress bar, 2 = one line per epoch).
-  '''
+  
+
+  Returns:
+    None. This function performs its operation (print/save/configure) and returns nothing.'''
+  # Avoid a shared mutable default; copy per call.
+  columnsMap = dict(columnsMap) if (columnsMap is not None) else {"imagePath": "image_path", "categoryEncoded": "category_encoded", "split": "split"}
 
   # Verify that the dataFrame contains the required columns.
   requiredColumns = set(columnsMap.values())
@@ -760,7 +769,7 @@ def TrainPretrainedAttentionModelFromDataFrame(
   # Count classes from generator mapping.
   numClasses = len(trainGenNew.class_indices)
 
-  modelCheckpointPath = os.path.join(storageDir, f"BestModel.keras")
+  modelCheckpointPath = os.path.join(storageDir, "BestModel.keras")
   callbacks = [
     ModelCheckpoint(
       modelCheckpointPath,  # File name for best model.
@@ -842,7 +851,7 @@ def TrainPretrainedAttentionModelFromDataFrame(
   # Evaluate model on test set.
   testLoss, testAccuracy = model.evaluate(testGenNew, verbose=verbose)
   # Print test metrics.
-  print(f"Test Accuracy: {testAccuracy:.4f}, Test Loss: {testLoss:.4f}")
+  fprint(f"Test Accuracy: {testAccuracy:.4f}, Test Loss: {testLoss:.4f}")
 
   # Compute predictions for confusion matrix and classification report.
   yTrue = []  # Initialize list for true labels.
@@ -892,9 +901,9 @@ def TrainPretrainedAttentionModelFromDataFrame(
   )
 
   # Print header for classification report.
-  print("\nClassification Report:")
+  fprint("\nClassification Report:")
   # Print classification metrics.
-  print(classification_report(yTrue, yPred, target_names=classLabels))
+  fprint(classification_report(yTrue, yPred, target_names=classLabels))
 
   # Calculate detailed performance metrics.
   pm = CalculatePerformanceMetrics(
@@ -910,7 +919,7 @@ def TrainPretrainedAttentionModelFromDataFrame(
   pmDf.to_csv(pmFilePath, index=False)
   # Print the performance metrics dictionary.
   for key, value in pm.items():
-    print(f"{key}: {value}")
+    fprint(f"{key}: {value}")
 
   configs.update({
     "testAccuracy"          : float(testAccuracy),
@@ -980,7 +989,7 @@ def TrainPretrainedAttentionModelFromDataFrame(
 def EvaluatePretrainedAttentionModelFromDataFrame(
   dataFrame,
   modelPath,
-  columnsMap={"imagePath": "image_path", "categoryEncoded": "category_encoded", "split": "split"},
+  columnsMap=None,
   labelEncoder=None,
   imgShape=(512, 512, 3),
   batchSize=32,
@@ -1005,7 +1014,12 @@ def EvaluatePretrainedAttentionModelFromDataFrame(
     verbose (int): Verbosity level for evaluation (0 = silent, 1 = progress bar, 2 = one line per epoch).
     ensureCUDA (bool): Whether to check for CUDA availability and raise an error if not found.
     T (int): Number of stochastic forward passes for MC-dropout uncertainty estimation (if applicable).
-  '''
+  
+
+  Returns:
+    None. This function performs its operation (print/save/configure) and returns nothing.'''
+  # Avoid a shared mutable default; copy per call.
+  columnsMap = dict(columnsMap) if (columnsMap is not None) else {"imagePath": "image_path", "categoryEncoded": "category_encoded", "split": "split"}
 
   # Verify that the dataFrame contains the required columns.
   requiredColumns = set(columnsMap.values())
@@ -1073,7 +1087,7 @@ def EvaluatePretrainedAttentionModelFromDataFrame(
 
   for subsetKey in ["train", "val", "test"]:
     keyword = subsetKey.capitalize()  # Capitalize the subset key for display and file naming.
-    print(f"\nEvaluating on {keyword} set:")
+    fprint(f"\nEvaluating on {keyword} set:")
     subsetStorageDir = os.path.join(storageDir, keyword)
     os.makedirs(subsetStorageDir, exist_ok=True)  # Create directory for this subset's results.
 
@@ -1097,7 +1111,7 @@ def EvaluatePretrainedAttentionModelFromDataFrame(
 
     # Evaluate on test set.
     testLoss, testAccuracy = model.evaluate(genObj, verbose=verbose)
-    print(f"{keyword} Accuracy: {testAccuracy:.4f}, {keyword} Loss: {testLoss:.4f}")
+    fprint(f"{keyword} Accuracy: {testAccuracy:.4f}, {keyword} Loss: {testLoss:.4f}")
 
     # Compute predictions for confusion matrix and classification report.
     genObj.reset()
@@ -1164,8 +1178,8 @@ def EvaluatePretrainedAttentionModelFromDataFrame(
       returnFig=False,  # Whether to return the figure object.
       dpi=dpi,  # DPI for saving the figure.
     )
-    print("\nClassification Report:")
-    print(classification_report(yTrue, yPred, target_names=classLabels))
+    fprint("\nClassification Report:")
+    fprint(classification_report(yTrue, yPred, target_names=classLabels))
 
     pm = CalculatePerformanceMetrics(
       confMatrix=cm,
@@ -1177,7 +1191,7 @@ def EvaluatePretrainedAttentionModelFromDataFrame(
     pmFilePath = os.path.join(subsetStorageDir, f"{keyword}PerformanceMetrics.csv")
     pmDf.to_csv(pmFilePath, index=False)
     for key, value in pm.items():
-      print(f"{key}: {value}")
+      fprint(f"{key}: {value}")
 
     rocPath = os.path.join(subsetStorageDir, f"{keyword}ROCCurve.pdf")
     PlotROCAUCCurve(
@@ -1234,30 +1248,30 @@ def EvaluatePretrainedAttentionModelFromDataFrame(
     # Check presence of dropout layers.
     hasDropout = any([isinstance(layer, tf.keras.layers.Dropout) for layer in model.layers])
     if (not hasDropout):
-      print("[WARN] Model contains no Dropout layers; MC-dropout will not produce stochasticity.\n")
+      fprint("[WARN] Model contains no Dropout layers; MC-dropout will not produce stochasticity.\n")
     else:
-      print("[INFO] Model contains Dropout layers; proceeding with MC-dropout inference.\n")
+      fprint("[INFO] Model contains Dropout layers; proceeding with MC-dropout inference.\n")
 
     # Run MC-dropout predictions.
     steps = int(np.ceil(genObj.samples / genObj.batch_size))
-    print(f"[MC] Running T={T} stochastic forward passes (steps={steps})...")
+    fprint(f"[MC] Running T={T} stochastic forward passes (steps={steps})...")
     mcPreds = MCDropoutPredictions(
       model=model,
       genObj=genObj,
       steps=steps,
       T=T,  # Number of stochastic forward passes.
     )
-    print(f"[MC] Completed: Shape = {mcPreds.shape}.\n")
+    fprint(f"[MC] Completed: Shape = {mcPreds.shape}.\n")
 
     # Compute uncertainty statistics.
-    print("[STATS] Computing uncertainty statistics...")
+    fprint("[STATS] Computing uncertainty statistics...")
     stats = ComputeUncertaintyStats(mcPreds)
     for key, value in stats.items():
-      print(f"{key}: {value}")
+      fprint(f"{key}: {value}")
     meanProbs = stats["meanProbs"]
     stdProbs = stats["stdProbs"]
     predLabels = stats["predLabels"]
-    print("[STATS] Completed uncertainty statistics computation.\n")
+    fprint("[STATS] Completed uncertainty statistics computation.\n")
 
     # Build export DataFrame aligned with the DataFrame order.
     exportDf = dfNew.reset_index(drop=True).copy()
@@ -1278,10 +1292,10 @@ def EvaluatePretrainedAttentionModelFromDataFrame(
 
     exportFilePath = os.path.join(subsetStorageDir, f"{keyword}MCUncertaintyResults.csv")
     exportDf.to_csv(exportFilePath, index=False)
-    print(f"[EXPORT] Exported MC-dropout uncertainty results to: {exportFilePath}\n")
+    fprint(f"[EXPORT] Exported MC-dropout uncertainty results to: {exportFilePath}\n")
 
     # Compute and save reliability diagram (ECE) using encoded predicted labels.
-    print("[EVAL] Computing Expected Calibration Error (ECE) and plotting reliability diagram...")
+    fprint("[EVAL] Computing Expected Calibration Error (ECE) and plotting reliability diagram...")
     eceOutPath = os.path.join(subsetStorageDir, f"{keyword}ReliabilityDiagram.pdf")
     ece, binAcc, binConf, binCounts = ComputeECEPlotReliability(
       exportDf["predConfidenceMean"].values,
@@ -1297,8 +1311,8 @@ def EvaluatePretrainedAttentionModelFromDataFrame(
       dpi=dpi,
       returnFig=False,
     )
-    print(f"[EVAL] ECE = {ece:.4f}")
-    print(f"[EVAL] Saved reliability diagram to {eceOutPath}.\n")
+    fprint(f"[EVAL] ECE = {ece:.4f}")
+    fprint(f"[EVAL] Saved reliability diagram to {eceOutPath}.\n")
     # Store the ECE and bin details in a CSV for further analysis.
     eceDetailsDf = pd.DataFrame({
       "binUpperBound": binConf,
@@ -1308,10 +1322,10 @@ def EvaluatePretrainedAttentionModelFromDataFrame(
     })
     eceDetailsPath = os.path.join(subsetStorageDir, f"{keyword}ECEDetailsInitial.csv")
     eceDetailsDf.to_csv(eceDetailsPath, index=False)
-    print(f"[EVAL] Saved ECE bin details to {eceDetailsPath}.\n")
+    fprint(f"[EVAL] Saved ECE bin details to {eceDetailsPath}.\n")
 
     # Save top-N uncertain images.
-    print("[EXPORT] Saving top-N uncertain images grid...")
+    fprint("[EXPORT] Saving top-N uncertain images grid...")
     storePath = os.path.join(subsetStorageDir, f"{keyword}TopUncertainImages.pdf")
     SaveTopUncertainImages(
       dfNew,
@@ -1322,27 +1336,27 @@ def EvaluatePretrainedAttentionModelFromDataFrame(
       topN=16,
       imgSize=(128, 128),
     )
-    print(f"[EXPORT] Saved top-N uncertain images to {storePath}.\n")
+    fprint(f"[EXPORT] Saved top-N uncertain images to {storePath}.\n")
 
     # Aggregate and save class-wise uncertainty metrics.
-    print("[EXPORT] Computing and saving class-wise uncertainty metrics...")
+    fprint("[EXPORT] Computing and saving class-wise uncertainty metrics...")
     classwiseStats = AggregateClasswiseUncertainty(exportDf, meanProbs, exportDf["mutualInfo"])
     classwiseStatsPath = os.path.join(subsetStorageDir, f"{keyword}ClasswiseUncertaintyMetrics.csv")
     classwiseStats.to_csv(classwiseStatsPath, index=False)
-    print(f"[EXPORT] Saved class-wise uncertainty metrics to {classwiseStatsPath}.\n")
+    fprint(f"[EXPORT] Saved class-wise uncertainty metrics to {classwiseStatsPath}.\n")
 
     # Compute energy score from pseudo-logits (log probs) as an interpretability metric.
-    print("[EVAL] Computing energy scores for interpretability...")
+    fprint("[EVAL] Computing energy scores for interpretability...")
     energyScores = ComputeEnergyScore(meanProbs)
     exportDf["energyScore"] = energyScores
     energyScoresPath = os.path.join(subsetStorageDir, f"{keyword}EnergyScores.csv")
     exportDf[["image_path", "category_encoded", "predEncoded", "energyScore"]].to_csv(energyScoresPath, index=False)
-    print(f"[EVAL] Computed energy scores and saved to {energyScoresPath}.\n")
+    fprint(f"[EVAL] Computed energy scores and saved to {energyScoresPath}.\n")
 
     # Save updated exportDf (with energyScore maybe added).
     finalExportPath = os.path.join(subsetStorageDir, f"{keyword}FinalMCUncertaintyResults.csv")
     exportDf.to_csv(finalExportPath, index=False)
-    print(f"[EXPORT] Saved final MC uncertainty results with energy scores to {finalExportPath}.\n")
+    fprint(f"[EXPORT] Saved final MC uncertainty results with energy scores to {finalExportPath}.\n")
 
     # Risk-Coverage curve.
     confidences = exportDf["predConfidenceMean"].values
@@ -1360,7 +1374,7 @@ def EvaluatePretrainedAttentionModelFromDataFrame(
       dpi=dpi,
       returnFig=False,
     )
-    print(f"[INTERP] Saved risk-coverage plot to {riskCovPath} (AUC={aucVal:.3f}).\n")
+    fprint(f"[INTERP] Saved risk-coverage plot to {riskCovPath} (AUC={aucVal:.3f}).\n")
 
     errorAnalysisPath = os.path.join(subsetStorageDir, f"{keyword}ErrorAnalysis.pdf")
     PlotErrorAnalysis(
@@ -1377,7 +1391,7 @@ def EvaluatePretrainedAttentionModelFromDataFrame(
       dpi=dpi,
       returnFig=False,
     )
-    print(f"[EVAL] Saved error analysis plot to {errorAnalysisPath}.\n")
+    fprint(f"[EVAL] Saved error analysis plot to {errorAnalysisPath}.\n")
 
     errorMatrixPath = os.path.join(subsetStorageDir, f"{keyword}ErrorMatrix.pdf")
     PlotErrorMatrix(
@@ -1391,7 +1405,7 @@ def EvaluatePretrainedAttentionModelFromDataFrame(
       dpi=dpi,
       returnFig=False,
     )
-    print(f"[EVAL] Saved error matrix plot to {errorMatrixPath}.\n")
+    fprint(f"[EVAL] Saved error matrix plot to {errorMatrixPath}.\n")
 
     predConfHistPath = os.path.join(subsetStorageDir, f"{keyword}PredictionConfidenceHistogram.pdf")
     PlotPredictionConfidenceHistogram(
@@ -1406,7 +1420,7 @@ def EvaluatePretrainedAttentionModelFromDataFrame(
       dpi=dpi,
       returnFig=False,
     )
-    print(f"[EVAL] Saved prediction confidence histogram to {predConfHistPath}.\n")
+    fprint(f"[EVAL] Saved prediction confidence histogram to {predConfHistPath}.\n")
 
     clsResidualsPath = os.path.join(subsetStorageDir, f"{keyword}ClassificationResiduals.pdf")
     PlotClassificationResiduals(
@@ -1420,7 +1434,7 @@ def EvaluatePretrainedAttentionModelFromDataFrame(
       dpi=dpi,
       returnFig=False,
     )
-    print(f"[EVAL] Saved classification residuals plot to {clsResidualsPath}.\n")
+    fprint(f"[EVAL] Saved classification residuals plot to {clsResidualsPath}.\n")
 
     probsMC = SampleMonteCarloDirichletFromProbs(yPredProb, T=T, concentration=30.0)
     uncertaintyMeasures = ComputeMonteCarloUncertaintyMeasures(probsMC)
@@ -1443,10 +1457,10 @@ def EvaluatePretrainedAttentionModelFromDataFrame(
       cmap="random",
       applyXYLimits=True,
     )
-    print(f"ECE: {ece}")
-    print(f"Bin Accuracies: {binAcc}")
-    print(f"Bin Confidences: {binConf}")
-    print(f"Bin Counts: {binCounts}")
+    fprint(f"ECE: {ece}")
+    fprint(f"Bin Accuracies: {binAcc}")
+    fprint(f"Bin Confidences: {binConf}")
+    fprint(f"Bin Counts: {binCounts}")
     # Store ECE details in a CSV for further analysis.
     eceDetailsDf = pd.DataFrame({
       "binUpperBound": binConf,
@@ -1456,7 +1470,7 @@ def EvaluatePretrainedAttentionModelFromDataFrame(
     })
     eceDetailsPath = os.path.join(subsetStorageDir, f"{keyword}ECEDetails.csv")
     eceDetailsDf.to_csv(eceDetailsPath, index=False)
-    print(f"Saved ECE bin details to {eceDetailsPath}.\n")
+    fprint(f"Saved ECE bin details to {eceDetailsPath}.\n")
 
     riskCoveragePath = os.path.join(subsetStorageDir, f"{keyword}RiskCoverageCurve.pdf")
     correctness = (predictions == yPred).astype(int)
@@ -1473,7 +1487,7 @@ def EvaluatePretrainedAttentionModelFromDataFrame(
       returnFig=False,
       color="blue",
     )
-    print(f"Saved risk-coverage curve to {riskCoveragePath}.\n")
+    fprint(f"Saved risk-coverage curve to {riskCoveragePath}.\n")
 
     topKAccPath = os.path.join(subsetStorageDir, f"{keyword}TopKAccuracyCurve.pdf")
     PlotTopKAccuracyCurve(
@@ -1490,7 +1504,7 @@ def EvaluatePretrainedAttentionModelFromDataFrame(
       dpi=dpi,
       color="blue",
     )
-    print(f"Saved top-k accuracy curve to {topKAccPath}.\n")
+    fprint(f"Saved top-k accuracy curve to {topKAccPath}.\n")
 
     calibCurvePath = os.path.join(subsetStorageDir, f"{keyword}CalibrationCurve.pdf")
     PlotCalibrationCurve(
@@ -1507,7 +1521,7 @@ def EvaluatePretrainedAttentionModelFromDataFrame(
       returnFig=False,
       color="blue",
     )
-    print(f"Saved calibration curve to {calibCurvePath}.\n")
+    fprint(f"Saved calibration curve to {calibCurvePath}.\n")
 
 
 def StatisticsPretrainedAttentionModelFromDataFrame(
@@ -1541,8 +1555,8 @@ def StatisticsPretrainedAttentionModelFromDataFrame(
   from HMB.StatisticalAnalysisHelper import ExtractDataFromSummaryFile, PlotMetrics, StatisticalAnalysis
 
   storageFolderName = os.path.basename(statisticsStoragePath)
-  print(f"\n\u2728 Starting statistics analysis for trial results in: {trialResultsPath}")
-  print(f"\u2728 Aggregated performance plots and statistics will be saved in: {statisticsStoragePath}\n")
+  fprint(f"\n\u2728 Starting statistics analysis for trial results in: {trialResultsPath}")
+  fprint(f"\u2728 Aggregated performance plots and statistics will be saved in: {statisticsStoragePath}\n")
 
   # Check first if the folder contains multiple trial result folders with the expected structure or just a single
   # trial result folder.
@@ -1553,7 +1567,7 @@ def StatisticsPretrainedAttentionModelFromDataFrame(
   filesToProcess = {}
   if (isFound):
     # Inform the user that trial result files were found in the directory.
-    print("\u2713 Found multiple models trial results file in:", trialResultsPath)
+    fprint("\u2713 Found multiple models trial results file in:", trialResultsPath)
     # Find subdirectories (per-model) inside the trial results' path.
     foundModels = [
       el
@@ -1561,7 +1575,7 @@ def StatisticsPretrainedAttentionModelFromDataFrame(
       if (os.path.isdir(os.path.join(trialResultsPath, el)) and el != storageFolderName)
     ]
     # Print which models were discovered with trial results.
-    print(f"\u2713 Found the following models with trial results: {foundModels}")
+    fprint(f"\u2713 Found the following models with trial results: {foundModels}")
     for record in foundModels:
       recordPath = os.path.join(trialResultsPath, record)
       if (os.path.isdir(recordPath)):
@@ -1571,14 +1585,14 @@ def StatisticsPretrainedAttentionModelFromDataFrame(
           if (el.startswith("Trial_") and os.path.isdir(os.path.join(recordPath, el)))
         ]
         if (len(trialFiles) == 0):
-          print(
+          fprint(
             f"\u26A0 No trial result folders found for model '{record}' (skipping). "
-            f"Expected subdirectories named 'Trial_X'."
+            "Expected subdirectories named 'Trial_X'."
           )
         else:
           filesToProcess[record] = trialFiles
       else:
-        print(f"\u26A0 Found unexpected file in trial results directory (skipping): {recordPath}")
+        fprint(f"\u26A0 Found unexpected file in trial results directory (skipping): {recordPath}")
   else:
     trialFiles = [
       el
@@ -1588,23 +1602,23 @@ def StatisticsPretrainedAttentionModelFromDataFrame(
     if (len(trialFiles) == 0):
       raise ValueError(
         f"No trial result folders found in the specified directory: {trialResultsPath}. "
-        f"Ensure that the directory contains subdirectories named 'Trial_X' for each trial."
+        "Ensure that the directory contains subdirectories named 'Trial_X' for each trial."
       )
     filesToProcess["Current"] = trialFiles
 
   if (len(filesToProcess) == 0):
     raise ValueError(
       f"No trial result folders found in the specified directory: {trialResultsPath}. "
-      f"Ensure that the directory contains subdirectories named 'Trial_X' for each trial."
+      "Ensure that the directory contains subdirectories named 'Trial_X' for each trial."
     )
-  print(f"\u2713 Found the following trial files to process: {list(filesToProcess.keys())}")
+  fprint(f"\u2713 Found the following trial files to process: {list(filesToProcess.keys())}")
   # Print the trial files that will be processed for each model.
   for modelKey, trialFiles in filesToProcess.items():
-    print(f"\u2713 For model '{modelKey}', found trial files: {trialFiles}")
+    fprint(f"\u2713 For model '{modelKey}', found trial files: {trialFiles}")
 
   allHistory = {}
   for k, trialFiles in filesToProcess.items():
-    print(f"\nProcessing trial results for: {k}")
+    fprint(f"\nProcessing trial results for: {k}")
     if (k == "Current"):
       newStorageDir = statisticsStoragePath
     else:
@@ -1625,7 +1639,7 @@ def StatisticsPretrainedAttentionModelFromDataFrame(
       if (not os.path.isdir(csvFolder) or not os.path.exists(csvFolder)):
         raise FileNotFoundError(
           f"Expected directory not found: {csvFolder}. Please ensure that the trial results are "
-          f"generated correctly and the file structure is as expected."
+          "generated correctly and the file structure is as expected."
         )
 
       # Search for the `whichSubset` folder.
@@ -1637,8 +1651,8 @@ def StatisticsPretrainedAttentionModelFromDataFrame(
       if (testFolder is None):
         raise FileNotFoundError(
           f"Expected the {whichSubset} folder not found in: {csvFolder}. "
-          f"Please ensure that the trial results are "
-          f"generated correctly and the file structure is as expected."
+          "Please ensure that the trial results are "
+          "generated correctly and the file structure is as expected."
         )
       # Search for the evaluation results CSV file inside the folder.
       # It can be "{whichSubset}Results.csv" or "EvaluationResults.csv" (case-insensitive).
@@ -1654,7 +1668,7 @@ def StatisticsPretrainedAttentionModelFromDataFrame(
       if (not os.path.isfile(csvPath)):
         raise FileNotFoundError(
           f"Expected file not found: {csvPath}. Please ensure that the trial results are "
-          f"generated correctly and the file structure is as expected."
+          "generated correctly and the file structure is as expected."
         )
 
       # yTrue	yPred	yPredProb	yPredConfidences	yTrueLabels	yPredLabels.
@@ -1665,7 +1679,9 @@ def StatisticsPretrainedAttentionModelFromDataFrame(
         yPredProb = df["yPredProb"].values
         # Parse the yPredProb column from string representation of list to actual list of floats.
         yPredProb = np.array([np.fromstring(probStr.strip("[]"), sep=",") for probStr in yPredProb])
-      except:
+      except (ValueError, TypeError) as error:
+        # Keep the historical None fallback for unparseable probability strings.
+        _ = error  # Retained for debugging when patching this path.
         yPredProb = None
 
       yPredConfidences = df["yPredConfidences"].values
@@ -1692,8 +1708,8 @@ def StatisticsPretrainedAttentionModelFromDataFrame(
       allYTrue = yTrue
       allYPred.append(np.array(yPredProb) if (yPredProb is not None) else np.array(yPred))
 
-    print(f"Total samples across all trials: {len(allYTrue)}")
-    print(f"Unique classes: {classes}")
+    fprint(f"Total samples across all trials: {len(allYTrue)}")
+    fprint(f"Unique classes: {classes}")
 
     for which in ["CI", "SD"]:
       fileName = os.path.join(newStorageDir, f"{which}_MultiTrial_PRC_Curve.pdf")
@@ -1770,8 +1786,8 @@ def StatisticsPretrainedAttentionModelFromDataFrame(
     # Save the DataFrame to a CSV file for comparison.
     trialMetricsComparisonFile = os.path.join(newStorageDir, "Trial_Metrics_Comparison.csv")
     dfMetrics.to_csv(trialMetricsComparisonFile, index=False)
-    print(f"Trial metrics comparison saved to: {trialMetricsComparisonFile}")
-    print(f"Trial Metrics Comparison:\n{dfMetrics}")
+    fprint(f"Trial metrics comparison saved to: {trialMetricsComparisonFile}")
+    fprint(f"Trial Metrics Comparison:\n{dfMetrics}")
 
     history, names, metrics = ExtractDataFromSummaryFile(trialMetricsComparisonFile)
 
@@ -1799,8 +1815,8 @@ def StatisticsPretrainedAttentionModelFromDataFrame(
         extension=".pdf",  # File extension for saved plots.
       )
 
-    print("\u2713 Performance plots generated.")
-    print("\nGenerating statistical analysis report...")
+    fprint("\u2713 Performance plots generated.")
+    fprint("\nGenerating statistical analysis report...")
     overallReport = []
     for metric in metrics:
       for index, data in enumerate(history):
@@ -1815,7 +1831,7 @@ def StatisticsPretrainedAttentionModelFromDataFrame(
     reportDF = pd.DataFrame(overallReport)
     reportCsvPath = os.path.join(newStorageDir, "Statistical_Analysis_Report.csv")
     reportDF.to_csv(reportCsvPath, index=False)
-    print(f"\u2713 Statistical analysis report saved: {reportCsvPath}")
+    fprint(f"\u2713 Statistical analysis report saved: {reportCsvPath}")
 
     kHistory.update({
       "allYTrue"                  : allYTrue,
@@ -1837,14 +1853,14 @@ def StatisticsPretrainedAttentionModelFromDataFrame(
     allHistory[k] = kHistory
 
   noOfSystems = len(allHistory.keys())
-  print(
+  fprint(
     f"\n\u2713 Completed processing all trials for {noOfSystems} systems. "
-    f"Aggregated history and results are stored in the `allHistory` dictionary."
+    "Aggregated history and results are stored in the `allHistory` dictionary."
   )
   if (noOfSystems > 1):
-    print(
-      f"\n\u2713 Note: Since multiple top experiments were processed, the `allHistory` dictionary contains "
-      f"separate entries for each model with their respective trial results and analyses."
+    fprint(
+      "\n\u2713 Note: Since multiple top experiments were processed, the `allHistory` dictionary contains "
+      "separate entries for each model with their respective trial results and analyses."
     )
 
     # Now we need to report the statistics summary across the different top experiments (if there are multiple)
@@ -1860,8 +1876,8 @@ def StatisticsPretrainedAttentionModelFromDataFrame(
       #     0.8000, 0.6667, 0.7273, 0.8125, 0.9000, 0.7813, 0.8000, 0.6667, 0.7273, 0.8125, 0.9000, 0.7813
       systems = list(allHistory.keys())
       metricsNames = allHistory[systems[0]]["dfMetrics"].columns.tolist()
-      print("Systems:", systems)
-      print("Metrics Names:", metricsNames)
+      fprint("Systems:", systems)
+      fprint("Metrics Names:", metricsNames)
 
       systemsRow = []
       for system in systems:
@@ -1888,7 +1904,7 @@ def StatisticsPretrainedAttentionModelFromDataFrame(
 
       # Sort the index to maintain the correct order (header, system names row, then metric values).
       finalDf.sort_index(inplace=True)
-      print(finalDf.head())
+      fprint(finalDf.head())
 
       # Save the DataFrame to a CSV file for comparison.
       newFolderName = os.path.join(statisticsStoragePath, "Statistics Summary")
@@ -1899,7 +1915,7 @@ def StatisticsPretrainedAttentionModelFromDataFrame(
       allSystemsMetricsComparisonLatexFile = os.path.join(newFolderName, "All_Systems_Metrics_Comparison.tex")
       with open(allSystemsMetricsComparisonLatexFile, "w") as f:
         f.write(finalDf.to_latex(index=False))
-      print(f"All systems metrics comparison saved to: {allSystemsMetricsComparisonFile}")
+      fprint(f"All systems metrics comparison saved to: {allSystemsMetricsComparisonFile}")
 
       # Generate performance metric plots for all systems combined.
       hist, names, metrics = ExtractDataFromSummaryFile(allSystemsMetricsComparisonFile)
@@ -1924,8 +1940,8 @@ def StatisticsPretrainedAttentionModelFromDataFrame(
           extension=".pdf",  # File extension for saved plots.
         )
 
-      print("\u2713 Performance plots generated.")
-      print("\nGenerating statistical analysis report...")
+      fprint("\u2713 Performance plots generated.")
+      fprint("\nGenerating statistical analysis report...")
       overallReport = []
       for metric in metrics:
         for index, data in enumerate(hist):
@@ -1944,15 +1960,15 @@ def StatisticsPretrainedAttentionModelFromDataFrame(
       reportLatexPath = os.path.join(newFolderName, "All_Systems_Statistical_Analysis_Report.tex")
       with open(reportLatexPath, "w") as f:
         f.write(reportDF.to_latex(index=False))
-      print(f"\u2713 Statistical analysis report saved: {reportCsvPath}")
-      print(f"Generated combined performance metric plots for {k} and saved to: {newFolderName}")
+      fprint(f"\u2713 Statistical analysis report saved: {reportCsvPath}")
+      fprint(f"Generated combined performance metric plots for {k} and saved to: {newFolderName}")
 
   if (noOfSystems > 1):
-    print(
-      f"\n\u2713 Since multiple top experiments were processed, the `allHistory` dictionary contains "
-      f"separate entries for each model with their respective trial results and analyses. "
-      f"The statistics summary across the different top experiments has been generated and saved in the "
-      f"`Statistics Summary` folder inside the `statisticsStoragePath` directory for easier comparison."
+    fprint(
+      "\n\u2713 Since multiple top experiments were processed, the `allHistory` dictionary contains "
+      "separate entries for each model with their respective trial results and analyses. "
+      "The statistics summary across the different top experiments has been generated and saved in the "
+      "`Statistics Summary` folder inside the `statisticsStoragePath` directory for easier comparison."
     )
     # Return the top-1 experiment history for each model in the `allHistory` dictionary for further analysis and comparison.
     topSystemDict = {}
@@ -1967,9 +1983,9 @@ def StatisticsPretrainedAttentionModelFromDataFrame(
         }
     allHistory = topSystemDict
   else:
-    print(
-      f"\n\u2713 Since there is only one top experiment, the `allHistory` dictionary "
-      f"contains the history and results for that single experiment."
+    fprint(
+      "\n\u2713 Since there is only one top experiment, the `allHistory` dictionary "
+      "contains the history and results for that single experiment."
     )
 
   return allHistory
@@ -2002,7 +2018,7 @@ def ImageToViTPatches(image, noOfPatches, patchSize):
   patches = patches.reshape(-1, patchSize, patchSize, 3)
   # Truncate or pad to expected number of patches.
   if (len(patches) < noOfPatches):
-    print("Warning: Number of extracted patches is less than the expected number of patches.")
+    fprint("Warning: Number of extracted patches is less than the expected number of patches.")
     # Pad with zeros if insufficient patches (edge case for non-divisible dimensions).
     padding = np.zeros((noOfPatches - len(patches), patchSize, patchSize, 3))
     patches = np.concatenate([patches, padding], axis=0)
@@ -2067,7 +2083,7 @@ class ViTPatchDataGeneratorFromDataFrame(Sequence):
     # Warn about dropped samples if batch size doesn't divide evenly.
     remainder = self.numImages % self.batchSize
     if (remainder != 0):
-      print(
+      fprint(
         f"Warning: {remainder} samples will be dropped per epoch "
         f"(batchSize={batchSize}, total={self.numImages})"
       )
@@ -2265,6 +2281,15 @@ class ViTPatchDataGeneratorFromFolder(Sequence):
     return images / 255.0, labels
 
   def on_epoch_end(self):
+    r'''
+    Execute ``on_epoch_end``.
+
+    This helper performs one focused task used by the package's pipelines.
+
+    Returns:
+      None. The procedure only produces side effects.
+    '''
+
     if (self.shuffle):
       np.random.shuffle(self.indices)
 
@@ -2931,7 +2956,7 @@ def CompileTrainTFUNetModel(
   keyword=None,
   testSize=0.25,
   randomState=42,
-  metrics=["accuracy"],
+  metrics=None,
 ):
   r'''
   Compile and train a TFUNet model with the given parameters, and store the results.
@@ -2950,7 +2975,12 @@ def CompileTrainTFUNetModel(
     testSize (float): Ratio of the dataset to be used as the test set when splitting the data. The remaining will be used for training and validation.
     randomState (int): Random state for reproducibility when splitting the dataset.
     metrics (list): List of metrics to evaluate during training and validation.
-  '''
+  
+
+  Returns:
+    Any: The computed result (type depends on the inputs).'''
+  # Avoid a shared mutable default; copy per call.
+  metrics = list(metrics) if (metrics is not None) else ["accuracy"]
 
   from HMB.ImagesHelper import ReadImage, ReadMask
   from sklearn.model_selection import train_test_split
@@ -3075,8 +3105,8 @@ def CompileTrainTFUNetModel(
   trainMetrics = model.evaluate(trainDataset, steps=trainSteps, verbose=0)
   valMetrics = model.evaluate(valDataset, steps=valSteps, verbose=0)
 
-  print("Train Metrics:", trainMetrics)
-  print("Val Metrics:", valMetrics)
+  fprint("Train Metrics:", trainMetrics)
+  fprint("Val Metrics:", valMetrics)
 
   # Store the hyperparameters.
   dictToStore = {}
@@ -3134,4 +3164,29 @@ def CompileTrainTFUNetModel(
     bbox_inches="tight"
   )
 
-  print("Trial", trialNo, "completed.")
+  fprint("Trial", trialNo, "completed.")
+
+
+def GetTFDeviceName(preferGPU=True):
+  r'''
+  Return the name of the TensorFlow device the package will use.
+
+  Reports the first visible GPU when one is available and ``preferGPU`` is
+  True, otherwise the CPU device name, plus whether a GPU was found. This
+  replaces ad-hoc ``tf.config.list_physical_devices`` chains in pipelines.
+
+  Parameters:
+    preferGPU (bool, Optional): Return the GPU when available. Default is True.
+
+  Returns:
+    dict: {"deviceName": device string, "isGPU": bool, "gpuCount": int}.
+
+  Examples:
+    info = GetTFDeviceName()
+  '''
+
+  # Query TensorFlow's visible devices once.
+  gpus = tf.config.list_physical_devices("GPU")
+  if (preferGPU and gpus):
+    return {"deviceName": gpus[0].name, "isGPU": True, "gpuCount": len(gpus)}
+  return {"deviceName": tf.config.list_physical_devices("CPU")[0].name, "isGPU": False, "gpuCount": len(gpus)}

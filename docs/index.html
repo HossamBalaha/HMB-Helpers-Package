@@ -1,0 +1,1493 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HMB Helpers Package — 44 Helper Modules for Imaging, Deep Learning &amp; Text | hmb-helpers</title>
+  <meta name="description" content="HMB Helpers Package (hmb-helpers) is a comprehensive suite of 44 helper modules for image processing, segmentation, deep learning workflows, text/PDF utilities, and scientific computing in PyTorch, TensorFlow, and beyond — 841+ tests, 96k+ lines of code, MIT licensed.">
+  <meta name="author" content="Hossam Magdy Balaha">
+  <meta name="keywords" content="python, pytorch, tensorflow, image processing, segmentation, deep learning, computer vision, medical imaging, whole slide images, YOLO, text processing, PDF, scientific computing, machine learning, helpers, utilities">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://hossambalaha.github.io/HMB-Helpers-Package/">
+  <meta property="og:title" content="HMB Helpers Package">
+  <meta property="og:description" content="A comprehensive suite of 44 helper modules for image processing, segmentation, deep learning workflows, text/PDF utilities, and scientific computing in PyTorch, TensorFlow, and beyond.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://hossambalaha.github.io/HMB-Helpers-Package/">
+  <meta property="og:image" content="https://hossambalaha.github.io/HMB-Helpers-Package/Favicons/android-chrome-512x512.png">
+  <meta property="og:image:alt" content="The HMB Helpers Package logo: a rounded square with the HMB monogram.">
+  <meta name="twitter:image" content="https://hossambalaha.github.io/HMB-Helpers-Package/Favicons/android-chrome-512x512.png">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="HMB Helpers Package">
+  <meta name="twitter:description" content="44 helper modules, 841+ tests, 96k+ lines of code for imaging, deep learning, and text/PDF utilities in PyTorch, TensorFlow, and beyond — MIT licensed.">
+  <meta name="theme-color" content="#f6f8fb" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0b1220" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="Favicons/favicon.ico" sizes="any">
+  <link rel="icon" href="Favicons/favicon-32x32.png" type="image/png" sizes="32x32">
+  <link rel="icon" href="Favicons/favicon-16x16.png" type="image/png" sizes="16x16">
+  <link rel="preconnect" href="https://hmb-helpers-package.readthedocs.io">
+  <link rel="apple-touch-icon" href="Favicons/apple-touch-icon.png">
+  <link rel="manifest" href="Favicons/site.webmanifest">
+  <meta property="og:site_name" content="HMB Helpers Package">
+  <meta property="og:logo" content="https://hossambalaha.github.io/HMB-Helpers-Package/Favicons/android-chrome-512x512.png">
+  <meta name="author" content="Hossam Magdy Balaha">
+  <link rel="author" href="https://hossambalaha.github.io/">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "HMB Helpers Package",
+        "alternateName": "hmb-helpers",
+        "softwareVersion": "0.6.0",
+        "description": "A comprehensive suite of 44 helper modules for image processing, segmentation, deep learning workflows, text/PDF utilities, and scientific computing in PyTorch, TensorFlow, and beyond.",
+        "url": "https://hossambalaha.github.io/HMB-Helpers-Package/",
+        "applicationCategory": "DeveloperApplication",
+        "operatingSystem": "Windows, macOS, Linux",
+        "programmingLanguage": "Python",
+        "softwareRequirements": "Python 3.10+",
+        "license": "https://opensource.org/licenses/MIT",
+        "installUrl": "https://pypi.org/project/hmb-helpers/",
+        "isPartOf": "https://pypi.org/project/hmb-helpers/",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+        "author": { "@id": "https://hossambalaha.github.io/#author" },
+        "publisher": { "@id": "https://hossambalaha.github.io/#author" }
+      },
+      {
+        "@type": "Person",
+        "@id": "https://hossambalaha.github.io/#author",
+        "name": "Hossam Magdy Balaha",
+        "url": "https://hossambalaha.github.io/",
+        "email": "mailto:h3ossam@gmail.com",
+        "jobTitle": "Ph.D. Candidate & Graduate Teaching Assistant, Bioengineering",
+        "affiliation": { "@type": "Organization", "name": "University of Louisville" },
+        "knowsAbout": ["Medical Image Analysis", "Deep Learning", "Computer Vision", "Radiomics", "Explainable AI"],
+        "sameAs": [
+          "https://github.com/HossamBalaha",
+          "https://orcid.org/0000-0002-0686-4411",
+          "https://scholar.google.com/citations?user=S_EDE0QAAAAJ",
+          "https://www.researchgate.net/profile/Hossam_Balaha2",
+          "https://www.buymeacoffee.com/hossammbalaha"
+        ]
+      }
+    ]
+  }
+  </script>
+  <script>
+    // Apply the color theme BEFORE first paint (no flash of wrong theme).
+    // The LIGHT theme is the default; a visitor's saved choice always wins.
+    (function () {
+      var theme = "light";
+      try {
+        var saved = localStorage.getItem("hmb-theme");
+        if (saved === "dark" || saved === "light") { theme = saved; }
+        else if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) { theme = "dark"; }
+      } catch (e) { /* storage unavailable — stay on the default */ }
+      document.documentElement.dataset.theme = theme;
+    })();
+  </script>
+  <style>
+    /* ════════════════════════════════════════════════════════════════
+       THEME TOKENS — the light theme is the default (:root); the dark
+       theme overrides every token via [data-theme="dark"]. Every color
+       below is a token: no component hardcodes a color, so switching
+       the attribute re-themes the whole page at once.
+       ════════════════════════════════════════════════════════════════ */
+    :root {
+      --maxw: 68rem;
+      --radius: 14px;
+      --bg: #f6f8fb;
+      --bg-soft: #edf2f8;
+      --bg-header: rgba(246, 248, 251, 0.94);
+      --bg-footer: #e9eef5;
+      --bg-code: #f2f6fb;
+      --code-text: #33465f;
+      --card: #ffffff;
+      --card-hover: #f7fafd;
+      --line: #d8e2ee;
+      --text: #1b2534;
+      --muted: #5b6b83;
+      --accent: #0d9488;
+      --accent-soft: rgba(13, 148, 136, 0.10);
+      --accent-line: rgba(13, 148, 136, 0.38);
+      --amber: #b45309;
+      --amber-soft: rgba(180, 83, 9, 0.09);
+      --amber-line: rgba(180, 83, 9, 0.34);
+      --green: #047857;
+      --green-soft: rgba(4, 120, 87, 0.09);
+      --green-line: rgba(4, 120, 87, 0.34);
+      --violet: #6d28d9;
+      --violet-soft: rgba(109, 40, 217, 0.09);
+      --pink: #be185d;
+      --pink-soft: rgba(190, 24, 93, 0.09);
+      --muted-tag: #55657d;
+      --shadow: 0 20px 45px rgba(23, 42, 74, 0.14);
+      --hero-tint-1: radial-gradient(1100px 480px at 80% -10%, rgba(13, 148, 136, 0.10), transparent 60%);
+      --hero-tint-2: radial-gradient(900px 420px at 12% 8%, rgba(109, 40, 217, 0.07), transparent 55%);
+      --terminal-grad: linear-gradient(160deg, #ffffff 0%, #f0f5fb 55%, #e7eef8 100%);
+      --terminal-bar: linear-gradient(180deg, #14b8a6, #0f766e 55%, #115e59);
+      --stat-bg: rgba(23, 42, 74, 0.045);
+      --support-grad: linear-gradient(165deg, rgba(255, 221, 0, 0.10), var(--card) 60%);
+      --support-line: rgba(180, 140, 0, 0.35);
+      --qr-line: rgba(180, 140, 0, 0.45);
+    }
+
+    html[data-theme="dark"] {
+      --bg: #0b1220;
+      --bg-soft: #0f1828;
+      --bg-header: rgba(11, 18, 32, 0.92);
+      --bg-footer: #0a101c;
+      --bg-code: #0a1424;
+      --code-text: #c4d4ec;
+      --card: #131d31;
+      --card-hover: #17223a;
+      --line: #22304d;
+      --text: #dde6f2;
+      --muted: #93a4c0;
+      --accent: #2dd4bf;
+      --accent-soft: rgba(45, 212, 191, 0.12);
+      --accent-line: rgba(45, 212, 191, 0.42);
+      --amber: #f5b544;
+      --amber-soft: rgba(245, 181, 68, 0.12);
+      --amber-line: rgba(245, 181, 68, 0.40);
+      --green: #3ecf8e;
+      --green-soft: rgba(62, 207, 142, 0.12);
+      --green-line: rgba(62, 207, 142, 0.40);
+      --violet: #a78bfa;
+      --violet-soft: rgba(167, 139, 250, 0.13);
+      --pink: #f472b6;
+      --pink-soft: rgba(244, 114, 182, 0.12);
+      --muted-tag: #93a4c0;
+      --shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+      --hero-tint-1: radial-gradient(1100px 480px at 80% -10%, rgba(45, 212, 191, 0.13), transparent 60%);
+      --hero-tint-2: radial-gradient(900px 420px at 12% 8%, rgba(167, 139, 250, 0.10), transparent 55%);
+      --terminal-grad: linear-gradient(160deg, #16223a 0%, #0f1a2f 55%, #0c1526 100%);
+      --terminal-bar: linear-gradient(180deg, #2dd4bf, #137a6d 55%, #0b3a34);
+      --stat-bg: rgba(255, 255, 255, 0.03);
+      --support-grad: linear-gradient(165deg, rgba(255, 221, 0, 0.05), var(--card) 60%);
+      --support-line: rgba(255, 221, 0, 0.22);
+      --qr-line: rgba(255, 221, 0, 0.3);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    /* Accessible focus ring for keyboard navigation. */
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+      border-radius: 4px;
+    }
+
+    /* Skip link: hidden until focused, first in tab order. */
+    .skip-link {
+      position: absolute;
+      left: -999px;
+      top: 0;
+      z-index: 100;
+      background: var(--accent);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 0.88rem;
+      text-decoration: none;
+      padding: 0.6rem 1.1rem;
+      border-radius: 0 0 10px 0;
+    }
+
+    .skip-link:focus { left: 0; }
+
+    /* ── Header ────────────────────────────────────────────────── */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: var(--bg-header);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .header-inner {
+      max-width: var(--maxw);
+      margin: 0 auto;
+      padding: 0.7rem 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 700;
+      font-size: 0.98rem;
+      letter-spacing: 0.01em;
+    }
+
+    .brand .logo { font-size: 1.45rem; line-height: 1; }
+
+    .brand small {
+      display: block;
+      font-weight: 500;
+      font-size: 0.7rem;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .nav {
+      margin-left: auto;
+      display: flex;
+      gap: 0.15rem;
+      flex-wrap: wrap;
+    }
+
+    .nav a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.86rem;
+      padding: 0.4rem 0.6rem;
+      border-radius: 8px;
+      transition: color 0.15s ease, background 0.15s ease;
+    }
+
+    .nav a:hover { color: var(--text); background: var(--card); }
+
+    .header-actions { display: flex; align-items: center; gap: 0.5rem; }
+
+    .theme-toggle {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 2.3rem;
+      height: 2.3rem;
+      font-size: 1.05rem;
+      line-height: 1;
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.12s ease;
+    }
+
+    .theme-toggle:hover { background: var(--card-hover); transform: translateY(-1px); }
+
+    /* The icons swap with the theme: show 🌙 while light (click → dark),
+       ☀️ while dark (click → light). */
+    .theme-toggle .icon-sun { display: none; }
+    html[data-theme="dark"] .theme-toggle .icon-sun { display: inline; }
+    html[data-theme="dark"] .theme-toggle .icon-moon { display: none; }
+
+    .header-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: #24292e;
+      color: #fff;
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-decoration: none;
+      padding: 0.45rem 0.85rem;
+      border-radius: 9px;
+      border: 1px solid #3a4149;
+      transition: background 0.15s ease;
+    }
+
+    .header-cta:hover { background: #30363d; }
+
+    /* ── Layout helpers ───────────────────────────────────────── */
+    .wrap {
+      max-width: var(--maxw);
+      margin: 0 auto;
+      padding: 0 1.25rem;
+    }
+
+    section { padding: clamp(2.6rem, 6vw, 4.2rem) 0; }
+
+    section:nth-of-type(even) { background: var(--bg-soft); }
+
+    .kicker {
+      display: inline-block;
+      color: var(--accent);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      margin-bottom: 0.6rem;
+    }
+
+    h2 {
+      margin: 0 0 0.75rem;
+      font-size: clamp(1.45rem, 3.6vw, 2.1rem);
+      line-height: 1.25;
+      letter-spacing: -0.01em;
+    }
+
+    h3 { margin: 0 0 0.4rem; font-size: 1.02rem; }
+
+    .section-lead {
+      color: var(--muted);
+      max-width: 46rem;
+      margin: 0 0 1.8rem;
+      font-size: 1.0rem;
+    }
+
+    /* ── Hero ──────────────────────────────────────────────────── */
+    .hero {
+      padding: clamp(3rem, 8vw, 5.5rem) 0 clamp(2.6rem, 6vw, 4rem);
+      background: var(--hero-tint-1), var(--hero-tint-2), var(--bg);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+      gap: clamp(1.6rem, 4vw, 3.2rem);
+      align-items: center;
+    }
+
+    .version-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: var(--amber);
+      background: var(--amber-soft);
+      border: 1px solid var(--amber-line);
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 0.32rem 0.9rem;
+      margin-bottom: 1.1rem;
+    }
+
+    .hero h1 {
+      margin: 0 0 0.5rem;
+      font-size: clamp(1.85rem, 5vw, 3.15rem);
+      line-height: 1.14;
+      letter-spacing: -0.015em;
+    }
+
+    .hero h1 .thin { font-weight: 400; color: var(--accent); }
+
+    .hero .subtitle {
+      color: var(--muted);
+      font-size: clamp(1rem, 2.4vw, 1.18rem);
+      margin: 0 0 1.15rem;
+      max-width: 38rem;
+    }
+
+    /* Shields-style static badges (no external badge service needed). */
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin: 0 0 1.6rem;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: stretch;
+      border-radius: 4px;
+      overflow: hidden;
+      font-size: 0.74rem;
+      font-weight: 600;
+      line-height: 1.5;
+      border: 1px solid rgba(0, 0, 0, 0.08);
+    }
+
+    .badge .badge-label {
+      background: #4c5157;
+      color: #ffffff;
+      padding: 0.18rem 0.5rem;
+    }
+
+    .badge .badge-value {
+      color: #ffffff;
+      padding: 0.18rem 0.5rem;
+    }
+
+    .badge-value.blue { background: #007ec6; }
+    .badge-value.green { background: #97ca00; }
+    .badge-value.brightgreen { background: #4c1; }
+    .badge-value.orange { background: #fe7d37; }
+
+    .cta-row { display: flex; flex-wrap: wrap; gap: 0.7rem; margin-bottom: 1.15rem; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      font-weight: 700;
+      text-decoration: none;
+      border-radius: 11px;
+      padding: 0.78rem 1.35rem;
+      font-size: 0.95rem;
+      transition: transform 0.12s ease, filter 0.15s ease, background 0.15s ease;
+    }
+
+    .btn:hover { transform: translateY(-1px); filter: brightness(1.07); }
+
+    .btn-primary { background: #0d9488; color: #ffffff; }
+
+    .btn-github { background: #24292e; color: #ffffff; }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--line);
+    }
+
+    .btn-ghost:hover { background: var(--card); }
+
+    .btn-coffee { background: #ffdd00; color: #1f1a00; }
+
+    .pypi-note { color: var(--muted); font-size: 0.84rem; margin: 0; }
+
+    .pypi-note code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      color: var(--text);
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 0.06rem 0.38rem;
+      font-size: 0.8rem;
+    }
+
+    /* Quick-install terminal card (pure CSS, no external images). */
+    .install-card {
+      position: relative;
+      border-radius: 18px;
+      background: var(--terminal-grad);
+      border: 1px solid var(--line);
+      padding: clamp(1.3rem, 3vw, 2.1rem);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .install-card::before {
+      content: "";
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 9px;
+      background: var(--terminal-bar);
+    }
+
+    .install-tag {
+      color: var(--accent);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      margin: 0 0 0.4rem;
+    }
+
+    .install-card h2 { font-size: clamp(1.15rem, 2.6vw, 1.55rem); margin: 0 0 0.35rem; }
+
+    .install-card .pkg {
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin: 0 0 1.1rem;
+    }
+
+    .install-stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.6rem;
+    }
+
+    .install-stat {
+      background: var(--stat-bg);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 0.6rem 0.75rem;
+    }
+
+    .install-stat b { display: block; font-size: 1.18rem; color: var(--accent); }
+
+    .install-stat span { color: var(--muted); font-size: 0.78rem; }
+
+    .install-footer {
+      margin: 1.1rem 0 0;
+      padding-top: 0.9rem;
+      border-top: 1px dashed var(--line);
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
+
+    /* ── Code blocks (install + example) ───────────────────────── */
+    .code-box {
+      background: var(--bg-code);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .code-box .code-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.8rem;
+      flex-wrap: wrap;
+      padding: 0.8rem 1.15rem;
+      border-bottom: 1px solid var(--line);
+      background: var(--card);
+    }
+
+    .code-box .code-head span { color: var(--muted); font-size: 0.85rem; font-weight: 600; }
+
+    .copy-btn {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-line);
+      border-radius: 8px;
+      padding: 0.4rem 0.95rem;
+      cursor: pointer;
+      transition: filter 0.15s ease;
+    }
+
+    .copy-btn:hover { filter: brightness(1.1); }
+
+    .code-box pre {
+      margin: 0;
+      padding: 1.1rem 1.15rem 1.2rem;
+      overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.83rem;
+      line-height: 1.6;
+      color: var(--code-text);
+    }
+
+    .code-box pre .c { color: var(--muted); }
+
+    .install-block-wrap { margin-top: 1.2rem; }
+
+    /* ── Stats strip ───────────────────────────────────────────── */
+    .facts {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+      gap: 0.75rem;
+      margin-bottom: 1.8rem;
+    }
+
+    .fact {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 1.05rem 1.1rem;
+      text-align: center;
+    }
+
+    .fact b { display: block; font-size: 1.6rem; color: var(--accent); line-height: 1.2; }
+
+    .fact span { color: var(--muted); font-size: 0.84rem; }
+
+    /* ── Lists ─────────────────────────────────────────────────── */
+    .check-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+      gap: 0.55rem 1.4rem;
+    }
+
+    .check-list li {
+      position: relative;
+      padding-left: 1.55rem;
+      color: var(--text);
+      font-size: 0.94rem;
+    }
+
+    .check-list li::before {
+      content: "✓";
+      position: absolute;
+      left: 0;
+      top: 0.02rem;
+      width: 1.1rem;
+      height: 1.1rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.7rem;
+      font-weight: 800;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border-radius: 50%;
+    }
+
+    .check-list code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.84em;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border-radius: 5px;
+      padding: 0.08rem 0.35rem;
+    }
+
+    /* ── Module group cards ────────────────────────────────────── */
+    .groups {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+      gap: 0.9rem;
+    }
+
+    .group-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 1.25rem 1.35rem;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .group-card:hover { border-color: var(--accent-line); background: var(--card-hover); }
+
+    .group-card .icon { font-size: 1.5rem; margin-bottom: 0.5rem; display: block; }
+
+    .group-card p { color: var(--muted); font-size: 0.92rem; margin: 0.25rem 0 0; }
+
+    .module-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-top: 0.85rem;
+    }
+
+    .module-chips code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.77rem;
+      color: var(--code-text);
+      background: var(--bg-code);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 0.14rem 0.45rem;
+      white-space: nowrap;
+    }
+
+    /* ── Documentation cards ───────────────────────────────────── */
+    .doc-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+      gap: 0.9rem;
+    }
+
+    .doc-card {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 1.25rem 1.3rem;
+      transition: border-color 0.15s ease, background 0.15s ease, transform 0.12s ease;
+    }
+
+    .doc-card:hover { border-color: var(--accent-line); background: var(--card-hover); transform: translateY(-2px); }
+
+    .doc-card .icon { font-size: 1.5rem; }
+
+    .doc-card h3 { margin: 0.1rem 0 0; font-size: 0.99rem; }
+
+    .doc-card p { margin: 0; color: var(--muted); font-size: 0.86rem; flex: 1; }
+
+    .doc-card .links { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 0.3rem; }
+
+    .doc-card .links a {
+      color: var(--accent);
+      font-size: 0.83rem;
+      font-weight: 600;
+      text-decoration: none;
+      border-bottom: 1px dotted var(--accent-line);
+      word-break: break-word;
+    }
+
+    .doc-card .links a:hover { border-bottom-style: solid; }
+
+    /* ── Author ────────────────────────────────────────────────── */
+    .author-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+      gap: clamp(1.4rem, 4vw, 2.8rem);
+      align-items: start;
+    }
+
+    .author-grid p { color: var(--muted); font-size: 0.95rem; }
+
+    .author-grid p strong { color: var(--text); }
+
+    .metrics { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.6rem; }
+
+    .metric {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      padding: 0.8rem 0.9rem;
+    }
+
+    .metric b { display: block; font-size: 1.25rem; color: var(--accent); }
+
+    .metric span { color: var(--muted); font-size: 0.78rem; }
+
+    /* ── Featured projects ─────────────────────────────────────── */
+    .projects {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+      gap: 0.9rem;
+    }
+
+    .project {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 1.25rem 1.3rem;
+      transition: border-color 0.15s ease, background 0.15s ease, transform 0.12s ease;
+    }
+
+    .project:hover { border-color: var(--accent-line); background: var(--card-hover); transform: translateY(-2px); }
+
+    .project .tag {
+      align-self: flex-start;
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      border-radius: 6px;
+      padding: 0.2rem 0.55rem;
+    }
+
+    .tag.ide { background: var(--violet-soft); color: var(--violet); }
+
+    .tag.education { background: var(--pink-soft); color: var(--pink); }
+
+    .tag.research { background: var(--violet-soft); color: var(--violet); }
+
+    .tag.datasets { background: var(--accent-soft); color: var(--accent); }
+
+    .tag.suite { background: var(--green-soft); color: var(--green); }
+
+    .project h3 { margin: 0.1rem 0 0; font-size: 0.99rem; }
+
+    .project p { margin: 0; color: var(--muted); font-size: 0.86rem; flex: 1; }
+
+    .project .links { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 0.3rem; }
+
+    .project .links a {
+      color: var(--accent);
+      font-size: 0.83rem;
+      font-weight: 600;
+      text-decoration: none;
+      border-bottom: 1px dotted var(--accent-line);
+    }
+
+    .project .links a:hover { border-bottom-style: solid; }
+
+    /* ── Support ───────────────────────────────────────────────── */
+    .support-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+      gap: clamp(1.4rem, 4vw, 2.6rem);
+      align-items: center;
+    }
+
+    .support-card {
+      background: var(--support-grad);
+      border: 1px solid var(--support-line);
+      border-radius: var(--radius);
+      padding: 1.4rem 1.5rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.9rem;
+      text-align: center;
+    }
+
+    .support-card img {
+      width: min(100%, 9.5rem);
+      height: auto;
+      border-radius: 10px;
+      border: 1px solid var(--qr-line);
+      background: #fff;
+      padding: 0.35rem;
+    }
+
+    .support-card .qr-caption { color: var(--muted); font-size: 0.8rem; }
+
+    .support-note { color: var(--muted); font-size: 0.86rem; margin-top: 0.35rem; }
+
+    .support-note a { color: var(--accent); text-decoration: none; font-weight: 600; }
+
+    .support-note a:hover { text-decoration: underline; }
+
+    /* ── Footer ────────────────────────────────────────────────── */
+    .site-footer {
+      border-top: 1px solid var(--line);
+      background: var(--bg-footer);
+      padding: 2.2rem 0 2.6rem;
+      font-size: 0.86rem;
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+      gap: 1.4rem;
+      margin-bottom: 1.6rem;
+    }
+
+    .footer-grid h4 { margin: 0 0 0.6rem; font-size: 0.78rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text); }
+
+    .footer-grid a { display: block; color: var(--muted); text-decoration: none; padding: 0.18rem 0; }
+
+    .footer-grid a:hover { color: var(--accent); }
+
+    .footer-bottom {
+      border-top: 1px solid var(--line);
+      padding-top: 1.3rem;
+      color: var(--muted);
+      font-size: 0.8rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem 1.5rem;
+      justify-content: space-between;
+    }
+
+    .footer-bottom a { color: var(--muted); }
+
+    /* ── Responsive collapse ───────────────────────────────────── */
+    @media (max-width: 900px) {
+      .hero-grid, .author-grid, .support-grid { grid-template-columns: 1fr; }
+      .install-card { order: -1; }
+      .nav { order: 3; width: 100%; justify-content: center; }
+      .nav a { font-size: 0.8rem; padding: 0.35rem 0.5rem; }
+    }
+
+    @media (max-width: 640px) {
+      .metrics { grid-template-columns: repeat(2, 1fr); }
+      .facts { grid-template-columns: repeat(2, 1fr); }
+      .install-stats { grid-template-columns: repeat(2, 1fr); }
+      .cta-row .btn { flex: 1 1 100%; }
+      .badge-row { margin-bottom: 1.2rem; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#top">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="#top">
+        <span class="logo" aria-hidden="true">🧰</span>
+        <span>
+          HMB Helpers Package
+          <small>PyPI · hmb-helpers</small>
+        </span>
+      </a>
+      <nav class="nav" aria-label="Sections">
+        <a href="#why">Why HMB</a>
+        <a href="#modules">Modules</a>
+        <a href="#example">Example</a>
+        <a href="#docs">Docs</a>
+        <a href="#author">Author</a>
+        <a href="#projects">Projects</a>
+        <a href="#support">Support</a>
+      </nav>
+      <div class="header-actions">
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle light / dark theme" title="Toggle light / dark theme">
+          <span class="icon-moon" aria-hidden="true">🌙</span>
+          <span class="icon-sun" aria-hidden="true">☀️</span>
+        </button>
+        <a class="header-cta" href="https://github.com/HossamBalaha/HMB-Helpers-Package" target="_blank" rel="noopener">
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+          GitHub
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- ── Hero ─────────────────────────────────────────────── -->
+    <section class="hero" id="overview">
+      <div class="wrap hero-grid">
+        <div>
+          <span class="version-eyebrow">✦ v0.6.0 · Released 2026-12-08 · MIT License</span>
+          <h1>
+            HMB<br>
+            <span class="thin">Helpers Package</span>
+          </h1>
+          <p class="subtitle">
+            <strong>44 helper modules for imaging, deep learning, and text — in one
+            well-tested package.</strong> From whole-slide images and YOLO pipelines to
+            PyTorch training loops, Arabic text processing, PDF utilities, and scientific
+            computing in PyTorch, TensorFlow, and beyond.
+          </p>
+          <div class="badge-row" role="list" aria-label="Project badges">
+            <span class="badge" role="listitem"><span class="badge-label">PyPI</span><span class="badge-value blue">v0.6.0</span></span>
+            <span class="badge" role="listitem"><span class="badge-label">license</span><span class="badge-value green">MIT</span></span>
+            <span class="badge" role="listitem"><span class="badge-label">python</span><span class="badge-value blue">3.10+</span></span>
+            <span class="badge" role="listitem"><span class="badge-label">tests</span><span class="badge-value brightgreen">860+ passing</span></span>
+            <span class="badge" role="listitem"><span class="badge-label">modules</span><span class="badge-value blue">44</span></span>
+            <span class="badge" role="listitem"><span class="badge-label">DOI</span><span class="badge-value orange">10.5281/zenodo.24689040</span></span>
+          </div>
+          <div class="cta-row">
+            <a class="btn btn-primary" href="https://hmb-helpers-package.readthedocs.io/en/latest/" target="_blank" rel="noopener">🚀 Get Started</a>
+            <a class="btn btn-github" href="https://github.com/HossamBalaha/HMB-Helpers-Package" target="_blank" rel="noopener">⭐ GitHub</a>
+            <a class="btn btn-ghost" href="https://pypi.org/project/hmb-helpers/" target="_blank" rel="noopener">📦 PyPI</a>
+          </div>
+          <p class="pypi-note">
+            Install from PyPI as <code>hmb-helpers</code> · Full documentation on
+            <a href="https://hmb-helpers-package.readthedocs.io/en/latest/" target="_blank" rel="noopener" style="color: var(--accent); font-weight: 600;">Read the Docs</a>
+          </p>
+        </div>
+
+        <aside class="install-card" aria-label="Quick install">
+          <p class="install-tag">Quick install</p>
+          <h2>One pip command. Only what you need.</h2>
+          <p class="pkg">Minimal core first — heavy frameworks stay optional.</p>
+          <div class="code-box" style="border: none; border-radius: 10px;">
+            <div class="code-head">
+              <span>Terminal</span>
+              <button class="copy-btn" id="copy-install" type="button" data-copy-target="install-block" aria-label="Copy the pip install commands">Copy</button>
+            </div>
+            <pre id="install-block"><span class="c"># Core install (numpy, pillow, pandas, scikit-learn, ...)</span>
+pip install hmb-helpers
+
+<span class="c"># Computer vision + PyTorch extras</span>
+pip install "hmb-helpers[cv,pytorch]"</pre>
+          </div>
+          <div class="install-stats" role="list" aria-label="Package facts">
+            <div class="install-stat" role="listitem"><b>44</b><span>Helper modules</span></div>
+            <div class="install-stat" role="listitem"><b>860+</b><span>Tests passing</span></div>
+            <div class="install-stat" role="listitem"><b>96k+</b><span>Lines of code</span></div>
+            <div class="install-stat" role="listitem"><b>3</b><span>Frameworks — PyTorch, TensorFlow, scikit-learn</span></div>
+          </div>
+
+          <div class="code-box" style="border: none; border-radius: 10px; margin-top: 10px;">
+            <div class="code-head">
+              <span>Python</span>
+              <button class="copy-btn" id="copy-quickstart" type="button" data-copy-target="quickstart-block" aria-label="Copy the quickstart code">Copy</button>
+            </div>
+            <pre id="quickstart-block"><span class="c"># 3-line quickstart after `pip install hmb-helpers`</span>
+from HMB.Utils import fprint
+from HMB.ImagesHelper import ReadImage
+fprint(ReadImage("slide.png"))</pre>
+          </div>
+
+          <p class="install-footer">Other extras: <code>nlp</code>, <code>pdf</code>, <code>scientific</code>,
+            <code>all</code> — install exactly the stack your project needs.</p>
+        </aside>
+      </div>
+    </section>
+
+  <!-- ── What's new in 0.6.0 ─────────────────────────────── -->
+  <section id="whats-new" aria-labelledby="whats-new-title">
+    <div class="section-inner">
+      <p class="kicker">Release highlights</p>
+      <h2 id="whats-new-title">What's new in 0.6.0</h2>
+      <div class="facts" role="list" aria-label="Release highlights">
+        <div class="fact"><b>110+</b><span>New helpers across 30 modules</span></div>
+        <div class="fact"><b>9</b><span>Migration additions from the legacy Common helpers</span></div>
+        <div class="fact"><b>22</b><span>Code-quality fixes (bare excepts, dead code, typos)</span></div>
+        <div class="fact"><b>860+</b><span>Tests passing</span></div>
+      </div>
+      <p>
+        This release adds the utility layer the package was missing: statistical tests
+        (Mann-Whitney U, Kruskal-Wallis, power analysis), regression and multi-class
+        metrics, MS-SSIM and surface Dice, audio/video/PDF write paths, factory helpers
+        for every loss, model zoo, and scheduler, plus learning-curve and convergence
+        plotting. It also unifies docstring style across all 44 modules and ships
+        Architecture and Changelog pages in the Sphinx docs.
+      </p>
+      <p>
+        A completion round closed every remaining gap: classic metaheuristics
+        (Grey Wolf, Whale, Harris Hawks), PyTorch deployment utilities (ONNX export,
+        warmup scheduler, gradient accumulation, test-time augmentation), DICOM series
+        volumes, Bonferroni/Holm/BH corrections, temperature scaling, Youden's J,
+        HaarPSI, panoptic quality, PDF redaction and page rasterization, and one-call
+        archive extraction.
+      </p>
+      <p>
+        <a href="https://hmb-helpers-package.readthedocs.io/en/latest/Changelog.html" target="_blank" rel="noopener" style="color: var(--accent); font-weight: 600;">Full changelog →</a>
+      </p>
+    </div>
+  </section>
+
+    <!-- ── Why HMB ─────────────────────────────────────────── -->
+    <section id="why">
+      <div class="wrap">
+        <span class="kicker">Why HMB Helpers</span>
+        <h2>Research-grade utilities, without the boilerplate</h2>
+        <p class="section-lead">
+          HMB Helpers Package accelerates research and development in computer vision,
+          deep learning, and text analytics with ready-to-use, well-tested modules that
+          reduce boilerplate and promote reproducibility in scientific projects.
+        </p>
+        <div class="facts">
+          <div class="fact"><b>44</b><span>Helper modules</span></div>
+          <div class="fact"><b>860+</b><span>Tests passing</span></div>
+          <div class="fact"><b>96k+</b><span>Lines of code</span></div>
+          <div class="fact"><b>3</b><span>Frameworks — PyTorch, TensorFlow, scikit-learn</span></div>
+        </div>
+        <ul class="check-list">
+          <li><b>One consistent API</b> — every capability is a standalone import: <code>from HMB.&lt;Module&gt; import &lt;Function&gt;</code></li>
+          <li><b>Two-tier test suite</b> — the main suite runs in seconds on a CPU-only environment, without PyTorch or TensorFlow installed</li>
+          <li><b>Optional extras</b> — the core install stays lean; add <code>cv</code>, <code>pytorch</code>, <code>tensorflow</code>, <code>nlp</code>, or <code>pdf</code> only when you need them</li>
+          <li><b>Fully documented</b> — complete Sphinx API reference for every module, built and hosted on Read the Docs</li>
+          <li><b>Citable research software</b> — versioned releases with a Zenodo DOI (<code>10.5281/zenodo.24689040</code>) for reproducible citations</li>
+          <li><b>MIT licensed</b> — free for academic, commercial, and personal use, forever</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ── Module groups ───────────────────────────────────── -->
+    <section id="modules">
+      <div class="wrap">
+        <span class="kicker">Features &amp; modules</span>
+        <h2>Six groups, 44 modules, one package</h2>
+
+  <div class="module-filter" style="margin: 12px 0;">
+    <input id="module-filter" type="search" placeholder="Filter modules… (e.g. pytorch, text, audio)"
+      style="padding: 8px 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.06); color: inherit; width: min(420px, 100%);"
+      aria-label="Filter the module list">
+  </div>
+        <p class="section-lead">
+          From image loading to metaheuristic optimization — each group is a focused
+          toolkit, and every module ships with the same documented, tested interface.
+        </p>
+        <div class="groups">
+          <article class="group-card">
+            <span class="icon" aria-hidden="true">🖼️</span>
+            <h3>Images &amp; Vision</h3>
+            <p>Loading, normalization, comparison metrics, whole-slide imaging, YOLO
+              pipelines, and hand-crafted feature extraction for computer vision research.</p>
+            <div class="module-chips">
+              <code>ImagesHelper</code>
+              <code>ImagesNormalization</code>
+              <code>ImagesComparisonMetrics</code>
+              <code>WSIHelper</code>
+              <code>YOLOHelper</code>
+              <code>HandCraftedFeatures</code>
+            </div>
+          </article>
+          <article class="group-card">
+            <span class="icon" aria-hidden="true">🔥</span>
+            <h3>PyTorch</h3>
+            <p>Device management and checkpointing, full training pipelines, and ready-made
+              UNet and classification model zoos for PyTorch experiments.</p>
+            <div class="module-chips">
+              <code>PyTorchHelper</code>
+              <code>PyTorchTrainingPipeline</code>
+              <code>PyTorchUNetModelsZoo</code>
+              <code>PyTorchClassificationModelsZoo</code>
+            </div>
+          </article>
+          <article class="group-card">
+            <span class="icon" aria-hidden="true">🧠</span>
+            <h3>TensorFlow</h3>
+            <p>Keras utilities such as Grad-CAM, UNet building blocks, and reusable
+              attention mechanism implementations for TensorFlow workflows.</p>
+            <div class="module-chips">
+              <code>TFHelper</code>
+              <code>TFUNetHelper</code>
+              <code>TFAttentionBlocks</code>
+            </div>
+          </article>
+          <article class="group-card">
+            <span class="icon" aria-hidden="true">📄</span>
+            <h3>Text &amp; PDF</h3>
+            <p>Text cleaning and tokenization, dedicated Arabic text processing, PDF
+              extraction and manipulation, and text generation metrics.</p>
+            <div class="module-chips">
+              <code>TextHelper</code>
+              <code>ArabicTextHelper</code>
+              <code>PDFHelper</code>
+              <code>TextGenerationMetrics</code>
+            </div>
+          </article>
+          <article class="group-card">
+            <span class="icon" aria-hidden="true">📊</span>
+            <h3>ML &amp; Stats</h3>
+            <p>Data splitting and cross-validation helpers, statistical analysis,
+              classification and regression performance metrics, and metaheuristics.</p>
+            <div class="module-chips">
+              <code>MachineLearningHelper</code>
+              <code>StatisticalAnalysisHelper</code>
+              <code>PerformanceMetrics</code>
+              <code>MetaheuristicsHelper</code>
+            </div>
+          </article>
+          <article class="group-card">
+            <span class="icon" aria-hidden="true">🧰</span>
+            <h3>Utilities</h3>
+            <p>Everyday utilities — file I/O and configuration, data compression,
+              system resource monitoring, and dataset detection and validation.</p>
+            <div class="module-chips">
+              <code>Utils</code>
+              <code>CompressionsHelper</code>
+              <code>ResourceMonitorHelper</code>
+              <code>DatasetsHelper</code>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Quick example ───────────────────────────────────── -->
+    <section id="example">
+      <div class="wrap">
+        <span class="kicker">Quick example</span>
+        <h2>Measuring empty background in one import</h2>
+        <p class="section-lead">
+          Every module follows the same pattern — import the function you need and call
+          it. Here, <code style="font-family: inherit;">GetEmptyPercentage</code> binarizes
+          an image with Otsu's method and reports how much of it is empty (black or white)
+          background — a common filter when patching whole-slide images.
+        </p>
+        <div class="code-box">
+          <div class="code-head">
+            <span>Python</span>
+            <button class="copy-btn" id="copy-example" type="button" data-copy-target="example-block" aria-label="Copy the example code">Copy</button>
+          </div>
+          <pre id="example-block"><span class="c">#pip install hmb-helpers[cv]</span>
+from PIL import Image
+from HMB.ImagesHelper import GetEmptyPercentage
+
+<span class="c"># Load a histology region (NumPy arrays work too).</span>
+img = Image.open("region.png")
+
+<span class="c"># Percentage of empty (black/white) background, Otsu-binarized.</span>
+emptyRatio = GetEmptyPercentage(img, shape=(256, 256))
+
+print(f"Empty background: {emptyRatio:.2f}%")</pre>
+        </div>
+        <p class="section-lead" style="margin-top: 1.1rem;">
+          The same one-import ergonomics apply across all 44 modules — from
+          <code style="font-family: inherit;">TextGenerationMetrics</code> (ROUGE, BLEU, METEOR)
+          to <code style="font-family: inherit;">ImageSegmentationMetrics</code> (IoU, Dice, pixel
+          accuracy). Browse the full API in the
+          <a href="https://hmb-helpers-package.readthedocs.io/en/latest/" target="_blank" rel="noopener" style="color: var(--accent); font-weight: 600;">documentation</a>,
+          or explore the runnable scripts under <code style="font-family: inherit;">HMB/Examples</code>.
+        </p>
+      </div>
+    </section>
+
+    <!-- ── Documentation ───────────────────────────────────── -->
+    <section id="docs">
+      <div class="wrap">
+        <span class="kicker">Documentation &amp; resources</span>
+        <h2>Everything you need to get productive</h2>
+        <p class="section-lead">
+          Full API reference, versioned releases, the changelog, and a citable DOI —
+          all one click away.
+        </p>
+        <div class="doc-grid">
+          <article class="doc-card">
+            <span class="icon" aria-hidden="true">📚</span>
+            <h3>Read the Docs</h3>
+            <p>Complete Sphinx documentation for every module — API reference, examples,
+              and installation guides.</p>
+            <div class="links"><a href="https://hmb-helpers-package.readthedocs.io/en/latest/" target="_blank" rel="noopener">Open the docs →</a> · <a href="https://github.com/HossamBalaha/HMB-Helpers-Package/releases.atom" target="_blank" rel="noopener">Release feed</a></div>
+          </article>
+          <article class="doc-card">
+            <span class="icon" aria-hidden="true">💻</span>
+            <h3>GitHub Repository</h3>
+            <p>Source code, issues, discussions, and releases — including the example
+              scripts under HMB/Examples.</p>
+            <div class="links"><a href="https://github.com/HossamBalaha/HMB-Helpers-Package" target="_blank" rel="noopener">Browse the code →</a></div>
+          </article>
+          <article class="doc-card">
+            <span class="icon" aria-hidden="true">📝</span>
+            <h3>Changelog</h3>
+            <p>Every notable change, release by release — the project follows Keep a
+              Changelog and Semantic Versioning.</p>
+            <div class="links"><a href="https://github.com/HossamBalaha/HMB-Helpers-Package/blob/main/CHANGELOG.md" target="_blank" rel="noopener">Read the changelog →</a></div>
+          </article>
+          <article class="doc-card">
+            <span class="icon" aria-hidden="true">🎓</span>
+            <h3>Citation</h3>
+            <p>Use the package in your research? Cite the versioned release via its
+              Zenodo DOI: 10.5281/zenodo.24689040.</p>
+            <div class="links"><a href="https://doi.org/10.5281/zenodo.24689040" target="_blank" rel="noopener">Cite via DOI →</a></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Author ──────────────────────────────────────────── -->
+    <section id="author">
+      <div class="wrap author-grid">
+        <div>
+          <span class="kicker">About the author</span>
+          <h2>Hossam Magdy Balaha</h2>
+          <p>
+            <strong>Hossam Magdy Balaha</strong> is a Ph.D. candidate and Graduate Teaching
+            Assistant in the Bioengineering Department at the J.B. Speed School of
+            Engineering, University of Louisville, USA, where he teaches AI, machine
+            learning, and medical image analysis. He concurrently serves as an Assistant
+            Lecturer at Mansoura University, Egypt.
+          </p>
+          <p>
+            Recognized among the <strong>Top 2% of Scientists Globally</strong> by Stanford
+            University and Elsevier (2025 &amp; 2026), his research applies sound statistical
+            methods and deep learning to medical AI, with a strong emphasis on reproducible
+            evaluation. HMB Helpers Package grew directly out of this research — it is the
+            utility layer he wished existed when building medical imaging pipelines.
+          </p>
+          <p>
+            <a href="https://hossambalaha.github.io/" target="_blank" rel="noopener" style="color: var(--accent); font-weight: 600; text-decoration: none;">View his full CV &amp; publication list →</a>
+          </p>
+        </div>
+        <div class="metrics" role="list" aria-label="Author metrics">
+          <div class="metric" role="listitem"><b>Top 2%</b><span>Scientists globally — Stanford &amp; Elsevier (2025, 2026)</span></div>
+          <div class="metric" role="listitem"><b>H-30</b><span>Hirsch index</span></div>
+          <div class="metric" role="listitem"><b>3,000+</b><span>Citations</span></div>
+          <div class="metric" role="listitem"><b>44</b><span>Modules in this package</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Featured projects ───────────────────────────────── -->
+    <section id="projects">
+      <div class="wrap">
+        <span class="kicker">More from the author</span>
+        <h2>Featured projects &amp; repositories</h2>
+        <p class="section-lead">
+          A curated selection of the author's other work — research implementations,
+          datasets, and engineering platforms, all open on GitHub.
+        </p>
+        <div class="projects">
+          <article class="project">
+            <span class="tag ide">IDE</span>
+            <h3>Praxam</h3>
+            <p>Local-first polyglot IDE with AI integration and a time-travel debugger.</p>
+            <div class="links"><a href="https://github.com/HossamBalaha/Praxam" target="_blank" rel="noopener">GitHub</a></div>
+          </article>
+          <article class="project">
+            <span class="tag education">Education</span>
+            <h3>AnatoLab</h3>
+            <p>Open-source 3D anatomy study platform — 230 real-mesh parts, 707 structure
+              cards, and a 5,341-question MCQ bank.</p>
+            <div class="links"><a href="https://github.com/HossamBalaha/AnatoLab" target="_blank" rel="noopener">GitHub</a></div>
+          </article>
+          <article class="project">
+            <span class="tag research">Research</span>
+            <h3>HViT-Medical</h3>
+            <p>Official PyTorch implementation of "Q-Conditioning and Q-Gating:
+              Metadata-Driven Attention Mechanisms for Medical Vision Transformers".</p>
+            <div class="links"><a href="https://github.com/HossamBalaha/HViT-Medical" target="_blank" rel="noopener">GitHub</a></div>
+          </article>
+          <article class="project">
+            <span class="tag datasets">Datasets</span>
+            <h3>Medical AI Datasets</h3>
+            <p>Curated medical datasets for AI research — ready for training and
+              benchmarking medical imaging models.</p>
+            <div class="links"><a href="https://github.com/HossamBalaha/Medical-AI-Datasets" target="_blank" rel="noopener">GitHub</a></div>
+          </article>
+          <article class="project">
+            <span class="tag suite">Suite</span>
+            <h3>Advanced Vision Architecture Pipeline</h3>
+            <p>30+ architectures — ViT, Swin, DeiT, EVA02, ConvNeXt, KANs, Neural ODEs,
+              QuantumResNet — with a built-in XAI suite.</p>
+            <div class="links"><a href="https://github.com/HossamBalaha/Advanced-Vision-Architecture-Pipeline" target="_blank" rel="noopener">GitHub</a></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Support ─────────────────────────────────────────── -->
+    <section id="support">
+      <div class="wrap support-grid">
+        <div>
+          <span class="kicker">Support this work</span>
+          <h2>Buy the author a coffee ☕</h2>
+          <p style="color: var(--muted); font-size: 0.95rem;">
+            Building and maintaining 44 documented, tested modules — plus releases,
+            errata, and support — takes hundreds of hours. Sponsoring is
+            <strong style="color: var(--text);">entirely optional</strong>: the package
+            stays free and open-source (MIT) whether you sponsor or not.
+          </p>
+          <div class="cta-row" style="margin-top: 1.2rem;">
+            <a class="btn btn-coffee" href="https://www.buymeacoffee.com/hossammbalaha" target="_blank" rel="noopener">☕ Buy Me A Coffee</a>
+            <a class="btn btn-ghost" href="https://github.com/HossamBalaha/HMB-Helpers-Package" target="_blank" rel="noopener">⭐ Star on GitHub</a>
+          </div>
+          <p class="support-note">
+            Other ways to support: star the repository, report issues through the
+            <a href="https://github.com/HossamBalaha/HMB-Helpers-Package/issues" target="_blank" rel="noopener">issue tracker</a>,
+            or cite the package via its
+            <a href="https://doi.org/10.5281/zenodo.24689040" target="_blank" rel="noopener">Zenodo DOI</a>
+            in your research.
+          </p>
+        </div>
+        <div style="display: flex; gap: 24px; flex-wrap: wrap;">
+        <aside class="support-card" aria-label="Support QR code">
+          <img loading="lazy" src="qr-code.png" alt="QR code linking to the author's Buy Me A Coffee page" width="152" height="152">
+          <p class="qr-caption">Scan to support<br>(buymeacoffee.com/hossammbalaha)</p>
+        </aside>
+        <aside class="support-card" aria-label="PyPI QR code">
+          <img loading="lazy" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAXIAAAFyAQAAAADAX2ykAAACcklEQVR4nO2bTW7bMBBG31QCspSBHCBHoW7Qs+YG0lF6A3FpgMLXBUlHctqkQW1XLGYWBhi9xQAf5o/DmPiKzd++hIPzzjvvvPPOO/873or1bI5jNINYv40P9Mf5G/NBkrQARDMANA2SjXSSJO35e/vj/I35WCN0PoG0gNmpfHsL7OP67/yvrX//py4ZQ+oJr4aIj/XH+TvzYVmN8KMHBr0fjg/vv/M7q/E7CIhgYRJA6kU8QXiFrcpH89/5P+JnMysFN/bYGJ9yawWsuX1+rD/O34hHVzYBJTUP6f3Xo/nv/CeWh5+ghCY6wSBJS5fHJU17kV3fxviiL0MVOcuYj6W/eju6vq3x1/GraUhAjuRESdeVc31b4y/xm3j7ySKHpVPO2WFxfRvlN/k5V91ccJeuan6Jac/PLfI1Lillth47SUoU4b2/apWv8Qu51pbQpfzUcozHb5v8pb8qXXNuqHK7lXP2bkhyfRvjN8NtOS6wud8o0rq+jfL7+pty6MLmpsPn35b5mp9z1a31Nyxdud8IC0Vz17dFPu+PBGfT/H2hTkWrabYuaX5JuxXx0fx3/mPL4lmYOhkYmscuwZB6CwLLRHz29zkt82U0kmQjq0F8EvMJ6iX06u/r2uRL/JZTlwRrL0hA7BPE5xzOeow/zt+FDyq9spn15KexuZMeEsz25Pm5Tf7SP1MWCnn1m7Ny6am9f/5/eLOXc36pI+lseVKara+bwqP77/zHvKZYtCzPseoSycZ/4o/zf8dfv58kaO3rpNRDabdW8/6qSX6zP2KzNaJeV0K3e7hzNP+d/9hMnzMb8//vdt5555133vkb8D8B1dYXMXLgD78AAAAASUVORK5CYII=" alt="QR code linking to PyPI" width="152" height="152" style="border-radius: 10px;">
+          <p class="qr-caption">Scan for PyPI<br>(pypi.org/project/hmb-helpers)</p>
+        </aside>
+      </div>
+      </div>
+    </section>
+  </main>
+
+  
+  <!-- ── Docs by group ───────────────────────────────────── -->
+  <section id="docs-by-group" aria-labelledby="docs-group-title">
+    <div class="section-inner">
+      <p class="kicker">Documentation</p>
+      <h2 id="docs-group-title">Docs by module group</h2>
+      <div class="links" style="display: flex; flex-wrap: wrap; gap: 12px; margin-top: 12px;">
+        <a href="https://hmb-helpers-package.readthedocs.io/en/latest/GettingStarted.html" target="_blank" rel="noopener">Getting started →</a>
+        <a href="https://hmb-helpers-package.readthedocs.io/en/latest/ImagesHelper.html" target="_blank" rel="noopener">Imaging →</a>
+        <a href="https://hmb-helpers-package.readthedocs.io/en/latest/PyTorchHelper.html" target="_blank" rel="noopener">PyTorch →</a>
+        <a href="https://hmb-helpers-package.readthedocs.io/en/latest/TFHelper.html" target="_blank" rel="noopener">TensorFlow →</a>
+        <a href="https://hmb-helpers-package.readthedocs.io/en/latest/TextHelper.html" target="_blank" rel="noopener">Text &amp; NLP →</a>
+        <a href="https://hmb-helpers-package.readthedocs.io/en/latest/AudioHelper.html" target="_blank" rel="noopener">Audio →</a>
+        <a href="https://hmb-helpers-package.readthedocs.io/en/latest/PDFHelper.html" target="_blank" rel="noopener">PDF →</a>
+        <a href="https://hmb-helpers-package.readthedocs.io/en/latest/StatisticalAnalysisHelper.html" target="_blank" rel="noopener">Statistics →</a>
+        <a href="https://hmb-helpers-package.readthedocs.io/en/latest/Utils.html" target="_blank" rel="noopener">Utils →</a>
+      </div>
+      <!-- per-group docs links -->
+    </div>
+  </section>
+
+<!-- ── Footer ─────────────────────────────────────────────── -->
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div>
+          <h4>The Package</h4>
+          <a href="https://pypi.org/project/hmb-helpers/" target="_blank" rel="noopener">PyPI — hmb-helpers</a>
+          <a href="https://hmb-helpers-package.readthedocs.io/en/latest/" target="_blank" rel="noopener">Documentation</a>
+          <a href="https://github.com/HossamBalaha/HMB-Helpers-Package" target="_blank" rel="noopener">GitHub repository</a>
+          <a href="https://github.com/HossamBalaha/HMB-Helpers-Package/releases" target="_blank" rel="noopener">Releases</a>
+        </div>
+        <div>
+          <h4>The Repository</h4>
+          <a href="https://github.com/HossamBalaha/HMB-Helpers-Package/blob/main/CHANGELOG.md" target="_blank" rel="noopener">Changelog</a>
+          <a href="https://github.com/HossamBalaha/HMB-Helpers-Package/issues" target="_blank" rel="noopener">Issue tracker</a>
+          <a href="https://github.com/HossamBalaha/HMB-Helpers-Package/tree/main/HMB/Examples" target="_blank" rel="noopener">Example scripts</a>
+          <a href="#example">Quick example</a>
+        </div>
+        <div>
+          <h4>Community</h4>
+          <a href="https://github.com/HossamBalaha/HMB-Helpers-Package/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">Contributing</a>
+          <a href="https://github.com/HossamBalaha/HMB-Helpers-Package/blob/main/SECURITY.md" target="_blank" rel="noopener">Security policy</a>
+          <a href="https://github.com/HossamBalaha/HMB-Helpers-Package/blob/main/CITATION.cff" target="_blank" rel="noopener">Citation</a>
+          <a href="https://doi.org/10.5281/zenodo.24689040" target="_blank" rel="noopener">Zenodo DOI</a>
+        </div>
+        <div>
+          <h4>Legal</h4>
+          <a href="https://github.com/HossamBalaha/HMB-Helpers-Package/blob/main/LICENSE" target="_blank" rel="noopener">License (MIT)</a>
+          <a href="https://github.com/HossamBalaha/HMB-Helpers-Package/blob/main/DISCLAIMER.md" target="_blank" rel="noopener">Disclaimer</a>
+          <a href="https://github.com/HossamBalaha/HMB-Helpers-Package/blob/main/NOTICE" target="_blank" rel="noopener">Notice</a>
+          <a href="#support">Support this work</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 Hossam Magdy Balaha · Released under the MIT License.</span>
+        <span>Landing site for hmb-helpers · <a href="https://hossambalaha.github.io/" target="_blank" rel="noopener">hossambalaha.github.io</a></span>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // ── Theme toggle ──────────────────────────────────────────
+    // The default is the light theme (set before first paint in
+    // <head>); this handler flips the attribute and remembers the
+    // visitor's choice across visits.
+    (function () {
+      var btn = document.getElementById("theme-toggle");
+      if (!btn) { return; }
+      btn.addEventListener("click", function () {
+        var next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+        document.documentElement.dataset.theme = next;
+        try { localStorage.setItem("hmb-theme", next); } catch (e) { /* ignore */ }
+      });
+    })();
+
+    // ── Copy-to-clipboard for the code blocks ────────────────
+    // Each .copy-btn declares its target block via data-copy-target;
+    // a clipboard API failure falls back to a hidden textarea.
+    (function () {
+      var buttons = document.querySelectorAll(".copy-btn");
+      var copyText = function (btn, label) {
+        btn.textContent = "Copied ✓";
+        setTimeout(function () { btn.textContent = label; }, 1800);
+      };
+      for (var i = 0; i < buttons.length; i++) {
+        (function (btn) {
+          var label = btn.textContent;
+          btn.addEventListener("click", function () {
+            var pre = document.getElementById(btn.getAttribute("data-copy-target"));
+            if (!pre) { return; }
+            var text = pre.textContent;
+            var done = function () { copyText(btn, label); };
+            var fallback = function () {
+              var ta = document.createElement("textarea");
+              ta.value = text;
+              ta.style.position = "fixed";
+              ta.style.opacity = "0";
+              document.body.appendChild(ta);
+              ta.select();
+              try { document.execCommand("copy"); done(); } catch (e) { /* no-op */ }
+              document.body.removeChild(ta);
+            };
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(text).then(done, fallback);
+            } else {
+              fallback();
+            }
+          });
+        })(buttons[i]);
+      }
+    })();
+  </script>
+
+  <script>
+    // Client-side module list filter (D6).
+    (() => {
+      const input = document.getElementById('module-filter');
+      if (!input) return;
+      const items = Array.from(document.querySelectorAll('[data-module-name]'));
+      if (!items.length) {
+        // Fallback: treat list items in the modules section as filterable.
+        const section = document.getElementById('modules');
+        if (!section) return;
+        section.querySelectorAll('li, .module-item').forEach((el) => {
+          el.setAttribute('data-module-name', (el.textContent || '').toLowerCase());
+          items.push(el);
+        });
+      }
+      input.addEventListener('input', () => {
+        const needle = input.value.trim().toLowerCase();
+        items.forEach((el) => {
+          const hay = el.getAttribute('data-module-name') || (el.textContent || '').toLowerCase();
+          el.style.display = (!needle || hay.includes(needle)) ? '' : 'none';
+        });
+      });
+    })();
+  </script>
+
+
+</html>

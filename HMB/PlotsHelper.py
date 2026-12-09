@@ -14,8 +14,27 @@ COLORS = [
   "tab:pink", "tab:gray", "tab:olive", "tab:cyan", "gold", "lime", "teal",
   "navy", "maroon", "coral", "darkgreen", "darkblue", "darkred", "darkorange"
 ]
-# Shuffle colors to avoid similar adjacent colors in plots.
-random.shuffle(COLORS)
+def ShuffleColors(seed=None):
+  r'''
+  Return a shuffled copy of the module color palette (deterministic with a seed).
+
+  The palette order was previously shuffled once at import time, which made the
+  module's import order affect every later plot. Shuffling now happens per call
+  and never mutates the module-level COLORS list.
+
+  Parameters:
+    seed (int, Optional): Seed for a deterministic shuffle. Default is None.
+
+  Returns:
+    list: A new shuffled list of color names.
+  '''
+
+  colors = list(COLORS)
+  if (seed is None):
+    random.shuffle(colors)
+  else:
+    random.Random(seed).shuffle(colors)
+  return colors
 
 
 def GetRandomCMAPalette(fromAll=False):
@@ -61,6 +80,18 @@ def GetCmapColors(cmap, noColors, darkColorsOnly=True, darknessThreshold=0.7):
 
   # Filter out light colors based on perceived brightness (YIQ formula).
   def IsDark(color):
+    r'''
+    Execute ``IsDark``.
+
+    This helper performs one focused task used by the package's pipelines.
+
+    Parameters:
+      color (object): Required.
+
+    Returns:
+      a bool.
+    '''
+
     r, g, b = color[:3]
     brightness = 0.299 * r + 0.587 * g + 0.114 * b
     return brightness < darknessThreshold
@@ -1413,7 +1444,10 @@ def PlotApproachesComplexityComparison(
     baseParams (float|None): Optional base Parameters value for calculating percentage deltas. If None, deltas are not calculated.
     dpi (int): DPI for the saved plot image.
     deviceName (str): Human-readable name for the device type to include in the title (default is "CUDA").
-  '''
+  
+
+  Returns:
+    None. This function performs its operation (print/save/configure) and returns nothing.'''
 
   import os
   import numpy as np
@@ -1548,7 +1582,10 @@ def PlotClassDistribution(
     paretoThreshold (float, optional): Percent threshold to mark on cumulative curve (e.g., 80.0). Default is 80.0.
     save (bool, optional): Whether to save the generated figure to outPath. Default is True for backward compatibility.
     display (bool, optional): Whether to display the figure using plt.show(). Default is False to avoid blocking scripts.
-  '''
+  
+
+  Returns:
+    None. This function performs its operation (print/save/configure) and returns nothing.'''
 
   # Convert the provided labels into a NumPy array.
   labelsArray = np.array(labelsArray)
@@ -1781,7 +1818,10 @@ def SaveMatplotlibFigure(
     - Tight layout is applied to the figure before saving to prevent clipping of labels and other elements,
         but it will avoid calling `tight_layout` if the figure was created with `constrained_layout` to prevent
         layout warnings.
-  '''
+  
+
+  Returns:
+    None. This function performs its operation (print/save/configure) and returns nothing.'''
 
   import os
 
@@ -1892,7 +1932,10 @@ def GenerateDistributionCountFigure(
     - The function will create a grouped bar chart where each group corresponds to a dataset split,
       and each bar within a group corresponds to a class. The height of each bar represents the count of images for that class in that split.
     - The function saves the figure in both PDF and PNG formats in the specified output directory.
-  '''
+  
+
+  Returns:
+    None. This function performs its operation (print/save/configure) and returns nothing.'''
 
   from HMB.Initializations import UpdateMatplotlibSettings
   # Update the matplotlib settings for publication quality.
@@ -2030,6 +2073,8 @@ class EfficiencyPlotter:
     Create an enhanced Pareto front visualization showing multiple metrics
     when test accuracy is the same across models. Uses latency vs memory
     and adds additional information like GFLOPs and throughput.
+    Returns:
+      None.
     '''
 
     # Create a figure with subplots for multiple Pareto views.
@@ -2164,6 +2209,8 @@ class EfficiencyPlotter:
     r'''
     Create a bar chart comparing the total parameter count across models
     with values displayed above each bar.
+    Returns:
+      None.
     '''
 
     # Create a new figure for parameter count visualization.
@@ -2212,6 +2259,8 @@ class EfficiencyPlotter:
     r'''
     Create a bar chart comparing inference latency across models with
     values displayed above each bar.
+    Returns:
+      None.
     '''
 
     # Create a new figure for latency comparison.
@@ -2254,6 +2303,8 @@ class EfficiencyPlotter:
     r'''
     Create a stacked bar chart showing memory breakdown by component
     (parameters, activations, optimizer state, gradients) for each model.
+    Returns:
+      None.
     '''
 
     # Create a new figure for memory breakdown.
@@ -2315,6 +2366,8 @@ class EfficiencyPlotter:
     r'''
     Create a bar chart comparing computational complexity (GFLOPs) across
     models with values displayed above each bar.
+    Returns:
+      None.
     '''
 
     # Create a new figure for GFLOPs comparison.
@@ -2355,6 +2408,8 @@ class EfficiencyPlotter:
     r'''
     Create a bar chart comparing inference throughput (images/sec) across
     models with values displayed above each bar.
+    Returns:
+      None.
     '''
 
     # Create a new figure for throughput comparison.
@@ -2400,6 +2455,8 @@ class EfficiencyPlotter:
     r'''
     Create a bar chart showing memory efficiency metric: how many parameters
     per MB of memory each model requires.
+    Returns:
+      None.
     '''
 
     # Create a new figure for memory efficiency.
@@ -2444,6 +2501,8 @@ class EfficiencyPlotter:
     r'''
     Create a grouped bar chart comparing training and inference memory
     consumption across models with values displayed above each bar.
+    Returns:
+      None.
     '''
 
     # Create a new figure for memory comparison.
@@ -2518,6 +2577,8 @@ class EfficiencyPlotter:
     r'''
     Create a correlation heatmap showing the relationships between
     numerical efficiency metrics across the evaluated models.
+    Returns:
+      None.
     '''
 
     # Import seaborn for the heatmap visualization.
@@ -2563,6 +2624,8 @@ class EfficiencyPlotter:
     r'''
     Create a horizontal bar chart showing the top layers consuming the most
     FLOPs across all evaluated models to identify computational bottlenecks.
+    Returns:
+      None.
     '''
 
     # Initialize a list to store layer FLOPs data.
@@ -2639,6 +2702,8 @@ class EfficiencyPlotter:
     r'''
     Create a comprehensive 2x2 dashboard summarizing key efficiency
     trade-offs in a single publication-ready figure.
+    Returns:
+      None.
     '''
 
     # Create a figure with a 2x2 grid of subplots.
@@ -2738,3 +2803,491 @@ class EfficiencyPlotter:
     plt.close()
     # Print completion message.
     print("Efficiency summary dashboard saved to " + str(self.outputPath / "EfficiencySummaryDashboard"))
+
+
+def PlotScatterPlot(
+  x,
+  y,
+  outputDirectory,
+  fileName="ScatterPlot",
+  xLabel="X",
+  yLabel="Y",
+  title="Scatter Plot",
+  dpi=720,
+  pointSize=24,
+  pointColor="#377eb8",
+  alpha=0.8,
+  showGrid=True,
+):
+  r'''
+  Generate and save a scatter plot of two numeric sequences.
+
+  The figure is saved in both PNG and PDF formats in the output directory,
+  following the package's publication-quality conventions.
+
+  Parameters:
+    x (sequence): X values.
+    y (sequence): Y values (same length as x).
+    outputDirectory (str|Path): Directory where the figure files are saved (created when missing).
+    fileName (str, optional): Base file name without extension. Default is "ScatterPlot".
+    xLabel (str, optional): X-axis label. Default is "X".
+    yLabel (str, optional): Y-axis label. Default is "Y".
+    title (str, optional): Figure title. Default is "Scatter Plot".
+    dpi (int, optional): Output resolution. Default is 720.
+    pointSize (float, optional): Marker size. Default is 24.
+    pointColor (str, optional): Marker color. Default is a publication blue.
+    alpha (float, optional): Marker transparency in [0, 1]. Default is 0.8.
+    showGrid (bool, optional): Draw a light grid. Default is True.
+
+  Raises:
+    ValueError: If x and y have different lengths.
+
+  Notes:
+    - The figure is saved as both PNG and PDF.
+  
+
+  Returns:
+    None. This function performs its operation (print/save/configure) and returns nothing.'''
+
+  from HMB.Initializations import UpdateMatplotlibSettings
+  # Update the matplotlib settings for publication quality.
+  UpdateMatplotlibSettings()
+  # Convert the sequences once and validate their lengths.
+  xArr = np.asarray(x, dtype=float)
+  yArr = np.asarray(y, dtype=float)
+  if (xArr.shape != yArr.shape):
+    raise ValueError(f"x and y must have the same length, got {len(xArr)} and {len(yArr)}")
+  # Create the destination directory when missing.
+  outputPath = Path(outputDirectory)
+  outputPath.mkdir(parents=True, exist_ok=True)
+  # Draw the scatter with the requested styling.
+  plt.figure()
+  plt.scatter(xArr, yArr, s=pointSize, c=pointColor, alpha=alpha)
+  plt.xlabel(xLabel)
+  plt.ylabel(yLabel)
+  plt.title(title)
+  if (showGrid):
+    plt.grid(True, alpha=0.3)
+  # Save in both formats and release the figure.
+  plt.savefig(outputPath / f"{fileName}.png", dpi=dpi, bbox_inches="tight")
+  plt.savefig(outputPath / f"{fileName}.pdf", dpi=dpi, bbox_inches="tight")
+  plt.close()
+
+
+def _SetBoxplotTickLabels(kwargs, labels):
+  r'''
+  Insert the boxplot tick-label argument under its current matplotlib name.
+
+  Matplotlib 3.9 renamed ``labels`` to ``tick_labels`` (the old name is
+  removed in 3.11). This helper detects which spelling the installed
+  matplotlib accepts and fills the kwargs dictionary accordingly, so callers
+  work unchanged on both old and new versions.
+
+  Parameters:
+    kwargs (dict): The keyword-argument dictionary passed to ``plt.boxplot``.
+    labels (sequence): The tick labels to apply, one per box.
+
+  Returns:
+    None. This function mutates ``kwargs`` in place.
+
+  Examples:
+    >>> kwargs = {}
+    >>> _SetBoxplotTickLabels(kwargs, ["a", "b"])
+    >>> ("tick_labels" in kwargs) or ("labels" in kwargs)
+    True
+  '''
+  import matplotlib
+  # Prefer the new name on matplotlib >= 3.9 and fall back to the old one.
+  if (matplotlib.__version__ and tuple(int(part) for part in matplotlib.__version__.split(".")[:2]) >= (3, 9)):
+    kwargs["tick_labels"] = labels
+  else:
+    kwargs["labels"] = labels
+
+
+def PlotBoxPlot(
+  data,
+  outputDirectory,
+  labels=None,
+  fileName="BoxPlot",
+  yLabel="Value",
+  title="Box Plot",
+  dpi=720,
+  showMeans=True,
+  palette=None,
+):
+  r'''
+  Generate and save a box plot for one or more groups of values.
+
+  Each element of ``data`` is one group (a sequence of numbers); boxes are
+  drawn side by side with optional group labels and mean markers.
+
+  Parameters:
+    data (sequence of sequences): One sequence of numbers per box.
+    outputDirectory (str|Path): Directory where the figure files are saved (created when missing).
+    labels (sequence, optional): One label per group. Default is no labels.
+    fileName (str, optional): Base file name without extension. Default is "BoxPlot".
+    yLabel (str, optional): Y-axis label. Default is "Value".
+    title (str, optional): Figure title. Default is "Box Plot".
+    dpi (int, optional): Output resolution. Default is 720.
+    showMeans (bool, optional): Mark each group's mean with a diamond. Default is True.
+    palette (sequence, optional): One fill color per group. Default is matplotlib's cycle.
+
+  Raises:
+    ValueError: If data is empty or labels do not match the group count.
+
+  Notes:
+    - The figure is saved as both PNG and PDF.
+  
+
+  Returns:
+    None. This function performs its operation (print/save/configure) and returns nothing.'''
+
+  from HMB.Initializations import UpdateMatplotlibSettings
+  # Update the matplotlib settings for publication quality.
+  UpdateMatplotlibSettings()
+  # Validate the group structure.
+  groups = [list(g) for g in data]
+  if (not groups):
+    raise ValueError("data must contain at least one group")
+  if (labels is not None and len(labels) != len(groups)):
+    raise ValueError(f"Got {len(groups)} groups but {len(labels)} labels")
+  # Create the destination directory when missing.
+  outputPath = Path(outputDirectory)
+  outputPath.mkdir(parents=True, exist_ok=True)
+  # Draw the boxes with optional mean markers.
+  plt.figure()
+  # Matplotlib 3.9 renamed the boxplot tick-label argument; use the new name on
+  # new versions and the old name as a fallback so the helper works everywhere.
+  boxplotKwargs = {"showmeans": showMeans, "patch_artist": True}
+  if (labels is not None):
+    _SetBoxplotTickLabels(boxplotKwargs, labels)
+  box = plt.boxplot(groups, **boxplotKwargs)
+  # Color the boxes when a palette was supplied.
+  if (palette is not None):
+    for patch, color in zip(box["boxes"], list(palette) * len(groups)):
+      patch.set_facecolor(color)
+      patch.set_alpha(0.7)
+  plt.ylabel(yLabel)
+  plt.title(title)
+  # Save in both formats and release the figure.
+  plt.savefig(outputPath / f"{fileName}.png", dpi=dpi, bbox_inches="tight")
+  plt.savefig(outputPath / f"{fileName}.pdf", dpi=dpi, bbox_inches="tight")
+  plt.close()
+
+
+def PlotAreaChart(
+  x,
+  y,
+  outputDirectory,
+  fileName="AreaChart",
+  xLabel="X",
+  yLabel="Y",
+  title="Area Chart",
+  dpi=720,
+  color="#4daf4a",
+  alpha=0.4,
+  stacked=None,
+):
+  r'''
+  Generate and save an area chart (filled line plot).
+
+  With a single sequence the area between the curve and zero is filled; with
+  ``stacked`` (a second sequence of the same length) the area between the two
+  curves is filled instead.
+
+  Parameters:
+    x (sequence): X values.
+    y (sequence): Y values (same length as x).
+    outputDirectory (str|Path): Directory where the figure files are saved (created when missing).
+    fileName (str, optional): Base file name without extension. Default is "AreaChart".
+    xLabel (str, optional): X-axis label. Default is "X".
+    yLabel (str, optional): Y-axis label. Default is "Y".
+    title (str, optional): Figure title. Default is "Area Chart".
+    dpi (int, optional): Output resolution. Default is 720.
+    color (str, optional): Fill color. Default is a publication green.
+    alpha (float, optional): Fill transparency in [0, 1]. Default is 0.4.
+    stacked (sequence, optional): Second Y sequence; the area between curves is filled.
+
+  Raises:
+    ValueError: If x and y have different lengths, or stacked has a different length.
+
+  Notes:
+    - The figure is saved as both PNG and PDF.
+  
+
+  Returns:
+    None. This function performs its operation (print/save/configure) and returns nothing.'''
+
+  from HMB.Initializations import UpdateMatplotlibSettings
+  # Update the matplotlib settings for publication quality.
+  UpdateMatplotlibSettings()
+  # Convert and validate the inputs once.
+  xArr = np.asarray(x, dtype=float)
+  yArr = np.asarray(y, dtype=float)
+  if (xArr.shape != yArr.shape):
+    raise ValueError(f"x and y must have the same length, got {len(xArr)} and {len(yArr)}")
+  if (stacked is not None and len(stacked) != len(yArr)):
+    raise ValueError("stacked must have the same length as y")
+  # Create the destination directory when missing.
+  outputPath = Path(outputDirectory)
+  outputPath.mkdir(parents=True, exist_ok=True)
+  # Draw the filled area (between curves when stacked is given).
+  plt.figure()
+  if (stacked is None):
+    plt.fill_between(xArr, yArr, 0, color=color, alpha=alpha)
+    plt.plot(xArr, yArr, color=color)
+  else:
+    stackedArr = np.asarray(stacked, dtype=float)
+    plt.fill_between(xArr, yArr, stackedArr, color=color, alpha=alpha)
+    plt.plot(xArr, yArr, color=color)
+    plt.plot(xArr, stackedArr, color=color, linestyle="--")
+  plt.xlabel(xLabel)
+  plt.ylabel(yLabel)
+  plt.title(title)
+  # Save in both formats and release the figure.
+  plt.savefig(outputPath / f"{fileName}.png", dpi=dpi, bbox_inches="tight")
+  plt.savefig(outputPath / f"{fileName}.pdf", dpi=dpi, bbox_inches="tight")
+  plt.close()
+
+
+def PlotViolinPlot(
+  data,
+  outputDirectory,
+  labels=None,
+  fileName="ViolinPlot",
+  yLabel="Value",
+  title="Violin Plot",
+  dpi=720,
+  palette=None,
+):
+  r'''
+  Generate and save a violin plot for one or more groups of values.
+
+  Violin plots show the full distribution shape of each group (a mirrored
+  kernel density), complementing box plots for the same data.
+
+  Parameters:
+    data (sequence of sequences): One sequence of numbers per violin.
+    outputDirectory (str|Path): Directory where the figure files are saved (created when missing).
+    labels (sequence, optional): One label per group. Default is no labels.
+    fileName (str, optional): Base file name without extension. Default is "ViolinPlot".
+    yLabel (str, optional): Y-axis label. Default is "Value".
+    title (str, optional): Figure title. Default is "Violin Plot".
+    dpi (int, optional): Output resolution. Default is 720.
+    palette (sequence, optional): One fill color per group. Default is matplotlib's cycle.
+
+  Raises:
+    ValueError: If data is empty or labels do not match the group count.
+
+  Notes:
+    - The figure is saved as both PNG and PDF.
+  
+
+  Returns:
+    None. This function performs its operation (print/save/configure) and returns nothing.'''
+
+  from HMB.Initializations import UpdateMatplotlibSettings
+  # Update the matplotlib settings for publication quality.
+  UpdateMatplotlibSettings()
+  # Validate the group structure.
+  groups = [list(g) for g in data]
+  if (not groups):
+    raise ValueError("data must contain at least one group")
+  if (labels is not None and len(labels) != len(groups)):
+    raise ValueError(f"Got {len(groups)} groups but {len(labels)} labels")
+  # Create the destination directory when missing.
+  outputPath = Path(outputDirectory)
+  outputPath.mkdir(parents=True, exist_ok=True)
+  # Draw the violins.
+  plt.figure()
+  parts = plt.violinplot(groups, showmedians=True)
+  # Apply the palette to each violin's bodies when supplied.
+  if (palette is not None):
+    for body, color in zip(parts["bodies"], list(palette) * len(groups)):
+      body.set_facecolor(color)
+      body.set_alpha(0.7)
+  # Place group labels between violins when supplied.
+  if (labels is not None):
+    plt.xticks(range(1, len(groups) + 1), labels)
+  plt.ylabel(yLabel)
+  plt.title(title)
+  # Save in both formats and release the figure.
+  plt.savefig(outputPath / f"{fileName}.png", dpi=dpi, bbox_inches="tight")
+  plt.savefig(outputPath / f"{fileName}.pdf", dpi=dpi, bbox_inches="tight")
+  plt.close()
+
+
+# ---------------------------------------------------------------------------
+# v0.6.0 additions: metric and distribution plots that keep raw matplotlib
+# styling so they render identically with or without seaborn.
+# ---------------------------------------------------------------------------
+def PlotRocCurves(curves, title="ROC Curves", figsize=(7, 7), returnFig=False):
+  r'''
+  Multi-curve ROC plot with AUC in the legend.
+
+  Parameters:
+    curves (list): List of ``(name, fprArray, tprArray, aucValue)`` tuples
+    (any of the 3 trailing values may be None to skip them).
+    title (str, optional): Plot title. Default is ``"ROC Curves"``.
+    figsize (tuple, optional): Figure size. Default is ``(7, 7)``.
+    returnFig (bool, optional): Return the figure object. Default is ``False``.
+
+  Returns:
+    matplotlib.figure.Figure or None: The figure when ``returnFig`` is True.
+
+  Raises:
+    ValueError: If ``curves`` is empty.
+
+  Examples:
+    >>> fig = PlotRocCurves([("A", [0, 0.5, 1], [0, 0.5, 1], 0.9)], returnFig=True)
+    >>> fig is not None
+    True
+  '''
+  if (not curves):
+    raise ValueError("PlotRocCurves needs at least one curve.")
+  fig, ax = plt.subplots(figsize=figsize)
+  for name, fpr, tpr, aucValue in curves:
+    label = name
+    if (aucValue is not None):
+      label = f"{name} (AUC={aucValue:.3f})"
+    ax.plot(fpr, tpr, linewidth=2, label=label)
+  ax.plot([0, 1], [0, 1], linestyle="--", color="grey", alpha=0.7)
+  ax.set_xlabel("False Positive Rate")
+  ax.set_ylabel("True Positive Rate")
+  ax.set_title(title)
+  ax.legend(loc="lower right")
+  fig.tight_layout()
+  if (returnFig):
+    return fig
+  plt.show()
+  return None
+
+
+def PlotConfusionMatrix(confusionMatrix, classNames=None, normalize=False, title="Confusion Matrix", figsize=(6, 5), returnFig=False):
+  r'''
+  Annotated confusion-matrix heatmap with class names.
+
+  Parameters:
+    confusionMatrix (array-like): The confusion matrix (2D).
+    classNames (list, optional): Tick labels; defaults to 0..n-1.
+    normalize (bool, optional): Row-normalize before plotting. Default is
+    ``False``.
+    title (str, optional): Plot title.
+    figsize (tuple, optional): Figure size. Default is ``(6, 5)``.
+    returnFig (bool, optional): Return the figure. Default is ``False``.
+
+  Returns:
+    matplotlib.figure.Figure or None: The figure when ``returnFig`` is True.
+
+  Examples:
+    >>> fig = PlotConfusionMatrix([[5, 1], [2, 7]], classNames=["cat", "dog"], returnFig=True)
+    >>> fig is not None
+    True
+  '''
+  import numpy as np
+  data = np.asarray(confusionMatrix, dtype=float)
+  if (normalize):
+    rowSum = data.sum(axis=1, keepdims=True); rowSum[rowSum == 0] = 1
+    data = data / rowSum
+  fig, ax = plt.subplots(figsize=figsize)
+  im = ax.imshow(data, cmap="Blues", vmin=0)
+  ax.set_xticks(range(data.shape[1]))
+  ax.set_yticks(range(data.shape[0]))
+  labels = classNames if (classNames) else list(range(data.shape[0]))
+  ax.set_xticklabels(labels)
+  ax.set_yticklabels(labels)
+  ax.set_xlabel("Predicted")
+  ax.set_ylabel("Actual")
+  ax.set_title(title)
+  for r in range(data.shape[0]):
+    for c in range(data.shape[1]):
+      ax.text(c, r, f"{data[r, c]:.2f}", ha="center", va="center",
+              color="white" if (data[r, c] > data.max() / 2) else "black")
+  fig.colorbar(im, ax=ax, fraction=0.046)
+  fig.tight_layout()
+  if (returnFig):
+    return fig
+  plt.show()
+  return None
+
+
+def PlotLearningCurvesComparison(runs, metric="accuracy", title=None, figsize=(7, 4.5), returnFig=False):
+  r'''
+  Several training runs on one canvas.
+
+  Parameters:
+    runs (list): List of ``(name, trainScores, valScores)`` tuples; each
+    score list is indexed by epoch.
+    metric (str, optional): Y-axis label suffix. Default is ``"accuracy"``.
+    title (str, optional): Plot title; defaults to a generated one.
+    figsize (tuple, optional): Figure size. Default is ``(7, 4.5)``.
+    returnFig (bool, optional): Return the figure. Default is ``False``.
+
+  Returns:
+    matplotlib.figure.Figure or None: The figure when ``returnFig`` is True.
+
+  Raises:
+    ValueError: If ``runs`` is empty.
+
+  Examples:
+    >>> fig = PlotLearningCurvesComparison([("a", [0.5, 0.6], [0.45, 0.55])], returnFig=True)
+    >>> fig is not None
+    True
+  '''
+  if (not runs):
+    raise ValueError("PlotLearningCurvesComparison needs at least one run.")
+  fig, ax = plt.subplots(figsize=figsize)
+  for name, trainScores, valScores in runs:
+    epochs = range(1, len(trainScores) + 1)
+    ax.plot(epochs, trainScores, marker="o", markersize=3, label=f"{name} (train)")
+    if (valScores is not None and len(valScores)):
+      ax.plot(range(1, len(valScores) + 1), valScores, marker="s", markersize=3, linestyle="--", label=f"{name} (val)")
+  ax.set_xlabel("Epoch")
+  ax.set_ylabel(metric.capitalize())
+  ax.set_title(title or f"Learning curves ({metric})")
+  ax.legend(loc="best")
+  ax.grid(True, alpha=0.3)
+  fig.tight_layout()
+  if (returnFig):
+    return fig
+  plt.show()
+  return None
+
+
+def SaveFigureBundle(figure, basePath, formats=("png", "pdf", "svg"), dpi=300):
+  r'''
+  Save one figure to several formats with a single call.
+
+  Parameters:
+    figure (matplotlib.figure.Figure): The figure to save.
+    basePath (str): Path without extension; ``.png``/``.pdf``/``.svg`` are
+    appended per format.
+    formats (tuple, optional): Output formats. Default is
+    ``("png", "pdf", "svg")``.
+    dpi (int, optional): Raster DPI for pixel formats. Default is 300.
+
+  Returns:
+    dict: ``{"files": [paths], "bytes": [sizes]}``.
+
+  Raises:
+    ValueError: If ``formats`` is empty.
+
+  Examples:
+    >>> import matplotlib.pyplot as plt
+    >>> import tempfile, os
+    >>> fig, ax = plt.subplots()
+    >>> _ = ax.plot([1, 2], [3, 4])
+    >>> with tempfile.TemporaryDirectory() as d:
+    ...     out = SaveFigureBundle(fig, os.path.join(d, "plot"))
+    >>> len(out["files"])
+    3
+  '''
+  if (not formats):
+    raise ValueError("SaveFigureBundle needs at least one format.")
+  files, sizes = [], []
+  for fmt in formats:
+    path = f"{basePath}.{fmt}"
+    figure.savefig(path, format=fmt, dpi=dpi, bbox_inches="tight")
+    files.append(path)
+    sizes.append(os.path.getsize(path))
+  return {"files": files, "bytes": sizes}

@@ -747,6 +747,8 @@ def FindConnectedRegions(image, connectivity=4):
       region (set): A set to store the coordinates of connected pixels.
       seenMatrix (numpy.ndarray): A 2D matrix to track visited pixels.
       connectivity (int): The type of connectivity (4 or 8).
+    Returns:
+      None.
     '''
 
     # Check if the current pixel is out of bounds, already seen, or not matching the current pixel value.
@@ -1055,6 +1057,8 @@ def FindConnectedRegions3D(volume, connectivity=6):
       region (set): A set to store the coordinates of connected pixels.
       seenMatrix (numpy.ndarray): A 3D matrix to track visited pixels.
       connectivity (int): The type of connectivity (6 or 26).
+    Returns:
+      None.
     '''
 
     # Check if the current pixel is out of bounds, already seen, or not matching the current pixel value.
@@ -2221,6 +2225,10 @@ def ShapeFeatures3D(volume):
       - Euler Number: Topological characteristic of the shape.
   '''
 
+  # Import trimesh lazily so the optional 3D mesh dependency is only needed
+  # when 3D shape features are actually requested.
+  import trimesh
+
   # Converts an (n, m, p) matrix into a mesh, using marching_cubes.
   # Marching cubes algorithm generates a triangular mesh from the volume data.
   mesh = trimesh.voxel.ops.matrix_to_marching_cubes(volume)
@@ -2280,4 +2288,93 @@ def ShapeFeatures3D(volume):
     "Flatness"               : flatness,
     "Rectangularity"         : rectangularity,
     "Euler Number"           : eulerNumber
+  }
+
+
+def NGTDMFeatures(image, distance=1, levels=32):
+  r'''
+  Compute Neighbourhood Grey-Tone Difference Matrix (NGTDM) texture features.
+
+  The NGTDM model summarizes grey-level coarseness, contrast, busyness,
+  complexity, and strength from the average neighbourhood difference per
+  quantized grey level, completing the module's texture-feature families
+  (GLCM, GLRLM, GLSZM, and now NGTDM).
+
+  Parameters:
+    image (numpy.ndarray): 2-D grayscale image (any bit depth; values are quantized).
+    distance (int, Optional): Chebyshev neighbourhood radius. Default is 1 (8 neighbours).
+    levels (int, Optional): Number of quantized grey levels. Default is 32.
+
+  Returns:
+    dict: Keys "Coarseness", "Contrast", "Busyness", "Complexity", "Strength".
+
+  Raises:
+    ValueError: If the image is not 2-D or is smaller than the neighbourhood.
+
+  Examples:
+    features = NGTDMFeatures(tileImage, levels=32)
+  '''
+
+  # Validate the image shape.
+  arr = np.asarray(image, dtype=float)
+  if (arr.ndim != 2):
+    raise ValueError(f"NGTDMFeatures expects a 2-D image, got shape {arr.shape}")
+  if (min(arr.shape) < 2 * distance + 1):
+    raise ValueError("Image is smaller than the requested neighbourhood")
+  # Quantize to the requested number of levels.
+  minimum, maximum = arr.min(), arr.max()
+  if (maximum == minimum):
+    quantized = np.zeros_like(arr, dtype=int)
+  else:
+    quantized = ((arr - minimum) / (maximum - minimum) * (levels - 1)).astype(int)
+  # Precompute the valid interior region.
+  padded = np.pad(quantized, distance, mode="edge")
+  sums = np.zeros(levels + 1)
+  counts = np.zeros(levels + 1)
+  differences = np.zeros(levels + 1)
+  height, width = quantized.shape
+  for row in range(height):
+    for col in range(width):
+      # Neighbourhood average over the Chebyshev ball excluding the center.
+      window = padded[row:row + 2 * distance + 1, col:col + 2 * distance + 1].copy()
+      window[distance, distance] = -1  # Mark the center so it is excluded.
+      neighbors = window[window >= 0]
+      average = neighbors.mean() if (neighbors.size) else 0.0
+      level = quantized[row, col]
+      sums[level] += average
+      counts[level] += 1
+      differences[level] += abs(level - average)
+  # Level probabilities and the NGTDM vector s_i.
+  probabilities = counts / counts.sum()
+  s = differences
+  # Amadasun-King formulas for the five features (array math, no generators).
+  validLevels = [i for i in range(levels) if (probabilities[i] > 0)]
+  iValid = np.array(validLevels, dtype=float)
+  pValid = np.array([probabilities[i] for i in validLevels])
+  sValid = np.array([s[i] for i in validLevels])
+  eps = np.finfo(float).eps
+  # Coarseness rewards small neighbourhood differences.
+  coarseness = 1.0 / (float(np.sum(pValid * sValid)) + eps)
+  # Contrast combines level spread and neighbourhood difference magnitude.
+  contrast = (1.0 / (len(validLevels) * (len(validLevels) - 1) + eps)) * \
+    float(np.sum(pValid[:, None] * pValid[None, :] * (iValid[:, None] - iValid[None, :]) ** 2)) * \
+    (float(np.sum(sValid)) / max(counts.sum(), 1.0))
+  # Busyness penalizes probability mass on rapidly changing levels.
+  pDiff = float(np.sum(np.abs(pValid[:, None] - pValid[None, :])))
+  busyness = float(np.sum(pValid * sValid)) / (pDiff + eps)
+  # Complexity accumulates cross-level interaction terms.
+  complexity = 0.0
+  for a in range(len(validLevels)):
+    for b in range(len(validLevels)):
+      if (a != b):
+        complexity += (abs(iValid[a] - iValid[b]) / (counts.sum() ** 2 * (pValid[a] + pValid[b] + eps))) * \
+          (pValid[a] * sValid[a] + pValid[b] * sValid[b])
+  # Strength rewards large neighbourhood differences on few levels.
+  strength = float(np.sum(pValid * sValid)) / (eps + float(np.sum((pValid[:, None] - pValid[None, :]) ** 2)))
+  return {
+    "Coarseness": float(coarseness),
+    "Contrast": float(contrast),
+    "Busyness": float(busyness),
+    "Complexity": float(complexity),
+    "Strength": float(strength),
   }

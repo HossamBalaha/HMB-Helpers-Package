@@ -69,6 +69,7 @@ class TransformersEmbeddingModel(object):
     r'''
     Load the pre-trained model and processor from the specified model name.
 
+
     Returns:
       model (torch.nn.Module): The loaded pre-trained model.
       processor (transformers.AutoImageProcessor): The loaded image processor.
@@ -95,6 +96,7 @@ class TransformersEmbeddingModel(object):
       imagePath (str): Path to the input image.
       normalizeEmbedding (bool): Whether to apply L2 normalization to the embedding.
       usePatchTokens (bool): Whether to concatenate CLS token with mean of patch tokens.
+
 
     Returns:
       embedding (numpy.ndarray): The extracted embedding as a numpy array.
@@ -227,7 +229,9 @@ def ExtractEmbeddingsTimm(
   The function composes a per-image embedding by concatenating the class token and the mean of patch tokens::
 
     e = [class_token ; mean(patch_tokens)]
-  '''
+
+  Returns:
+    None. This function prints/saves its results and returns nothing.'''
 
   # Import the timm library for image models.
   import timm
@@ -384,9 +388,9 @@ def ExtractEmbeddingsTransformers(
       outputPickle,
       modelName="microsoft/rad-dino-maira-2",
       normalizeEmbedding=False,
-      usePatchTokens=True
-    )
-  '''
+
+  Returns:
+    None. This function prints/saves its results and returns nothing.'''
 
   # Import the garbage collection module.
   import gc

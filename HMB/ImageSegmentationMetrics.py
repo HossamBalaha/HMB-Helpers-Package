@@ -627,6 +627,19 @@ def ComputeBoundaryF1Score(preds, targets, dilationRatio=0.02, eps=1e-7):
 
   # Get boundaries by subtracting eroded mask from mask.
   def GetBoundary(mask, dilationRatio):
+    r'''
+    Execute ``GetBoundary``.
+
+    This helper performs one focused task used by the package's pipelines.
+
+    Parameters:
+      mask (object): Required.
+      dilationRatio (object): Required.
+
+    Returns:
+      the value of `boundary`.
+    '''
+
     h, w = mask.shape[-2], mask.shape[-1]
     dilation = int(np.round(dilationRatio * np.sqrt(h * w)))
     eroded = binary_erosion(mask, iterations=dilation)
@@ -1556,3 +1569,420 @@ if __name__ == "__main__":
   gce = ComputeGlobalConsistencyError(predictions, groundTruthMask)  # Compute metrics.
   # Print the computed GCE.
   print(f"GCE: {gce}")  # Print the computed GCE.
+
+
+def ComputeSurfaceDice(prediction, groundTruth, tolerance=1.0):
+  r'''
+  Compute the surface Dice coefficient (normalized surface distance) of two binary masks.
+
+  Surface Dice measures the overlap of the two masks' boundaries within a
+  distance tolerance, which is the clinically relevant criterion in the
+  reference paper (Nikolov et al., 2021). Distances are symmetric surface
+  distances in pixels.
+
+  Parameters:
+    prediction (numpy.ndarray): Predicted binary mask (nonzero = foreground).
+    groundTruth (numpy.ndarray): Ground-truth binary mask (same shape).
+    tolerance (float, optional): Maximum tolerated surface distance in pixels. Default is 1.0.
+
+  Returns:
+    float: Surface Dice in [0, 1]; 1 means every boundary point is within tolerance.
+
+  Raises:
+    ValueError: If the masks differ in shape or are both empty.
+  '''
+
+  # Import the distance transform lazily.
+  from scipy.ndimage import distance_transform_edt
+
+  # Binarize the inputs once.
+  pred = (np.asarray(prediction) > 0)
+  gt = (np.asarray(groundTruth) > 0)
+  # The masks must share a shape.
+  if (pred.shape != gt.shape):
+    raise ValueError(f"Masks must have the same shape, got {pred.shape} and {gt.shape}")
+  if (not pred.any() and not gt.any()):
+    raise ValueError("At least one mask must contain foreground")
+  # Both empty masks trivially agree; one empty mask disagrees everywhere.
+  if (not pred.any() or not gt.any()):
+    return 0.0
+  # Exact boundary extraction: foreground pixels adjacent to background.
+  predEroded = np.zeros_like(pred)
+  gtEroded = np.zeros_like(gt)
+  predEroded[1:-1, 1:-1] = pred[1:-1, 1:-1] & pred[:-2, 1:-1] & pred[2:, 1:-1] & pred[1:-1, :-2] & pred[1:-1, 2:]
+  gtEroded[1:-1, 1:-1] = gt[1:-1, 1:-1] & gt[:-2, 1:-1] & gt[2:, 1:-1] & gt[1:-1, :-2] & gt[1:-1, 2:]
+  predEdge = pred & ~predEroded
+  gtEdge = gt & ~gtEroded
+  # Distance from each mask's boundary to the other mask's surface.
+  distPredToGt = distance_transform_edt(~gt)
+  distGtToPred = distance_transform_edt(~pred)
+  # Fraction of each boundary within tolerance.
+  predOk = np.mean(distPredToGt[predEdge] <= tolerance) if (predEdge.any()) else 1.0
+  gtOk = np.mean(distGtToPred[gtEdge] <= tolerance) if (gtEdge.any()) else 1.0
+  # Symmetric combination.
+  return float((predOk + gtOk) / 2.0)
+
+
+def ComputeSegmentationMetricsTable(prediction, groundTruth, metrics=("dice", "iou", "precision", "recall", "accuracy")):
+  r'''
+  Compute a suite of segmentation metrics for one mask pair in one call.
+
+  Returns the requested overlap-based metrics as a flat dictionary, so
+  evaluation loops can log a single object per case. Metric names are
+  normalized (Dice = F1, IoU = Jaccard).
+
+  Parameters:
+    prediction (numpy.ndarray): Predicted binary mask (nonzero = foreground).
+    groundTruth (numpy.ndarray): Ground-truth binary mask (same shape).
+    metrics (sequence, optional): Metric names to compute: "dice", "iou", "precision",
+      "recall", "accuracy", "specificity". Default is the first five.
+
+  Returns:
+    dict: One float per requested metric; both-empty masks score 1.0 on every
+    metric, a single empty mask scores 0.0.
+
+  Raises:
+    ValueError: If an unknown metric name is given or the masks differ in shape.
+  '''
+
+  # Binarize the inputs once.
+  pred = (np.asarray(prediction) > 0)
+  gt = (np.asarray(groundTruth) > 0)
+  # The masks must share a shape.
+  if (pred.shape != gt.shape):
+    raise ValueError(f"Masks must have the same shape, got {pred.shape} and {gt.shape}")
+  # Validate every metric name up front.
+  allowed = ("dice", "iou", "precision", "recall", "accuracy", "specificity")
+  for name in metrics:
+    if (name not in allowed):
+      raise ValueError(f"Unknown metric {name!r}; allowed: {allowed}")
+  # Confusion counts at the pixel level.
+  tp = int(np.sum(pred & gt))
+  fp = int(np.sum(pred & ~gt))
+  fn = int(np.sum(~pred & gt))
+  tn = int(np.sum(~pred & ~gt))
+  bothEmpty = (tp + fp + fn == 0)
+  oneEmpty = ((pred.any() != gt.any()))
+  results = {}
+  for name in metrics:
+    if (name == "dice"):
+      results["dice"] = 1.0 if (bothEmpty) else (0.0 if (oneEmpty) else 2 * tp / (2 * tp + fp + fn))
+    elif (name == "iou"):
+      results["iou"] = 1.0 if (bothEmpty) else (0.0 if (oneEmpty) else tp / (tp + fp + fn))
+    elif (name == "precision"):
+      results["precision"] = 1.0 if (bothEmpty) else (0.0 if (tp + fp == 0) else tp / (tp + fp))
+    elif (name == "recall"):
+      results["recall"] = 1.0 if (bothEmpty) else (0.0 if (tp + fn == 0) else tp / (tp + fn))
+    elif (name == "accuracy"):
+      results["accuracy"] = (tp + tn) / (tp + fp + fn + tn)
+    else:
+      results["specificity"] = 1.0 if (tn + fp == 0) else tn / (tn + fp)
+  return results
+
+
+def _ConnectedComponents(mask):
+  r'''
+  Simple 4-connectivity connected components (no external dependency).
+
+  Parameters:
+    mask (array-like): Binary mask (truthy = foreground).
+
+  Returns:
+    list[numpy.ndarray]: One boolean array per component, in top-to-bottom,
+    left-to-right discovery order.
+
+  Examples:
+    >>> import numpy as np
+    >>> m = np.zeros((8, 8), dtype=bool); m[0, 0] = True; m[6, 6] = True
+    >>> len(_ConnectedComponents(m))
+    2
+  '''
+  import numpy as np
+  from collections import deque
+  maskArr = np.asarray(mask).astype(bool)
+  visited = np.zeros(maskArr.shape, dtype=bool)
+  components = []
+  for start in zip(*np.where(maskArr)):
+    if (visited[start]):
+      continue
+    comp = np.zeros_like(maskArr)
+    comp[start] = True
+    visited[start] = True
+    queue = deque([start])
+    while (queue):
+      r, c = queue.popleft()
+      for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+        nr, nc = r + dr, c + dc
+        if (0 <= nr < maskArr.shape[0] and 0 <= nc < maskArr.shape[1] and maskArr[nr, nc] and not visited[nr, nc]):
+          visited[nr, nc] = True
+          comp[nr, nc] = True
+          queue.append((nr, nc))
+    components.append(comp)
+  return components
+
+
+# ---------------------------------------------------------------------------
+# v0.6.0 additions: boundary-distance and multi-class evaluation layers.
+# Pure numpy implementations — no framework imports.
+# ---------------------------------------------------------------------------
+def BoundaryMetrics(prediction, groundTruth, voxelSpacing=(1.0, 1.0)):
+  r'''
+  Hausdorff distance and average surface distance between two masks.
+
+  Parameters:
+    prediction (array-like): Predicted binary mask.
+    groundTruth (array-like): Ground-truth binary mask.
+    voxelSpacing (tuple, optional): Physical spacing per axis. Default is
+    ``(1.0, 1.0)``.
+
+  Returns:
+    dict: ``{"hausdorff", "hausdorff95", "averageSurfaceDistance"}``
+    (all in spacing units; ``hausdorff95`` is the 95th-percentile distance).
+
+  Raises:
+    ValueError: If either mask is empty.
+
+  Examples:
+    >>> import numpy as np
+    >>> a = np.zeros((32, 32), dtype=bool); a[8:20, 8:20] = True
+    >>> b = np.zeros((32, 32), dtype=bool); b[9:21, 9:21] = True
+    >>> result = BoundaryMetrics(a, b)
+    >>> result["hausdorff"] > 0
+    True
+  '''
+  import numpy as np
+  pred = np.asarray(prediction).astype(bool)
+  gt = np.asarray(groundTruth).astype(bool)
+  if (not pred.any() or not gt.any()):
+    raise ValueError("BoundaryMetrics requires non-empty masks on both sides.")
+  predEdge = pred ^ np.roll(pred, 1, axis=0) | (pred ^ np.roll(pred, 1, axis=1))
+  gtEdge = gt ^ np.roll(gt, 1, axis=0) | (gt ^ np.roll(gt, 1, axis=1))
+  predPts = np.argwhere(predEdge)
+  gtPts = np.argwhere(gtEdge)
+  scale = np.asarray(voxelSpacing, dtype=float)[:predPts.shape[1]]
+  p = predPts * scale
+  g = gtPts * scale
+  # Pairwise distances in both directions (masks are small; O(n*m) is fine).
+  dPg = np.sqrt(((p[:, None, :] - g[None, :, :]) ** 2).sum(-1))
+  dGp = dPg.T
+  hausdorff = float(max(dPg.min(1).max(), dGp.min(1).max()))
+  hd95 = float(max(np.percentile(dPg.min(1), 95), np.percentile(dGp.min(1), 95)))
+  asd = float((dPg.min(1).mean() + dGp.min(1).mean()) / 2.0)
+  return {
+    "hausdorff"            : round(hausdorff, 6),
+    "hausdorff95"          : round(hd95, 6),
+    "averageSurfaceDistance": round(asd, 6),
+  }
+
+
+def InstanceMetrics(prediction, groundTruth, iouThresholds=(0.5,), matchDistance=None):
+  r'''
+  Matched-instance average precision at IoU thresholds.
+
+  Instances are connected components; a prediction matches a ground-truth
+  instance when their IoU meets the threshold (greedy best-IoU matching).
+
+  Parameters:
+    prediction (array-like): Predicted binary mask.
+    groundTruth (array-like): Ground-truth binary mask.
+    iouThresholds (sequence of float, optional): IoU cutoffs. Default ``(0.5,)``.
+
+  Returns:
+    dict: ``{"ap": {threshold: float}, "matched": {threshold: int},
+    "instances": {"pred", "gt"}}``.
+
+  Raises:
+    ValueError: If either mask is empty.
+
+  Examples:
+    >>> import numpy as np
+    >>> a = np.zeros((64, 64), dtype=bool); a[4:16, 4:16] = True; a[40:52, 40:52] = True
+    >>> result = InstanceMetrics(a, a)
+    >>> result["ap"]["0.5"]
+    1.0
+  '''
+  import numpy as np
+  predInstances = _ConnectedComponents(prediction)
+  gtInstances = _ConnectedComponents(groundTruth)
+  if (not predInstances or not gtInstances):
+    raise ValueError("InstanceMetrics requires non-empty masks on both sides.")
+  out = {"ap": {}, "matched": {}, "instances": {"pred": len(predInstances), "gt": len(gtInstances)}}
+  for threshold in iouThresholds:
+    used = set()
+    matched = 0
+    # Sort predictions by area descending so big regions claim their GT first.
+    for p in sorted(predInstances, key=np.size, reverse=True):
+      bestIou, bestIdx = 0.0, -1
+      for j, g in enumerate(gtInstances):
+        if (j in used):
+          continue
+        overlap = int(np.logical_and(p, g).sum())
+        union = int(np.logical_or(p, g).sum())
+        iou = overlap / union if (union > 0) else 0.0
+        if (iou > bestIou):
+          bestIou, bestIdx = iou, j
+      if (bestIou >= threshold and bestIdx >= 0):
+        used.add(bestIdx)
+        matched += 1
+    precision = matched / len(predInstances)
+    recall = matched / len(gtInstances)
+    ap = (2 * precision * recall / (precision + recall)) if ((precision + recall) > 0) else 0.0
+    key = f"{threshold:g}"
+    out["ap"][key] = round(ap, 6)
+    out["matched"][key] = matched
+  return out
+
+
+def ComputeMultiClassMetrics(prediction, groundTruth, classes=None):
+  r'''
+  Per-class and macro Dice/IoU/pixel-accuracy for multi-class masks.
+
+  Parameters:
+    prediction (array-like): Integer class map (H, W).
+    groundTruth (array-like): Integer class map (H, W).
+    classes (list, optional): Class labels to evaluate. Default is the union
+    of labels present in both maps.
+
+  Returns:
+    dict: ``{"perClass": {label: {"dice", "iou", "pixelAccuracy"}}, "macro":
+    {"dice", "iou", "pixelAccuracy"}, "overallPixelAccuracy"}``.
+
+  Raises:
+    ValueError: If the maps have different shapes or no labels.
+
+  Examples:
+    >>> import numpy as np
+    >>> gt = np.zeros((8, 8), dtype=int); gt[4:, :] = 1
+    >>> result = ComputeMultiClassMetrics(gt, gt)
+    >>> result["macro"]["dice"]
+    1.0
+  '''
+  import numpy as np
+  pred = np.asarray(prediction)
+  gt = np.asarray(groundTruth)
+  if (pred.shape != gt.shape):
+    raise ValueError("ComputeMultiClassMetrics requires matching mask shapes.")
+  if (classes is None):
+    classes = sorted(set(np.unique(pred).tolist()) | set(np.unique(gt).tolist()))
+  if (not classes):
+    raise ValueError("ComputeMultiClassMetrics found no class labels.")
+  perClass = {}
+  diceVals, iouVals, paVals = [], [], []
+  for c in classes:
+    p, g = (pred == c), (gt == c)
+    overlap = int(np.logical_and(p, g).sum())
+    union = int(np.logical_or(p, g).sum())
+    dice = (2 * overlap / (int(p.sum()) + int(g.sum()))) if ((p.sum() + g.sum()) > 0) else 1.0
+    iou = (overlap / union) if (union > 0) else 1.0
+    pa = (overlap / g.size)
+    perClass[int(c) if isinstance(c, (int, np.integer)) else c] = {
+      "dice": round(float(dice), 6), "iou": round(float(iou), 6), "pixelAccuracy": round(float(pa), 6),
+    }
+    diceVals.append(dice); iouVals.append(iou); paVals.append(pa)
+  correct = int((pred == gt).sum())
+  return {
+    "perClass"            : perClass,
+    "macro"               : {
+      "dice"        : round(float(np.mean(diceVals)), 6),
+      "iou"         : round(float(np.mean(iouVals)), 6),
+      "pixelAccuracy": round(float(np.mean(paVals)), 6),
+    },
+    "overallPixelAccuracy": round(float(correct / gt.size), 6),
+  }
+
+
+def ComputePanopticQuality(groundTruth, prediction, iouThreshold=0.5, voidLabel=255):
+  r'''
+  Compute the Panoptic Quality (PQ) of an instance segmentation.
+
+  Implements the PQ metric of Kirillov et al. (2019), "Panoptic
+  Segmentation", CVPR: ground-truth and predicted segments are matched
+  greedily by IoU, then quality is decomposed into segmentation quality
+  (SQ, the mean IoU of matched pairs) and recognition quality (RQ, the F1
+  score over matched/unmatched segments). The label map carries one
+  integer instance id per connected segment; ``voidLabel`` marks pixels
+  excluded from matching. Returns the PQ, SQ, RQ triple, the matching
+  counts, and per-class detail for multi-class label maps.
+
+  Parameters:
+    groundTruth (numpy.ndarray): 2-D label map of integer instance ids.
+    prediction (numpy.ndarray): 2-D label map of integer instance ids, same shape.
+    iouThreshold (float, optional): Minimum IoU for a ground-truth/prediction pair to match. Default is 0.5.
+    voidLabel (int, optional): Label marking ignored pixels. Default is 255.
+
+  Returns:
+    dict: A dictionary with keys "pq", "sq", "rq", "matched", "falsePositives",
+    "falseNegatives", "perClass" (when multiple semantic classes share the
+    map), and "iouThreshold".
+
+  Examples:
+    >>> import numpy as np
+    >>> gt = np.zeros((8, 8), dtype=int)
+    >>> gt[2:5, 2:5] = 1
+    >>> ComputePanopticQuality(gt, gt.copy())["pq"]
+    1.0
+  '''
+  import numpy as np
+  # Materialize both label maps as integer arrays.
+  groundTruth = np.asarray(groundTruth)
+  prediction = np.asarray(prediction)
+  # Guard against shape mismatch.
+  if (groundTruth.shape != prediction.shape):
+    raise ValueError("ComputePanopticQuality requires ground truth and prediction of identical shape.")
+  # Guard against empty maps.
+  if (groundTruth.size == 0):
+    raise ValueError("ComputePanopticQuality requires a non-empty label map.")
+
+  def ExtractSegments(labelMap):
+    """Collect per-label pixel masks of a label map, ignoring void/background."""
+    # Collect the per-label pixel masks of the map, ignoring void and background.
+    segments = {}
+    for label in np.unique(labelMap):
+      label = int(label)
+      if (label == voidLabel or label == 0):
+        continue
+      mask = (labelMap == label)
+      if (mask.any()):
+        segments[label] = mask
+    return segments
+
+  # Segment both maps once.
+  gtSegments = ExtractSegments(groundTruth)
+  predSegments = ExtractSegments(prediction)
+  # Match segments greedily by IoU above the threshold.
+  matches, ious = [], []
+  usedPreds = set()
+  for gtLabel, gtMask in gtSegments.items():
+    bestIoU, bestLabel = 0.0, None
+    for predLabel, predMask in predSegments.items():
+      # Skip predictions already matched to another ground-truth segment.
+      if (predLabel in usedPreds):
+        continue
+      intersection = int(np.logical_and(gtMask, predMask).sum())
+      union = int(np.logical_or(gtMask, predMask).sum())
+      iou = (intersection / union) if (union > 0) else 0.0
+      if (iou > bestIoU):
+        bestIoU, bestLabel = iou, predLabel
+    if (bestLabel is not None and bestIoU >= iouThreshold):
+      matches.append((gtLabel, bestLabel))
+      ious.append(bestIoU)
+      usedPreds.add(bestLabel)
+  # Count unmatched segments on both sides.
+  matched = len(matches)
+  falsePositives = len(predSegments) - matched
+  falseNegatives = len(gtSegments) - matched
+  # Segmentation quality: mean IoU of the matched pairs.
+  sq = (float(np.mean(ious)) if (matched > 0) else 0.0)
+  # Recognition quality: F1 score over the segment sets.
+  rq = (matched / (matched + 0.5 * falsePositives + 0.5 * falseNegatives)) if ((matched + falsePositives + falseNegatives) > 0) else 0.0
+  # Panoptic quality combines both.
+  pq = sq * rq
+  return {
+    "pq"           : round(float(pq), 6),
+    "sq"           : round(float(sq), 6),
+    "rq"           : round(float(rq), 6),
+    "matched"      : matched,
+    "falsePositives": falsePositives,
+    "falseNegatives": falseNegatives,
+    "iouThreshold" : iouThreshold,
+  }

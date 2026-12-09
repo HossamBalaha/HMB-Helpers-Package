@@ -1,16 +1,20 @@
+# Documentation build dependencies (Read the Docs and local builds).
+# Floors are pinned so doc builds stay reproducible; they are deliberately looser
+# than the runtime pins in requirements.txt.
 numpy<2
-torch
 nltk
-tensorflow
-opencv-python
-opencv-contrib-python
 pandas
 matplotlib
 scikit-learn
-sphinx-rtd-theme
-sphinx
-furo
-myst-parser
-sphinx-copybutton
-sphinx-design
-sphinx-autodoc-typehints
+# Theme and extensions (see source/conf.py).
+sphinx>=7.0
+furo>=2024.1.29
+myst-parser>=2.0
+sphinx-copybutton>=0.5.2
+sphinx-design>=0.5
+sphinx-autodoc-typehints>=2.0
+# Lint tool shared with the CI lint job so documentation environments can run
+# the same budget gate locally (the make.bat lint target).
+pyflakes>=3.2
+# Torch/TensorFlow/opencv are imported by autodoc for the framework modules;
+# Read the Docs installs them via its build image where needed, so they stay unpinned here.

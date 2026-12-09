@@ -1,0 +1,52 @@
+# Close stale issues and pull requests so the tracker stays actionable.
+#
+# Policy:
+#   - Issues with no activity for 60 days are marked stale and closed after
+#     14 more days of inactivity, unless pinned, labeled exempt, or assigned.
+#   - PRs follow the same schedule but are only marked, never auto-closed by
+#     the stale action (closing someone's in-progress work silently is worse
+#     than leaving it open; a maintainer closes it consciously).
+#   - Anything with the "pinned", "security", "roadmap", or "dependencies"
+#     label is exempt: dependency PRs (dependabot) are rebased, not retired.
+name: Stale
+
+on:
+  schedule:
+    # Run once a day at 03:30 UTC (off-peak for most time zones).
+    - cron: "30 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  # Only what the stale action needs: label and close issues/PRs.
+  issues: write
+  pull-requests: write
+
+jobs:
+  stale:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/stale@v9
+        with:
+          days-before-stale: 60
+          days-before-close: 14
+          stale-issue-message: >
+            This issue has been automatically marked as stale because it has
+            not had any activity in the last 60 days. It will be closed in
+            14 days if no further activity occurs. Comment on this issue or
+            remove the "stale" label to keep it open — or, if it is already
+            resolved, close it with a note about the fix for future readers.
+          stale-pr-message: >
+            This pull request has been automatically marked as stale because
+            it has not had any activity in the last 60 days. It will be closed
+            in 14 days if no further activity occurs. Rebase it on main or
+            comment here to keep it alive.
+          close-issue-message: >
+            Closing this issue due to inactivity. If the problem still exists
+            on the latest release, please reopen it with the updated details.
+          exempt-issue-labels: "pinned,security,roadmap"
+          exempt-pr-labels: "pinned,security,roadmap,dependencies"
+          exempt-all-assignees: true
+          stale-issue-label: "stale"
+          stale-pr-label: "stale"
+          # Issues are auto-closed; PRs are only marked.
+          days-before-pr-close: -1

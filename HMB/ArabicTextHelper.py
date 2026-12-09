@@ -60,7 +60,7 @@ class ArabicTextHelper(TextHelper):
         document = self.RemoveDiacritics(document)
       # Optionally remove usernames (@user) from social media style text.
       if (removeUsernames):
-        document = re.sub("@[^\s]+", " ", document)
+        document = re.sub(r"@[^\s]+", " ", document)
       # Remove or normalize hashtags.
       if (removeHashes):
         document = re.sub(r"#[a-zA-Z0-9_\u0600-\u06FF]+", " ", document)
@@ -71,7 +71,7 @@ class ArabicTextHelper(TextHelper):
       # Remove URLs and web-like tokens.
       if (removeLinks):
         document = re.sub(r"(?:\@|http?\://|https?\://|www)\S+", " ", document)
-        document = re.sub("((www\.[^\s]+)|(https?://[^\s]+))", " ", document)
+        document = re.sub(r"((www\.[^\s]+)|(https?://[^\s]+))", " ", document)
       # Replace non-word characters with space.
       document = re.sub(r"\W", " ", document)
       # Keep only Arabic letters and digits (then remove digits later).
@@ -95,7 +95,7 @@ class ArabicTextHelper(TextHelper):
     Apply ISRI stemming to each document using NLTK's ISRIStemmer.
 
     Parameters:
-      data (list-like): Iterable of strings to stem. Each string is tokenized using the helper's SentenceTokeize method before stemming.
+      data (list-like): Iterable of strings to stem. Each string is tokenized using the helper's SentenceTokenize method before stemming.
 
     Returns:
       list: Stemmed documents as joined strings.
@@ -108,7 +108,7 @@ class ArabicTextHelper(TextHelper):
     stemmer = ISRIStemmer()
     for i in range(0, len(data)):
       # Tokenize the sentence (using existing helper method) then stem tokens.
-      document = self.SentenceTokeize(data[i])
+      document = self.SentenceTokenize(data[i])
       document = " ".join([stemmer.stem(token) for token in document])
       documents.append(document)
     return documents
@@ -144,7 +144,7 @@ class ArabicTextHelper(TextHelper):
     Remove Arabic stopwords from tokenized documents.
 
     Parameters:
-      data (list-like): Iterable of strings to remove stopwords from. Each string is tokenized using the helper's SentenceTokeize method.
+      data (list-like): Iterable of strings to remove stopwords from. Each string is tokenized using the helper's SentenceTokenize method.
 
     Returns:
       list: Documents with stopwords removed and joined back into strings.
@@ -157,7 +157,7 @@ class ArabicTextHelper(TextHelper):
     stop = set(stopwords.words("arabic"))
     for i in range(0, len(data)):
       # Tokenize and filter stopwords, then join back to a string.
-      document = self.SentenceTokeize(data[i])
+      document = self.SentenceTokenize(data[i])
       document = [word for word in document if (word not in stop)]
       document = " ".join(document)
       documents.append(document)
@@ -437,17 +437,11 @@ if __name__ == "__main__":
   print("Original:", sample)
 
 
-  # SafeCall helper used to call methods and gracefully report failures.
+  # Use the shared SafeCall from HMB.Utils (fixes the duplicated placeholder copy).
+  from HMB.Utils import SafeCall as _SafeCallDemo
   def SafeCall(name, fn, *args, **kwargs):
-    try:
-      res = fn(*args, **kwargs)
-      print(f"{name} ->", res)
-      print("-" * 40)
-      return res
-    except Exception as e:
-      print(f"{name} raised {type(e).__name__}:", e)
-      print("-" * 40)
-      return None
+    '''Demo wrapper delegating to HMB.Utils.SafeCall.'''
+    return _SafeCallDemo(name, fn, *args, **kwargs)
 
 
   SafeCall("CleanAndNormalize", helper.CleanAndNormalize, sample)

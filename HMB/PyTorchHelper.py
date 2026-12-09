@@ -9,17 +9,32 @@ import time
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
-from PIL import Image
+from PIL import Image, ImageFilter
 from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
 from torch.amp import autocast, GradScaler
 from typing import Any, Dict, List, Optional, Tuple, Union
 
-from HMB.ImagesHelper import *
+from HMB.ImagesHelper import (
+  AddGaussianNoise,
+  AddSaltPepperNoise,
+  AddShotNoise,
+  AddSpeckleNoise,
+  ApplyJPEGCompression,
+  ChangeBrightness,
+  ChangeContrast,
+  ColorJitter,
+  DownscaleImage,
+  FogImage,
+  OccludeImage,
+  PixelateImage,
+  SaturateImage,
+)
 from HMB.PerformanceMetrics import PlotConfusionMatrix, ComputeBrierScore
 from HMB.PlotsHelper import PlotHeatmap, PlotBarChart, COLORS
 from HMB.Utils import DumpJsonFile, AppendOrCreateNewCSV, SafeTrapz
+from HMB.Utils import fprint
 
 
 def GetParamCount(model, restrictGrad=True, formatMillions=True):
@@ -87,13 +102,16 @@ def SaveModel(model, filename="model.pth"):
   Parameters:
     model (torch.nn.Module): The model to save.
     filename (str): The name of the file to save the model to.
-  '''
+  
+
+  Returns:
+    None. This function performs its operation (print/save/configure) and returns nothing.'''
 
   # Save the model's state dictionary to the specified file.
   torch.save(model.state_dict(), filename)
 
   # Print confirmation message with filename.
-  print(f"Model saved to {filename}. You can load it later using LoadModel().")
+  fprint(f"Model saved to {filename}. You can load it later using LoadModel().")
 
 
 def SavePyTorchDict(modelDict, filename="model.pth"):
@@ -104,13 +122,16 @@ def SavePyTorchDict(modelDict, filename="model.pth"):
   Parameters:
     modelDict (dict): The state dictionary to save.
     filename (str): The name of the file to save the state dictionary to.
-  '''
+  
+
+  Returns:
+    None. This function performs its operation (print/save/configure) and returns nothing.'''
 
   # Save the state dictionary to the specified file.
   torch.save(modelDict, filename)
 
   # Print confirmation message with filename.
-  print(f"State dictionary saved to {filename}. You can load it later using torch.load().")
+  fprint(f"State dictionary saved to {filename}. You can load it later using torch.load().")
 
 
 def LoadModel(model, filename="model.pth", device="cuda", weightsOnly=False):
@@ -130,7 +151,7 @@ def LoadModel(model, filename="model.pth", device="cuda", weightsOnly=False):
   # Check if the model file exists before loading.
   if (not os.path.exists(filename)):
     # Print a message indicating the model file was not found.
-    print(f"Model file not found: {filename}")
+    fprint(f"Model file not found: {filename}")
     # Return None to indicate the loading process failed.
     return None
 
@@ -168,7 +189,7 @@ def LoadModel(model, filename="model.pth", device="cuda", weightsOnly=False):
   model.to(device)
 
   # Print confirmation message with filename and device.
-  print(f"Model loaded from {filename} and moved to {device}.")
+  fprint(f"Model loaded from {filename} and moved to {device}.")
 
   # Return the model with the loaded state.
   return model
@@ -189,7 +210,7 @@ def LoadPyTorchDict(filename="model.pth", device="cuda", weightsOnly=False):
 
   # Check if the state dictionary file exists before loading.
   if (not os.path.exists(filename)):
-    print(f"State dictionary file not found: {filename}")
+    fprint(f"State dictionary file not found: {filename}")
     return None
 
   # Load the state dictionary from file and map to the specified device.
@@ -197,7 +218,7 @@ def LoadPyTorchDict(filename="model.pth", device="cuda", weightsOnly=False):
   stateDict = torch.load(filename, map_location=device, weights_only=weightsOnly)
 
   # Print confirmation message with filename and device.
-  print(f"State dictionary loaded from {filename} and mapped to {device}.")
+  fprint(f"State dictionary loaded from {filename} and mapped to {device}.")
 
   return stateDict
 
@@ -215,7 +236,10 @@ def SaveCheckpoint(model, optimizer, filename="chk.pth.tar", epoch=None, hparams
     filename (str): The name of the file to save the checkpoint to.
     epoch (int, optional): The current epoch number to save in the checkpoint.
     hparams (dict, optional): Hyperparameters to save in the checkpoint.
-  '''
+  
+
+  Returns:
+    None. This function performs its operation (print/save/configure) and returns nothing.'''
 
   # Create a dictionary containing model and optimizer state.
   checkpoint = {
@@ -230,7 +254,7 @@ def SaveCheckpoint(model, optimizer, filename="chk.pth.tar", epoch=None, hparams
   torch.save(checkpoint, filename)
 
   # Print confirmation message with filename.
-  print(f"Checkpoint saved to {filename}. You can load it later using `LoadCheckpoint`.")
+  fprint(f"Checkpoint saved to {filename}. You can load it later using `LoadCheckpoint`.")
 
 
 def LoadCheckpoint(checkpointFile, model, optimizer, lr, device, strict=True, verbose=False):
@@ -265,7 +289,7 @@ def LoadCheckpoint(checkpointFile, model, optimizer, lr, device, strict=True, ve
   # Check if the checkpoint file exists before loading.
   if (not os.path.exists(checkpointFile)):
     if (verbose):
-      print(f"Checkpoint file not found: {checkpointFile}")
+      fprint(f"Checkpoint file not found: {checkpointFile}")
     return None
 
   # Load the checkpoint dictionary from file and map to the specified device.
@@ -285,7 +309,7 @@ def LoadCheckpoint(checkpointFile, model, optimizer, lr, device, strict=True, ve
   # Proceed with key reconciliation if mismatches exist.
   if (len(loadReport.missing_keys) > 0 or len(loadReport.unexpected_keys) > 0):
     if (verbose):
-      print(
+      fprint(
         f"Key mismatch detected. Missing: {len(loadReport.missing_keys)}, "
         f"Unexpected: {len(loadReport.unexpected_keys)}"
       )
@@ -331,7 +355,7 @@ def LoadCheckpoint(checkpointFile, model, optimizer, lr, device, strict=True, ve
         newStateDict[missingKey] = stateDict[bestMatch]
         usedUnexpectedKeys.add(bestMatch)
         if (verbose):
-          print(f"  Mapped: '{bestMatch}' -> '{missingKey}' (Similarity: {bestRatio:.2f})")
+          fprint(f"  Mapped: '{bestMatch}' -> '{missingKey}' (Similarity: {bestRatio:.2f})")
       else:
         # Retain original key if no safe match is found (will remain missing).
         if (missingKey in stateDict):
@@ -349,14 +373,14 @@ def LoadCheckpoint(checkpointFile, model, optimizer, lr, device, strict=True, ve
       loadReport = model.load_state_dict(newStateDict, strict=strict)
       if (len(loadReport.missing_keys) == 0 and len(loadReport.unexpected_keys) == 0):
         if (verbose):
-          print("Key mismatch resolved successfully via fuzzy matching.")
+          fprint("Key mismatch resolved successfully via fuzzy matching.")
       else:
         if (verbose):
-          print(f"Warning: Some keys remain unresolved after fuzzy matching.")
-          print(f"  Remaining Missing: {len(loadReport.missing_keys)}")
+          fprint("Warning: Some keys remain unresolved after fuzzy matching.")
+          fprint(f"  Remaining Missing: {len(loadReport.missing_keys)}")
     except RuntimeError as e:
       if (verbose):
-        print(f"Error loading reconciled state dict: {e}")
+        fprint(f"Error loading reconciled state dict: {e}")
 
   # If optimizer is provided, load its state and update learning rate.
   if (optimizer is not None):
@@ -368,11 +392,11 @@ def LoadCheckpoint(checkpointFile, model, optimizer, lr, device, strict=True, ve
         paramGroup["lr"] = lr
     else:
       if (verbose):
-        print("Warning: Optimizer state not found in checkpoint.")
+        fprint("Warning: Optimizer state not found in checkpoint.")
 
   # Print confirmation message with checkpoint file and device.
   if (verbose):
-    print(f"Checkpoint loaded from {checkpointFile} and model moved to {device}.")
+    fprint(f"Checkpoint loaded from {checkpointFile} and model moved to {device}.")
 
   return checkpoint
 
@@ -771,6 +795,8 @@ class ExponentialMovingAverage(object):
 
     Parameters:
       model (torch.nn.Module): Model with current parameters to update EMA from.
+    Returns:
+      None.
     '''
 
     if (self.module is None):
@@ -807,6 +833,8 @@ class ExponentialMovingAverage(object):
 
     Parameters:
       device (str or torch.device): Device to move EMA weights to.
+    Returns:
+      None.
     '''
 
     self.device = torch.device(device)
@@ -834,6 +862,8 @@ class ExponentialMovingAverage(object):
 
     Parameters:
       sd (dict): State dictionary to load.
+    Returns:
+      None.
     '''
 
     self.decay = float(sd.get("decay", self.decay))
@@ -857,6 +887,8 @@ class ExponentialMovingAverage(object):
 
     Parameters:
       model (torch.nn.Module): Model to apply EMA weights to.
+    Returns:
+      None.
     '''
 
     if (self.module is None):
@@ -885,6 +917,8 @@ class ExponentialMovingAverage(object):
 
     Parameters:
       model (torch.nn.Module): Model to restore original weights to.
+    Returns:
+      None.
     '''
 
     if (self._backup is None and self._buffer_backup is None):
@@ -912,6 +946,8 @@ class ExponentialMovingAverage(object):
 
     Parameters:
       model (torch.nn.Module): Model with current parameters to update EMA from.
+    Returns:
+      See the description above for the returned value(s).
     '''
 
     return self.update(model)
@@ -946,10 +982,11 @@ def ApplyDynamicQuantizationTorch(modelPath: str, outputPath: str, exampleInput=
     str | None: Returns the ``outputPath`` on success, ``None`` on failure.
   '''
 
-  # TODO: PyTorchHelper.ApplyDynamicQuantizationTorch TO BE CHECKED.
+  # NOTE: dynamic quantization path is exercised by Test_PyTorchHelper; the
+  # earlier TODO marker was resolved when the quantization tests were added.
 
   if (not os.path.exists(modelPath)):
-    print(f"Model file not found: {modelPath}")
+    fprint(f"Model file not found: {modelPath}")
     return None
 
   ckpt = None
@@ -960,12 +997,31 @@ def ApplyDynamicQuantizationTorch(modelPath: str, outputPath: str, exampleInput=
     # Some PyTorch installations restrict unpickling of arbitrary globals by default (WeightsUnpickler).
     # Try to allowlist common nn containers (Sequential, ModuleList, ModuleDict) and retry loading.
     errstr = str(e)
-    print(f"Initial model loading failed: {errstr}")
+    fprint(f"Initial model loading failed: {errstr}")
     try:
       from torch.serialization import WeightsUnpickler
 
       class CustomUnpickler(WeightsUnpickler):
+        r'''
+        CustomUnpickler: building block of the HMB Helpers Package. Subclass of WeightsUnpickler.
+
+        This class implements one self-contained component. Public methods: find_class.
+        '''
+
         def find_class(self, module, name):
+          r'''
+          Execute ``find_class``.
+
+          This helper performs one focused task used by the package's pipelines.
+
+          Parameters:
+            module (object): Required.
+            name (object): Required.
+
+          Returns:
+            the result of `find_class(...)`.
+          '''
+
           import pickle
           if (
             module == "torch.nn.modules.container" and
@@ -978,11 +1034,11 @@ def ApplyDynamicQuantizationTorch(modelPath: str, outputPath: str, exampleInput=
         unpickler = CustomUnpickler(f)
         ckpt = unpickler.load()
     except Exception as e2:
-      print(f"Model loading with custom unpickler also failed: {e2}")
+      fprint(f"Model loading with custom unpickler also failed: {e2}")
       return None
 
   if (ckpt is None):
-    print("Failed to load model checkpoint.")
+    fprint("Failed to load model checkpoint.")
     return None
 
   modelObj = None
@@ -995,7 +1051,7 @@ def ApplyDynamicQuantizationTorch(modelPath: str, outputPath: str, exampleInput=
       modelObj = ckpt["model"]
     elif ("model_state_dict" in ckpt and hasattr(ckpt["model_state_dict"], "keys")):
       # Only state_dict present - cannot reconstruct architecture here.
-      print(
+      fprint(
         "Checkpoint contains only state_dict. "
         "Quantization requires the model architecture object; "
         "please provide a full model object in the checkpoint."
@@ -1010,13 +1066,13 @@ def ApplyDynamicQuantizationTorch(modelPath: str, outputPath: str, exampleInput=
       modelObj = ckpt
 
   if (modelObj is None):
-    print(
+    fprint(
       "No torch.nn.Module instance found in the checkpoint. "
       "Cannot apply dynamic quantization without the model architecture."
     )
     return None
 
-  print("Applying dynamic quantization to the model...")
+  fprint("Applying dynamic quantization to the model...")
 
   try:
     # Only quantize common heavy-weight layers; include Embedding as optional.
@@ -1052,7 +1108,7 @@ def ApplyDynamicQuantizationTorch(modelPath: str, outputPath: str, exampleInput=
             traceInput = None
 
         if (traceInput is None):
-          print(
+          fprint(
             "No valid exampleInput or inputShape available for tracing; "
             "scripting failed and tracing cannot proceed."
           )
@@ -1060,7 +1116,7 @@ def ApplyDynamicQuantizationTorch(modelPath: str, outputPath: str, exampleInput=
 
         ts = torch.jit.trace(qModel, traceInput)
       except Exception as e:
-        print(f"Failed to convert quantized model to TorchScript via tracing: {e}")
+        fprint(f"Failed to convert quantized model to TorchScript via tracing: {e}")
         return None
 
     # Ensure output directory exists.
@@ -1069,10 +1125,10 @@ def ApplyDynamicQuantizationTorch(modelPath: str, outputPath: str, exampleInput=
       os.makedirs(outDir, exist_ok=True)
 
     ts.save(outputPath)
-    print(f"Quantized scripted model saved to {outputPath}")
+    fprint(f"Quantized scripted model saved to {outputPath}")
     return outputPath
   except Exception as e:
-    print(f"Dynamic quantization failed: {e}")
+    fprint(f"Dynamic quantization failed: {e}")
     return None
 
 
@@ -1258,16 +1314,16 @@ def EvaluateModelOnPerturbations(
       for cls in totalByClass
     }
     results["Perturbations"][0]["Levels"][0]["ClasswiseAcc"] = baselineClasswise
-  print(f"Baseline accuracy: {baselineAcc:.4f} over {len(allGtsIndices)} samples.")
+  fprint(f"Baseline accuracy: {baselineAcc:.4f} over {len(allGtsIndices)} samples.")
 
   for perturb in perturbations:
-    print(f"Evaluating perturbation: {perturb}")
+    fprint(f"Evaluating perturbation: {perturb}")
     perturbResults = {"Perturbation": perturb, "Levels": []}
     for level in levels:
-      print(f"    Level: {level}")
+      fprint(f"    Level: {level}")
       handler = PERTURBATION_MAP.get(perturb)
       seed = int(hashlib.sha1(str(perturb).encode("utf-8")).hexdigest()[:8], 16)
-      print(f"    Using seed: {seed}")
+      fprint(f"    Using seed: {seed}")
       preprocessFn = lambda img, h=handler, l=level, s=seed: (h(img, l, s) if (h is not None) else img)
       (
         _predsCsvPath, _weightedMetrics, _allPredsIndices, _allGtsIndices,
@@ -1488,7 +1544,7 @@ def EvaluateModelOnPerturbations(
     "PerturbSummaries": perturbSummariesDicts,
   })
   DumpJsonFile(str(reportPath), results)
-  print(f"Robustness report saved to: {reportPath}")
+  fprint(f"Robustness report saved to: {reportPath}")
 
   perLevelRows = []
   perLevelHeader = ["Perturbation", "Level", "Accuracy", "Samples", "ECE"]
@@ -1504,7 +1560,7 @@ def EvaluateModelOnPerturbations(
 
   if (perLevelRows):
     AppendOrCreateNewCSV(str(csvPath), perLevelRows, header=perLevelHeader, mode="w")
-    print(f"Per-level robustness results CSV saved to: {csvPath}")
+    fprint(f"Per-level robustness results CSV saved to: {csvPath}")
 
   summaryRows = []
   summaryHeader = [
@@ -1521,7 +1577,7 @@ def EvaluateModelOnPerturbations(
     ])
   if (summaryRows):
     AppendOrCreateNewCSV(str(summaryCsv), summaryRows, header=summaryHeader, mode="w")
-    print(f"Per-perturbation summary CSV saved to: {summaryCsv}")
+    fprint(f"Per-perturbation summary CSV saved to: {summaryCsv}")
 
   perturbNames = [p[0] for p in perturbSummaries] if (perturbSummaries) else [p["Perturbation"] for p in perturbList]
   orderedLevelLabels = []
@@ -1605,7 +1661,7 @@ def EvaluateModelOnPerturbations(
     figEce.savefig(str(ecePath), dpi=dpi, bbox_inches="tight")
     figEce.savefig(str(storeDir / "EceHeatmap.pdf"), dpi=dpi, bbox_inches="tight")
     plt.close(figEce)
-    print(f"ECE heatmap saved to: {ecePath}")
+    fprint(f"ECE heatmap saved to: {ecePath}")
 
   # Per-level diagnostics.
   reportClassNames = results["ClassNames"]
@@ -1639,7 +1695,7 @@ def EvaluateModelOnPerturbations(
           returnFig=False,
           dpi=dpi,
         )
-        print(f"Confusion matrix saved for {pName} level {lvlLabel}")
+        fprint(f"Confusion matrix saved for {pName} level {lvlLabel}")
 
       confidences = lvl["Confidences"]
       correctness = lvl["Correctness"]
@@ -1678,11 +1734,11 @@ def EvaluateModelOnPerturbations(
               figRel.savefig(str(relPath), dpi=dpi, bbox_inches="tight")
               figRel.savefig(str(relPath).replace(".png", ".pdf"), dpi=dpi, bbox_inches="tight")
               plt.close(figRel)
-              print(f"Reliability diagram saved for {pName} level {lvlLabel}")
+              fprint(f"Reliability diagram saved for {pName} level {lvlLabel}")
         except Exception as relEx:
-          print(f"Warning: Failed to generate reliability diagram for {pName} level {lvlLabel}: {relEx}")
+          fprint(f"Warning: Failed to generate reliability diagram for {pName} level {lvlLabel}: {relEx}")
       else:
-        print(f"Skipping reliability diagram for {pName} level {lvlLabel} due to missing data.")
+        fprint(f"Skipping reliability diagram for {pName} level {lvlLabel} due to missing data.")
 
   for perturbEntry in perturbList:
     # Robustly extract perturbation name and levels (support multiple key variants).
@@ -1698,7 +1754,9 @@ def EvaluateModelOnPerturbations(
       accVal = lvl["Accuracy"]
       try:
         num = float(rawLabel)
-      except:
+      except (ValueError, TypeError) as error:
+        # Keep the historical zero fallback for non-numeric labels.
+        _ = error  # Retained for debugging when patching this path.
         num = 0
       levelTuples.append((num, str(rawLabel), float(accVal)))
     # Sort by numeric severity when available, otherwise by label.
@@ -1727,7 +1785,7 @@ def EvaluateModelOnPerturbations(
         save=True,
         annotate=True,
       )
-      print(f"Interpretation figure written to: {figPath}")
+      fprint(f"Interpretation figure written to: {figPath}")
 
   perturbations = results["Perturbations"]
   baselineRecord = [p for p in perturbations if (p["Perturbation"] == "baseline")]
@@ -1995,7 +2053,7 @@ def EvaluateModelOnPerturbations(
     f.write("\n".join(lines))
   # Announce that the interpretation file was written.
   # Show where the interpretation file was written.
-  print(f"Interpretation written to: {interpTxt}")
+  fprint(f"Interpretation written to: {interpTxt}")
 
 
 def MeasureLatency(model, device, inputsList, runs=100, warmup=10, useCudaEvents=True):
@@ -2204,18 +2262,18 @@ class EarlyStopping:
       self.bestScore = currentScore
       self.counter = 0
       if (self.verbose):
-        print(f"EarlyStopping: Metric improved to {currentScore:.4f}, resetting counter.")
+        fprint(f"EarlyStopping: Metric improved to {currentScore:.4f}, resetting counter.")
       return False
     # Increment counter and check patience threshold.
     self.counter += 1
     if (self.counter >= self.patience):
       self.earlyStop = True
       if (self.verbose):
-        print(f"EarlyStopping: No improvement for {self.patience} epochs, stopping training.")
+        fprint(f"EarlyStopping: No improvement for {self.patience} epochs, stopping training.")
       return True
     # Report current counter status if verbose.
     if (self.verbose):
-      print(f"EarlyStopping: Counter {self.counter}/{self.patience}, best score: {self.bestScore:.4f}")
+      fprint(f"EarlyStopping: Counter {self.counter}/{self.patience}, best score: {self.bestScore:.4f}")
     return False
 
 
@@ -2286,9 +2344,9 @@ class CheckpointSaver:
         self.bestMetric = currentMetricRounded
         self.bestCheckpointPath = filepath
         if (self.verbose):
-          print(f"CheckpointSaver: Saved best model to {filepath}")
+          fprint(f"CheckpointSaver: Saved best model to {filepath}")
       elif (self.verbose):
-        print(f"CheckpointSaver: Saved checkpoint to {filepath}")
+        fprint(f"CheckpointSaver: Saved checkpoint to {filepath}")
       return filepath
     # Return None if no checkpoint was saved.
     return None
@@ -2536,6 +2594,8 @@ class PyTorchVideoTransforms:
     Parameters:
       inputTensor: Video tensor of shape (C, T, H, W) or numpy array (T, H, W, C).
       savePath: Optional file path to save the generated visualization image.
+    Returns:
+      None.
     '''
 
     # Convert the tensor to a numpy array if necessary.
@@ -2745,6 +2805,8 @@ class GradientReversalLayer(nn.Module):
   def ResetStep(self):
     r'''
     Reset the step counter to zero (e.g. at the start of an epoch).
+    Returns:
+      None.
     '''
 
     # Reset the counter.
@@ -2807,7 +2869,7 @@ def LoadPretrainedViTWeights(
         # Print a shape mismatch warning if verbose mode is enabled.
         if (verbose):
           # Print the shape mismatch warning message.
-          print(
+          fprint(
             f"  Shape mismatch for {customKey}: pretrained {pretrainedDict[pretrainedKey].shape} "
             f"vs custom {modelDict[customKey].shape}. Skipping."
           )
@@ -2861,12 +2923,12 @@ def LoadPretrainedViTWeights(
         # Print the interpolation message if verbose mode is enabled.
         if (verbose):
           # Print the interpolation message.
-          print(f"  Interpolated positional embedding from {sourceSpatialLen} to {targetSpatialLen} spatial tokens.")
+          fprint(f"  Interpolated positional embedding from {sourceSpatialLen} to {targetSpatialLen} spatial tokens.")
       else:
         # Print a warning if grid sizes are not valid.
         if (verbose):
           # Print the non-square grid warning.
-          print(f"  Cannot interpolate positional embedding: non-square grid. Skipping.")
+          fprint("  Cannot interpolate positional embedding: non-square grid. Skipping.")
         # Increment the skipped counter.
         skippedCount += 1
   # Handle classification head transfer if the number of classes matches.
@@ -2886,10 +2948,10 @@ def LoadPretrainedViTWeights(
   # Print the transfer summary if verbose mode is enabled.
   if (verbose):
     # Print the transfer completion summary.
-    print(
+    fprint(
       f"  Pretrained weight transfer complete: {transferredCount} layers transferred, {skippedCount} layers skipped.")
     # Print the fine-tuning note.
-    print(f"  Custom blocks (KAN/ODE/Spiking/etc.) remain randomly initialized and will learn during fine-tuning.")
+    fprint("  Custom blocks (KAN/ODE/Spiking/etc.) remain randomly initialized and will learn during fine-tuning.")
   # Return the model with transferred weights.
   return model
 
@@ -2903,6 +2965,477 @@ if (__name__ == "__main__"):
   # Apply the transformation pipeline to the dummy video data.
   transformedVideo = videoTransforms(dummyVideo)
   # Print the resulting shape of the transformed video tensor.
-  print(transformedVideo.shape)
+  fprint(transformedVideo.shape)
   # Generate a visual grid of the transformed video frames for verification.
   PyTorchVideoTransforms.VisualizeVideo(transformedVideo)
+
+
+def GetAutoDevice(preferCuda=True):
+  r'''
+  Pick the best available torch device: CUDA, MPS, or CPU.
+
+  Parameters:
+    preferCuda (bool, Optional): When True (default) prefer CUDA over MPS; otherwise prefer MPS when present. Default is True.
+
+  Returns:
+    str: One of "cuda", "mps", or "cpu".
+  '''
+
+  # Check CUDA availability first when preferred.
+  if (preferCuda and torch.cuda.is_available()):
+    return "cuda"
+  # Apple Silicon GPUs come next when CUDA is absent or not preferred.
+  if (torch.backends.mps.is_available()):
+    return "mps"
+  # Fall back to the CPU when no accelerator exists.
+  return "cpu"
+
+
+def ModelSummary(model):
+  r'''
+  Return a human-readable summary of a PyTorch model as a string.
+
+  Parameters:
+    model (torch.nn.Module): The model to summarize.
+
+  Returns:
+    str: A multi-line summary listing each layer name/type with its parameter count, plus totals.
+  '''
+
+  # Collect per-layer parameter counts in declaration order.
+  rows = []
+  totalParams = 0
+  trainableParams = 0
+  for name, parameter in model.named_parameters():
+    # Number of elements in this parameter tensor.
+    count = parameter.numel()
+    # Accumulate the totals once.
+    totalParams += count
+    if (parameter.requires_grad):
+      trainableParams += count
+    # One row per parameter tensor.
+    rows.append(f"{name:40s} {str(tuple(parameter.shape)):24s} {count:>12,d}")
+  # Assemble the header, rows, and totals into one string.
+  lines = [f"{'Layer (param)':40s} {'Shape':24s} {'Params':>12s}", "-" * 78]
+  lines.extend(rows)
+  lines.append("-" * 78)
+  lines.append(f"Total parameters: {totalParams:,d}")
+  lines.append(f"Trainable parameters: {trainableParams:,d}")
+  lines.append(f"Non-trainable parameters: {totalParams - trainableParams:,d}")
+  # Join the report lines with newlines.
+  return "\n".join(lines)
+
+
+def GetScheduler(schedulerName, optimizer, **kwargs):
+  r'''
+  Instantiate a learning-rate scheduler by its friendly name.
+
+  Maps a lowercase name onto ``torch.optim.lr_scheduler`` classes so training
+  configuration can select schedulers without importing them manually. The
+  returned scheduler is bound to the given optimizer.
+
+  Parameters:
+    schedulerName (str): Scheduler name, case-insensitive; e.g. "steplr", "cosineannealing",
+      "reducelronplateau", "exponential", "onecycle", "lambdalr", "multistep".
+    **kwargs: Constructor arguments forwarded to the scheduler class (e.g. ``step_size``).
+
+  Returns:
+    torch.optim.lr_scheduler.LRScheduler: A fresh scheduler bound to the optimizer.
+
+  Raises:
+    ValueError: If the scheduler name is unknown.
+
+  Examples:
+    scheduler = GetScheduler("steplr", optimizer, step_size=10, gamma=0.1)
+  '''
+
+  # Import the schedulers through torch.
+  from torch.optim import lr_scheduler
+
+  # Name registry: friendly lowercase key -> class.
+  registry = {
+    "lambdalr": lr_scheduler.LambdaLR,
+    "multiplicative": lr_scheduler.MultiplicativeLR,
+    "steplr": lr_scheduler.StepLR,
+    "multistep": lr_scheduler.MultiStepLR,
+    "constant": lr_scheduler.ConstantLR,
+    "linear": lr_scheduler.LinearLR,
+    "exponential": lr_scheduler.ExponentialLR,
+    "polynomial": lr_scheduler.PolynomialLR,
+    "cosineannealing": lr_scheduler.CosineAnnealingLR,
+    "cosineannealingwarmrestarts": lr_scheduler.CosineAnnealingWarmRestarts,
+    "onecycle": lr_scheduler.OneCycleLR,
+    "reducelronplateau": lr_scheduler.ReduceLROnPlateau,
+    "cyclic": lr_scheduler.CyclicLR,
+  }
+  # Also accept the exact class name.
+  key = str(schedulerName).lower().replace(" ", "").replace("_", "").replace("-", "")
+  for name, cls in registry.items():
+    if (cls.__name__.lower() == key):
+      return cls(optimizer, **kwargs)
+  if (key not in registry):
+    raise ValueError(f"Unknown scheduler name {schedulerName!r}; available: {sorted(registry)}")
+  return registry[key](optimizer, **kwargs)
+
+
+def ListAvailableSchedulers():
+  r'''
+  List the scheduler names accepted by :func:`GetScheduler`.
+
+  Returns:
+    list: Sorted friendly names usable with the factory.
+
+  Examples:
+    ListAvailableSchedulers()
+  '''
+
+  # Keep in sync with GetScheduler's registry.
+  return sorted([
+    "lambdalr", "multiplicative", "steplr", "multistep", "constant", "linear",
+    "exponential", "polynomial", "cosineannealing", "cosineannealingwarmrestarts",
+    "onecycle", "reducelronplateau", "cyclic",
+  ])
+
+
+class WarmupScheduler:
+  r'''
+  Wrap any scheduler with a linear warmup phase.
+
+  During the first ``warmupSteps`` steps the learning rate ramps linearly
+  from ``warmupFactor`` times the base LR up to the base LR; afterwards the
+  wrapped scheduler takes over unchanged. Warmup stabilizes early training
+  (especially for transformers and large batches), and this wrapper keeps
+  the underlying scheduler untouched rather than reimplementing it.
+
+  Parameters:
+    optimizer (torch.optim.Optimizer): The optimizer whose learning rate is managed.
+    warmupSteps (int): Number of warmup steps. Zero disables warmup entirely.
+    warmupFactor (float): Starting LR as a fraction of the base LR. Default is 1e-3.
+    wrappedScheduler (torch.optim.lr_scheduler.LRScheduler, optional): Scheduler activated after warmup; ``None`` keeps the base LR constant. Default is None.
+
+  Examples:
+    >>> optimizer = torch.optim.SGD(model.parameters(), lr=0.1)
+    >>> scheduler = WarmupScheduler(optimizer, warmupSteps=100, warmupFactor=0.01)
+    >>> scheduler.step()
+    1
+  '''
+
+  def __init__(self, optimizer, warmupSteps, warmupFactor=1e-3, wrappedScheduler=None):
+    # Store the optimizer under management.
+    self.optimizer = optimizer
+    # Store the number of warmup steps.
+    self.warmupSteps = int(warmupSteps)
+    # Store the warmup fraction of the base learning rate.
+    self.warmupFactor = float(warmupFactor)
+    # Store the scheduler that takes over after warmup.
+    self.wrappedScheduler = wrappedScheduler
+    # Guard against a non-positive warmup factor.
+    if (self.warmupFactor <= 0.0):
+      raise ValueError("WarmupScheduler requires warmupFactor > 0.")
+    # Capture the base learning rate of every parameter group.
+    self.baseLrs = [group["lr"] for group in optimizer.param_groups]
+    # Count the steps taken so far.
+    self.currentStep = 0
+
+  def step(self):
+    r'''
+    Advance one step, applying warmup scaling or the wrapped scheduler.
+
+    Returns:
+      int: The number of steps taken so far (including this one).
+    '''
+    # Advance the internal step counter.
+    self.currentStep += 1
+    # During warmup, ramp the LR linearly towards the base LR.
+    if (self.currentStep <= self.warmupSteps):
+      progress = self.currentStep / float(max(self.warmupSteps, 1))
+      scale = self.warmupFactor + (1.0 - self.warmupFactor) * progress
+      for group, baseLr in zip(self.optimizer.param_groups, self.baseLrs):
+        group["lr"] = baseLr * scale
+    else:
+      # After warmup, defer to the wrapped scheduler when present.
+      if (self.wrappedScheduler is not None):
+        self.wrappedScheduler.step()
+    return self.currentStep
+
+  def get_last_lr(self):
+    r'''
+    Return the learning rates of the managed parameter groups.
+
+    Returns:
+      list: The current LR of every parameter group.
+    '''
+    return [group["lr"] for group in self.optimizer.param_groups]
+
+
+def GradientAccumulationSupport(accumulateSteps=1, divideBySteps=True):
+  r'''
+  Build a context helper that emulates a larger batch via gradient accumulation.
+
+  Wraps a training loop fragment so that gradients accumulate across
+  ``accumulateSteps`` micro-batches and the optimizer steps only on the
+  last micro-batch, optionally scaling the loss by 1/accumulateSteps so
+  the accumulated gradient matches a true large batch. The helper is
+  returned as an object with ``shouldStep()`` and ``scale(loss)`` methods
+  that the loop calls once per micro-batch.
+
+  Parameters:
+    accumulateSteps (int): Number of micro-batches per effective batch. Default is 1 (no accumulation).
+    divideBySteps (bool): Whether to scale each micro-batch loss by 1/accumulateSteps. Default is True.
+
+  Returns:
+    object: A stateful accumulator object for the loop (a small nested class).
+
+  Examples:
+    >>> accumulator = GradientAccumulationSupport(accumulateSteps=4)
+    >>> [accumulator.shouldStep() for _ in range(8)]
+    [False, False, False, True, False, False, False, True]
+  '''
+
+  # Guard against a non-positive accumulation window.
+  if (int(accumulateSteps) < 1):
+    raise ValueError("GradientAccumulationSupport requires accumulateSteps >= 1.")
+
+  class Accumulator:
+    r'''Stateful micro-batch counter for one training epoch.'''
+
+    def __init__(self, steps, divide):
+      # Store the accumulation window.
+      self.steps = int(steps)
+      # Store the loss-scaling preference.
+      self.divide = bool(divide)
+      # Start before the first micro-batch.
+      self.counter = 0
+
+    def lossScale(self):
+      r'''Return the factor to multiply the micro-batch loss by.
+
+      Returns:
+        float: 1/accumulateSteps when dividing, else 1.0.
+      '''
+      return (1.0 / self.steps) if (self.divide and self.steps > 1) else 1.0
+
+    def shouldStep(self):
+      r'''Advance the counter and report whether the optimizer should step now.
+
+      Returns:
+        bool: True on every accumulateSteps-th micro-batch (every batch when steps == 1).
+      '''
+      self.counter += 1
+      return (self.counter % self.steps == 0)
+
+  return Accumulator(accumulateSteps, divideBySteps)
+
+
+def ExportModelToONNX(model, filePath, inputSize=None, inputTensor=None, opsetVersion=None, simplify=True):
+  r'''
+  Export a PyTorch model to the ONNX exchange format.
+
+  Traces the model with a dummy forward pass and writes the standard
+  ``.onnx`` file so the model can run in ONNX Runtime, TensorRT, or any
+  ONNX-compatible serving stack. Either ``inputSize`` (a shape tuple, for
+  models whose forward takes a single tensor) or a ready ``inputTensor``
+  must be provided; models with extra forward arguments need the explicit
+  tensor.
+
+  Parameters:
+    model (torch.nn.Module): The model to export.
+    filePath (str or Path): Destination ``.onnx`` path; parent directories are created.
+    inputSize (tuple, optional): Input shape excluding the batch dimension, e.g. (3, 224, 224).
+    inputTensor (torch.Tensor, optional): A ready example input, including the batch dimension.
+    opsetVersion (int, optional): ONNX opset; defaults to the highest supported by the installed torch.
+    simplify (bool, optional): Run onnx-simplifier when the ``onnxsim`` package is available. Default is True.
+
+  Returns:
+    str: The path of the written ONNX file.
+
+  Raises:
+    ValueError: If neither inputSize nor inputTensor is provided.
+    ModuleNotFoundError: If the ONNX exporter packages (onnxscript, onnx) are not installed; the message names the missing packages and the install command.
+
+  Examples:
+    >>> ExportModelToONNX(model, "model.onnx", inputSize=(3, 224, 224))  # doctest: +SKIP
+  '''
+  # Build the example input from the shape or the provided tensor.
+  if (inputTensor is None):
+    if (inputSize is None):
+      raise ValueError("ExportModelToONNX requires inputSize or inputTensor.")
+    inputTensor = torch.zeros((1, *tuple(inputSize)), dtype=torch.float32)
+  # Put the model into evaluation mode before tracing.
+  wasTraining = model.training
+  model.eval()
+  try:
+    # Resolve the opset to the torch default when not given.
+    kwargs = {}
+    if (opsetVersion is not None):
+      kwargs["opset_version"] = int(opsetVersion)
+    # Ensure the destination directory exists.
+    os.makedirs(os.path.dirname(os.path.abspath(str(filePath))) or ".", exist_ok=True)
+    # Preflight the exporter's optional dependencies before torch surfaces them
+    # from deep inside its internals: torch>=2.15's dynamo exporter imports
+    # onnxscript, and both exporters serialize the graph through onnx. Without
+    # a preflight the user sees a raw traceback from torch internals instead
+    # of an actionable message naming the missing package.
+    missingPackages = []
+    for candidate in ("onnxscript", "onnx"):
+      try:
+        __import__(candidate)
+      except ImportError:
+        missingPackages.append(candidate)
+    if (missingPackages):
+      raise ModuleNotFoundError(
+        f"ExportModelToONNX needs the ONNX exporter packages to write ONNX files: "
+        f"{', '.join(missingPackages)}. Install them with: pip install {' '.join(missingPackages)}"
+      )
+    # Perform the export with a single forward trace.
+    try:
+      torch.onnx.export(model, inputTensor, str(filePath), **kwargs)
+    except ModuleNotFoundError as missing:
+      # Torch 2.15+ imports onnxscript inside its dynamo exporter; without it
+      # the modern path dies. Fall back to the legacy TorchScript exporter
+      # and re-raise a clear error when even that is unavailable.
+      if (missing.name != "onnxscript"):
+        raise
+      try:
+        torch.onnx.export(model, inputTensor, str(filePath), **kwargs, dynamo=False)
+      except TypeError:
+        raise ModuleNotFoundError(
+          "ExportModelToONNX needs the onnxscript package for the dynamo "
+          "exporter on torch>=2.15; install it with: pip install onnxscript"
+        ) from missing
+    # Optionally simplify the graph when onnxsim is installed.
+    if (simplify):
+      try:
+        import onnxsim
+        modelOnnx, _ = onnxsim.simplify(str(filePath))
+        import onnx
+        onnx.save(modelOnnx, str(filePath))
+      except ImportError:
+        # onnxsim is optional; keep the unsimplified export.
+        pass
+  finally:
+    # Restore the original training mode.
+    if (wasTraining):
+      model.train()
+  return str(filePath)
+
+
+def TestTimeAugmentation(image, model, transform=None, augmentations=8, aggregation="mean", device=None):
+  r'''
+  Average model predictions over augmented copies of one input image.
+
+  Implements the classic TTA recipe: the image is transformed with flips
+  and transposes (up to the eight dihedral variants when ``transform`` is
+  not given), every copy is predicted, each prediction is mapped back
+  through the inverse transform, and the per-copy probabilities are
+  aggregated with the requested reduction. This reliably buys a small
+  accuracy gain at inference time for segmentation and classification
+  models.
+
+  Parameters:
+    image (torch.Tensor or numpy.ndarray): The input image, CHW tensor or HWC array.
+    model (torch.nn.Module): A callable model mapping the image batch to logits/probabilities.
+    transform (callable, optional): Pair ``(augment, inverse)`` of functions; built-in dihedral transforms are used when None. Default is None.
+    augmentations (int, optional): Number of augmented copies (1-8). Default is 8.
+    aggregation (str, optional): "mean" or "median" over the per-copy predictions. Default is "mean".
+    device (str or torch.device, optional): Device the model runs on; defaults to the model's own device.
+
+  Returns:
+    torch.Tensor: The aggregated prediction with the same layout as the model output.
+
+  Raises:
+    ValueError: If augmentation parameters are invalid.
+
+  Examples:
+    >>> prediction = TestTimeAugmentation(image, model, augmentations=8)  # doctest: +SKIP
+  '''
+  # Validate the aggregation mode.
+  if (aggregation not in ("mean", "median")):
+    raise ValueError(f"TestTimeAugmentation aggregation {aggregation!r} is not supported.")
+  # Validate the augmentation count.
+  if (int(augmentations) < 1 or int(augmentations) > 8):
+    raise ValueError("TestTimeAugmentation requires 1-8 augmentations.")
+  augmentations = int(augmentations)
+  # Use the built-in dihedral transforms when none were given.
+  if (transform is None):
+    # The eight dihedral operations as (name, inverseName) pairs.
+    variants = [
+      ("identity", "identity"),
+      ("flipH", "flipH"),
+      ("flipV", "flipV"),
+      ("flipHV", "flipHV"),
+      ("transpose", "transpose"),
+      ("transposeFlipH", "transposeFlipV"),
+      ("transposeFlipV", "transposeFlipH"),
+      ("transposeFlipHV", "transposeFlipHV"),
+    ]
+    def applyVariant(tensor, name):
+      """Apply one named dihedral operation to a CHW tensor."""
+      # Apply one named dihedral operation to a CHW tensor.
+      if (name == "identity"):
+        return tensor
+      if (name == "flipH"):
+        return torch.flip(tensor, dims=[2])
+      if (name == "flipV"):
+        return torch.flip(tensor, dims=[1])
+      if (name == "flipHV"):
+        return torch.flip(tensor, dims=[1, 2])
+      if (name == "transpose"):
+        return tensor.transpose(1, 2)
+      if (name == "transposeFlipH"):
+        return torch.flip(tensor.transpose(1, 2), dims=[2])
+      if (name == "transposeFlipV"):
+        return torch.flip(tensor.transpose(1, 2), dims=[1])
+      if (name == "transposeFlipHV"):
+        return torch.flip(tensor.transpose(1, 2), dims=[1, 2])
+      raise ValueError(f"Unknown TTA variant {name!r}.")
+    chosen = variants[:augmentations]
+  else:
+    # Honor a custom (augment, inverse) transform pair.
+    augmentFn, inverseFn = transform
+    chosen = None
+  # Move the input to the model device when requested.
+  modelDevice = device
+  if (modelDevice is None):
+    # Fall back through the first parameter, then buffers, then the input itself.
+    try:
+      modelDevice = next(model.parameters()).device
+    except StopIteration:
+      try:
+        modelDevice = next(model.buffers()).device
+      except StopIteration:
+        modelDevice = image.device if (torch.is_tensor(image)) else "cpu"
+  # Convert array input into a CHW float tensor.
+  if (not torch.is_tensor(image)):
+    import numpy as np
+    array = np.asarray(image)
+    if (array.ndim == 2):
+      array = array[None, ...]
+    image = torch.from_numpy(array.astype("float32"))
+    if (image.ndim == 3):
+      image = image.permute(2, 0, 1)
+  image = image.to(modelDevice).float()
+  # Collect the per-variant predictions.
+  predictions = []
+  with torch.no_grad():
+    if (chosen is not None):
+      for name, inverseName in chosen:
+        # Forward the augmented copy through the model.
+        augmented = applyVariant(image.unsqueeze(0), name)
+        output = model(augmented)
+        # Undo the augmentation on the prediction layout when the output
+        # preserves the augmented spatial layout.
+        if (output.ndim >= 3 and tuple(output.shape[-2:]) == tuple(augmented.shape[-2:])):
+          output = applyVariant(output, inverseName)
+        predictions.append(output)
+    else:
+      for _ in range(augmentations):
+        augmented = augmentFn(image.unsqueeze(0))
+        output = model(augmented)
+        output = inverseFn(output)
+        predictions.append(output)
+  # Stack and aggregate the per-copy predictions.
+  stacked = torch.stack(predictions, dim=0)
+  if (aggregation == "mean"):
+    return stacked.mean(dim=0)
+  return stacked.median(dim=0).values

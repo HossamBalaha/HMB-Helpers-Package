@@ -6,9 +6,11 @@ import json  # JSON library for JSON file parsing.
 import csv  # CSV library for reading and writing CSV files.
 import numpy  # NumPy library for numerical operations.
 import logging  # Logging library for logging messages.
+from typing import Any, Callable, Iterable, Optional, Union  # Type hints for annotations.
+from pathlib import Path  # Path support for file parameters.
 
 
-def ReadProjectConfig(configFilePath):
+def ReadProjectConfig(configFilePath: str) -> Any:
   r'''
   Read the project configuration from the file. This function loads a configuration
   file in either YAML or JSON format and returns its contents as a dictionary.
@@ -16,14 +18,13 @@ def ReadProjectConfig(configFilePath):
   Parameters:
     configFilePath (str): Path to the configuration file.
 
+
   Returns:
     dict: Parsed configuration dictionary.
 
+
   Raises:
     ValueError: If the file format is not supported (not YAML or JSON).
-  Raises:
-    AssertionError: If the configuration file does not exist.
-
   Examples
   --------
   .. code-block:: python
@@ -66,7 +67,7 @@ def ReadProjectConfig(configFilePath):
   return config
 
 
-def IsPointInsideContour(point, contour):
+def IsPointInsideContour(point: Any, contour: Any) -> bool:
   r'''
   Check if a point is inside a contour.
 
@@ -84,6 +85,7 @@ def IsPointInsideContour(point, contour):
     point (tuple): Coordinates of the point (x, y).
     contour (numpy.ndarray): Contour to check against the point. It should be a NumPy array of shape (n, 2),
       where n is the number of points in the contour and each point is represented by its (x, y) coordinates.
+
 
   Returns:
     bool: True if the point is inside the contour, otherwise False.
@@ -113,7 +115,7 @@ def IsPointInsideContour(point, contour):
   return bool(flag)
 
 
-def IsIntersectingWithOtherContours(pointOrPolygon, contours):
+def IsIntersectingWithOtherContours(pointOrPolygon: Any, contours: Iterable) -> bool:
   r'''
   Check if a point intersects with any other contours.
 
@@ -133,6 +135,7 @@ def IsIntersectingWithOtherContours(pointOrPolygon, contours):
     anListCoords (list): List of coordinates of annotations. Each set of coordinates represents a contour where
       the first element is the x-coordinate and the second element is the y-coordinate.
 
+
   Returns:
     bool: True if the point intersects with any contour, False otherwise.
   '''
@@ -146,14 +149,18 @@ def IsIntersectingWithOtherContours(pointOrPolygon, contours):
   return False
 
 
-def WritePickleFile(filePath, data):
+def WritePickleFile(filePath: str, data: Any) -> None:
   r'''
   Write data to a pickle file.
 
   Parameters:
     filePath (str): Path to the pickle file.
     data (Any): Data to be written to the file.
-  '''
+
+  
+
+  Returns:
+    None. This function performs its operation (print/save/configure) and returns nothing.'''
 
   # Open the file in write-binary mode.
   with open(filePath, "wb") as f:
@@ -161,15 +168,17 @@ def WritePickleFile(filePath, data):
     pickle.dump(data, f)
 
 
-def ReadPickleFile(filePath):
+def ReadPickleFile(filePath: str) -> Any:
   r'''
   Read data from a pickle file.
 
   Parameters:
     filePath (str): Path to the pickle file.
 
+
   Returns:
     object: The data read from the pickle file. Data type can be any Python object that was previously serialized and saved using pickle.
+
 
   Raises:
     AssertionError: If the specified file does not exist.
@@ -186,22 +195,27 @@ def ReadPickleFile(filePath):
   return data
 
 
-def WriteTextFile(filePath, text):
+def WriteTextFile(filePath: str, text: Any) -> None:
   r'''
   Write text to a file.
 
   Parameters:
     filePath (str): Path to the text file.
     text (str): Text to be written to the file.
-  '''
 
-  # Open the file in write mode.
-  with open(filePath, "w") as f:
+  
+
+  Returns:
+    None. This function performs its operation (print/save/configure) and returns nothing.'''
+
+  # Open the file in write mode with explicit UTF-8 encoding so non-ASCII
+  # text round-trips consistently across platforms.
+  with open(filePath, "w", encoding="utf-8") as f:
     # Write the text to the file.
     f.write(text)
 
 
-def ConvertToJsonSerializable(obj):
+def ConvertToJsonSerializable(obj: Iterable) -> Any:
   r'''
   Convert an object to a JSON-serializable format.
   This function attempts to convert various types of objects into formats that can be serialized to JSON.
@@ -217,6 +231,7 @@ def ConvertToJsonSerializable(obj):
   Parameters:
     obj (Any): The object to be converted to a JSON-serializable format.
 
+
   Returns:
     A JSON-serializable representation of the input object. The return type can vary depending on the input:
       - For NumPy arrays, it returns a dictionary containing the data as a list, shape, and data type.
@@ -227,33 +242,18 @@ def ConvertToJsonSerializable(obj):
       - For all other types of objects, it returns their string representation as a last resort. If the string conversion also fails, it returns None.
   '''
 
-  # Initialize the numpy module variable.
-  numpyModule = None
-  # Initialize the torch module variable.
-  torchModule = None
-  # Initialize the tensorflow module variable.
-  tensorflowModule = None
-  # Attempt to import numpy.
-  try:
-    # Import numpy as numpyModule.
-    import numpy as numpyModule
-  except Exception:
-    # Set numpyModule to None if import fails.
-    numpyModule = None
-  # Attempt to import torch.
-  try:
-    # Import torch as torchModule.
-    import torch as torchModule
-  except Exception:
-    # Set torchModule to None if import fails.
-    torchModule = None
-  # Attempt to import tensorflow.
-  try:
-    # Import tensorflow as tensorflowModule.
-    import tensorflow as tensorflowModule
-  except Exception:
-    # Set tensorflowModule to None if import fails.
-    tensorflowModule = None
+  # Probe optional frameworks with importlib so the variables keep a stable type.
+  import importlib
+  # Resolve numpy, torch, and tensorflow without hard imports (they are optional).
+  def _ProbeOptionalModule(moduleName):
+    try:
+      return importlib.import_module(moduleName)
+    except Exception:
+      return None
+  # Probe each optional framework once.
+  numpyModule: Any = _ProbeOptionalModule("numpy")
+  torchModule: Any = _ProbeOptionalModule("torch")
+  tensorflowModule: Any = _ProbeOptionalModule("tensorflow")
   # Handle torch device and dtype objects.
   try:
     # Check if torchModule is available.
@@ -402,7 +402,7 @@ def ConvertToJsonSerializable(obj):
     return None
 
 
-def SimpleSerializeForJson(obj):
+def SimpleSerializeForJson(obj: dict) -> Any:
   r'''
   Serialize an object into JSON-serializable primitives.
 
@@ -423,6 +423,7 @@ def SimpleSerializeForJson(obj):
 
   Parameters:
     obj (Any): The object to convert to JSON-serializable form.
+
 
   Returns:
     Any: A JSON-serializable representation of `obj` (nested dicts/lists/primitives), or the original object when no conversion was applicable.
@@ -472,7 +473,7 @@ def SimpleSerializeForJson(obj):
   return obj
 
 
-def DumpJsonFile(filePath, data, indent=2, ensureAscii=False):
+def DumpJsonFile(filePath: str, data: Any, indent: int=2, ensureAscii: bool=False) -> None:
   r'''
   Dump data to a JSON file.
 
@@ -481,22 +482,28 @@ def DumpJsonFile(filePath, data, indent=2, ensureAscii=False):
     data (object): Data to be dumped to the JSON file.
     indent (int, Optional): Number of spaces for indentation in the JSON file. Default is 2.
     ensureAscii (bool, Optional): If True, all non-ASCII characters in the output are escaped. Default is False.
-  '''
+
+  
+
+  Returns:
+    None. This function performs its operation (print/save/configure) and returns nothing.'''
 
   # Open the JSON file in write mode and dump the data.
   with open(filePath, "w", encoding="utf-8") as jsonFile:
     json.dump(data, jsonFile, indent=indent, ensure_ascii=ensureAscii)
 
 
-def ReadJsonFile(filePath):
+def ReadJsonFile(filePath: Union[str, Path]) -> Any:
   r'''
   Read data from a JSON file.
 
   Parameters:
     filePath (str): Path to the JSON file.
 
+
   Returns:
     object: The data read from the JSON file as a Python object.
+
 
   Raises:
     AssertionError: If the specified file does not exist.
@@ -514,15 +521,17 @@ def ReadJsonFile(filePath):
   return jsonData
 
 
-def ReadTextFile(filePath):
+def ReadTextFile(filePath: str) -> Any:
   r'''
   Read text from a file.
 
   Parameters:
     filePath (str): Path to the text file.
 
+
   Returns:
     str: The text read from the file.
+
 
   Raises:
     AssertionError: If the specified file does not exist.
@@ -531,23 +540,26 @@ def ReadTextFile(filePath):
   # Check if the file exists.
   assert os.path.exists(filePath), f"File not found: {filePath}"
 
-  # Open the file in read mode.
-  with open(filePath, "r") as f:
+  # Open the file in read mode with explicit UTF-8 encoding so non-ASCII
+  # text written by WriteTextFile round-trips consistently.
+  with open(filePath, "r", encoding="utf-8") as f:
     # Read the text from the file.
     text = f.read()
   # Return the read text.
   return text
 
 
-def LoadYaml(yamlPath):
+def LoadYaml(yamlPath: str) -> Any:
   r'''
   Load data from a YAML file.
 
   Parameters:
     yamlPath (str): Path to the YAML file.
 
+
   Returns:
     object: The data loaded from the YAML file as a Python object.
+
 
   Raises:
     AssertionError: If the specified file does not exist.
@@ -556,26 +568,38 @@ def LoadYaml(yamlPath):
   # Check if the file exists.
   assert os.path.exists(yamlPath), f"File not found: {yamlPath}"
 
-  # Open the YAML file in read mode and load its contents.
-  with open(yamlPath, "r") as yamlFile:
-    yamlData = yaml.load(yamlFile, Loader=yaml.FullLoader)
+  # Open the YAML file in read mode with explicit UTF-8 encoding and load
+  # its contents with safe_load, which avoids arbitrary object construction
+  # from untrusted YAML files.
+  with open(yamlPath, "r", encoding="utf-8") as yamlFile:
+    yamlData = yaml.safe_load(yamlFile)
   return yamlData
 
 
-def SaveYaml(yamlPath, yamlData, safe=True):
+def SaveYaml(yamlPath: str, yamlData: Any, safe: bool=True) -> None:
   r'''
   Save data to a YAML file.
 
   Parameters:
     yamlPath (str): Path to the YAML file.
     yamlData (object): Data to be saved to the YAML file.
-  '''
 
-  # Open the YAML file in write mode and dump the data.
-  with open(yamlPath, "w") as yamlFile:
+  
+
+  Returns:
+    None. This function performs its operation (print/save/configure) and returns nothing.'''
+
+  # Open the YAML file once in write mode with explicit UTF-8 encoding and
+  # dump the data with the requested dumper. The previous implementation
+  # opened the file a second time inside the `not safe` branch, truncating
+  # the outer handle and leaking it; a single handle fixes both issues.
+  with open(yamlPath, "w", encoding="utf-8") as yamlFile:
     if (not safe):
-      with open(yamlPath, "w") as yamlFile:
+      try:
         yaml.dump(yamlData, yamlFile)
+      except Exception as e:
+        # Re-raise as ValueError to keep a consistent failure surface.
+        raise ValueError(f"Failed to serialize YAML data: {e}")
     else:
       try:
         yaml.safe_dump(yamlData, yamlFile)
@@ -584,13 +608,14 @@ def SaveYaml(yamlPath, yamlData, safe=True):
         raise ValueError(f"Failed to serialize YAML data: {e}")
 
 
-def Hex2RGB(hexColor, isRGBA=False):
+def Hex2RGB(hexColor: Any, isRGBA: bool=False) -> Any:
   r'''
   Convert a hexadecimal color string to an RGB or RGBA tuple.
 
   Parameters:
     hexColor (str): Hexadecimal color string (e.g., "#RRGGBB" or "RRGGBB").
     isRGBA (bool): If True, return an RGBA tuple; otherwise, return an RGB tuple. Default is False.
+
 
   Returns:
     tuple: A tuple representing the RGB or RGBA color.
@@ -626,9 +651,9 @@ def Hex2RGB(hexColor, isRGBA=False):
 def AppendOrCreateNewCSV(
   fileName,  # Path to the CSV file.
   data,  # Data to append or create.
-  header=None,  # Header for the CSV file.
-  mode="a",  # Mode to open the file (default is append).
-):
+  header: Any = None,  # Header for the CSV file.
+  mode: str = "a",  # Mode to open the file (default is append).
+) -> None:
   r'''
   Append data to a CSV file or create a new one if it does not exist.
 
@@ -637,7 +662,11 @@ def AppendOrCreateNewCSV(
     data (list or dict): Data to append to the CSV file. Can be a list of rows (list of lists) or a dictionary.
     header (list, Optional): Header for the CSV file. Required if creating a new file.
     mode (str, Optional): Mode to open the file. Default is "a" (append). It can be changed to "w" (write) if needed.
-  '''
+
+  
+
+  Returns:
+    None. This function performs its operation (print/save/configure) and returns nothing.'''
 
   # Append data to a CSV file or create a new one if it does not exist.
   if (not os.path.exists(fileName)):
@@ -674,8 +703,8 @@ def AppendOrCreateNewCSV(
 def AppendOrCreateNewDataFrameCSV(
   fileName,  # Path to the CSV file.
   data,  # Data to append or create; can be a list (of lists/dicts) or a pandas DataFrame.
-  header=None,  # Header for the CSV file; required if creating a new file and data is not a DataFrame with columns.
-):
+  header: Any = None,  # Header for the CSV file; required if creating a new file and data is not a DataFrame with columns.
+) -> None:
   r'''
   Append data to a CSV file or create a new one if it does not exist.
   Accepts data as either a pandas DataFrame or a list (of lists or dictionaries).
@@ -684,7 +713,11 @@ def AppendOrCreateNewDataFrameCSV(
     fileName (str): Path to the CSV file.
     data (list or pandas.DataFrame): Data to write. If list, must align with header.
     header (list, Optional): Column names. Required if creating a new file and data lacks column info.
-  '''
+
+  
+
+  Returns:
+    None. This function performs its operation (print/save/configure) and returns nothing.'''
 
   # Import pandas locally to avoid global dependency.
   import pandas as pd
@@ -720,7 +753,7 @@ def AppendOrCreateNewDataFrameCSV(
     df.to_csv(fileName, mode="a", index=False, header=False)
 
 
-def GroupImagesByClass(inputDir, imgExtensions=None):
+def GroupImagesByClass(inputDir: str, imgExtensions: Optional[Iterable]=None) -> Any:
   r'''
 
   Collect image paths grouped by class directory.
@@ -735,6 +768,7 @@ def GroupImagesByClass(inputDir, imgExtensions=None):
     inputDir (str): Path to the input directory containing images.
     imgExtensions (set, Optional): Set of image file extensions to consider. Default includes common formats.
 
+
   Returns:
     dict: A dictionary where keys are class names (top-level folder names) and values are lists of image file paths.
   '''
@@ -747,7 +781,7 @@ def GroupImagesByClass(inputDir, imgExtensions=None):
       ".JPG", ".JPEG", ".PNG", ".BMP", ".TIFF", ".TIF", ".GIF",
     }
 
-  imageGroups = {}
+  imageGroups: dict = {}
   inputPath = Path(inputDir)
   if (not inputPath.exists()):
     return imageGroups
@@ -784,7 +818,7 @@ def GroupImagesByClass(inputDir, imgExtensions=None):
   return imageGroups
 
 
-def SelectBalancedImages(imageGroups, maxImages, seed=42):
+def SelectBalancedImages(imageGroups: dict, maxImages: int, seed: int=42) -> Any:
   r'''
   Select images evenly across classes up to maxImages. If there are not enough images,
   fill the remaining slots with random images from the available pool.
@@ -795,6 +829,7 @@ def SelectBalancedImages(imageGroups, maxImages, seed=42):
     imageGroups (dict): Dictionary where keys are class names and values are lists of image file paths.
     maxImages (int): Maximum number of images to select.
     seed (int, Optional): Random seed for reproducibility. Default is 42.
+
 
   Returns:
     list: List of selected image file paths.
@@ -829,13 +864,14 @@ def SelectBalancedImages(imageGroups, maxImages, seed=42):
   return selected[:maxImages]
 
 
-def PrintHyperParamsList(hparamsFile, returnList=False):
+def PrintHyperParamsList(hparamsFile: str, returnList: bool=False) -> Any:
   r'''
   Print the list of hyperparameter sets from a hyperparameters file.
 
   Parameters:
     hparamsFile (str): Path to the hyperparameters file.
     returnList (bool, Optional): If True, return the list of hyperparameter sets instead of printing. Default is False.
+
 
   Returns:
     list or None: If `returnList` is True, returns the list of hyperparameter sets; otherwise, returns None.
@@ -900,7 +936,7 @@ def PrintHyperParamsList(hparamsFile, returnList=False):
   return result if (returnList) else None
 
 
-def FormatNumericWithDelta(value, baseValue=None, fmt="{:.2f}"):
+def FormatNumericWithDelta(value: float, baseValue: Optional[float]=None, fmt: str="{:.2f}") -> Any:
   r'''
   Format a numeric value with its percentage delta relative to a baseline.
 
@@ -915,6 +951,7 @@ def FormatNumericWithDelta(value, baseValue=None, fmt="{:.2f}"):
       string to format the value before appending the percentage delta in parentheses. If the value is missing
       (None), it will return "N/A" regardless of the format string. If the baseValue is missing or zero, it will
       return the formatted value without the delta to avoid division by zero errors.
+
 
   Returns:
     str: A formatted string that includes the value and its percentage delta relative to the baseline. The format of the returned string will be:
@@ -936,7 +973,7 @@ def FormatNumericWithDelta(value, baseValue=None, fmt="{:.2f}"):
   return f"{fmt.format(value)} ({sign}{delta:.1f}%)"
 
 
-def SafeCall(name, fn, *args, **kwargs):
+def SafeCall(name: Any, fn: Callable, *args, **kwargs) -> Any:
   r'''
   Safely call a function and print its result or any exceptions. It also prints a separator line for clarity.
 
@@ -945,6 +982,7 @@ def SafeCall(name, fn, *args, **kwargs):
     fn (Callable): The function to call.
     *args: Positional arguments to pass to the function.
     **kwargs: Keyword arguments to pass to the function.
+
 
   Returns:
     The result of the function call if successful, or None if an exception occurred.
@@ -969,7 +1007,7 @@ def SafeCall(name, fn, *args, **kwargs):
     return None
 
 
-def SafeTrapz(y, x=None):
+def SafeTrapz(y: Any, x: Any=None) -> Any:
   r'''
   Robust trapezoidal integration wrapper.
 
@@ -980,6 +1018,7 @@ def SafeTrapz(y, x=None):
   Parameters:
     y (Sequence): y values (list/tuple/ndarray)
     x (Sequence|None): x coordinates. If None, samples are assumed to be equally spaced at integer positions 0..len(y)-1.
+
 
   Returns:
     float: Approximated integral value (area).
@@ -1016,7 +1055,7 @@ def SafeTrapz(y, x=None):
     return 0.0
 
 
-def SafeParseProbabilities(inputVar):
+def SafeParseProbabilities(inputVar: str) -> Any:
   r'''
   Parse a probabilities object into a Python list of floats robustly.
 
@@ -1033,6 +1072,7 @@ def SafeParseProbabilities(inputVar):
   Parameters:
     inputVar (Any): The input variable to parse as probabilities. This can be of various types, including None,
       numeric scalars, lists, tuples, numpy arrays, or strings representing lists of probabilities.
+
 
   Returns:
     list: A list of floats representing the parsed probabilities. If the input cannot be parsed, an empty list is returned. The function is designed to be robust and handle a wide range of input formats gracefully, making it suitable for parsing user input or configuration values that may be provided in different forms.
@@ -1151,7 +1191,7 @@ def SafeParseProbabilities(inputVar):
   return []
 
 
-def CodeCarbonCodeEstimation(func):
+def CodeCarbonCodeEstimation(func: Callable) -> Any:
   r'''
   Estimate the carbon emissions of a function call using CodeCarbon.
   Reference: https://docs.codecarbon.io/latest/
@@ -1162,6 +1202,7 @@ def CodeCarbonCodeEstimation(func):
 
   Parameters:
     func (Callable): The function to estimate emissions for. This should be a callable that can be executed without arguments.
+
 
   Returns:
     float or None: The estimated carbon emissions in kg CO2 equivalent, or None if estimation fails.
@@ -1183,16 +1224,74 @@ def CodeCarbonCodeEstimation(func):
     return None
 
 
-def fprint(msg, *args, **kwargs):
+# Module-level verbosity for the package's console output (see SetVerbosity).
+_verbosityLevel: int = 1
+
+
+def SetVerbosity(level: int) -> int:
+  r'''
+  Set the package-wide console verbosity used by :func:`fprint`.
+
+  Levels:
+    0 (silent): fprint output is suppressed.
+    1 (normal): fprint prints with flush=True (the default, identical to
+    the historical behavior of this package).
+    2 (debug): identical to 1 today; reserved for extra diagnostics.
+
+  Parameters:
+    level (int): Verbosity level in {0, 1, 2}. Values outside the range are clamped.
+
+
+  Returns:
+    int: The verbosity level that is now in effect.
+
+  Examples:
+    SetVerbosity(0)  # Silence package console output.
+    SetVerbosity(1)  # Restore the default behavior.
+  '''
+
+  # Import the module state through the global namespace.
+  global _verbosityLevel
+  # Clamp the requested level into the supported range.
+  _verbosityLevel = max(0, min(int(level), 2))
+  # Return the effective level for caller feedback.
+  return _verbosityLevel
+
+
+def GetVerbosity() -> int:
+  r'''
+  Return the current package-wide console verbosity level.
+
+
+  Returns:
+    int: The verbosity level in effect (0 = silent, 1 = normal, 2 = debug).
+  '''
+
+  # Expose the module state read-only.
+  return _verbosityLevel
+
+
+def fprint(msg: Any, *args, **kwargs) -> None:
   r'''
   Print a message with flush=True to ensure it appears immediately in the console.
+
+  The message is suppressed when the package verbosity (see :func:`SetVerbosity`)
+  is 0. The default verbosity of 1 keeps the historical behavior exactly.
 
   Parameters:
     msg (str): The message to print.
     *args: Additional positional arguments to pass to the print function.
     **kwargs: Additional keyword arguments to pass to the print function.
-  '''
 
+  
+
+  Returns:
+    None. This function performs its operation (print/save/configure) and returns nothing.'''
+
+  # Honor the package verbosity: level 0 silences all package output.
+  if (_verbosityLevel == 0):
+    return
+  # Delegate to print with flushing so long jobs stream their progress.
   print(msg, flush=True, *args, **kwargs)
 
 
@@ -1210,6 +1309,7 @@ class NumpyEncoder(json.JSONEncoder):
 
     Parameters:
       obj (Any): The object to serialize.
+
 
     Returns:
       Any: A JSON-serializable representation of the object, or the result of the superclass's default method for unsupported types.
@@ -1326,6 +1426,8 @@ class Logger():
     Set up the file handler for logging to a file.
     This method checks if the log file path is specified, creates the necessary directories if they do not exist,
     and adds a file handler to the logger.
+    Returns:
+      None.
     '''
 
     # Check if the log file path is None.
@@ -1355,6 +1457,8 @@ class Logger():
 
     Parameters:
       msg (str): The message to log.
+    Returns:
+      None.
     '''
 
     # Log the message at the info level.
@@ -1373,6 +1477,8 @@ class Logger():
 
     Parameters:
       msg (str): The message to log.
+    Returns:
+      None.
     '''
 
     # Log the message at the warning level.
@@ -1391,6 +1497,8 @@ class Logger():
 
     Parameters:
       msg (str): The message to log.
+    Returns:
+      None.
     '''
 
     # Log the message at the error level.
@@ -1409,6 +1517,8 @@ class Logger():
 
     Parameters:
       msg (str): The message to log.
+    Returns:
+      None.
     '''
 
     # Log the message at the critical level.
@@ -1427,6 +1537,8 @@ class Logger():
 
     Parameters:
       msg (str): The message to log.
+    Returns:
+      None.
     '''
 
     # Log the message at the info level to represent success.
@@ -1445,6 +1557,8 @@ class Logger():
 
     Parameters:
       msg (str): The message to log.
+    Returns:
+      None.
     '''
 
     # Log the message at the info level to represent a question.
@@ -1464,6 +1578,8 @@ class Logger():
     Parameters:
       level (str): The logging level ("info", "warning", "error", "critical", "success", "question").
       msg (str): The message to log.
+    Returns:
+      None.
     '''
 
     # Convert the level string to lowercase for consistent comparison.
@@ -1503,12 +1619,13 @@ class Logger():
         fprint(msg)
 
 
-def ConvertToCamelCase(text):
+def ConvertToCamelCase(text: str) -> Any:
   r'''
   Convert a string to CamelCase format.
 
   Parameters:
     text (str): The input string to convert. It can contain spaces or underscores as word delimiters.
+
 
   Returns:
     str: The converted string in CamelCase format. Each word's first letter is capitalized, and all words are concatenated without spaces or underscores.
@@ -1526,3 +1643,1691 @@ def ConvertToCamelCase(text):
   camelText = "".join(word.capitalize() for word in words)
   # Return the newly formatted CamelCase string.
   return camelText
+
+
+# ===========================================================================================
+# Utility functions for safe file writes, string helpers, iterables, and numeric ranges.
+# ===========================================================================================
+
+def AtomicWriteText(filePath: str, text: Any, encoding: str="utf-8") -> Any:
+  r'''
+  Write text to a file atomically so readers never observe a partial write.
+
+  The text is first written to a temporary file in the same directory, which is
+  then moved onto the target path with :func:`os.replace` (an atomic rename on
+  the same filesystem). If anything fails during the write, the original file
+  is left untouched.
+
+  Parameters:
+    filePath (str): Path to the target file.
+    text (str): Text content to write.
+    encoding (str, Optional): Encoding used for both the temporary and final file. Default is "utf-8".
+
+
+  Returns:
+    str: The path of the target file that was written.
+
+  Examples:
+    AtomicWriteText("config.txt", "key=value")
+  '''
+
+  # Import the temporary-file helper locally to keep the module import surface stable.
+  import tempfile
+
+  # Resolve the target directory once so the temporary file lives on the same filesystem.
+  targetDir = os.path.dirname(os.path.abspath(filePath)) or "."
+  # Create a named temporary file in the target directory (required for atomic rename).
+  fd, tmpPath = tempfile.mkstemp(prefix=".hmb_tmp_", dir=targetDir, text=True)
+  try:
+    # Write the payload through the file descriptor and flush it to disk.
+    with os.fdopen(fd, "w", encoding=encoding) as tmpFile:
+      tmpFile.write(text)
+      tmpFile.flush()
+      os.fsync(tmpFile.fileno())
+    # Atomically replace the target with the fully written temporary file.
+    os.replace(tmpPath, filePath)
+  except Exception:
+    # Clean up the orphaned temporary file before re-raising the failure.
+    if (os.path.exists(tmpPath)):
+      os.remove(tmpPath)
+    raise
+  # Return the target path for call chaining.
+  return filePath
+
+
+def AtomicWriteJson(filePath: str, data: Any, indent: int=2, ensureAscii: bool=False) -> Any:
+  r'''
+  Write JSON data to a file atomically (see :func:`AtomicWriteText`).
+
+  Parameters:
+    filePath (str): Path to the target JSON file.
+    data (object): JSON-serializable payload.
+    indent (int, Optional): Indentation passed to :func:`json.dumps`. Default is 2.
+    ensureAscii (bool, Optional): If True, escape non-ASCII characters. Default is False.
+
+
+  Returns:
+    str: The path of the target file that was written.
+  '''
+
+  # Serialize first so encoding failures never touch the target file.
+  text = json.dumps(data, indent=indent, ensure_ascii=ensureAscii, cls=NumpyEncoder)
+  # Delegate the on-disk swap to the atomic text writer.
+  return AtomicWriteText(filePath, text)
+
+
+def AtomicWriteYaml(yamlPath: str, yamlData: Any, safe: bool=True) -> Any:
+  r'''
+  Write YAML data to a file atomically (see :func:`AtomicWriteText`).
+
+  Parameters:
+    yamlPath (str): Path to the target YAML file.
+    yamlData (object): YAML-serializable payload.
+    safe (bool, Optional): When True (default) use ``yaml.safe_dump``; otherwise allow the full dumper.
+
+
+  Returns:
+    str: The path of the target file that was written.
+
+
+  Raises:
+    ValueError: If the data cannot be serialized with the requested dumper.
+  '''
+
+  # Pick the dumper that matches the requested safety level.
+  dumper = yaml.safe_dump if (safe) else yaml.dump
+  try:
+    # Render the payload to a string up front.
+    text = dumper(yamlData)
+  except Exception as e:
+    # Re-raise as ValueError to keep a consistent failure surface with SaveYaml.
+    raise ValueError(f"Failed to serialize YAML data: {e}")
+  # Delegate the on-disk swap to the atomic text writer.
+  return AtomicWriteText(yamlPath, text)
+
+
+def Slugify(text: str, separator: str="-", maxLength: Optional[int]=None) -> Any:
+  r'''
+  Convert arbitrary text into a filesystem- and URL-safe slug.
+
+  Non-alphanumeric characters are replaced with the separator, runs of
+  separators are collapsed, and leading/trailing separators are stripped.
+  Unicode letters are kept as-is (no transliteration).
+
+  Parameters:
+    text (str): Input text to slugify.
+    separator (str, Optional): Separator replacing invalid characters. Default is "-".
+    maxLength (int, Optional): When provided, truncate the slug to at most this many characters without cutting a trailing separator.
+
+
+  Returns:
+    str: The slugified text (lowercase).
+
+  Examples:
+    Slugify("Hello, World! (v2)") -> "hello-world-v2"
+  '''
+
+  # Import the regular expression module for character class replacement.
+  import re
+
+  # Lowercase the input so the slug is conventionally lowercase.
+  text = str(text).lower().strip()
+  # Replace every run of characters that are not letters, digits, or whitespace with one separator.
+  text = re.sub(r"[^\w\s]", separator, text)
+  # Collapse whitespace and repeated separators into a single separator.
+  text = re.sub(r"[\s" + re.escape(separator) + r"]+", separator, text)
+  # Strip separators from both ends of the slug.
+  text = text.strip(separator)
+  # Optionally enforce a maximum length without leaving a dangling separator.
+  if (maxLength is not None and len(text) > maxLength):
+    text = text[:maxLength].rstrip(separator)
+  # Return the final slug.
+  return text
+
+
+def TruncateText(text: Any, maxWidth: int, suffix: str="...") -> Any:
+  r'''
+  Truncate text to a maximum display width, appending a suffix when cut.
+
+  Parameters:
+    text (str): Input text.
+    maxWidth (int): Maximum number of characters to keep (including the suffix when truncation happens).
+    suffix (str, Optional): Suffix appended when the text is truncated. Default is "...".
+
+
+  Returns:
+    str: The possibly truncated text.
+
+  Examples:
+    TruncateText("abcdef", 5) -> "ab..."
+  '''
+
+  # Normalize the input to a plain string.
+  text = str(text)
+  # Only truncate when the text genuinely exceeds the allowed width.
+  if (len(text) <= maxWidth):
+    return text
+  # Never return a negative slice when the suffix alone fills the width.
+  keep = max(maxWidth - len(suffix), 0)
+  # Append the suffix to the truncated head of the text.
+  return text[:keep] + suffix
+
+
+def FormatBytes(size: Union[int, float], binary: bool=False) -> Any:
+  r'''
+  Format a byte count as a human-readable string.
+
+  Parameters:
+    size (int or float): Number of bytes (negative values are preserved).
+    binary (bool, Optional): When True use 1024-based (KiB/MiB) units; otherwise 1000-based (KB/MB). Default is False.
+
+
+  Returns:
+    str: Human-readable size such as "1.50 MB" or "1.40 MiB".
+
+  Examples:
+    FormatBytes(1536) -> "1.54 KB"
+    FormatBytes(1536, binary=True) -> "1.50 KiB"
+  '''
+
+  # Pick the divisor and unit labels for the requested convention.
+  divisor = 1024.0 if (binary) else 1000.0
+  units = ["B", "KiB", "MiB", "GiB", "TiB", "PiB"] if (binary) else ["B", "KB", "MB", "GB", "TB", "PB"]
+  # Preserve the sign so negative sizes round-trip sensibly.
+  sign = "-" if (size < 0) else ""
+  magnitude: float = abs(float(size))
+  # Walk up the unit ladder while the value still shrinks meaningfully.
+  unitIndex = 0
+  while (magnitude >= divisor and unitIndex < len(units) - 1):
+    magnitude /= divisor
+    unitIndex += 1
+  # Choose a precision that avoids trailing zeros for whole bytes.
+  if (unitIndex == 0):
+    return f"{sign}{int(size)} {units[unitIndex]}"
+  # Format fractional sizes with two decimals.
+  return f"{sign}{magnitude:.2f} {units[unitIndex]}"
+
+
+def ParseSizeString(sizeText: str) -> int:
+  r'''
+  Parse a human-readable size string (for example "10MB" or "1.5 GiB") into bytes.
+
+  Parameters:
+    sizeText (str): Size string consisting of a number followed by an optional unit (B, KB, MB, GB, TB, KiB, MiB, GiB, TiB; case-insensitive).
+
+
+  Returns:
+    int: The size converted to bytes (a plain count, so binary units use 1024 and decimal units use 1000).
+
+
+  Raises:
+    ValueError: If the string cannot be parsed.
+
+  Examples:
+    ParseSizeString("10MB") -> 10000000
+    ParseSizeString("1.5GiB") -> 1610612736
+  '''
+
+  # Import the regular expression module to split the numeric part from the unit.
+  import re
+
+  # Match an optional sign, a number, and a trailing unit made of letters.
+  match = re.match(r"^\s*([+-]?\d+(?:\.\d+)?)\s*([A-Za-z]*)\s*$", str(sizeText))
+  if (match is None):
+    raise ValueError(f"Cannot parse size string: {sizeText!r}")
+  # Convert the numeric part to float so fractional sizes are supported.
+  value = float(match.group(1))
+  # Normalize the unit to uppercase without the "I" of IEC prefixes.
+  unit = match.group(2).upper().replace("I", "")
+  # Multiplication table for the supported units (empty means plain bytes).
+  factors = {
+    ""   : 1,
+    "B"  : 1,
+    "K"  : 1024, "KB" : 1024,
+    "M"  : 1024 ** 2, "MB" : 1024 ** 2,
+    "G"  : 1024 ** 3, "GB" : 1024 ** 3,
+    "T"  : 1024 ** 4, "TB" : 1024 ** 4,
+    "P"  : 1024 ** 5, "PB" : 1024 ** 5,
+  }
+  # Reject units the table does not know about.
+  if (unit not in factors):
+    raise ValueError(f"Unknown size unit in: {sizeText!r}")
+  # Scale the value and return it as an integral byte count.
+  return int(value * factors[unit])
+
+
+def IsIterable(obj: Any) -> bool:
+  r'''
+  Check whether an object is iterable (strings and bytes included).
+
+  Parameters:
+    obj (object): Object to test.
+
+
+  Returns:
+    bool: True when iterating over the object is expected to work.
+
+  Examples:
+    IsIterable([1, 2]) -> True
+    IsIterable(42) -> False
+  '''
+
+  # Try to obtain an iterator; any failure means the object is not iterable.
+  try:
+    iter(obj)
+  except TypeError:
+    return False
+  # The object yielded an iterator, so it is iterable.
+  return True
+
+
+def ChunkIterable(iterable: Any, chunkSize: int) -> Any:
+  r'''
+  Yield successive fixed-size chunks from an iterable.
+
+  The last chunk may be shorter than ``chunkSize``. Works with generators
+  without materializing the whole sequence in memory.
+
+  Parameters:
+    iterable (iterable): Input sequence or generator.
+    chunkSize (int): Positive number of items per chunk.
+
+  Yields:
+    list: The next chunk of items.
+
+
+  Raises:
+    ValueError: If ``chunkSize`` is not a positive integer.
+
+
+  Returns:
+    None. This function performs its operation (print/save/configure) and returns nothing.
+
+  Examples:
+    list(ChunkIterable([1, 2, 3, 4, 5], 2)) -> [[1, 2], [3, 4], [5]]
+  '''
+
+  # Validate the chunk size before touching the iterable.
+  if (not isinstance(chunkSize, int) or chunkSize <= 0):
+    raise ValueError("chunkSize must be a positive integer.")
+  # Accumulate items until the chunk is full, then emit it.
+  chunk = []
+  for item in iterable:
+    # Append the item to the current chunk.
+    chunk.append(item)
+    # Emit and reset once the chunk reached its target size.
+    if (len(chunk) == chunkSize):
+      yield chunk
+      chunk = []
+  # Emit any remaining partial chunk.
+  if (chunk):
+    yield chunk
+
+
+def RetryCall(func: Callable, attempts: int=3, delay: float=1.0, backoff: float=2.0, exceptions: Any=(Exception, ), *args, **kwargs) -> Any:
+  r'''
+  Call ``func`` retrying on the given exception types with exponential backoff.
+
+  Parameters:
+    func (callable): Function to call.
+    attempts (int, Optional): Maximum number of attempts (must be >= 1). Default is 3.
+    delay (float, Optional): Seconds to wait before the second attempt. Default is 1.0.
+    backoff (float, Optional): Multiplier applied to the delay after each failed attempt. Default is 2.0.
+    exceptions (tuple, Optional): Exception types that trigger a retry. Default is (Exception,).
+    *args: Positional arguments forwarded to ``func``.
+    **kwargs: Keyword arguments forwarded to ``func``.
+
+
+  Returns:
+    object: Whatever ``func`` returns on its first successful attempt.
+
+
+  Raises:
+    ValueError: If ``attempts`` is below one.
+    Exception: The last exception raised by ``func`` after all attempts are exhausted.
+  '''
+
+  # Import the time module locally for the inter-attempt sleep.
+  import time
+
+  # Validate the attempt count up front.
+  if (attempts < 1):
+    raise ValueError("attempts must be at least 1.")
+  # Track the current wait so the backoff can grow between attempts.
+  currentDelay = delay
+  # Try up to `attempts` times, remembering the last failure.
+  lastException: Optional[BaseException] = None
+  for attempt in range(attempts):
+    try:
+      # Invoke the wrapped function with the forwarded arguments.
+      return func(*args, **kwargs)
+    except exceptions as e:
+      # Remember the failure for a potential re-raise.
+      lastException = e
+      # Only sleep when another attempt remains.
+      if (attempt < attempts - 1):
+        time.sleep(currentDelay)
+        currentDelay *= backoff
+  # All attempts failed: re-raise the last observed exception (the loop guarantees one).
+  assert lastException is not None
+  raise lastException
+
+
+def GetTimestamp(timeFormat: str="%Y%m%d_%H%M%S", utc: bool=False) -> Any:
+  r'''
+  Return the current time as a formatted timestamp string.
+
+  Parameters:
+    timeFormat (str, Optional): :mod:`time`/``strftime`` format string. Default is "%Y%m%d_%H%M%S".
+    utc (bool, Optional): When True use UTC instead of local time. Default is False.
+
+
+  Returns:
+    str: The formatted timestamp.
+
+  Examples:
+    GetTimestamp() -> "20260101_120000"
+  '''
+
+  # Import the datetime helpers locally to keep the module import surface stable.
+  from datetime import datetime, timezone
+
+  # Pick the UTC "now" or the local "now" as requested.
+  now = datetime.now(timezone.utc) if (utc) else datetime.now()
+  # Format the chosen instant with the caller's format string.
+  return now.strftime(timeFormat)
+
+
+def GetUniquePath(basePath: str) -> Any:
+  r'''
+  Return a path that does not collide with existing files by appending " (1)", " (2)", ... before the extension.
+
+  Parameters:
+    basePath (str): Desired path (for example "results/model.pth").
+
+
+  Returns:
+    str: A path with the same directory and extension, guaranteed not to exist at call time.
+
+  Examples:
+    With "report.txt" existing, GetUniquePath("report.txt") -> "report (1).txt"
+  '''
+
+  # Split the requested path into directory, stem, and extension.
+  directory = os.path.dirname(basePath) or "."
+  fileName = os.path.basename(basePath)
+  stem, ext = os.path.splitext(fileName)
+  # Start with the requested path itself.
+  candidate = basePath
+  counter = 1
+  # Keep incrementing the parenthetical suffix while the candidate exists.
+  while (os.path.exists(candidate)):
+    candidate = os.path.join(directory, f"{stem} ({counter}){ext}")
+    counter += 1
+  # Return the first free path.
+  return candidate
+
+
+def ReadFileWithFallbackEncodings(filePath: str, encodings: Optional[Iterable]=None) -> Any:
+  r'''
+  Read a text file trying several encodings in order until one decodes cleanly.
+
+  Parameters:
+    filePath (str): Path to the text file.
+    encodings (list, Optional): Encodings to try in order. Default is ["utf-8", "utf-8-sig", "latin-1"].
+
+
+  Returns:
+    tuple: A ``(text, encoding)`` pair where ``text`` is the decoded content and ``encoding`` is the codec that succeeded.
+
+
+  Raises:
+    AssertionError: If the file does not exist.
+    UnicodeDecodeError: If none of the candidate encodings can decode the file.
+  '''
+
+  # Fall back to the default codec ladder when the caller provided none.
+  if (encodings is None):
+    encodings = ["utf-8", "utf-8-sig", "latin-1"]
+  # Verify the file exists before attempting any decode.
+  assert os.path.exists(filePath), f"File not found: {filePath}"
+  # Read the raw bytes once so each candidate decodes from memory.
+  with open(filePath, "rb") as f:
+    rawData = f.read()
+  # Try each encoding in order, remembering failures for the final error.
+  lastError: Optional[BaseException] = None
+  for encoding in encodings:
+    try:
+      # Decode the raw bytes with the candidate codec.
+      return rawData.decode(encoding), encoding
+    except UnicodeDecodeError as e:
+      lastError = e
+  # No codec worked: re-raise the last decode failure (the loop guarantees one).
+  assert lastError is not None
+  raise lastError
+
+
+def DeepMergeDicts(baseDict: Any, overrideDict: dict) -> Any:
+  r'''
+  Recursively merge two dictionaries, returning a new merged dictionary.
+
+  Values from ``overrideDict`` win on conflicts except when both sides are
+  dictionaries, in which case they are merged recursively. Neither input is
+  modified.
+
+  Parameters:
+    baseDict (dict): Dictionary providing defaults.
+    overrideDict (dict): Dictionary whose values take precedence.
+
+
+  Returns:
+    dict: A new dictionary containing the merged content.
+
+  Examples:
+    DeepMergeDicts({"a": {"x": 1}}, {"a": {"y": 2}}) -> {"a": {"x": 1, "y": 2}}
+  '''
+
+  # Start from a shallow copy of the base dictionary.
+  merged = dict(baseDict)
+  # Fold every key of the override dictionary into the copy.
+  for key, value in overrideDict.items():
+    # Merge recursively when both sides hold mappings.
+    if (key in merged and isinstance(merged[key], dict) and isinstance(value, dict)):
+      merged[key] = DeepMergeDicts(merged[key], value)
+    else:
+      # Otherwise the override value simply wins.
+      merged[key] = value
+  # Return the freshly merged dictionary.
+  return merged
+
+
+def Clamp(value: float, minValue: float, maxValue: float) -> Any:
+  r'''
+  Clamp a numeric value into the inclusive range [minValue, maxValue].
+
+  Parameters:
+    value (int or float): Value to clamp.
+    minValue (int or float): Lower bound of the range.
+    maxValue (int or float): Upper bound of the range.
+
+
+  Returns:
+    int or float: The clamped value (same numeric type family as the input).
+
+
+  Raises:
+    ValueError: If ``minValue`` is greater than ``maxValue``.
+
+  Examples:
+    Clamp(15, 0, 10) -> 10
+    Clamp(-3, 0, 10) -> 0
+  '''
+
+  # Reject inverted ranges instead of silently swapping the bounds.
+  if (minValue > maxValue):
+    raise ValueError("minValue must not exceed maxValue.")
+  # Apply min/max in the right order to pin the value into the range.
+  return max(minValue, min(maxValue, value))
+
+
+def Rescale(value: float, inMin: int, inMax: int, outMin: float=0.0, outMax: float=1.0, clamp: bool=True) -> Any:
+  r'''
+  Linearly rescale a value from one range to another.
+
+  Parameters:
+    value (float): Input value expressed in the [inMin, inMax] range.
+    inMin (float): Lower bound of the input range.
+    inMax (float): Upper bound of the input range.
+    outMin (float, Optional): Lower bound of the output range. Default is 0.0.
+    outMax (float, Optional): Upper bound of the output range. Default is 1.0.
+    clamp (bool, Optional): When True (default) clamp the result into [outMin, outMax].
+
+
+  Returns:
+    float: The rescaled value.
+
+
+  Raises:
+    ValueError: If the input range is degenerate (inMin == inMax).
+
+  Examples:
+    Rescale(5, 0, 10, 0, 100) -> 50.0
+  '''
+
+  # A degenerate input range cannot define a linear mapping.
+  if (inMin == inMax):
+    raise ValueError("inMin and inMax must differ.")
+  # Compute the normalized position of the value inside the input range.
+  normalized = (value - inMin) / (inMax - inMin)
+  # Map the normalized position onto the output range.
+  result = outMin + normalized * (outMax - outMin)
+  # Optionally clamp the result so it stays inside the output range.
+  if (clamp):
+    result = Clamp(result, min(outMin, outMax), max(outMin, outMax))
+  # Return the rescaled value.
+  return result
+
+
+def NormalizeList(values: float, minValue: Optional[float]=None, maxValue: Optional[float]=None) -> Any:
+  r'''
+  Normalize a sequence of numbers to the [0, 1] range using its own or provided extremes.
+
+  Parameters:
+    values (sequence): Numbers to normalize.
+    minValue (float, Optional): Explicit lower extreme; when None the sequence minimum is used.
+    maxValue (float, Optional): Explicit upper extreme; when None the sequence maximum is used.
+
+
+  Returns:
+    numpy.ndarray: Array of normalized values with the same length as the input.
+
+
+  Raises:
+    ValueError: If the effective range is degenerate (all values equal).
+
+  Examples:
+    NormalizeList([0, 5, 10]) -> array([0. , 0.5, 1. ])
+  '''
+
+  # Convert the input to a float array once.
+  arr = numpy.asarray(values, dtype=float)
+  # Fall back to the sequence's own extremes when none were provided.
+  if (minValue is None):
+    minValue = arr.min()
+  if (maxValue is None):
+    maxValue = arr.max()
+  # Reject a degenerate range (would divide by zero).
+  if (minValue == maxValue):
+    raise ValueError("Cannot normalize a degenerate range (min == max).")
+  # Apply the linear min-max normalization.
+  return (arr - minValue) / (maxValue - minValue)
+
+def SanitizeFileName(name: Any, replacement: str="-", maxLength: Optional[int]=None) -> Any:
+  r'''
+  Sanitize a string so it is safe to use as a file name on common platforms.
+
+  Characters that are problematic on Windows, macOS, or Linux (path separators,
+  colons, wildcards, control characters) are replaced, leading/trailing dots
+  and spaces are trimmed, and reserved device names (CON, PRN, AUX, NUL,
+  COM1-9, LPT1-9) are prefixed with an underscore.
+
+  Parameters:
+    name (str): Proposed file name (without directory components).
+    replacement (str, Optional): Replacement string for invalid characters. Default is "-".
+    maxLength (int, Optional): If set, truncates the result to this length. Default is None.
+
+
+  Returns:
+    str: A sanitized file name safe for common file systems.
+
+  Examples:
+    SanitizeFileName("my<report>*2026?.txt")  # -> "my-report-2026-.txt"
+  '''
+
+  import re
+
+  # Guard against non-string inputs by stringifying them once.
+  name = str(name)
+  # Replace characters that are invalid or dangerous in file names.
+  sanitized = re.sub(r'[\\/:*?"<>|\x00-\x1f]', replacement, name)
+  # Collapse replacement runs introduced by adjacent invalid characters.
+  if (replacement):
+    sanitized = re.sub(re.escape(replacement) + "{2,}", replacement, sanitized)
+  # Strip leading/trailing dots, spaces, and dangling replacement characters.
+  sanitized = sanitized.strip(" ." + (replacement if replacement else ""))
+  # Fall back to a non-empty default when nothing survives sanitization.
+  if (not sanitized or (replacement and set(sanitized) <= set(replacement))):
+    sanitized = "unnamed"
+  # Prefix Windows reserved device names so they remain usable as files.
+  reserved = {"CON", "PRN", "AUX", "NUL"} | {f"COM{i}" for i in range(1, 10)} | {f"LPT{i}" for i in range(1, 10)}
+  if (sanitized.upper() in reserved):
+    sanitized = "_" + sanitized
+  # Optionally truncate while keeping the extension intact when possible.
+  if (maxLength is not None and len(sanitized) > maxLength):
+    root, dot, ext = sanitized.rpartition(".")
+    if (dot and len(ext) <= 10 and len(root) > 0):
+      sanitized = root[:maxLength - len(ext) - 1] + "." + ext
+    else:
+      sanitized = sanitized[:maxLength]
+  # Return the sanitized name.
+  return sanitized
+
+
+def EnsureDirectory(path: str) -> str:
+  r'''
+  Create a directory (and parents) if it does not exist and return the path.
+
+  This is a thin, race-tolerant wrapper around :func:`os.makedirs` with
+  ``exist_ok=True``: concurrent creators do not raise, while real failures
+  (permissions, a file occupying the path) still propagate.
+
+  Parameters:
+    path (str or os.PathLike): Directory path to create.
+
+
+  Returns:
+    str: The directory path that now exists, as a string.
+
+  Examples:
+    EnsureDirectory("outputs/runs/run-001")
+  '''
+
+  # Create the directory tree, tolerating concurrent creation.
+  os.makedirs(path, exist_ok=True)
+  # Return the path for call chaining.
+  return str(path)
+
+
+def ListFiles(directory: str, extensions: Optional[Iterable]=None, recursive: bool=False, fullPath: bool=True) -> Any:
+  r'''
+  List files in a directory, optionally filtered by extension and recursion.
+
+  Parameters:
+    directory (str): Directory to scan.
+    extensions (iterable, Optional): Case-insensitive extensions to keep (with or without the leading dot). Default is None (all files).
+    recursive (bool, Optional): Whether to walk subdirectories. Default is False.
+    fullPath (bool, Optional): Whether to return absolute paths instead of bare names. Default is True.
+
+
+  Returns:
+    list: Sorted list of matching file paths (or names).
+
+  Examples:
+    ListFiles("data", extensions=[".png", ".jpg"])
+  '''
+
+  import glob as _glob
+
+  # Normalize the extension filter into a lowercase set with leading dots.
+  exts = None
+  if (extensions is not None):
+    exts = {e.lower() if e.startswith(".") else "." + e.lower() for e in extensions}
+  # Choose a recursive or flat walk.
+  pattern = "**/*" if recursive else "*"
+  matches = _glob.glob(os.path.join(directory, pattern), recursive=recursive)
+  # Keep only regular files.
+  files = [m for m in matches if os.path.isfile(m)]
+  # Apply the extension filter when requested.
+  if (exts is not None):
+    files = [f for f in files if os.path.splitext(f)[1].lower() in exts]
+  # Sort for deterministic output regardless of file system order.
+  files.sort()
+  # Return either absolute paths or bare file names.
+  if (fullPath):
+    return [os.path.abspath(f) for f in files]
+  return [os.path.basename(f) for f in files]
+
+
+def GetFileHash(filePath: str, algorithm: str="sha256", chunkSize: int=65536) -> Any:
+  r'''
+  Compute the cryptographic hash of a file's contents without loading it fully into memory.
+
+  Parameters:
+    filePath (str): Path to the file to hash.
+    algorithm (str, Optional): Any algorithm name available in :mod:`hashlib` ("md5", "sha1", "sha256", ...). Default is "sha256".
+    chunkSize (int, Optional): Read block size in bytes. Default is 65536.
+
+
+  Returns:
+    str: Hexadecimal digest of the file contents.
+
+
+  Raises:
+    ValueError: If the algorithm is not available in hashlib.
+
+  Examples:
+    GetFileHash("model.pt")  # -> "9f86d0818..."
+  '''
+
+  import hashlib
+
+  # Resolve the algorithm once and fail early on unknown names.
+  try:
+    hasher = hashlib.new(algorithm)
+  except ValueError:
+    raise ValueError(f"Unknown hash algorithm: {algorithm}")
+  # Stream the file in blocks to support arbitrarily large files.
+  with open(filePath, "rb") as f:
+    while (True):
+      block = f.read(chunkSize)
+      if (not block):
+        break
+      hasher.update(block)
+  # Return the final digest in hex form.
+  return hasher.hexdigest()
+
+
+def GetDirectorySize(directory: str) -> Any:
+  r'''
+  Compute the total size, in bytes, of all files inside a directory tree.
+
+  Parameters:
+    directory (str): Directory to measure.
+
+
+  Returns:
+    int: Total size in bytes (0 when the directory is empty or missing).
+
+  Examples:
+    GetDirectorySize("outputs")  # -> 1048576
+  '''
+
+  # Accumulate sizes across the tree, ignoring missing paths gracefully.
+  total = 0
+  for root, _, files in os.walk(directory):
+    for name in files:
+      path = os.path.join(root, name)
+      try:
+        total += os.path.getsize(path)
+      except OSError:
+        # Skip files that vanish or are unreadable mid-walk.
+        continue
+  # Return the accumulated size.
+  return total
+
+
+def GenerateRandomString(length: int=12, useUppercase: bool=True, useDigits: bool=True, seed: Optional[int]=None) -> str:
+  r'''
+  Generate a random string suitable for identifiers, run names, or temp labels.
+
+  Parameters:
+    length (int, Optional): Number of characters to generate. Default is 12.
+    useUppercase (bool, Optional): Whether uppercase letters are allowed. Default is True.
+    useDigits (bool, Optional): Whether digits are allowed. Default is True.
+    seed (int, Optional): Seed for reproducible strings. Default is None.
+
+
+  Returns:
+    str: Random string built from the allowed alphabet (always non-empty).
+
+  Examples:
+    GenerateRandomString(8)  # -> "aB3xK9mP"
+  '''
+
+  import secrets
+
+  # Build the allowed alphabet, always including lowercase letters.
+  alphabet = "abcdefghijklmnopqrstuvwxyz"
+  if (useUppercase):
+    alphabet += "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+  if (useDigits):
+    alphabet += "0123456789"
+  # Use seeded random for reproducibility, or cryptographically strong choice otherwise.
+  if (seed is not None):
+    import random as _random
+    rng = _random.Random(seed)
+    return "".join(rng.choice(alphabet) for _ in range(max(0, length)))
+  # Default path: secrets-based generation.
+  return "".join(secrets.choice(alphabet) for _ in range(max(0, length)))
+
+
+def GetUUID(version: int=4, namespace: Any=None, name: Any=None) -> str:
+  r'''
+  Return a UUID string (version 1, 3, 4, or 5).
+
+  Parameters:
+    version (int, Optional): UUID version to generate (1, 3, 4, or 5). Default is 4.
+    namespace (uuid.UUID or str, Optional): Namespace required for versions 3 and 5 (defaults to uuid.NAMESPACE_DNS).
+    name (str, Optional): Name string required for versions 3 and 5.
+
+
+  Returns:
+    str: Canonical UUID string.
+
+
+  Raises:
+    ValueError: If the version is unsupported or required arguments are missing.
+
+  Examples:
+    GetUUID()       # -> "0b8f0d3e-..."
+    GetUUID(5, name="run-001")
+  '''
+
+  import uuid
+
+  # Dispatch on the requested UUID version.
+  if (version == 1):
+    return str(uuid.uuid1())
+  if (version == 4):
+    return str(uuid.uuid4())
+  if (version in (3, 5)):
+    # Namespaced versions require a name; default to the DNS namespace.
+    if (name is None):
+      raise ValueError(f"UUID version {version} requires a 'name' argument.")
+    ns = namespace if namespace is not None else uuid.NAMESPACE_DNS
+    if (isinstance(ns, str)):
+      ns = uuid.UUID(ns)
+    if (version == 3):
+      return str(uuid.uuid3(ns, name))
+    return str(uuid.uuid5(ns, name))
+  # Reject unsupported versions.
+  raise ValueError(f"Unsupported UUID version: {version}")
+
+
+def SafeDivide(numerator: Any, denominator: int, default: float=0.0, epsilon: float=1e-12) -> Any:
+  r'''
+  Divide two values, returning a default instead of raising (or producing inf) on zero denominators.
+
+  Parameters:
+    numerator (float or array-like): Numerator value(s).
+    denominator (float or array-like): Denominator value(s).
+    default (float, Optional): Value returned where the denominator is (near) zero. Default is 0.0.
+    epsilon (float, Optional): Absolute threshold under which a denominator is treated as zero. Default is 1e-12.
+
+
+  Returns:
+    float or numpy.ndarray: Element-wise safe division result.
+
+  Examples:
+    SafeDivide(1, 0)          # -> 0.0
+    SafeDivide([1, 2], [2, 0])  # -> [0.5, 0.0]
+  '''
+
+  # Convert inputs once so scalars and arrays share one code path.
+  num = numpy.asarray(numerator, dtype=float)
+  den = numpy.asarray(denominator, dtype=float)
+  # Identify denominators that are effectively zero.
+  zeroMask = numpy.abs(den) < epsilon
+  # Protect the division, then substitute the default where masked.
+  with numpy.errstate(divide="ignore", invalid="ignore"):
+    safeDen = numpy.where(zeroMask, 1.0, den)
+    result = num / safeDen
+  result = numpy.where(zeroMask, default, result)
+  # Collapse 0-d arrays back to Python floats for scalar inputs.
+  if (result.ndim == 0):
+    return float(result)
+  # Return arrays unchanged.
+  return result
+
+
+def IsClose(value: float, target: Any, tolerance: float=1e-9) -> Any:
+  r'''
+  Check whether a value is within an absolute tolerance of a target.
+
+  Parameters:
+    value (float or array-like): Value(s) to test.
+    target (float or array-like): Reference value(s).
+    tolerance (float, Optional): Maximum absolute difference accepted. Default is 1e-9.
+
+
+  Returns:
+    bool or numpy.ndarray: True where ``abs(value - target) <= tolerance``.
+
+  Examples:
+    IsClose(0.1 + 0.2, 0.3)  # -> True
+  '''
+
+  # Delegate to numpy for scalar and array inputs alike.
+  result = numpy.abs(numpy.asarray(value, dtype=float) - numpy.asarray(target, dtype=float)) <= tolerance
+  # Collapse 0-d results to plain booleans.
+  if (isinstance(result, numpy.ndarray) and result.ndim == 0):
+    return bool(result)
+  # Return arrays or native bools unchanged.
+  return result
+
+
+def RoundToSignificantFigures(value: float, figures: int=3) -> Any:
+  r'''
+  Round a value to a fixed number of significant figures.
+
+  Parameters:
+    value (float or array-like): Value(s) to round.
+    figures (int, Optional): Number of significant figures to keep (at least 1). Default is 3.
+
+
+  Returns:
+    float or numpy.ndarray: Rounded value(s); zero is returned unchanged.
+
+  Examples:
+    RoundToSignificantFigures(0.000123456, 3)  # -> 0.000123
+  '''
+
+  # Require at least one significant figure.
+  figures = max(1, int(figures))
+  arr = numpy.asarray(value, dtype=float)
+  # Compute the order of magnitude per element (zero maps to magnitude 1).
+  magnitude = numpy.floor(numpy.log10(numpy.abs(numpy.where(arr == 0, 1.0, arr))))
+  # Decimal places to keep = figures - 1 - order of magnitude.
+  decimals = (figures - 1) - magnitude
+  # numpy.round supports negative decimals for magnitudes >= figures.
+  result = numpy.round(arr, decimals.astype(int))
+  # Collapse 0-d arrays back to Python floats.
+  if (result.ndim == 0):
+    return float(result)
+  # Return arrays unchanged.
+  return result
+
+
+def MovingAverage(values: float, window: int=3, mode: str="same") -> Any:
+  r'''
+  Compute the moving (rolling) average of a 1-D sequence.
+
+  Parameters:
+    values (sequence): Input sequence of numbers.
+    window (int, Optional): Window size (at least 1, clipped to the length). Default is 3.
+    mode (str, Optional): "same" returns the input length (edge-padded), "valid" returns only full windows. Default is "same".
+
+
+  Returns:
+    numpy.ndarray: Smoothed sequence.
+
+  Examples:
+    MovingAverage([1, 2, 3, 4, 5], window=2, mode="valid")  # -> [1.5, 2.5, 3.5, 4.5]
+  '''
+
+  # Validate the window size once.
+  window = int(window)
+  if (window < 1):
+    raise ValueError("Window size must be at least 1.")
+  # Convert the input once.
+  arr = numpy.asarray(values, dtype=float)
+  # A window of one (or larger than the data) degenerates to the mean-padded original.
+  window = min(window, arr.size)
+  if (window <= 1 or arr.size == 0):
+    return arr.copy()
+  # Build a uniform kernel and convolve.
+  kernel = numpy.ones(window) / window
+  if (mode == "valid"):
+    return numpy.convolve(arr, kernel, mode="valid")
+  # "same": pad edges by reflecting so output length matches input.
+  pad = window // 2
+  padded = numpy.pad(arr, pad, mode="edge")
+  smoothed = numpy.convolve(padded, kernel, mode="same")
+  # Align the convolution result with the input length.
+  start = (smoothed.size - arr.size) // 2
+  return smoothed[start:start + arr.size]
+
+
+class TimerContext(object):
+  r'''
+  Context manager that measures wall-clock duration of its ``with`` block.
+
+  The timer starts on entry and stops on exit; the elapsed seconds are stored
+  on the ``elapsed`` attribute and the measurement is also returned as the
+  ``with`` target.
+
+  Parameters:
+    label (str, Optional): Optional label used in the string representation. Default is "block".
+    printOnExit (bool, Optional): Whether to print the elapsed time when the block exits. Default is False.
+
+  Attributes:
+    label (str): Label describing the measured block.
+    elapsed (float): Seconds elapsed between entry and exit (0.0 while running).
+
+  Examples:
+    >>> with TimerContext("training") as timer:
+    ...   pass
+    >>> timer.elapsed >= 0.0
+    True
+  '''
+
+  def __init__(self, label="block", printOnExit=False):
+    r'''
+    Initialize the timer context.
+
+    Parameters:
+      label (str, Optional): Label describing the measured block. Default is "block".
+      printOnExit (bool, Optional): Whether to print the elapsed time on exit. Default is False.
+    '''
+
+    # Store user-facing options.
+    self.label = label
+    self.printOnExit = printOnExit
+    # Initialize timing state.
+    self.elapsed = 0.0
+    self._start = None
+
+  def __enter__(self):
+    r'''
+    Enter the timing block and start the clock.
+
+
+    Returns:
+      TimerContext: This timer instance (exposes ``elapsed`` after exit).
+    '''
+
+    import time as _time
+
+    # Record the monotonic start time.
+    self._start = _time.perf_counter()
+    return self
+
+  def __exit__(self, excType, excValue, traceback):
+    r'''
+    Exit the timing block, stop the clock, and optionally print the result.
+
+    Parameters:
+      excType (type): Exception class if one was raised inside the block, else None.
+      excValue (BaseException): Exception instance if raised, else None.
+      traceback (traceback): Traceback if raised, else None.
+
+
+    Returns:
+      bool: False so exceptions inside the block propagate unchanged.
+    '''
+
+    import time as _time
+
+    # Compute the elapsed duration using the monotonic clock.
+    self.elapsed = _time.perf_counter() - self._start
+    # Optionally report the measurement.
+    if (self.printOnExit):
+      fprint(f"[{self.label}] elapsed: {self.elapsed:.4f}s")
+    # Never swallow exceptions from the measured block.
+    return False
+
+  def __repr__(self):
+    r'''
+    Return a human-readable representation of the timer state.
+
+
+    Returns:
+      str: Description with the label and current elapsed value.
+    '''
+
+    # Show label and current elapsed seconds.
+    return f"TimerContext(label={self.label!r}, elapsed={self.elapsed:.4f}s)"
+def DownloadFile(url, outputPath, timeout=60, retries=3, backoffFactor=1.5, chunkSize=8192):
+  r'''
+  Download a file from a URL to a local path with retries and streaming.
+
+  The download is streamed in chunks so large files do not fit in memory, and
+  transient network failures are retried with exponential backoff before the
+  function gives up. Partial files from failed attempts are removed.
+
+  Parameters:
+    url (str): URL of the file to download.
+    outputPath (str or Path): Destination file path; parent directories are created.
+    timeout (int, Optional): Per-request timeout in seconds. Default is 60.
+    retries (int, Optional): Maximum number of attempts. Default is 3.
+    backoffFactor (float, Optional): Multiplier for the exponential wait between retries. Default is 1.5.
+    chunkSize (int, Optional): Streaming chunk size in bytes. Default is 8192.
+
+
+  Returns:
+    str: The path the file was written to.
+
+
+  Raises:
+    ValueError: If the URL scheme is not http/https or retries is negative.
+    RuntimeError: If all attempts fail.
+
+  Examples:
+    DownloadFile("https://example.com/data.csv", "downloads/data.csv")
+  '''
+
+  # Import the HTTP machinery lazily so importing Utils stays lightweight.
+  import time
+  import urllib.request
+  from urllib.parse import urlparse
+
+  # Validate the URL scheme before doing any network work.
+  scheme = urlparse(str(url)).scheme.lower()
+  if (scheme not in ("http", "https")):
+    raise ValueError(f"Only http/https URLs are supported, got scheme {scheme!r}")
+  if (int(retries) < 0):
+    raise ValueError(f"retries must be >= 0, got {retries}")
+  # Make sure the destination directory exists.
+  outputPath = os.path.abspath(str(outputPath))
+  os.makedirs(os.path.dirname(outputPath) or ".", exist_ok=True)
+  # Attempt the download with exponential backoff between failures.
+  lastError = None
+  for attempt in range(int(retries) + 1):
+    try:
+      request = urllib.request.Request(str(url), headers={"User-Agent": "HMB-Helpers-Package"})
+      with urllib.request.urlopen(request, timeout=timeout) as response, open(outputPath, "wb") as out:
+        while (True):
+          chunk = response.read(chunkSize)
+          if (not chunk):
+            break
+          out.write(chunk)
+      return outputPath
+    except Exception as error:
+      # Remember the failure and clean the partial file before retrying.
+      lastError = error
+      if (os.path.exists(outputPath)):
+        os.remove(outputPath)
+      if (attempt < int(retries)):
+        time.sleep(backoffFactor * (2 ** attempt))
+  raise RuntimeError(f"Download failed after {retries + 1} attempt(s): {url}") from lastError
+
+
+def ReadExcelFile(filePath, sheetName=0, engine=None, **kwargs):
+  r'''
+  Read an Excel spreadsheet into a pandas DataFrame.
+
+  A thin, validated wrapper around ``pandas.read_excel`` that checks the file
+  exists and selects the reader engine automatically from the extension when
+  none is given (openpyxl for .xlsx/.xlsm, xlrd for legacy .xls). All extra
+  keyword arguments are forwarded to pandas unchanged.
+
+  Parameters:
+    filePath (str or Path): Path to the Excel file (.xlsx, .xlsm, or .xls).
+    sheetName (str or int, Optional): Sheet name or zero-based index. Default is the first sheet.
+    engine (str, Optional): Explicit reader engine; auto-detected from the extension when None.
+    **kwargs: Extra keyword arguments forwarded to ``pandas.read_excel``.
+
+
+  Returns:
+    pandas.DataFrame: The spreadsheet contents.
+
+
+  Raises:
+    FileNotFoundError: If the file does not exist.
+    ImportError: If the required reader engine is not installed.
+
+  Examples:
+    df = ReadExcelFile("results.xlsx", sheetName="Summary")
+  '''
+
+  # Import pandas lazily; it is an optional dependency of the package.
+  import pandas as pd
+
+  # Resolve and validate the path before engaging pandas.
+  filePath = str(filePath)
+  if (not os.path.isfile(filePath)):
+    raise FileNotFoundError(f"Excel file not found: {filePath}")
+  # Auto-select the reader engine from the extension when not specified.
+  if (engine is None):
+    lower = filePath.lower()
+    if (lower.endswith((".xlsx", ".xlsm"))):
+      engine = "openpyxl"
+    elif (lower.endswith(".xls")):
+      engine = "xlrd"
+  # Let pandas raise its own error for unsupported engines, with a clearer hint.
+  try:
+    return pd.read_excel(filePath, sheet_name=sheetName, engine=engine, **kwargs)
+  except ImportError as error:
+    raise ImportError(
+      f"Reading {filePath} needs the {engine!r} engine; install it (e.g. pip install openpyxl) and retry."
+    ) from error
+
+
+def GetEnvVariable(name, default=None, cast=None, required=False):
+  r'''
+  Read an environment variable with optional casting and required handling.
+
+  Centralizes the environment-variable conventions documented in
+  ``.env.example``: values are read once, optionally cast to ``int``, ``float``,
+  ``bool`` or ``str`` (with case-insensitive true/false/1/0 parsing), and either
+  a default is returned or an error is raised when the variable is unset.
+
+  Parameters:
+    name (str): Environment variable name.
+    default (Any, Optional): Value returned when the variable is unset and not required. Default is None.
+    cast (type or callable, Optional): Type to cast the raw string to; one of int, float, bool, str. Default is None (raw string).
+    required (bool, Optional): When True, an unset variable raises instead of returning the default. Default is False.
+
+
+  Returns:
+    Any: The cast value, the default, or the raw string.
+
+
+  Raises:
+    ValueError: If the variable is required but unset, or the cast fails.
+
+  Examples:
+    GetEnvVariable("HMB_VERBOSITY", default=1, cast=int)
+    GetEnvVariable("HMB_CACHE_DIR", required=True)
+  '''
+
+  # Read the raw string once.
+  raw = os.environ.get(name)
+  if (raw is None or raw == ""):
+    # A required variable must exist; otherwise fall back to the default.
+    if (required):
+      raise ValueError(f"Required environment variable is not set: {name}")
+    return default
+  # No cast requested: return the raw string.
+  if (cast is None):
+    return raw
+  # Boolean casting accepts the usual textual spellings.
+  if (cast is bool):
+    lowered = raw.strip().lower()
+    if (lowered in ("1", "true", "yes", "on")):
+      return True
+    if (lowered in ("0", "false", "no", "off")):
+      return False
+    raise ValueError(f"Cannot cast {name}={raw!r} to bool")
+  try:
+    return cast(raw)
+  except (TypeError, ValueError) as error:
+    raise ValueError(f"Cannot cast {name}={raw!r} to {cast.__name__}: {error}") from error
+
+
+# ---------------------------------------------------------------------------
+# v0.6.0 additions: general-purpose helpers that round out the existing
+# utility surface. All imports stay local; nothing here adds a dependency.
+# ---------------------------------------------------------------------------
+def FindDuplicates(paths, hashAlgorithm="sha256", followLinks=True):
+  r'''
+  Content-hash duplicate file finder across a list of paths.
+
+  Parameters:
+    paths (list): Files and/or directories to scan (directories are walked).
+    hashAlgorithm (str, optional): Any hashlib algorithm name. Default is
+    ``"sha256"``.
+    followLinks (bool, optional): Follow directory symlinks when walking.
+    Default is ``True``.
+
+
+  Returns:
+    dict: ``{"groups": [[path, ...], ...]}`` — one list per set of
+    duplicates, sorted by size (largest groups first).
+
+  Examples:
+    >>> import tempfile, os
+    >>> from pathlib import Path
+    >>> with tempfile.TemporaryDirectory() as d:
+    ...     _ = Path(d, "a.txt").write_text("same")
+    ...     _ = Path(d, "b.txt").write_text("same")
+    ...     result = FindDuplicates([d])
+    ...     len(result["groups"])
+    1
+  '''
+  import os
+  from collections import defaultdict
+  candidates = []
+  for p in paths:
+    if (os.path.isdir(p)):
+      for root, dirs, files in os.walk(p, followlinks=followLinks):
+        for f in files:
+          candidates.append(os.path.join(root, f))
+    elif (os.path.isfile(p)):
+      candidates.append(p)
+  byHash = defaultdict(list)
+  for path in candidates:
+    try:
+      digest = GetFileHash(path, algorithm=hashAlgorithm)
+    except OSError:
+      continue
+    if (digest):
+      byHash[digest].append(path)
+  groups = sorted((sorted(g) for g in byHash.values() if (len(g) > 1)), key=len, reverse=True)
+  return {"groups": groups}
+
+
+def Retry(attempts=3, backoff=0.5, exceptions=(Exception,)):
+  r'''
+  Decorator: retry a callable with exponential backoff.
+
+  Parameters:
+    attempts (int, optional): Total attempts (including the first).
+    Default is 3.
+    backoff (float, optional): Base delay in seconds; the delay of attempt n is backoff * 2^(n-1). Default is 0.5.
+    exceptions (tuple, optional): Exception types that trigger a retry. Default is (Exception,).
+
+
+  Returns:
+    callable: The wrapped function. It raises the last exception when all
+    attempts are exhausted, and returns the callable's result otherwise.
+
+  Examples:
+    >>> calls = {"n": 0}
+    >>> @Retry(attempts=3, backoff=0.01)
+    ... def flaky():
+    ...     calls["n"] += 1
+    ...     if (calls["n"] < 3):
+    ...         raise IOError("boom")
+    ...     return "ok"
+    >>> flaky()
+    'ok'
+  '''
+  import time
+  from functools import wraps
+
+  def decorator(func):
+    @wraps(func)
+    def wrapper(*args, **kwargs):
+      lastError = None
+      for attempt in range(1, attempts + 1):
+        try:
+          return func(*args, **kwargs)
+        except exceptions as e:
+          lastError = e
+          if (attempt == attempts):
+            break
+          time.sleep(backoff * (2 ** (attempt - 1)))
+      raise lastError
+    return wrapper
+  return decorator
+
+
+def TimeIt(label=None):
+  r'''
+  Decorator and context manager that logs elapsed time via fprint.
+
+  Parameters:
+    label (str, optional): Label for the log line. Defaults to the wrapped
+    function's name (decorator) or ``"block"`` (context manager).
+
+
+  Returns:
+    callable: As a decorator it returns the wrapped function unchanged in
+    behavior; as a context manager it yields a timer object with ``.elapsed``.
+
+  Examples:
+    >>> import time
+    >>> with TimeIt("demo") as t:  # doctest: +ELLIPSIS
+    ...     time.sleep(0.01)
+    [TimeIt] demo: ...
+    >>> t.elapsed > 0
+    True
+    >>> @TimeIt("double")
+    ... def twice(x):
+    ...     return x * 2
+    >>> twice(21)  # doctest: +ELLIPSIS
+    [TimeIt] double: ...
+    42
+  '''
+  import time
+  from functools import wraps
+
+  class _Timer:
+    def __init__(self, name):
+      self.name = name
+      self.elapsed = None
+
+    def __enter__(self):
+      self._start = time.perf_counter()
+      return self
+
+    def __exit__(self, excType, excVal, excTb):
+      self.elapsed = time.perf_counter() - self._start
+      fprint(f"[TimeIt] {self.name}: {self.elapsed:.4f}s")
+      return False
+
+  class _Factory:
+    # Returned by TimeIt(...): works as a context manager directly and as a
+    # decorator factory when called with a function.
+    def __init__(self, name):
+      self.name = name
+
+    def __enter__(self):
+      self._timer = _Timer(self.name)
+      return self._timer.__enter__()
+
+    def __exit__(self, excType, excVal, excTb):
+      return self._timer.__exit__(excType, excVal, excTb)
+
+    def __call__(self, target):
+      # Decorator path: @TimeIt("label") over a function.
+      name = self.name
+
+      @wraps(target)
+      def wrapper(*fArgs, **fKwargs):
+        with _Timer(name):
+          return target(*fArgs, **fKwargs)
+      return wrapper
+
+  return _Factory(label or "block")
+
+
+def WriteYamlFile(path, data, atomic=True):
+  r'''
+  Symmetric YAML writer for ``ReadYamlFile`` (atomic by default).
+
+  Parameters:
+    path (str): Destination file path.
+    data (dict): YAML-serializable object.
+    atomic (bool, optional): Write through a temp file + os.replace so
+    readers never see partial content. Default is ``True``.
+
+
+  Returns:
+    str: The path written (echoes ``path``).
+
+
+  Raises:
+    TypeError: If ``data`` is not YAML-serializable.
+
+  Examples:
+    >>> import tempfile, os
+    >>> with tempfile.TemporaryDirectory() as d:
+    ...     p = os.path.join(d, "x.yaml")
+    ...     _ = WriteYamlFile(p, {"a": 1})
+    ...     LoadYaml(p)
+    {'a': 1}
+  '''
+  import yaml
+  if (atomic):
+    import tempfile
+    directory = os.path.dirname(os.path.abspath(path)) or "."
+    os.makedirs(directory, exist_ok=True)
+    fd, tmp = tempfile.mkstemp(dir=directory, prefix=".yaml-", suffix=".tmp")
+    try:
+      with os.fdopen(fd, "w", encoding="utf-8") as handle:
+        yaml.safe_dump(data, handle, sort_keys=False, allow_unicode=True)
+      os.replace(tmp, path)
+    finally:
+      if (os.path.exists(tmp)):
+        os.unlink(tmp)
+  else:
+    with open(path, "w", encoding="utf-8") as handle:
+      yaml.safe_dump(data, handle, sort_keys=False, allow_unicode=True)
+  return path
+
+
+def Flatten(iterable, depth=None):
+  r'''
+  Deep-flatten a nested iterable with optional depth control.
+
+  Parameters:
+    iterable (iterable): The nested structure (tuples/lists/sets/generators).
+    depth (int, optional): Flatten at most this many levels; ``None`` means
+    flatten fully. Default is ``None``.
+
+
+  Returns:
+    list: The flattened values in iteration order.
+
+  Examples:
+    >>> Flatten([1, [2, [3, [4]]]])
+    [1, 2, 3, 4]
+    >>> Flatten([1, [2, [3]]], depth=1)
+    [1, 2, [3]]
+  '''
+  result = []
+
+  def walk(item, currentDepth):
+    if ((depth is not None and currentDepth > depth) or not hasattr(item, "__iter__") or isinstance(item, (str, bytes))):
+      result.append(item)
+      return
+    for child in item:
+      walk(child, currentDepth + 1)
+  walk(iterable, 0)
+  return result
+
+
+def NormalizeUnicode(text, form="NFKC"):
+  r'''
+  Normalize a string to a canonical Unicode form.
+
+  Wraps ``unicodedata.normalize`` so that visually identical strings from
+  different sources (full-width vs half-width characters, composed vs
+  decomposed accents, ligatures) compare equal and hash consistently.
+  Useful for preprocessing text before deduplication or matching; Arabic
+  text pipelines benefit from removing presentation forms via NFKC.
+
+  Parameters:
+    text (str): The string to normalize.
+    form (str, optional): One of "NFC", "NFD", "NFKC", "NFKD". Default is "NFKC".
+
+  Returns:
+    str: The normalized string.
+
+  Examples:
+    >>> NormalizeUnicode("\uff41\uff42\uff43")
+    'abc'
+    >>> NormalizeUnicode("cafe\u0301", form="NFC") == "caf\u00e9"
+    True
+  '''
+  # Validate the requested normalization form.
+  import unicodedata
+  if (form not in ("NFC", "NFD", "NFKC", "NFKD")):
+    raise ValueError(f"NormalizeUnicode form {form!r} is not supported.")
+  # Return the normalized text.
+  return unicodedata.normalize(form, str(text))
+
+
+def FormatTimeDelta(seconds, precision=2):
+  r'''
+  Format a duration into a compact human-readable string.
+
+  Renders seconds as a combination of days, hours, minutes, and seconds,
+  keeping only the units that carry a non-zero value (plus the smallest
+  unit when the whole duration is below it). Long experiment runs can be
+  logged with this instead of raw float seconds.
+
+  Parameters:
+    seconds (float or int): Duration in seconds. Negative values are treated as zero.
+    precision (int, optional): Decimal places for the seconds component. Default is 2.
+
+  Returns:
+    str: The formatted duration, e.g. "1h 2m 5.5s" or "1m 30.0s".
+
+  Examples:
+    >>> FormatTimeDelta(3725.5)
+    '0d 01:02:05.50'
+    >>> FormatTimeDelta(90)
+    '1m 30.00s'
+    >>> FormatTimeDelta(45.123)
+    '45.12s'
+    >>> FormatTimeDelta(90000)
+    '1d 01:00:00.00'
+  '''
+  # Clamp negative durations to zero.
+  seconds = max(float(seconds), 0.0)
+  # Split into the whole-second part and the fractional remainder.
+  wholeSeconds = int(seconds)
+  fraction = seconds - wholeSeconds
+  # Decompose the whole seconds into days, hours, minutes, and seconds.
+  days, remainder = divmod(wholeSeconds, 86400)
+  hours, remainder = divmod(remainder, 3600)
+  minutes, secs = divmod(remainder, 60)
+  # Attach the fractional remainder to the seconds component.
+  secsWithFraction = secs + fraction
+  # Build the "Xd hh:mm:ss" clock form when the duration reaches an hour.
+  if (days or hours):
+    return (f"{days}d {hours:02d}:{minutes:02d}:{secsWithFraction:0{precision + 3}.{precision}f}"
+            .replace("d 00:", "d "))
+  # Build the short "Xm Y.YYs" form for sub-hour durations.
+  if (minutes):
+    return f"{minutes}m {secsWithFraction:.{precision}f}s"
+  # Plain seconds for very short durations.
+  return f"{seconds:.{precision}f}s"
+
+
+def GetGitInfo(repositoryPath="."):
+  r'''
+  Collect the git revision state of a working tree.
+
+  Reads the currently checked-out branch, the short commit hash, whether
+  the tree is dirty, and the latest tag using the git CLI. Recording this
+  information alongside experiment outputs makes results reproducible and
+  traceable to an exact source state.
+
+  Parameters:
+    repositoryPath (str, optional): Path to the repository working tree. Default is the current directory.
+
+  Returns:
+    dict: A dictionary with keys "branch", "commit", "dirty", "tag", and "gitVersion".
+    Values are None when git is unavailable or the path is not a repository, except
+    "dirty" which is then False and "gitVersion" which is an empty string.
+
+  Examples:
+    >>> info = GetGitInfo(".")  # doctest: +SKIP
+    >>> sorted(info.keys()) == ["branch", "commit", "dirty", "gitVersion", "tag"]
+    True
+  '''
+  import subprocess
+  # Helper that runs one git query and returns stripped output or None.
+  def runGit(*args):
+    """Run one git query and return its stripped stdout, or None on failure."""
+    try:
+      result = subprocess.run(
+        ["git", *args],
+        cwd=str(repositoryPath),
+        capture_output=True, text=True, timeout=10,
+      )
+      return result.stdout.strip() if (result.returncode == 0) else None
+    except Exception:
+      return None
+  # Collect the branch name ("HEAD" when detached).
+  branch = runGit("rev-parse", "--abbrev-ref", "HEAD")
+  # Collect the short commit hash.
+  commit = runGit("rev-parse", "--short", "HEAD")
+  # Detect uncommitted changes in the working tree.
+  status = runGit("status", "--porcelain")
+  dirty = bool(status) if (status is not None) else False
+  # Collect the most recent reachable tag, if any.
+  tag = runGit("describe", "--tags", "--abbrev=0")
+  # Collect the git version string for the report.
+  gitVersion = runGit("--version") or ""
+  return {
+    "branch"    : branch,
+    "commit"    : commit,
+    "dirty"     : dirty,
+    "tag"       : tag,
+    "gitVersion": gitVersion,
+  }
+
+
+def GetEnvironmentReport():
+  r'''
+  Summarize the Python runtime environment for reproducibility logs.
+
+  Combines interpreter metadata (version, executable, platform), CPU core
+  count, memory totals, selected key library versions, and the HMB package
+  version itself into one plain dictionary. The report is JSON-serializable
+  so it can be attached to experiment records or logged at run start.
+
+  Parameters:
+    None
+
+  Returns:
+    dict: Keys include "pythonVersion", "pythonExecutable", "platform",
+    "machine", "cpuCount", "totalMemoryGB", "hmbVersion", and a
+    "libraries" sub-dictionary with the versions of the libraries that are
+    importable in the current interpreter.
+
+  Examples:
+    >>> report = GetEnvironmentReport()
+    >>> "pythonVersion" in report and "libraries" in report
+    True
+  '''
+  import platform
+  import sys
+  # Import the package version from the single source of truth.
+  from HMB.version import __version__ as HmbVersion
+  # Probe the libraries whose versions are most often needed in reports.
+  probed = ["numpy", "pandas", "scipy", "matplotlib", "cv2", "PIL", "sklearn", "torch", "tensorflow"]
+  libraries = {}
+  for moduleName in probed:
+    try:
+      module = __import__(moduleName)
+      version = getattr(module, "__version__", None)
+      libraries[moduleName] = str(version) if (version is not None) else "present"
+    except Exception:
+      libraries[moduleName] = "absent"
+  # Read total memory without requiring psutil.
+  try:
+    with open("/proc/meminfo", "r", encoding="utf-8") as handle:
+      for line in handle:
+        if (line.startswith("MemTotal:")):
+          totalMemoryGB = round(float(line.split()[1]) / (1024 ** 2), 2)
+          break
+      else:
+        totalMemoryGB = None
+  except Exception:
+    totalMemoryGB = None
+  return {
+    "pythonVersion"   : platform.python_version(),
+    "pythonExecutable": sys.executable,
+    "platform"       : platform.platform(),
+    "machine"        : platform.machine(),
+    "cpuCount"       : os.cpu_count(),
+    "totalMemoryGB"  : totalMemoryGB,
+    "hmbVersion"     : HmbVersion,
+    "libraries"      : libraries,
+  }

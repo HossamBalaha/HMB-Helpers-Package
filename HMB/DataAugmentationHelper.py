@@ -92,9 +92,7 @@ def PerformDataAugmentation(
     SaveAugmentedImages(
       augmentedImages,
       outputFolder,
-      baseFilename="augmented_image",
-    )
-  '''
+      baseFilename="augmented_image",'''
 
   # Loading the original image from the provided path.
   originalImage = Image.open(imagePath).convert("RGB")
@@ -160,10 +158,9 @@ def ApplyAugmentation(
     auxImagesList (List[str]): Optional list of auxiliary image paths for advanced augmentations like mixup,
       cutmix, and mosaic. Default is None.
     extensions (Tuple[str, ...]): Tuple of valid image file extensions for auxiliary images. Default includes common formats.
-
   Returns:
-    Image.Image: Augmented PIL Image object.
-  '''
+      Image.Image: The computed result.
+'''
 
   # Creating a copy of the original image to avoid modifying it.
   augmentedImage = image.copy()
@@ -968,11 +965,9 @@ def LoadAuxiliaryImages(
     directory (str): Path to the directory containing auxiliary images.
     maxImages (int): Maximum number of image paths to load. Default is 100.
     extensions (Tuple[str, ...]): Tuple of acceptable image file extensions. Default includes common formats.
-    verbose (bool): If True, apply verbose logging. Default is True.
 
   Returns:
-    List[str]: List of image file paths found in the directory.
-  '''
+    list: The loaded auxiliary image paths (capped at ``maxImages``).'''
 
   # Checking if the directory exists.
   if (not os.path.exists(directory)):
@@ -1014,6 +1009,8 @@ def SaveAugmentedImages(
   The output directory is created automatically if it does not exist. Each saved image is named using the
   base filename followed by "_Aug_" and a sequential number.
 
+  Returns:
+    None. This function prints/saves its results and returns nothing.
   Parameters:
     augmentedImages (List[Image.Image]): List of augmented PIL Image objects to save.
     outputDir (str): Directory where augmented images will be saved.
@@ -1042,3 +1039,64 @@ def SaveAugmentedImages(
       print(f"Saved augmented image: {outputPath}.")
   if (verbose):
     print(f"Total augmented images saved: {len(augmentedImages)}.")
+
+
+def ListSupportedAugmentations(withParameters=False):
+  r'''
+  List every augmentation operation the augmentation engine supports.
+
+  The names match the configuration keys accepted by
+  :func:`PerformDataAugmentation`, so this function doubles as a
+  configuration reference. With ``withParameters`` each name is paired with
+  the keys the engine reads for that operation.
+
+  Returns:
+    Any: The computed result (type depends on the inputs).
+  Parameters:
+  Examples:
+    ListSupportedAugmentations()
+    ListSupportedAugmentations(withParameters=True)
+  '''
+
+  # Registry: operation -> parameter keys read from its config dict.
+  registry = {
+    "affineTransform": ["matrix", "fillValue"],
+    "bilateralFilter": ["d", "sigmaColor", "sigmaSpace"],
+    "blur": ["kernelSize"],
+    "brightness": ["factor"],
+    "channelShuffle": [],
+    "clahe": ["clipLimit", "gridSize"],
+    "coarseDropout": ["numHoles", "holeSize", "fillValue"],
+    "colorJitter": ["brightness", "contrast", "saturation", "hueShift"],
+    "contrast": ["factor"],
+    "cutmix": ["alpha"],
+    "cutout": ["numHoles", "holeSize", "fillValue"],
+    "edgeEnhance": [],
+    "elasticDeformation": ["alpha", "sigma"],
+    "emboss": ["intensity"],
+    "equalize": [],
+    "flip": ["horizontal", "vertical"],
+    "gridmask": ["hideProb"],
+    "hideAndSeek": ["hideProb"],
+    "invert": [],
+    "medianBlur": ["kernelSize"],
+    "mixup": ["alpha"],
+    "mosaic": ["scale", "aspectRatio"],
+    "motionBlur": ["kernelSize", "angle"],
+    "noise": ["intensity"],
+    "perspectiveTransform": ["perspectiveTransform"],
+    "poissonNoise": ["intensity"],
+    "posterize": ["bits"],
+    "randomErasing": ["probability", "area", "fillValue"],
+    "rotate": ["angle", "fillValue"],
+    "saltPepperNoise": ["amount", "saltVsPepper"],
+    "saturation": ["factor"],
+    "sharpness": ["factor"],
+    "solarize": ["threshold"],
+    "speckleNoise": ["intensity"],
+    "translation": ["rRange", "fillValue"],
+    "zoom": ["scale"],
+  }
+  if (withParameters):
+    return {name: sorted(keys) for name, keys in sorted(registry.items())}
+  return sorted(registry)

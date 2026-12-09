@@ -1,0 +1,36 @@
+# HMB Helpers lint warning budget — the ratchet contract.
+#
+# `python -m pyflakes HMB/*.py` runs in CI with the undefined-name gate:
+#   - "undefined name" findings ALWAYS fail the build (they are latent
+#     runtime crashes, e.g. the trimesh/sobel bugs fixed in v0.6.0).
+#   - Other pyflakes categories (unused imports/variables, redefinitions)
+#     are tracked against the number on the last non-comment line of this
+#     file. The count may only move DOWN: fix some findings, verify the new
+#     lower count with `python -m pyflakes HMB/*.py | wc -l`, then lower
+#     the number here to match. Raising it requires explicit justification
+#     in the change that touches this file.
+#
+# Why a budget instead of "fix everything now": the remaining findings are
+# dominated by intentionally-star-imported framework modules (TFHelper pulls
+# `from tensorflow.keras.layers import *`, PyTorchHelper imports torch.nn
+# symbols used only inside string-typed public APIs) and by demo `__main__`
+# blocks. Mechanically rewriting those imports risks breaking the public
+# import surface of the package. The ratchet lets the debt shrink safely.
+#
+# Baseline recorded 2026-12-08 (v0.6.0): 0 undefined names (hard gate,
+# separate from this budget), remaining other findings counted below.
+#
+# NOTE: the CI job counts non-undefined-name pyflakes findings on HMB/*.py
+# excluding HMB/Examples (demo scripts are intentionally lenient).
+# 2026-12-08 (v0.6.0 baseline): 331 findings — mostly star-import shadowing
+# warnings ('may be undefined, or defined from star imports') and intentional
+# optional-dependency import probes.
+# 2026-12-08 (v0.6.0 hardening pass): 331 -> 133. Star imports of typing and
+# HMB-internal modules replaced with explicit imports (also fixed 3 latent
+# NameErrors this exposed), 52 stray f-prefixes removed, unused imports pruned.
+# Remaining findings: intentional tf.keras star imports, demo __main__ locals,
+# and optional-dependency import probes — shrinking further needs case-by-case
+# review, tracked by the ratchet below.
+122
+# 2026-12-08 (improvement round): 133 -> 122. Net cleanup: unused imports
+# removed (fftshift, nltk, math), pm module/dict shadowing resolved, dead locals deleted.

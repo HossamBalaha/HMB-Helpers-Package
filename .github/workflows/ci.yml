@@ -1,4 +1,13 @@
-# Continuous integration for the HMB Helpers Package: core tests, build, and metadata checks.
+# Continuous integration for the HMB Helpers Package.
+#
+# WHAT HAPPENS (the whole flow, end to end):
+#   1. Byte-compile every module (full-tree syntax gate).
+#   2. Static checks: pyflakes undefined-name gate (latent crashes fail the
+#      build) plus the lint budget ratchet (.lint-warning-budget).
+#   3. Repository structure check (.github/scripts/check_repo.py).
+#   4. Core test subset across the supported Python matrix (3.10/3.11/3.12).
+#   5. Import smoke test (.github/scripts/smoke_test.py).
+#   6. Packaging: build sdist+wheel and validate with twine.
 name: CI
 
 # Trigger on commits to the main branch, pull requests, and manual runs.
@@ -10,8 +19,45 @@ on:
   workflow_dispatch:
 
 jobs:
+  static-checks:
+    # Fast static gates that do not need the test dependencies.
+    runs-on: ubuntu-latest
+    steps:
+      # Check out the repository sources.
+      - uses: actions/checkout@v4
+      # Set up the Python interpreter for the static tooling.
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      # Byte-compile every module as a full-tree syntax check.
+      - name: Byte-compile all modules
+        run: python -m compileall -q HMB
+      # Undefined names are latent runtime crashes: zero tolerance.
+      - name: Pyflakes undefined-name gate
+        run: |
+          pip install pyflakes
+          if (python -m pyflakes HMB/*.py 2>/dev/null | grep -v "unable to detect" | grep -q "undefined name"); then
+            echo "::error::pyflakes found undefined names (latent runtime crashes)"
+            python -m pyflakes HMB/*.py 2>/dev/null | grep "undefined name"
+            exit 1
+          fi
+      # All other pyflakes findings are ratcheted via the budget file.
+      - name: Lint warning budget ratchet
+        run: |
+          BUDGET=$(grep -vE '^\s*#|^\s*$' .lint-warning-budget | tail -n 1 | tr -d '[:space:]')
+          COUNT=$(python -m pyflakes HMB/*.py 2>/dev/null | grep -v "unable to detect" | grep -v "undefined name" | wc -l)
+          echo "Budget: $BUDGET, current findings: $COUNT"
+          if (("$COUNT" -gt "$BUDGET")); then
+            echo "::error::Lint findings ($COUNT) exceed the budget ($BUDGET). Fix findings or lower the budget in the same PR with justification."
+            exit 1
+          fi
+      # Validate the repository governance surface (files, YAML, placeholders).
+      - name: Repository structure check
+        run: python .github/scripts/check_repo.py
+
   tests:
     # Run the core test subset across the supported Python versions.
+    needs: static-checks
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -29,22 +75,50 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install -e .
-          pip install opencv-python-headless
-          pip install pytest pytest-cov
-      # Byte-compile every module as a full-tree syntax check.
-      - name: Byte-compile all modules
-        run: python -m compileall -q HMB
+          pip install opencv-python-headless pyyaml shutup contractions nltk
+          pip install -r requirements-dev.txt
+          # Fetch the NLTK corpora the TextHelper tests rely on.
+          python -c "import nltk; [nltk.download(p, quiet=True) for p in ('stopwords', 'punkt', 'wordnet', 'omw-1.4', 'words')]"
       # Run the tests that only need the core dependencies.
+      # NOTE: this pinned list must stay in sync with `make fast-test` and the
+      # suite inventory in tests/; when a new Test_*.py file is added, add it
+      # here (or to a framework job below) so it cannot silently stop running.
       - name: Run core test subset
-        run: pytest -q tests/Test_Utils.py tests/Test_StringsHelper.py --cov=HMB --cov-report=term
+        run: pytest -q tests/Test_Utils.py tests/Test_StringsHelper.py tests/Test_Utils_Additions.py tests/Test_Module_Additions.py tests/Test_Additions_Meta_Text_Governance.py tests/Test_Migration_Additions.py tests/Test_Improvements.py --cov=HMB --cov-report=term --cov-report=xml --cov-branch
+
+      - name: Upload coverage report
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coverage-artifact
+          path: coverage.xml
+          if-no-files-found: warn
+
+      - name: Coverage summary
+        if: always()
+        run: |
+          python - <<'PY'
+          import re, pathlib
+          xml = pathlib.Path('coverage.xml')
+          if xml.exists():
+              m = re.search(r'line-rate="([0-9.]+)"', xml.read_text())
+              if m:
+                  print(f'Core-subset branch coverage: {float(m.group(1))*100:.2f}%')
+          else:
+              print('No coverage.xml produced.')
+          PY
+      # Import every module; optional framework imports are skipped, the rest must load.
+      - name: Import smoke test
+        run: python .github/scripts/smoke_test.py
 
   packaging:
     # Validate that the distribution builds and passes twine metadata checks.
+    needs: static-checks
     runs-on: ubuntu-latest
     steps:
       # Check out the repository sources.
       - uses: actions/checkout@v4
-      # Set up the matrix Python interpreter.
+      # Set up the build interpreter.
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -54,3 +128,23 @@ jobs:
           python -m pip install --upgrade pip build twine
           python -m build
           twine check dist/*
+      # Upload the built distributions for inspection on failed runs.
+      - name: Upload distribution artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: dist-artifacts
+          path: dist/*
+          retention-days: 7
+
+  # Supply-chain scan of the development requirements (E10).
+  pip-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Audit development requirements
+        run: |
+          pip install pip-audit
+          pip-audit -r requirements-dev.txt --strict

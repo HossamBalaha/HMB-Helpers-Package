@@ -197,7 +197,7 @@ class TextHelper:
     - You need to pip install nltk, gensim, wordcloud, gtts, and scikit-learn to use this class.
   '''
 
-  def SentenceTokeize(self, document):
+  def SentenceTokenize(self, document):
     r'''
     Tokenize a document into word tokens using NLTK's word_tokenize.
 
@@ -212,6 +212,9 @@ class TextHelper:
 
     document = word_tokenize(document)
     return document
+
+  # Deprecated alias for the historical misspelling (kept for compatibility).
+  SentenceTokeize = SentenceTokenize
 
   def WordTokenize(self, document):
     r'''
@@ -773,6 +776,96 @@ class TextHelper:
     ]
 
 
+
+  def CountWords(self, document, caseSensitive=False):
+    r'''
+    Count the number of words (whitespace-separated tokens) in a document.
+
+    Parameters:
+      document (str): Input text.
+      caseSensitive (bool): Present for API symmetry; word counting is case-insensitive either way. Default is False.
+
+    Returns:
+      int: Number of whitespace-separated tokens.
+    '''
+
+    # Split on any whitespace runs.
+    tokens = str(document).split()
+    if (not caseSensitive):
+      tokens = [t.lower() for t in tokens]
+    # Return the token count.
+    return len(tokens)
+
+  def ExtractURLs(self, document, sort=False, unique=False):
+    r'''
+    Extract all http/https URLs from a document.
+
+    Parameters:
+      document (str): Input text.
+      sort (bool): If True, sort the URLs alphabetically. Default is False.
+      unique (bool): If True, remove duplicate URLs. Default is False.
+
+    Returns:
+      list: URLs found in the document, in order of appearance (unless sorted).
+    '''
+
+    import re
+
+    # Match http(s) URLs up to the first whitespace or closing punctuation.
+    urls = re.findall(r'https?://[^\s<>"\')\]]+', str(document))
+    # Strip trailing sentence punctuation that is legal inside URLs only mid-string.
+    urls = [u.rstrip(".,;:!?)\"'") for u in urls]
+    # Deduplicate while preserving order when requested.
+    if (unique):
+      urls = list(dict.fromkeys(urls))
+    # Sort alphabetically when requested.
+    if (sort):
+      urls = sorted(urls)
+    # Return the collected URLs.
+    return urls
+
+  def ExtractEmails(self, document, sort=False, unique=False):
+    r'''
+    Extract all email addresses from a document.
+
+    Parameters:
+      document (str): Input text.
+      sort (bool): If True, sort the addresses alphabetically. Default is False.
+      unique (bool): If True, remove duplicate addresses. Default is False.
+
+    Returns:
+      list: Email addresses found in the document, in order of appearance (unless sorted).
+    '''
+
+    import re
+
+    # Match the common user@domain.tld shape.
+    emails = re.findall(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}", str(document))
+    # Deduplicate while preserving order when requested.
+    if (unique):
+      emails = list(dict.fromkeys(emails))
+    # Sort alphabetically when requested.
+    if (sort):
+      emails = sorted(emails)
+    # Return the collected addresses.
+    return emails
+
+  def WrapText(self, text, width=80):
+    r'''
+    Wrap text to a maximum line width using the standard library textwrap.
+
+    Parameters:
+      text (str): Input text (may contain newlines).
+      width (int): Maximum line width. Default is 80.
+
+    Returns:
+      str: The wrapped text with preserved paragraph breaks.
+    '''
+
+    import textwrap
+
+    # Wrap with long-word breaking for safety.
+    return "\n".join(textwrap.wrap(str(text), width=width, break_long_words=True))
 class TextSemanticShield:
   r'''
   Extracts named entities, domain-specific terms, and noun chunks via spaCy, then replaces them with high-entropy
@@ -2438,17 +2531,11 @@ if __name__ == "__main__":
   print("\nCleaned Text:\n", cleaned)
 
 
-  # SafeCall helper used to call methods and gracefully report failures.
+  # Use the shared SafeCall from HMB.Utils (fixes the duplicated placeholder copy).
+  from HMB.Utils import SafeCall as _SafeCallDemo
   def SafeCall(name, fn, *args, **kwargs):
-    try:
-      res = fn(*args, **kwargs)
-      print(f"{name} ->", res)
-      print("-" * 40)
-      return res
-    except Exception as e:
-      print(f"{name} raised {type(e).__name__}:", e)
-      print("-" * 40)
-      return None
+    '''Demo wrapper delegating to HMB.Utils.SafeCall.'''
+    return _SafeCallDemo(name, fn, *args, **kwargs)
 
 
   # Summarizer demo (guarded because it requires transformers/torch and model weights).
@@ -2482,7 +2569,7 @@ if __name__ == "__main__":
 
   # Simple tests for tokenizer and basic helpers.
   sampleSentence = "Hello world. This is a test."
-  SafeCall("SentenceTokeize", th.SentenceTokeize, sampleSentence)
+  SafeCall("SentenceTokenize", th.SentenceTokenize, sampleSentence)
   SafeCall("WordTokenize", th.WordTokenize, sampleSentence)
   SafeCall("Tokenization", th.Tokenization, sampleSentence)
 
@@ -2552,3 +2639,492 @@ if __name__ == "__main__":
   SafeCall("NER", th.NER, "Apple is looking at buying U.K. startup for $1 billion")
 
   print("TextHelper tests completed.")
+
+
+def StripAccents(text):
+  r'''
+  Remove diacritical marks from a Unicode string while keeping its base letters.
+
+  Parameters:
+    text (str): Input text possibly containing accented characters.
+
+  Returns:
+    str: The text with accents stripped (e.g. "café" -> "cafe").
+
+  Examples:
+    StripAccents("café") -> "cafe"
+    StripAccents("über") -> "uber"
+  '''
+
+  # Import the Unicode normalization helpers locally.
+  import unicodedata
+
+  # Decompose accented characters into base letter + combining marks.
+  decomposed = unicodedata.normalize("NFD", str(text))
+  # Drop every combining mark (category Mn) left by the decomposition.
+  stripped = "".join(ch for ch in decomposed if (unicodedata.category(ch) != "Mn"))
+  # Recompose the survivors into a canonical composed form.
+  return unicodedata.normalize("NFC", stripped)
+
+
+def IsBlankString(text, considerWhitespace=True):
+  r'''
+  Check whether a string is empty or contains only whitespace.
+
+  Parameters:
+    text (str): Input text to check.
+    considerWhitespace (bool, Optional): When True (default) strings of only whitespace also count as blank; when False only the empty string is blank.
+
+  Returns:
+    bool: True when the string is considered blank.
+
+  Examples:
+    IsBlankString("   ") -> True
+    IsBlankString("x") -> False
+    IsBlankString("   ", considerWhitespace=False) -> False
+  '''
+
+  # Guard against None the same way the empty string is treated.
+  if (text is None):
+    return True
+  # With whitespace sensitivity use the str.strip check.
+  if (considerWhitespace):
+    return len(str(text).strip()) == 0
+  # Otherwise only the truly empty string is blank.
+  return len(str(text)) == 0
+
+
+def ExtractDates(text, dayFirst=False):
+  r'''
+  Extract dates from free text as a list of ISO-formatted strings.
+
+  A pure-regex scan finds dates in the common written forms (2024-03-15,
+  15/03/2024, March 15, 2024, 15 Mar 2024) and normalizes them to
+  YYYY-MM-DD. Ambiguous day/month orderings are resolved with the
+  ``dayFirst`` flag. No external NLP dependency is required.
+
+  Parameters:
+    text (str): Input text possibly containing dates.
+    dayFirst (bool, Optional): Interpret 05/03/2024 as March 5th (False, default) or May 3rd (True).
+
+  Returns:
+    list: ISO-formatted date strings (YYYY-MM-DD) in order of appearance; unparseable
+    candidates are skipped.
+
+  Examples:
+    ExtractDates("Meeting on 2024-03-15 and 16 Mar 2024.")
+  '''
+
+  # Import the date machinery lazily.
+  from datetime import datetime
+
+  # Normalize the input once.
+  text = str(text)
+  results = []
+  seen = set()
+
+  def AddDate(dateStr):
+    """Normalize an ISO date string for readability scoring."""
+    # Deduplicate while preserving order of appearance.
+    if (dateStr and dateStr not in seen):
+      seen.add(dateStr)
+      results.append(dateStr)
+
+  # Pattern family 1: ISO dates and numeric slashes/dots/dashes.
+  for match in re.finditer(r"(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})", text):
+    year, month, day = (int(g) for g in match.groups())
+    try:
+      AddDate(datetime(year, month, day).strftime("%Y-%m-%d"))
+    except ValueError:
+      pass
+  # Pattern family 2: d/m/yyyy or m/d/yyyy (resolved via dayFirst).
+  for match in re.finditer(r"(?<!\d)(\d{1,2})/(\d{1,2})/(\d{4})(?!\d)", text):
+    first, second, year = int(match.group(1)), int(match.group(2)), int(match.group(3))
+    # Without dayFirst, d/m/yyyy is read month-first (US convention): month=first.
+    day, month = (second, first) if (dayFirst) else (first, second)
+    try:
+      AddDate(datetime(year, month, day).strftime("%Y-%m-%d"))
+    except ValueError:
+      pass
+  # Pattern family 3: "March 15, 2024" / "Mar 15 2024".
+  monthNames = {
+    "jan": 1, "feb": 2, "mar": 3, "apr": 4, "may": 5, "jun": 6,
+    "jul": 7, "aug": 8, "sep": 9, "oct": 10, "nov": 11, "dec": 12,
+  }
+  for match in re.finditer(r"([A-Za-z]{3,9})\.?\s+(\d{1,2}),?\s+(\d{4})", text):
+    month = monthNames.get(match.group(1)[:3].lower())
+    if (month is None):
+      continue
+    try:
+      AddDate(datetime(int(match.group(3)), month, int(match.group(2))).strftime("%Y-%m-%d"))
+    except ValueError:
+      pass
+  # Pattern family 4: "15 Mar 2024".
+  for match in re.finditer(r"(?<!\d)(\d{1,2})\.?\s+([A-Za-z]{3,9})\.?,?\s+(\d{4})", text):
+    month = monthNames.get(match.group(2)[:3].lower())
+    if (month is None):
+      continue
+    try:
+      AddDate(datetime(int(match.group(3)), month, int(match.group(1))).strftime("%Y-%m-%d"))
+    except ValueError:
+      pass
+  return results
+
+
+def GetNGrams(tokens, n, joinSeparator=" "):
+  r'''
+  Build n-grams from a sequence of tokens.
+
+  Accepts either a pre-tokenized sequence or a raw string (split on
+  whitespace) and returns all contiguous n-grams. This is the shared building
+  block for bigram/trigram feature extraction across the text pipeline.
+
+  Parameters:
+    tokens (sequence or str): Token sequence, or a raw string to split on whitespace.
+    n (int): n-gram size (must be >= 1).
+    joinSeparator (str, Optional): Separator used to join each n-gram's tokens. Default is a single space.
+
+  Returns:
+    list: All n-grams in order; empty when the input is shorter than n.
+
+  Raises:
+    ValueError: If n is not a positive integer.
+
+  Examples:
+    GetNGrams(["to", "be", "or", "not"], 2)
+    GetNGrams("to be or not", 2)
+  '''
+
+  # Validate the n-gram size.
+  n = int(n)
+  if (n < 1):
+    raise ValueError(f"n must be >= 1, got {n}")
+  # Split raw strings on whitespace.
+  if (isinstance(tokens, str)):
+    tokens = tokens.split()
+  # Materialize once so len() is reliable.
+  tokens = list(tokens)
+  # Not enough tokens for a single n-gram.
+  if (len(tokens) < n):
+    return []
+  return [joinSeparator.join(tokens[i:i + n]) for i in range(len(tokens) - n + 1)]
+
+
+def CalculateReadability(text):
+  r'''
+  Compute classic readability scores for an English text.
+
+  Returns Flesch Reading Ease, Flesch-Kincaid Grade, Gunning Fog Index, and
+  the Automated Readability Index in one dictionary. Syllables are estimated
+  with the standard vowel-group heuristic, which is accurate enough for
+  ranking and filtering documents.
+
+  Parameters:
+    text (str): Input English text.
+
+  Returns:
+    dict: Keys "fleschReadingEase" (higher = easier), "fleschKincaidGrade",
+    "gunningFog", and "automatedReadabilityIndex" (higher = harder). Texts with
+    no sentences or words get NaN values.
+
+  Examples:
+    CalculateReadability("The cat sat on the mat. It was happy.")
+  '''
+
+  # Normalize the input once.
+  text = str(text)
+
+  def CountSyllables(word):
+    """Count vowel groups as a syllable proxy for English words."""
+    # Vowel-group heuristic with a silent-e adjustment.
+    word = word.lower().strip("!.,;:?\"'()")
+    groups = re.findall(r"[aeiouy]+", word)
+    count = len(groups)
+    if (word.endswith("e") and count > 1):
+      count -= 1
+    return max(1, count)
+
+  # Split into sentence-like chunks on terminal punctuation.
+  sentences = [s for s in re.split(r"[.!?]+", text) if s.strip()]
+  # Words are whitespace-delimited alphanumeric tokens.
+  words = re.findall(r"[A-Za-z]+(?:'[A-Za-z]+)?", text)
+  # Degenerate texts cannot be scored.
+  if (not sentences or not words):
+    nan = float("nan")
+    return {"fleschReadingEase": nan, "fleschKincaidGrade": nan, "gunningFog": nan, "automatedReadabilityIndex": nan}
+  sentenceCount = len(sentences)
+  wordCount = len(words)
+  syllableCount = sum(CountSyllables(w) for w in words)
+  # Complex words have three or more syllables (Gunning Fog definition).
+  complexWords = sum(1 for w in words if CountSyllables(w) >= 3)
+  wordsPerSentence = wordCount / sentenceCount
+  syllablesPerWord = syllableCount / wordCount
+  # The four classic formulas.
+  flesch = 206.835 - 1.015 * wordsPerSentence - 84.6 * syllablesPerWord
+  fkGrade = 0.39 * wordsPerSentence + 11.8 * syllablesPerWord - 15.59
+  fog = 0.4 * (wordsPerSentence + 100 * complexWords / wordCount)
+  ari = 4.71 * (sum(len(w) for w in words) / wordCount) + 0.5 * wordsPerSentence - 21.43
+  return {
+    "fleschReadingEase": round(flesch, 2),
+    "fleschKincaidGrade": round(fkGrade, 2),
+    "gunningFog": round(fog, 2),
+    "automatedReadabilityIndex": round(ari, 2),
+  }
+
+
+def DetectLanguageScript(text):
+  r'''
+  Detect the dominant writing script of a text.
+
+  Counts code points per Unicode block (Latin, Arabic, Cyrillic, Greek, CJK,
+  Devanagari, Hebrew, Korean, Japanese kana) and returns the block with the
+  most letters, plus the full per-block counts for callers that need the
+  mixture. No model or network access is involved.
+
+  Parameters:
+    text (str): Input text of any language.
+
+  Returns:
+    dict: {"script": dominant block name or "unknown", "counts": per-block letter counts}.
+
+  Examples:
+    DetectLanguageScript("مرحبا بالعالم")["script"]  # -> "Arabic"
+    DetectLanguageScript("Hello world")["script"]    # -> "Latin"
+  '''
+
+  # Define the block boundaries once: (name, low, high).
+  blocks = [
+    ("Latin", 0x0041, 0x024F),
+    ("Greek", 0x0370, 0x03FF),
+    ("Cyrillic", 0x0400, 0x04FF),
+    ("Hebrew", 0x0590, 0x05FF),
+    ("Arabic", 0x0600, 0x06FF),
+    ("Devanagari", 0x0900, 0x097F),
+    ("Thai", 0x0E00, 0x0E7F),
+    ("Kana", 0x3040, 0x30FF),
+    ("CJK", 0x4E00, 0x9FFF),
+    ("Hangul", 0xAC00, 0xD7AF),
+  ]
+  # Count letters per block.
+  counts = {name: 0 for name, _, _ in blocks}
+  for char in str(text):
+    code = ord(char)
+    for name, low, high in blocks:
+      if (low <= code <= high):
+        counts[name] += 1
+        break
+  # The dominant block wins; ties or empty text fall back to unknown.
+  best = max(counts, key=lambda k: counts[k])
+  if (counts[best] == 0):
+    return {"script": "unknown", "counts": counts}
+  return {"script": best, "counts": counts}
+
+
+# ---------------------------------------------------------------------------
+# v0.6.0 additions: keyword extraction, summarization, similarity, entity
+# extraction, and text statistics — all regex/numpy based, framework-free.
+# ---------------------------------------------------------------------------
+def ExtractKeywords(text, k=10, method="frequency"):
+  r'''
+  Extract the top-k keywords by frequency or YAKE score.
+
+  Parameters:
+    text (str): The input text.
+    k (int, optional): Number of keywords to return. Default is 10.
+    method (str, optional): ``"frequency"`` or ``"yake"``. Default is
+    ``"frequency"``.
+
+  Returns:
+    dict: ``{"keywords": [{"keyword", "score"}], "method"}`` sorted by score.
+
+  Raises:
+    ValueError: If ``text`` is empty.
+
+  Examples:
+    >>> result = ExtractKeywords("apple apple banana cherry apple", k=2)
+    >>> result["keywords"][0]["keyword"]
+    'apple'
+  '''
+  import re
+  from collections import Counter
+  if (not text or not str(text).strip()):
+    raise ValueError("ExtractKeywords needs non-empty text.")
+  words = [w.lower() for w in re.findall(r"[A-Za-z][A-Za-z'-]*", str(text))]
+  if (not words):
+    return {"keywords": [], "method": method}
+  if (method == "yake"):
+    try:
+      from yake import KeywordExtractor as YakeExtractor
+      extractor = YakeExtractor(lan="en", top=k)
+      ranked = extractor.extract(str(text))
+      keywords = [{"keyword": phrase, "score": round(float(score), 6)} for phrase, score in ranked]
+    except ImportError:
+      # YAKE not installed — fall back to the frequency method.
+      counts = Counter(words)
+      keywords = [{"keyword": w, "score": c} for w, c in counts.most_common(k)]
+  else:
+    counts = Counter(words)
+    keywords = [{"keyword": w, "score": c} for w, c in counts.most_common(k)]
+  return {"keywords": keywords[:k], "method": method}
+
+
+def SummarizeText(text, ratio=0.3):
+  r'''
+  Extractive summarization by sentence-position + word-frequency scoring.
+
+  Parameters:
+    text (str): The input text.
+    ratio (float, optional): Fraction of sentences to keep. Default is 0.3.
+
+  Returns:
+    dict: ``{"summary", "keptSentences", "totalSentences"}``.
+
+  Raises:
+    ValueError: If ``text`` is empty.
+
+  Examples:
+    >>> result = SummarizeText("One. Two. Three.", ratio=0.34)
+    >>> result["totalSentences"]
+    3
+  '''
+  import re
+  if (not text or not str(text).strip()):
+    raise ValueError("SummarizeText needs non-empty text.")
+  sentences = [s.strip() for s in re.split(r"(?<=[.!?])\s+", str(text)) if s.strip()]
+  if (not sentences):
+    return {"summary": "", "keptSentences": 0, "totalSentences": 0}
+  words = re.findall(r"[A-Za-z][A-Za-z'-]*", str(text).lower())
+  freq = {}
+  for w in words:
+    freq[w] = freq.get(w, 0) + 1
+  scores = []
+  for i, s in enumerate(sentences):
+    sw = re.findall(r"[A-Za-z][A-Za-z'-]*", s.lower())
+    wordScore = sum(freq.get(w, 0) for w in sw) / (len(sw) or 1)
+    positionScore = 1.0 / (1 + i)  # earlier sentences are more summary-worthy.
+    scores.append(wordScore + positionScore)
+  keep = max(1, int(round(len(sentences) * ratio)))
+  order = sorted(range(len(sentences)), key=lambda i: -scores[i])[:keep]
+  kept = sorted(order)
+  return {
+    "summary"      : " ".join(sentences[i] for i in kept),
+    "keptSentences": len(kept),
+    "totalSentences": len(sentences),
+  }
+
+
+def SentenceSimilarity(sentenceA, sentenceB):
+  r'''
+  Jaccard and cosine (bag-of-words) similarity between two sentences.
+
+  Parameters:
+    sentenceA (str): First sentence.
+    sentenceB (str): Second sentence.
+
+  Returns:
+    dict: ``{"jaccard", "cosine", "lexicalOverlap"}`` (all in [0, 1]).
+
+  Raises:
+    ValueError: If either sentence is empty.
+
+  Examples:
+    >>> result = SentenceSimilarity("the cat sat", "the cat sat")
+    >>> result["cosine"]
+    1.0
+  '''
+  import re
+  import numpy as np
+  a = [w.lower() for w in re.findall(r"[A-Za-z][A-Za-z'-]*", str(sentenceA))]
+  b = [w.lower() for w in re.findall(r"[A-Za-z][A-Za-z'-]*", str(sentenceB))]
+  if (not a or not b):
+    raise ValueError("SentenceSimilarity needs two non-empty sentences.")
+  setA, setB = set(a), set(b)
+  jaccard = len(setA & setB) / len(setA | setB)
+  vocab = sorted(setA | setB)
+  va = np.array([a.count(w) for w in vocab], dtype=float)
+  vb = np.array([b.count(w) for w in vocab], dtype=float)
+  denom = float(np.linalg.norm(va) * np.linalg.norm(vb))
+  cosine = float(va @ vb / denom) if (denom > 0) else 0.0
+  overlap = len(setA & setB) / min(len(setA), len(setB))
+  return {"jaccard": round(jaccard, 6), "cosine": round(cosine, 6), "lexicalOverlap": round(overlap, 6)}
+
+
+def ExtractEntities(text):
+  r'''
+  Regex-based entity extraction: emails, URLs, dates, times, numbers, phones.
+
+  Parameters:
+    text (str): The input text.
+
+  Returns:
+    dict: One key per entity type; each value is a list of
+    ``{"value", "span": [start, end]}``.
+
+  Raises:
+    ValueError: If ``text`` is empty.
+
+  Examples:
+    >>> result = ExtractEntities("Contact me at a@b.com.")
+    >>> result["emails"][0]["value"]
+    'a@b.com'
+  '''
+  import re
+  if (not text or not str(text).strip()):
+    raise ValueError("ExtractEntities needs non-empty text.")
+  s = str(text)
+  patterns = {
+    "emails"    : r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}",
+    "urls"      : r"https?://[^\s)>\]]+|www\.[^\s)>\]]+",
+    "dates"     : r"\d{4}-\d{2}-\d{2}|\d{1,2}/\d{1,2}/\d{2,4}",
+    "times"     : r"\d{1,2}:\d{2}(?::\d{2})?\s*(?:AM|PM|am|pm)?",
+    "phones"    : r"\+?\d[\d\s().-]{7,}\d",
+    "numbers"   : r"\d+(?:\.\d+)?",
+  }
+  out = {}
+  for name, pattern in patterns.items():
+    found = []
+    for m in re.finditer(pattern, s):
+      value = m.group(0).strip().rstrip(".,;:")
+      if (not value):
+        continue
+      found.append({"value": value, "span": [m.start(), m.start() + len(value)]})
+    out[name] = found
+  return out
+
+
+def TextStats(text):
+  r'''
+  Word/character/sentence counts and averages in one dict.
+
+  Parameters:
+    text (str): The input text.
+
+  Returns:
+    dict: ``{"words", "characters", "charactersNoSpaces", "sentences",
+    "paragraphs", "avgWordsPerSentence", "avgCharactersPerWord"}``.
+
+  Raises:
+    ValueError: If ``text`` is empty.
+
+  Examples:
+    >>> result = TextStats("Hello there. General Kenobi!")
+    >>> result["sentences"]
+    2
+  '''
+  import re
+  if (not text or not str(text).strip()):
+    raise ValueError("TextStats needs non-empty text.")
+  s = str(text)
+  words = re.findall(r"[A-Za-z0-9][A-Za-z0-9'-]*", s)
+  sentences = [x for x in re.split(r"(?<=[.!?])\s+", s) if x.strip()]
+  paragraphs = [p for p in s.split("\n\n") if p.strip()]
+  nWords = len(words) or 1
+  return {
+    "words"              : len(words),
+    "characters"         : len(s),
+    "charactersNoSpaces" : len(s) - s.count(" "),
+    "sentences"          : len(sentences),
+    "paragraphs"         : len(paragraphs),
+    "avgWordsPerSentence": round(len(words) / max(len(sentences), 1), 3),
+    "avgCharactersPerWord": round(sum(len(w) for w in words) / nWords, 3),
+  }

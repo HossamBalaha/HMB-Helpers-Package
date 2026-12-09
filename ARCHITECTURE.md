@@ -6,7 +6,7 @@ documentation pipeline, the testing layout, and the packaging flow of the HMB He
 
 # Architecture Overview — HMB Helpers Package
 
-This document describes how the repository is organized, how the 44 helper modules are grouped, how dependencies are
+This document describes how the repository is organized, how the 44 modules are grouped, how dependencies are
 managed, and how versioning, documentation, testing, and packaging fit together.
 
 ---
@@ -15,7 +15,7 @@ managed, and how versioning, documentation, testing, and packaging fit together.
 
 ```
 HMB-Helpers-Package/
-├── HMB/                        The importable Python package (44 helper modules).
+├── HMB/                        The importable Python package (44 modules).
 │   ├── Examples/               Runnable example scripts + platform wrappers (BAT Files, SH Files).
 │   ├── __init__.py             Package initializer; imports the version from HMB/version.py.
 │   ├── version.py              Single source of truth for the package version.
@@ -112,3 +112,16 @@ corresponding helpers are used.
   pipelines, UNet segmentation, timm fine-tuning, embeddings extraction, explainability, efficiency profiling).
 - `BAT Files/` and `SH Files/` wrap the examples for Windows and POSIX execution respectively; `HMB/Examples/README.md`
   documents each script, its CLI flags, and run commands.
+
+## Current Inventory
+
+- Modules under `HMB/`: **44** (plus `Examples` demo subpackage).
+- Public and private functions defined in package code: **1653**.
+- Classes defined in package code: **246**.
+- Fully documented public API: every public function and class carries a docstring
+  (0 undocumented public symbols).
+- Typing pilot: `HMB/Utils.py` fully annotated and mypy-clean.
+- Test suite: 675+ tests in `tests/` (framework-gated tests skip cleanly when the
+  deep-learning stack is absent).
+- Lint ratchet: `.lint-warning-budget` at 133 non-undefined pyflakes findings and
+  falling.

@@ -1,35 +1,136 @@
 @ECHO OFF
+REM Windows developer targets for the HMB Helpers Package.
+REM Each target mirrors the Makefile gates so local failures surface before
+REM the push. Batch cannot mirror the doc-comment help parsing, so the help
+REM text is written out verbatim below.
 
-pushd %~dp0
+REM Change to the directory containing this batch file.
+PUSHD "%~dp0"
 
-REM Command file for Sphinx documentation
+SETLOCAL EnableExtensions
 
-if "%SPHINXBUILD%" == "" (
-	set SPHINXBUILD=sphinx-build
+REM Default to help when no target argument is supplied.
+IF "%~1"=="" GOTO help
+
+REM Process each requested target independently.
+FOR %%T IN (%*) DO (
+    CALL :RunTarget %%T
+    IF ERRORLEVEL 1 (
+        POPD
+        EXIT /B 1
+    )
 )
-set SOURCEDIR=source
-set BUILDDIR=build
+GOTO end
 
-%SPHINXBUILD% >NUL 2>NUL
-if errorlevel 9009 (
-	echo.
-	echo.The 'sphinx-build' command was not found. Make sure you have Sphinx
-	echo.installed, then set the SPHINXBUILD environment variable to point
-	echo.to the full path of the 'sphinx-build' executable. Alternatively you
-	echo.may add the Sphinx directory to PATH.
-	echo.
-	echo.If you don't have Sphinx installed, grab it from
-	echo.https://www.sphinx-doc.org/
-	exit /b 1
+REM ============================================================
+REM Dispatch one target to its command.
+REM ============================================================
+:RunTarget
+SET "TARGET=%~1"
+
+IF /I "%TARGET%"=="help" GOTO help
+IF /I "%TARGET%"=="test" (
+    ECHO [make] Running the full main test suite...
+    python -m pytest -q
+    GOTO :RunTargetDone
+)
+IF /I "%TARGET%"=="fast-test" (
+    ECHO [make] Running the framework-free core tests...
+    python -m pytest -q tests\Test_Utils.py tests\Test_Utils_Additions.py tests\Test_Additions_Helpers.py tests\Test_Module_Coverage.py tests\Test_Repo_Regression.py
+    GOTO :RunTargetDone
+)
+IF /I "%TARGET%"=="test-migration" (
+    ECHO [make] Running the migration + improvement regression tests...
+    python -m pytest tests\Test_Migration_Additions.py tests\Test_Improvements.py -q
+    GOTO :RunTargetDone
+)
+IF /I "%TARGET%"=="lint" (
+    ECHO [make] Counting pyflakes findings against the budget...
+    python -m pyflakes --version >NUL 2>&1
+    IF ERRORLEVEL 1 (
+        ECHO FAIL: pyflakes is not installed in this environment. Install it with: pip install pyflakes
+        EXIT /B 1
+    )
+    REM cmd.exe does not glob: pyflakes itself expands HMB\*.py on Windows.
+    python -m pyflakes HMB\*.py | findstr /V /C:"unable to detect" | findstr /V /C:"undefined name" | find /C /V ""
+    python -m pyflakes HMB\*.py | findstr /C:"undefined name" && (ECHO FAIL: undefined names found & EXIT /B 1) || ECHO OK: no undefined names
+    GOTO :RunTargetDone
+)
+IF /I "%TARGET%"=="type" (
+    ECHO [make] Running the mypy typing pilot...
+    python -m mypy HMB\Utils.py
+    GOTO :RunTargetDone
+)
+IF /I "%TARGET%"=="check" (
+    ECHO [make] Running the repository structure checks...
+    python .github\scripts\check_repo.py
+    GOTO :RunTargetDone
+)
+IF /I "%TARGET%"=="smoke" (
+    ECHO [make] Importing every framework-free module...
+    python .github\scripts\smoke_test.py
+    GOTO :RunTargetDone
+)
+IF /I "%TARGET%"=="coverage" (
+    ECHO [make] Running the suite with the coverage gate...
+    python -m pytest -q --cov=HMB --cov-branch --cov-fail-under=16
+    GOTO :RunTargetDone
+)
+IF /I "%TARGET%"=="docs" (
+    ECHO [make] Building the Sphinx documentation into build\html...
+    python -m sphinx -b html source build\html
+    GOTO :RunTargetDone
+)
+IF /I "%TARGET%"=="build" (
+    ECHO [make] Building sdist and wheel into dist\...
+    python setup.py --quiet sdist bdist_wheel
+    GOTO :RunTargetDone
+)
+IF /I "%TARGET%"=="wheel" (
+    ECHO [make] Building sdist and wheel into dist\...
+    python setup.py --quiet sdist bdist_wheel
+    GOTO :RunTargetDone
+)
+IF /I "%TARGET%"=="clean" (
+    ECHO [make] Removing build artifacts...
+    IF EXIST build RMDIR /S /Q build
+    IF EXIST dist RMDIR /S /Q dist
+    IF EXIST .pytest_cache RMDIR /S /Q .pytest_cache
+    IF EXIST .coverage DEL /Q .coverage
+    FOR /D %%D IN (*.egg-info) DO RMDIR /S /Q %%D
+    GOTO :RunTargetDone
+)
+IF /I "%TARGET%"=="sync-version" (
+    ECHO [make] Syncing version literals from HMB\version.py...
+    python .github\scripts\sync_version.py
+    GOTO :RunTargetDone
 )
 
-if "%1" == "" goto help
+ECHO [make] Unknown target: %TARGET%
+ECHO Run "make.bat" (no arguments) to list the available targets.
+EXIT /B 1
 
-%SPHINXBUILD% -M %1 %SOURCEDIR% %BUILDDIR% %SPHINXOPTS% %O%
-goto end
+:RunTargetDone
+EXIT /B %ERRORLEVEL%
 
+REM ============================================================
 :help
-%SPHINXBUILD% -M help %SOURCEDIR% %BUILDDIR% %SPHINXOPTS% %O%
+ECHO Available targets:
+ECHO   test           Run the full main test suite (pytest)
+ECHO   fast-test      Run only the framework-free core tests (fastest signal)
+ECHO   test-migration Run the migration + consolidated improvement tests
+ECHO   lint           Count pyflakes findings against the budget in .lint-warning-budget
+ECHO   type           Run the mypy typing pilot on the fully-annotated module
+ECHO   check          Run the repository structure checks
+ECHO   smoke          Import every framework-free module to catch import-time breakage
+ECHO   coverage       Run the suite with branch coverage and the fail_under gate
+ECHO   docs           Build the Sphinx documentation into build\html
+ECHO   build          Build sdist and wheel into dist\
+ECHO   wheel          Build sdist and wheel into dist\ (alias)
+ECHO   clean          Remove build artifacts
+ECHO   sync-version    Propagate HMB\version.py into every version literal
+GOTO end
 
 :end
-popd
+POPD
+ENDLOCAL

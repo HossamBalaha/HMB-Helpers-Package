@@ -5,7 +5,13 @@ source = HMB
 # Example scripts are demonstration code, not library surface.
 omit =
   HMB/Examples/*
+# Branch coverage catches untested else/error paths that line coverage hides.
+branch = True
 
 [report]
 # Show the aggregate percentage without listing every missing line.
 show_missing = False
+# Ratchet floor: the suite must never measure BELOW this core coverage.
+# Lower only with justification; raise freely as tests are added.
+fail_under = 16
+# 2026-12-08 (improvement round): branch coverage 16.44% measured; ratchet 3 -> 16.

@@ -15,25 +15,31 @@
 .. |pypi| image:: https://img.shields.io/pypi/v/hmb-helpers.png
    :alt: PyPI
    :target: https://pypi.org/project/hmb-helpers/
+.. |rtd| image:: https://readthedocs.org/projects/hmb-helpers-package/badge/?version=latest
+   :alt: Read the Docs
+   :target: https://hmb-helpers-package.readthedocs.io/en/latest/
+.. |doi| image:: https://zenodo.org/badge/DOI/10.5281/zenodo.24689040.svg
+   :alt: DOI
+   :target: https://doi.org/10.5281/zenodo.24689040
 
-|build| |license| |python| |pypi|
+|build| |license| |python| |pypi| |rtd| |doi|
 
-HMB Documentation
-=================
+HMB Helpers Package
+===================
 
-**Version:** 0.5.0 — see the full changelog and contribution guidelines:
+**44 helper modules — 96,000+ lines — one import away.**
 
-- `CHANGELOG.md <https://github.com/HossamBalaha/HMB-Helpers-Package/blob/main/CHANGELOG.md>`_
-- `CONTRIBUTING.md <https://github.com/HossamBalaha/HMB-Helpers-Package/blob/main/CONTRIBUTING.md>`_
-
-Welcome to the **HMB Helpers Package** documentation!
-
-The HMB package provides a comprehensive suite of helper modules for image processing, text generation, PDF handling,
-performance metrics, and more. It is designed to accelerate research and development workflows in machine learning,
-computer vision, and natural language processing.
+Welcome to the documentation of the HMB Helpers Package, a comprehensive,
+research-tested suite of helper modules for imaging, deep learning, and
+text/PDF workflows. It bundles the day-to-day utilities a research or
+production pipeline keeps rewriting — image preprocessing and comparison,
+segmentation metrics, whole-slide-image tiling, PyTorch and TensorFlow
+training scaffolding, hand-crafted feature extraction, statistical analysis,
+PDF handling, and text normalization — behind one consistent, fully
+documented API with **841+ passing tests**.
 
 .. note::
-   This documentation covers all modules and utilities included in the HMB package.
+   The documentation covers all modules and utilities included in the HMB package.
 
 .. warning::
    This package is under active development. APIs, example scripts and behaviors
@@ -43,189 +49,214 @@ computer vision, and natural language processing.
    Use them as reference; exercise caution before running any example in
    production environments.
 
-Features
---------
-- Image comparison, normalization, and segmentation metrics.
-- Text generation and embedding utilities.
-- PDF processing helpers.
-- PyTorch segmentation losses.
-- Performance metrics and initializations.
-- Utilities for working with whole slide images (WSI).
+Get started in seconds
+-----------------------
 
-Installation
-------------
+.. tab-set::
 
-Install the package as described in the :doc:`Installation <Installation>` guide.
+   .. tab-item:: Install
 
-Quick pip install:
+      .. code-block:: bash
 
-.. code-block:: bash
+         pip install hmb-helpers
 
-   pip install hmb-helpers
+      The minimal install ships the core utilities (images, metrics, text,
+      PDF, statistics). Deep-learning frameworks are opt-in extras so you
+      control which framework build lands on your machine — see
+      :doc:`Installation`.
 
-Quickstart
-----------
+   .. tab-item:: Your first five minutes
 
-Prerequisites
-~~~~~~~~~~~~~
-Before running examples, ensure you have:
+      .. code-block:: python
 
-- Python 3.8+ installed
-- Required dependencies: ``pip install -r requirements.txt`` (see `Installation <Installation.html>`_ for core minima)
-- Optional: GPU support for PyTorch/TensorFlow examples (see `Installation <Installation.html>`_)
+         from HMB.Initializations import SeedEverything
 
-.. tip::
-   For CPU-only environments, install PyTorch with:
+         SeedEverything(seed=42)  # reproducible across numpy/torch/tf/random.
 
-   .. code-block:: bash
+      Then follow :doc:`GettingStarted` for a tour using only the core
+      dependencies.
 
-      pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cpu
+   .. tab-item:: Jump to an API
 
-.. note::
-   The documentation and packaging intentionally keep the `all` extra from installing heavy frameworks (PyTorch/TensorFlow/Keras/tensorboard) so users can install the framework builds that match their platform and device. Use the `pytorch` or `tensorflow` extras or the official framework installers for platform-specific wheels.
+      Open the grouped :doc:`APIIndex` or search with the box in the
+      sidebar — every public callable of all 44 modules is documented.
 
-Basic Examples
-~~~~~~~~~~~~~~
+Why HMB
+-------
 
-**Image Helper: Calculate empty region percentage**
+One consistent API over 44 modules means one mental model: parameters are
+keyword-first and validated, every module degrades gracefully when optional
+dependencies are missing, and heavy frameworks never leak into the core
+install.
+
+.. grid:: 1 2 3 3
+   :gutter: 2
+
+   .. grid-item-card:: 🖼️ Imaging pipelines
+      :link: ImagesHelper
+            :class-title: hmb-card-title
+
+      Preprocessing, normalization, augmentation, comparison metrics
+      (SSIM, PSNR, MSE), segmentation metrics (IoU, Dice), tiling for
+      whole-slide images, and hand-crafted feature extraction — over
+      400 functions covering radiomics-style workflows.
+
+      .. card-footer::
+
+         :doc:`ImagesHelper <ImagesHelper>` ·
+         :doc:`WSI <WSIHelper>` ·
+         :doc:`Metrics <ImageSegmentationMetrics>`
+
+   .. grid-item-card:: 🔥 Deep learning scaffolding
+      :link: PyTorchHelper
+            :class-title: hmb-card-title
+
+      PyTorch and TensorFlow training scaffolds: schedulers with warmup,
+      gradient accumulation, TTA, ONNX export, timm model creation,
+      attention blocks, losses for classification and segmentation, and
+      complete training pipelines.
+
+      .. card-footer::
+
+         :doc:`PyTorch <PyTorchHelper>` ·
+         :doc:`TensorFlow <TFHelper>` ·
+         :doc:`Losses <PyTorchSegmentationLosses>`
+
+   .. grid-item-card:: 📊 Metrics & analysis
+      :link: StatisticalAnalysisHelper
+            :class-title: hmb-card-title
+
+      Statistical tests, performance metrics (F1, MCC, AUC), learning-curve
+      analysis, effect sizes, multiple-comparison corrections, metaheuristic
+      optimizers, and explainability (SHAP-driven) helpers.
+
+      .. card-footer::
+
+         :doc:`Statistics <StatisticalAnalysisHelper>` ·
+         :doc:`Performance <PerformanceMetrics>` ·
+         :doc:`XAI <ExplainabilityHelper>`
+
+   .. grid-item-card:: 📝 Text, PDF & audio
+      :link: TextHelper
+            :class-title: hmb-card-title
+
+      Text cleaning and normalization (English and Arabic), PDF reading and
+      creation, audio conversion and feature extraction, video utilities,
+      compression helpers, and citation/text-generation metrics.
+
+      .. card-footer::
+
+         :doc:`Text <TextHelper>` ·
+         :doc:`PDF <PDFHelper>` ·
+         :doc:`Audio <AudioHelper>`
+
+   .. grid-item-card:: 🧪 Research-grade quality
+      :link: Changelog
+            :class-title: hmb-card-title
+
+      841+ tests in the main suite (more in the heavy suite), 96k+ lines,
+      zero undefined names under pyflakes, branch-coverage ratchet, and a
+      citable Zenodo DOI for every release.
+
+      .. card-footer::
+
+         :doc:`Changelog <Changelog>` ·
+         `Releases <https://github.com/HossamBalaha/HMB-Helpers-Package/releases>`_
+
+   .. grid-item-card:: 🧭 Workflow utilities
+      :link: DatasetsHelper
+            :class-title: hmb-card-title
+
+      Dataset balancing and splitting, agents orchestration, resource
+      monitoring, plotting helpers with publication-ready defaults, and
+      reproducibility utilities used by every other module.
+
+      .. card-footer::
+
+         :doc:`Datasets <DatasetsHelper>` ·
+         :doc:`Plots <PlotsHelper>` ·
+         :doc:`Utils <Utils>`
+
+Five-minute example
+-------------------
+
+Everything below runs on the minimal install — no deep-learning frameworks
+required:
 
 .. code-block:: python
 
+   import numpy as np
    from PIL import Image
-   import numpy as np
-   from HMB.ImagesHelper import GetEmptyPercentage
 
-   # Load and preprocess image
-   img = np.array(Image.open("path/to/image.png").convert("RGB"))
+   from HMB.ImagesHelper import ComputeImageStatistics, ResizeKeepAspectRatio
+   from HMB.ImageSegmentationMetrics import ComputeDice
+   from HMB.Initializations import SeedEverything
 
-   # Calculate empty region ratio (default shape: 256x256).
-   emptyRatio = GetEmptyPercentage(img, shape=(256, 256))
-   print(f"Empty region: {emptyRatio:.2%}")
+   SeedEverything(seed=42)
 
-.. code-block:: text
+   # Image statistics: min/max/mean/std/median plus per-channel summaries.
+   img = np.asarray(Image.open("slide.png").convert("RGB"))
+   stats = ComputeImageStatistics(img)
+   print(f"mean={stats['mean']:.1f}, std={stats['std']:.1f}")
 
-   # Expected output:
-   # Empty region: 12.34%
+   # Fit inside 256x256 without distorting the aspect ratio.
+   thumb = ResizeKeepAspectRatio(img, (256, 256))
 
-**PDF Helper: Extract full text**
+   # Dice overlap of two binary masks.
+   dice = ComputeDice(np.ones((256, 256)), np.ones((256, 256)))
+   print(f"Dice={dice:.4f}")
 
-.. code-block:: python
+For deep-learning examples (device auto-detection, timm models, training
+loops with warmup schedules, ONNX export) see :doc:`GettingStarted` and the
+:doc:`Examples` gallery.
 
-   from HMB.PDFHelper import ReadFullPDF
+Where to go next
+-----------------
 
-   # Extract all text from PDF.
-   text = ReadFullPDF("path/to/document.pdf")
-   print(text[:200])  # Preview first 200 characters.
+.. grid:: 1 2 2 2
 
-.. code-block:: text
+   .. grid-item-card:: 📦 :doc:`Installation`
 
-   # Expected output:
-   # This is the beginning of the extracted PDF content...
+      Pip and extras for every stack: core, PyTorch, TensorFlow, NLP, audio,
+      and the kitchen-sink ``all`` extra.
 
-**Text Helper: Clean and normalize text**
+   .. grid-item-card:: 🚀 :doc:`GettingStarted`
 
-.. code-block:: python
+      A five-minute tour on the minimal install: images, metrics, text, and
+      reproducibility.
 
-   from HMB.TextHelper import CleanText
+   .. grid-item-card:: 📚 :doc:`APIIndex`
 
-   raw = "  Hello!!!  This is a SAMPLE text...  "
-   cleaned = CleanText(
-     raw,
-     lowercase=True,
-     removeSpecialChars=True,
-     normalizeWhitespace=True
-   )
-   print(f"Original: '{raw}'")
-   print(f"Cleaned:  '{cleaned}'")
+      Every public callable of all 44 modules, grouped by domain, with one
+      documentation page per module.
 
-.. code-block:: text
+   .. grid-item-card:: 🧭 :doc:`Architecture`
 
-   # Expected output:
-   # Original: '  Hello!!!  This is a SAMPLE text...  '
-   # Cleaned:  'hello this is a sample text'
-
-Advanced Examples
-~~~~~~~~~~~~~~~~~
-
-**PyTorch Model: Quick inference with device auto-detection**
-
-.. code-block:: python
-
-   import torch
-   from HMB.PyTorchHelper import CreateTimmModel, LoadModel
-
-   # Auto-detect device.
-   device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-   print(f"Using device: {device}")
-
-   # Create and load model.
-   model = CreateTimmModel("resnet18", numClasses=10, pretrained=True)
-   model = LoadModel(model, filename="model.pth", device=device)
-   model.eval()
-
-   # Run inference on dummy input.
-   dummyInput = torch.randn(1, 3, 224, 224).to(device)
-   with torch.no_grad():
-     output = model(dummyInput)
-     predictions = torch.softmax(output, dim=1)
-     print(f"Top-3 classes: {torch.topk(predictions, 3)[1].cpu().numpy()}")
-
-**Segmentation Metrics: Evaluate predictions**
-
-.. code-block:: python
-
-   import numpy as np
-   from HMB.ImageSegmentationMetrics import ComputeIoU, ComputeDice
-
-   # Dummy binary masks (batch=1, channels=1, H=256, W=256).
-   preds = np.random.rand(1, 1, 256, 256) > 0.5
-   targets = np.random.randint(0, 2, size=(1, 1, 256, 256))
-
-   # Compute metrics.
-   iou = ComputeIoU(preds.astype(float), targets.astype(float))
-   dice = ComputeDice(preds.astype(float), targets.astype(float))
-
-   print(f"IoU: {iou:.4f}, Dice: {dice:.4f}")
-
-.. code-block:: text
-
-   # Expected output (values will vary):
-   # IoU: 0.5123, Dice: 0.6789
-
-Common Pitfalls & Tips
-~~~~~~~~~~~~~~~~~~~~~~
-
-.. warning::
-   **File paths**: Always use absolute paths or ``pathlib.Path`` to avoid working-directory issues.
-
-   .. code-block:: python
-
-      from pathlib import Path
-      imgPath = Path("data") / "images" / "sample.png"
-
-.. note::
-   **Memory management**: For large images or WSIs, process in chunks or use ``ExtractRandomTilesFromImages`` to avoid OOM errors.
-
-.. tip::
-   **Reproducibility**: Seed all random sources for consistent results:
-
-   .. code-block:: python
-
-      from HMB.Initializations import SeedEverything
-      SeedEverything(seed=42)
-
-Next Steps
-~~~~~~~~~~
-- Explore more examples in ``HMB/Examples/``
-- Read module-specific guides: `AgentsHelper <AgentsHelper.html>`_, `PyTorchHelper <PyTorchHelper.html>`_
-- Run the test suite: ``python tests/run_tests.py``
-- View the full API reference: `modules.html <modules.html>`_
+      How the modules layer: core utilities, imaging, frameworks, and
+      optional-dependency design.
 
 .. toctree::
    :maxdepth: 1
-   :caption: Contents:
+   :caption: Getting Started
 
    Installation
+   GettingStarted
+   Examples
+
+.. toctree::
+   :maxdepth: 1
+   :caption: Reference
+
+   APIIndex
+   Architecture
+   SymbolsGlossary
+   Changelog
+   FAQ
+
+.. toctree::
+   :maxdepth: 1
+   :caption: API Reference
+
    AgentsHelper
    ArabicTextHelper
    AttentionMapsHelper
@@ -270,9 +301,6 @@ Next Steps
    VotingHelper
    WSIHelper
    YOLOHelper
-   Examples
-   modules
-   FAQ
 
 Getting Help
 ------------

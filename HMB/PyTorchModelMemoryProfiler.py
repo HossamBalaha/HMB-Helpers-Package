@@ -1,6 +1,7 @@
 import json, time, torch
 import torch.nn as nn
 from typing import Dict, Tuple, Any, List, Optional
+from HMB.Utils import fprint
 
 
 # Define a profiler class for measuring model memory and compute characteristics.
@@ -105,6 +106,8 @@ class PyTorchModelMemoryProfiler:
           module (nn.Module):  The module being executed.
           input (Tuple[torch.Tensor, ...]):  The inputs passed to the module.
           output:  The output produced by the module (tensor, tuple, or list).
+        Returns:
+          None.
         '''
 
         # Initialize a list to collect tensor outputs from the module.
@@ -984,6 +987,8 @@ class PyTorchModelMemoryProfiler:
     Parameters:
       memoryProfile (Dict[str, Any]):  The profile produced by ProfileModelMemory.
       path (str):  Filesystem path where the JSON will be written.
+    Returns:
+      None.
     '''
 
     # Open the file and write the JSON dump with indentation using the
@@ -999,125 +1004,127 @@ class PyTorchModelMemoryProfiler:
 
     Parameters:
       memoryProfile (Dict[str, Any]):  The profile produced by ProfileModelMemory.
+    Returns:
+      None.
     '''
 
     # Extract the MB breakdown dictionary for easy access.
     mbBreakdown = memoryProfile["MemoryBreakdownMB"]
 
     # Print a header for the report.
-    print("\n" + "=" * 70)
-    print("MODEL MEMORY CONSUMPTION REPORT")
-    print("=" * 70)
+    fprint("\n" + "=" * 70)
+    fprint("MODEL MEMORY CONSUMPTION REPORT")
+    fprint("=" * 70)
 
     # Print model configuration summary fields.
     modelInfo = memoryProfile["ModelInfo"]
-    print(f"\nModel Configuration:")
-    print(f"  Total Parameters: {modelInfo['TotalParameters']:,}")
-    print(f"  Trainable Parameters: {modelInfo['TrainableParameters']:,}")
-    print(f"  Precision: {modelInfo['Precision']}")
-    print(f"  Batch Size: {modelInfo['BatchSize']}")
-    print(f"  Input Shape: {modelInfo['InputShape']}")
-    print(f"  Device: {modelInfo.get('Device', 'cpu')}")
+    fprint("\nModel Configuration:")
+    fprint(f"  Total Parameters: {modelInfo['TotalParameters']:,}")
+    fprint(f"  Trainable Parameters: {modelInfo['TrainableParameters']:,}")
+    fprint(f"  Precision: {modelInfo['Precision']}")
+    fprint(f"  Batch Size: {modelInfo['BatchSize']}")
+    fprint(f"  Input Shape: {modelInfo['InputShape']}")
+    fprint(f"  Device: {modelInfo.get('Device', 'cpu')}")
 
     # Print training memory breakdown in MB.
-    print(f"\nTraining Memory Consumption (MB):")
-    print(f"  Parameters:       {mbBreakdown['ParameterMemory']:>8.2f} MB")
-    print(f"  Gradients:        {mbBreakdown['GradientMemory']:>8.2f} MB")
-    print(f"  Optimizer State:  {mbBreakdown['OptimizerStateMemory']:>8.2f} MB")
-    print(f"  Activations:      {mbBreakdown['ActivationMemory']:>8.2f} MB")
-    print(f"  Activation Grads: {mbBreakdown['ActivationGradientMemory']:>8.2f} MB")
-    print(f"  Retained Activations (for backward): {mbBreakdown['RetainedActivationMemory']:>6.2f} MB")
-    print(f"  Buffers (e.g., BN running stats):   {mbBreakdown['BufferMemory']:>6.2f} MB")
+    fprint("\nTraining Memory Consumption (MB):")
+    fprint(f"  Parameters:       {mbBreakdown['ParameterMemory']:>8.2f} MB")
+    fprint(f"  Gradients:        {mbBreakdown['GradientMemory']:>8.2f} MB")
+    fprint(f"  Optimizer State:  {mbBreakdown['OptimizerStateMemory']:>8.2f} MB")
+    fprint(f"  Activations:      {mbBreakdown['ActivationMemory']:>8.2f} MB")
+    fprint(f"  Activation Grads: {mbBreakdown['ActivationGradientMemory']:>8.2f} MB")
+    fprint(f"  Retained Activations (for backward): {mbBreakdown['RetainedActivationMemory']:>6.2f} MB")
+    fprint(f"  Buffers (e.g., BN running stats):   {mbBreakdown['BufferMemory']:>6.2f} MB")
 
     # Print attention memory if the model is a transformer.
     if (memoryProfile["TransformerSpecific"]["IsTransformer"]):
-      print(f"  Attention Matrices: {mbBreakdown['AttentionMemory']:>6.2f} MB")
+      fprint(f"  Attention Matrices: {mbBreakdown['AttentionMemory']:>6.2f} MB")
 
     # Print the total training memory summary.
-    print(f"  {'- ' * 12}")
-    print(f"  TOTAL TRAINING:   {mbBreakdown['TotalTrainingMemory']:>8.2f} MB")
+    fprint(f"  {'- ' * 12}")
+    fprint(f"  TOTAL TRAINING:   {mbBreakdown['TotalTrainingMemory']:>8.2f} MB")
 
     # Print inference memory consumption summary.
-    print(f"\nInference Memory Consumption (MB):")
-    print(f"  Parameters + Activations + Buffers: {mbBreakdown['TotalInferenceMemory']:>8.2f} MB")
+    fprint("\nInference Memory Consumption (MB):")
+    fprint(f"  Parameters + Activations + Buffers: {mbBreakdown['TotalInferenceMemory']:>8.2f} MB")
 
     # Print FLOPs estimates if available in the profile.
     flops = memoryProfile.get("FLOPsEstimate", {})
     if (flops):
-      print(f"\nEstimated Compute (approx):")
-      print(f"  Total FLOPs: {flops.get('TotalFLOPs', 0):,}")
-      print(f"  Total GFLOPs: {flops.get('TotalGFLOPs', 0)} GFLOPs")
+      fprint("\nEstimated Compute (approx):")
+      fprint(f"  Total FLOPs: {flops.get('TotalFLOPs', 0):,}")
+      fprint(f"  Total GFLOPs: {flops.get('TotalGFLOPs', 0)} GFLOPs")
 
     # Print performance estimates if present.
     perf = memoryProfile.get("PerformanceEstimates", {})
     if (perf):
-      print(f"\nPerformance Estimates:")
-      print(f"  Device GFLOPS Used: {perf.get('DeviceGFLOPSUsed')}")
+      fprint("\nPerformance Estimates:")
+      fprint(f"  Device GFLOPS Used: {perf.get('DeviceGFLOPSUsed')}")
       if (perf.get("MicroBenchmarkGFLOPS") is not None):
-        print(f"  Microbenchmark GFLOPS: {perf.get('MicroBenchmarkGFLOPS'):.2f}")
-      print(f"  Forward GFLOPs per Batch: {perf.get('ForwardGFLOPsPerBatch')}")
-      print(f"  Training GFLOPs per Step: {perf.get('TrainingGFLOPsPerStep')}")
+        fprint(f"  Microbenchmark GFLOPS: {perf.get('MicroBenchmarkGFLOPS'):.2f}")
+      fprint(f"  Forward GFLOPs per Batch: {perf.get('ForwardGFLOPsPerBatch')}")
+      fprint(f"  Training GFLOPs per Step: {perf.get('TrainingGFLOPsPerStep')}")
       # Safely print time and throughput values, showing N/A when not available.
       tStep = perf.get("TimePerTrainingStepSec")
       if (tStep is None):
-        print(f"  Time per Training Step: N/A")
+        fprint("  Time per Training Step: N/A")
       else:
-        print(f"  Time per Training Step: {tStep:.6f} sec")
+        fprint(f"  Time per Training Step: {tStep:.6f} sec")
 
       if (perf.get("StepsPerEpoch") is not None):
-        print(f"  Steps per Epoch: {perf.get('StepsPerEpoch')}")
+        fprint(f"  Steps per Epoch: {perf.get('StepsPerEpoch')}")
         tEpoch = perf.get("TimePerEpochSec")
         if (tEpoch is None):
-          print(f"  Time per Epoch: N/A")
+          fprint("  Time per Epoch: N/A")
         else:
-          print(f"  Time per Epoch: {tEpoch:.2f} sec")
+          fprint(f"  Time per Epoch: {tEpoch:.2f} sec")
 
       tInfSample = perf.get("TimePerInferenceSampleSec")
       if (tInfSample is None):
-        print(f"  Time per Inference Sample: N/A")
+        fprint("  Time per Inference Sample: N/A")
       else:
-        print(f"  Time per Inference Sample: {tInfSample:.6f} sec")
+        fprint(f"  Time per Inference Sample: {tInfSample:.6f} sec")
 
       infThroughput = perf.get("InferenceSamplesPerSecond")
       if (infThroughput is None):
-        print(f"  Inference Samples per Second: N/A")
+        fprint("  Inference Samples per Second: N/A")
       else:
-        print(f"  Inference Samples per Second: {infThroughput:.2f}")
+        fprint(f"  Inference Samples per Second: {infThroughput:.2f}")
 
       trainThroughput = perf.get("TrainingSamplesPerSecond")
       if (trainThroughput is None):
-        print(f"  Training Samples per Second: N/A")
+        fprint("  Training Samples per Second: N/A")
       else:
-        print(f"  Training Samples per Second: {trainThroughput:.2f}")
+        fprint(f"  Training Samples per Second: {trainThroughput:.2f}")
 
     # Print top-K lists for activation and parameter heavy layers.
     topK = memoryProfile.get("TopKLayers", {})
     if (topK):
-      print(f"\nTop layers by Activation Memory:")
+      fprint("\nTop layers by Activation Memory:")
       for entry in topK.get("TopActivationLayers", [])[:10]:
         name = entry.get("ModuleName")
         bytesMB = round(entry.get("ActivationMemoryBytes", 0) / (1024 ** 2), 4)
-        print(f"  {name:40s} {bytesMB:8.4f} MB  Shape: {entry.get('OutputShape')}")
+        fprint(f"  {name:40s} {bytesMB:8.4f} MB  Shape: {entry.get('OutputShape')}")
 
-      print(f"\nTop layers by Parameter Count:")
+      fprint("\nTop layers by Parameter Count:")
       for name, cnt in topK.get("TopParameterLayers", [])[:10]:
-        print(f"  {name:40s} {cnt:,} params")
+        fprint(f"  {name:40s} {cnt:,} params")
 
     # Print transformer complexity warning if applicable.
     if (memoryProfile["TransformerSpecific"]["IsTransformer"]):
       seqLen = memoryProfile["TransformerSpecific"]["SequenceLength"]
       quadFactor = memoryProfile["TransformerSpecific"]["QuadraticComplexityFactor"]
-      print(f"\n\u26A0\uFE0F  Transformer Complexity Warning:")
-      print(f"    Sequence Length: {seqLen}")
-      print(f"    Quadratic Factor (N\u00B2): {quadFactor:,}")
-      print(f"    Attention memory scales with O(N\u00B2) - doubling sequence length quadruples memory.")
+      fprint("\n\u26A0\uFE0F  Transformer Complexity Warning:")
+      fprint(f"    Sequence Length: {seqLen}")
+      fprint(f"    Quadratic Factor (N\u00B2): {quadFactor:,}")
+      fprint("    Attention memory scales with O(N\u00B2) - doubling sequence length quadruples memory.")
 
     # In PrintMemoryReport, near the performance section print a caveat.
-    print(f"\n\u2139\uFE0F  Performance estimates are approximations based on FLOPs and")
-    print(f"    hardware utilization heuristics. Actual runtime may vary.")
+    fprint("\n\u2139\uFE0F  Performance estimates are approximations based on FLOPs and")
+    fprint("    hardware utilization heuristics. Actual runtime may vary.")
 
     # Print a footer separator.
-    print("=" * 70 + "\n")
+    fprint("=" * 70 + "\n")
 
 
 # Example usage demonstration.
@@ -1153,7 +1160,7 @@ if (__name__ == "__main__"):
   profiler.PrintMemoryReport(memoryReport)
 
   # Demonstrate transformer-specific profiling with hypothetical parameters.
-  print("\n[Transformer Example]")
+  fprint("\n[Transformer Example]")
   transformerProfiler = PyTorchModelMemoryProfiler(
     model=sampleModel,
     inputShape=(3, 256, 256),

@@ -247,9 +247,16 @@ cython_debug/
 #.idea/
 
 ### Project-specific additions
-# Framework-dependent heavy test suite kept local and out of version control by design.
-HeavyTests/
+# Framework-dependent heavy test suite: shipped in the release archive but never
+# collected by the main run (pytest.ini testpaths=tests). Kept out of version
+# control except for the scaffold files below.
+HeavyTests/*
+!HeavyTests/README.md
+!HeavyTests/Test_PyTorchHeavy.py
+!HeavyTests/Test_TensorFlowHeavy.py
+!HeavyTests/Test_VisionStacksHeavy.py
 # Output artifact produced by the bundled unittest runner (tests/run_tests.py).
 tests/TestResults.txt
+tests/TestResults.local.txt
 # Visual Studio Code workspace and settings files.
 .vscode/

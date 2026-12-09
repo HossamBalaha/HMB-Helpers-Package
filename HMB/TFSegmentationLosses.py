@@ -10,6 +10,12 @@ try:
 except AttributeError:
   # Fallback to a simple class with string values if the enum is missing.
   class ReductionEnum:
+    r'''
+    ReductionEnum: building block of the HMB Helpers Package.
+
+    This class implements one self-contained component. The class exposes its behavior through the framework's standard interface.
+    '''
+
     # Define SUM_OVER_BATCH_SIZE as mean.
     SUM_OVER_BATCH_SIZE = "mean"
     # Define SUM as sum.
@@ -183,6 +189,8 @@ class JaccardLoss(LossBaseClass):
     Parameters:
       yTrue (tensorflow.Tensor): Ground truth binary mask tensor.
       yPred (tensorflow.Tensor): Predicted logits tensor.
+    Returns:
+      See the description above for the returned value(s).
     '''
 
     # Cast ground-truth to float32.
@@ -495,3 +503,57 @@ if (__name__ == "__main__"):
   gdl = GeneralizedDiceLoss(dataFormat="channels_last")
   # Compute and print Generalized Dice loss.
   print("Generalized Dice Loss:", float(gdl(mcTargets, mcLogits)))
+
+
+def GetLossByName(lossName, **kwargs):
+  r'''
+  Instantiate a segmentation loss class by its friendly name.
+
+  Maps a lowercase name onto the module's loss classes so configuration files
+  and CLI arguments can select losses without importing classes manually.
+
+  Parameters:
+    lossName (str): Loss name, case-insensitive; one of "dice", "dicebce", "jaccard",
+      "tversky", "focal", "generalizeddice", or the exact class name.
+    **kwargs: Constructor arguments forwarded to the loss class.
+
+  Returns:
+    tf.keras.losses.Loss: A fresh, unconfigured loss instance.
+
+  Raises:
+    ValueError: If the loss name is unknown.
+
+  Examples:'''
+
+  # Name registry: friendly lowercase key -> class.
+  registry = {
+    "dice": DiceLoss,
+    "dicebce": DiceBCELoss,
+    "jaccard": JaccardLoss,
+    "tversky": TverskyLoss,
+    "focal": FocalLoss,
+    "generalizeddice": GeneralizedDiceLoss,
+  }
+  # Also accept the exact class name.
+  for cls in registry.values():
+    if (cls.__name__.lower() == str(lossName).lower().replace(" ", "")):
+      return cls(**kwargs)
+  key = str(lossName).lower().replace(" ", "").replace("_", "").replace("-", "")
+  if (key not in registry):
+    raise ValueError(f"Unknown loss name {lossName!r}; available: {ListAvailableLosses()}")
+  return registry[key](**kwargs)
+
+
+def ListAvailableLosses():
+  r'''
+  List the names accepted by :func:`GetLossByName`.
+
+  Returns:
+    list: Sorted friendly names usable with the factory.
+
+  Examples:
+    ListAvailableLosses()
+  '''
+
+  # Keep in sync with GetLossByName's registry.
+  return sorted(["dice", "dicebce", "jaccard", "tversky", "focal", "generalizeddice"])

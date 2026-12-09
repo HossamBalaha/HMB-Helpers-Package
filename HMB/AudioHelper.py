@@ -1,3 +1,4 @@
+import os  # Standard library for file and directory operations.
 import numpy as np
 
 
@@ -1310,6 +1311,168 @@ class AudiosHelper(object):
     # Return result.
     return R
 
+  def SaveAudio(self, y, sr, filePath, format="wav"):
+    r'''
+    Write an audio waveform to a file.
+
+    Float waveforms are automatically scaled to the 16-bit PCM range expected
+    by ``soundfile``, and the parent directories of the destination are
+    created when missing. This complements :func:`AudiosHelper.Load` with the
+    missing write side of audio I/O.
+
+    Parameters:
+      y (numpy.ndarray): Waveform samples (float or int), mono or (channels, n).
+      sr (int): Sample rate of the waveform.
+      filePath (str or Path): Destination file path; the extension selects the format when format is None.
+      format (str, Optional): Output format ("wav", "flac", "ogg"); default "wav".
+
+    Returns:
+      str: The path the audio was written to.
+
+    Examples:
+      AudiosHelper().SaveAudio(waveform, 16000, "out/sample.wav")
+    '''
+
+    # Import the writer lazily so the module imports without soundfile.
+    import soundfile as sf
+
+    # Normalize the path once.
+    filePath = str(filePath)
+    # Convert float waveforms to the int16 PCM convention.
+    data = np.asarray(y)
+    if (data.dtype.kind == "f"):
+      peak = np.max(np.abs(data)) if (data.size) else 0.0
+      if (peak > 0):
+        data = data / peak * 0.99
+      data = (data * 32767.0).astype(np.int16)
+    # Create the destination directory when missing.
+    os.makedirs(os.path.dirname(os.path.abspath(filePath)) or ".", exist_ok=True)
+    # Write the samples with soundfile.
+    sf.write(filePath, data, int(sr), format=format.upper())
+    return filePath
+
+  def PlotWaveform(self, y, sr=16000, outputPath=None, dpi=720, title="Waveform"):
+    r'''
+    Plot (and optionally save) the waveform of an audio signal.
+
+    Time on the x-axis is derived from the sample rate. When ``outputPath``
+    is given the figure is saved in both PNG and PDF formats; otherwise it is
+    returned as a matplotlib figure without saving.
+
+    Parameters:
+      y (numpy.ndarray): Waveform samples.
+      sr (int, Optional): Sample rate for the time axis. Default is 16000.
+      outputPath (str or Path, Optional): When given, the figure is saved there (PNG + PDF).
+      dpi (int, Optional): Output resolution when saving. Default is 720.
+      title (str, Optional): Figure title. Default is "Waveform".
+
+    Returns:
+      matplotlib.figure.Figure: The generated figure (closed after saving when outputPath is given).
+
+    Examples:
+      AudiosHelper().PlotWaveform(y, sr=22050, outputPath="figs/")
+    '''
+
+    # Import matplotlib lazily to keep module import light.
+    import matplotlib.pyplot as plt
+
+    # Build the time axis from the sample rate.
+    samples = np.asarray(y)
+    time = np.arange(samples.shape[-1]) / float(sr)
+    # Draw the waveform.
+    figure, axis = plt.subplots(figsize=(10, 3))
+    axis.plot(time, samples, lw=0.5, color="#377eb8")
+    axis.set_xlabel("Time (s)")
+    axis.set_ylabel("Amplitude")
+    axis.set_title(title)
+    figure.tight_layout()
+    # Save when a destination is requested.
+    if (outputPath is not None):
+      from pathlib import Path as _Path
+      outputPath = _Path(outputPath)
+      outputPath.parent.mkdir(parents=True, exist_ok=True)
+      figure.savefig(outputPath.with_suffix(".png"), dpi=dpi, bbox_inches="tight")
+      figure.savefig(outputPath.with_suffix(".pdf"), dpi=dpi, bbox_inches="tight")
+      plt.close(figure)
+      return figure
+    return figure
+
+  def ResampleAudio(self, y, originalSr, targetSr):
+    r'''
+    Resample a waveform to a target sample rate.
+
+    A thin wrapper over librosa's resampler that validates the rates and
+    preserves dtype where possible. Resampling is the standard first step
+    when mixing recordings from different devices.
+
+    Parameters:
+      y (numpy.ndarray): Waveform samples.
+      originalSr (int): Sample rate of the input waveform.
+      targetSr (int): Desired output sample rate.
+
+    Returns:
+      numpy.ndarray: The resampled waveform.
+
+    Raises:
+      ValueError: If either sample rate is not positive.
+
+    Examples:
+      resampled = AudiosHelper().ResampleAudio(y, 48000, 16000)
+    '''
+
+    # Import librosa lazily (optional dependency).
+    import librosa
+
+    # Both rates must be positive.
+    if (originalSr <= 0 or targetSr <= 0):
+      raise ValueError(f"Sample rates must be positive, got {originalSr} and {targetSr}")
+    # No-op when the rates already match.
+    if (int(originalSr) == int(targetSr)):
+      return np.asarray(y)
+    # Delegate to librosa's polyphase resampler.
+    return librosa.resample(np.asarray(y), orig_sr=int(originalSr), target_sr=int(targetSr))
+
+  def CalculateAudioSNR(self, signal, noise):
+    r'''
+    Compute the signal-to-noise ratio (SNR) in decibels between a signal and its noise.
+
+    The SNR is ``10 * log10(P_signal / P_noise)`` using mean-square power.
+    Either operand can be a full waveform or a precomputed noise track;
+    arrays of different lengths are aligned from the start to the shorter one.
+
+    Parameters:
+      signal (numpy.ndarray): The clean signal samples.
+      noise (numpy.ndarray): The noise samples (same length or shorter).
+
+    Returns:
+      float: SNR in dB; ``inf`` when the noise is silent, ``-inf`` when the signal is silent.
+
+    Raises:
+      ValueError: If either input is empty.
+
+    Examples:
+      snr = AudiosHelper().CalculateAudioSNR(clean, clean - noisy)
+    '''
+
+    # Validate the inputs.
+    signalArray = np.asarray(signal, dtype=float)
+    noiseArray = np.asarray(noise, dtype=float)
+    if (signalArray.size == 0 or noiseArray.size == 0):
+      raise ValueError("Signal and noise must both be non-empty")
+    # Align lengths from the start.
+    length = min(signalArray.size, noiseArray.size)
+    signalArray = signalArray[:length]
+    noiseArray = noiseArray[:length]
+    # Mean-square powers.
+    signalPower = float(np.mean(signalArray ** 2))
+    noisePower = float(np.mean(noiseArray ** 2))
+    # Silent noise means infinite SNR; silent signal means minus infinity.
+    if (noisePower == 0):
+      return float("inf")
+    if (signalPower == 0):
+      return float("-inf")
+    return float(10.0 * np.log10(signalPower / noisePower))
+
   def GetMelImage(self, y, sr=16000, numMels=128, hopLength=512, nFFT=2048, outFrames=128, axisLast=True):
     r'''
     Generate a Mel spectrogram image (2D numpy array) from audio time series.
@@ -1349,3 +1512,118 @@ class AudiosHelper(object):
 
     # Return the Mel spectrogram image.
     return melImage
+
+
+# ---------------------------------------------------------------------------
+# v0.6.0 additions: segmentation, spectrograms, and metadata. librosa stays
+# optional; the pure-numpy paths cover the basics.
+# ---------------------------------------------------------------------------
+def SplitAudio(audioPath, method="silence", minSilence=0.4, minSegment=0.5, topDb=30):
+  r'''
+  Silence-based segmentation of an audio file.
+
+  Parameters:
+    audioPath (str): Path to the audio file.
+    method (str, optional): Only ``"silence"`` is supported. Default is
+    ``"silence"``.
+    minSilence (float, optional): Shortest gap (seconds) that ends a
+    segment. Default is 0.4.
+    minSegment (float, optional): Shortest kept segment (seconds). Default
+    is 0.5.
+    topDb (int, optional): Librosa ``top_db`` threshold. Default is 30.
+
+  Returns:
+    dict: ``{"segments": [{"start", "end", "duration"}], "sampleRate",
+    "duration"}``.
+
+  Raises:
+    ValueError: When the file cannot be read or librosa is unavailable.
+
+  Examples:'''
+  try:
+    import librosa
+  except ImportError:
+    raise ValueError("SplitAudio requires librosa (pip install hmb-helpers[audio]).")
+  if (method != "silence"):
+    raise ValueError(f"SplitAudio method {method!r} is not supported (use 'silence').")
+  if (not audioPath or not os.path.isfile(audioPath)):
+    raise ValueError(f"SplitAudio could not read {audioPath!r}.")
+  waveform, sampleRate = librosa.load(audioPath, sr=None, mono=True)
+  nonMuted = librosa.effects.split(waveform, top_db=topDb)
+  duration = len(waveform) / sampleRate
+  segments = []
+  for start, end in nonMuted:
+    startT, endT = start / sampleRate, end / sampleRate
+    if (endT - startT >= minSegment):
+      segments.append({"start": round(startT, 3), "end": round(endT, 3), "duration": round(endT - startT, 3)})
+  return {"segments": segments, "sampleRate": sampleRate, "duration": round(duration, 3)}
+
+
+def ComputeSpectrogram(audioPath, nFFT=2048, hopLength=512, kind="mel"):
+  r'''
+  Mel or linear spectrogram arrays for an audio file.
+
+  Parameters:
+    audioPath (str): Path to the audio file.
+    nFFT (int, optional): FFT window size. Default is 2048.
+    hopLength (int, optional): Hop size in samples. Default is 512.
+    kind (str, optional): ``"mel"`` or ``"linear"``. Default is ``"mel"``.
+
+  Returns:
+    dict: ``{"spectrogram": ndarray, "shape", "kind", "sampleRate"}``.
+
+  Raises:
+    ValueError: When the file cannot be read or librosa is unavailable.
+
+  Examples:
+    >>> ComputeSpectrogram("missing.wav")  # doctest: +SKIP
+  '''
+  try:
+    import librosa
+  except ImportError:
+    raise ValueError("ComputeSpectrogram requires librosa (pip install hmb-helpers[audio]).")
+  if (kind not in ("mel", "linear")):
+    raise ValueError(f"ComputeSpectrogram kind {kind!r} is not supported.")
+  if (not audioPath or not os.path.isfile(audioPath)):
+    raise ValueError(f"ComputeSpectrogram could not read {audioPath!r}.")
+  waveform, sampleRate = librosa.load(audioPath, sr=None, mono=True)
+  if (kind == "mel"):
+    spec = librosa.feature.melspectrogram(y=waveform, sr=sampleRate, n_fft=nFFT, hop_length=hopLength)
+  else:
+    spec = np.abs(librosa.stft(waveform, n_fft=nFFT, hop_length=hopLength))
+  return {"spectrogram": spec, "shape": spec.shape, "kind": kind, "sampleRate": sampleRate}
+
+
+def AudioFileInfo(audioPath):
+  r'''
+  Duration, channels, and sample rate of an audio file.
+
+  Parameters:
+    audioPath (str): Path to the audio file.
+
+  Returns:
+    dict: ``{"duration", "channels", "sampleRate", "frames"}``.
+
+  Raises:
+    ValueError: When the file cannot be read (WAV via the wave module; other formats need librosa).
+
+  Examples:'''
+  import wave
+  if (audioPath.lower().endswith(".wav")):
+    with wave.open(str(audioPath), "rb") as handle:
+      frames = handle.getnframes()
+      sampleRate = handle.getframerate()
+      channels = handle.getnchannels()
+    return {
+      "duration"  : round(frames / sampleRate, 3),
+      "channels"  : channels,
+      "sampleRate": sampleRate,
+      "frames"    : frames,
+    }
+  try:
+    import librosa
+  except ImportError:
+    raise ValueError("AudioFileInfo needs librosa for non-WAV files (pip install hmb-helpers[audio]).")
+  waveform, sampleRate = librosa.load(audioPath, sr=None, mono=False)
+  channels = 1 if (waveform.ndim == 1) else waveform.shape[0]
+  return {"duration": round(waveform.shape[-1] / sampleRate, 3), "channels": channels, "sampleRate": sampleRate, "frames": int(waveform.shape[-1])}

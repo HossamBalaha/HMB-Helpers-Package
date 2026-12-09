@@ -7,3 +7,20 @@ include README.md LICENSE CHANGELOG.md CONTRIBUTING.md
 # Exclude compiled Python files and cache directories from source distributions
 global-exclude *.pyc
 global-exclude __pycache__
+# Include governance documents and repository configuration in sdists so the
+# source distribution matches the public repository surface.
+include CITATION.cff SECURITY.md CODE_OF_CONDUCT.md DISCLAIMER.md ARCHITECTURE.md ATTRIBUTION.md
+include requirements-dev.txt requirements.txt requirements-cuda.txt
+include .env.example .readthedocs.yaml .lint-warning-budget
+include docs-requirements.txt pytest.ini mypy.ini
+include .github/FUNDING.yml .github/dependabot.yml
+recursive-include .github/workflows *.yml
+recursive-include .github/ISSUE_TEMPLATE *.yml
+recursive-include .github/scripts *.py
+
+# Ship the heavy-test suite scaffold (README only; the tests themselves stay
+# local by design — see .gitignore).
+include HeavyTests/README.md
+include HeavyTests/Test_PyTorchHeavy.py
+include HeavyTests/Test_TensorFlowHeavy.py
+include HeavyTests/Test_VisionStacksHeavy.py

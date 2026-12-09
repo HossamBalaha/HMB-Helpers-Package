@@ -52,6 +52,7 @@ class KANLayer(torch.nn.Module):
     Parameters:
       x (Tensor): input tensor of shape (N, inputDim) or (B, N, inputDim).
 
+
     Returns:
       torch.Tensor: output tensor of shape (N, outputDim) or (B, N, outputDim).
     '''
@@ -126,6 +127,7 @@ class VisionKANBlock(torch.nn.Module):
     Parameters:
       x (Tensor): input tensor of shape (B, N, embedDim).
 
+
     Returns:
       torch.Tensor: output tensor of shape (B, N, embedDim).
     '''
@@ -188,6 +190,7 @@ class VisionKANModel(torch.nn.Module):
     Parameters:
       x (Tensor): input image tensor of shape (B, 3, H, W).
 
+
     Returns:
       torch.Tensor: classification logits of shape (B, numClasses).
     '''
@@ -245,6 +248,7 @@ class NeuralODEBlock(torch.nn.Module):
       t (Tensor): current time step.
       x (Tensor): current hidden state of shape (B, dim).
 
+
     Returns:
       torch.Tensor: derivative of the hidden state of shape (B, dim).
     '''
@@ -292,6 +296,7 @@ class NeuralODEViTModel(torch.nn.Module):
 
     Parameters:
       x (Tensor): input image tensor of shape (B, 3, H, W).
+
 
     Returns:
       torch.Tensor: classification logits of shape (B, numClasses).
@@ -351,6 +356,7 @@ class LIFNeuron(torch.nn.Module):
     Parameters:
       x (Tensor): input current tensor of arbitrary shape.
 
+
     Returns:
       torch.Tensor: generated spikes tensor of the same shape as input.
     '''
@@ -409,6 +415,7 @@ class SpikingViTBlock(torch.nn.Module):
 
     Parameters:
       x (Tensor): input tensor of shape (B, N, dim).
+
 
     Returns:
       torch.Tensor: output tensor of shape (B, N, dim).
@@ -474,6 +481,7 @@ class SpikingViTModel(torch.nn.Module):
     Parameters:
       x (Tensor): input image tensor of shape (B, 3, H, W).
 
+
     Returns:
       torch.Tensor: classification logits of shape (B, numClasses).
     '''
@@ -529,6 +537,7 @@ class HypernetworkGenerator(torch.nn.Module):
     Parameters:
       z (Tensor): input context tensor of shape (B, inputDim).
 
+
     Returns:
       torch.Tensor: generated weights tensor of shape (B, weightDim).
     '''
@@ -571,6 +580,7 @@ class HypernetworkViTBlock(torch.nn.Module):
     Parameters:
       x (Tensor): input tensor of shape (B, N, dim).
       z (Tensor): context tensor of shape (B, dim).
+
 
     Returns:
       torch.Tensor: output tensor of shape (B, N, dim).
@@ -646,6 +656,7 @@ class HypernetworkViTModel(torch.nn.Module):
     Parameters:
       x (Tensor): input image tensor of shape (B, 3, H, W).
 
+
     Returns:
       torch.Tensor: classification logits of shape (B, numClasses).
     '''
@@ -710,6 +721,7 @@ class LiquidSSMBlock(torch.nn.Module):
     Parameters:
       x (Tensor): input tensor of shape (B, N, hiddenDim).
 
+
     Returns:
       torch.Tensor: output tensor of shape (B, N, hiddenDim).
     '''
@@ -772,6 +784,7 @@ class LiquidSSMViTModel(torch.nn.Module):
 
     Parameters:
       x (Tensor): input image tensor of shape (B, 3, H, W).
+
 
     Returns:
       torch.Tensor: classification logits of shape (B, numClasses).
@@ -836,6 +849,7 @@ class TestTimeEvolvingBlock(torch.nn.Module):
     Parameters:
       x (Tensor): input tensor of shape (B, N, dim).
 
+
     Returns:
       torch.Tensor: output tensor of shape (B, N, dim).
     '''
@@ -896,6 +910,7 @@ class TestTimeEvolvingViTModel(torch.nn.Module):
 
     Parameters:
       x (Tensor): input image tensor of shape (B, 3, H, W).
+
 
     Returns:
       torch.Tensor: classification logits of shape (B, numClasses).
@@ -960,6 +975,7 @@ class TensorNetworkEntangledAttention(torch.nn.Module):
     Parameters:
       x (Tensor): input tensor of shape (B, N, dim).
 
+
     Returns:
       torch.Tensor: output tensor of shape (B, N, dim).
     '''
@@ -1021,6 +1037,7 @@ class TensorNetworkEntangledBlock(torch.nn.Module):
     Parameters:
       x (Tensor): input tensor of shape (B, N, dim).
 
+
     Returns:
       torch.Tensor: output tensor of shape (B, N, dim).
     '''
@@ -1079,6 +1096,7 @@ class TensorNetworkEntangledViTModel(torch.nn.Module):
 
     Parameters:
       x (Tensor): input image tensor of shape (B, 3, H, W).
+
 
     Returns:
       torch.Tensor: classification logits of shape (B, numClasses).
@@ -1143,6 +1161,7 @@ class DiffusionPriorEnergyBlock(torch.nn.Module):
     Parameters:
       x (Tensor): input tensor of shape (B, N, dim).
 
+
     Returns:
       torch.Tensor: output tensor of shape (B, N, dim).
     '''
@@ -1206,6 +1225,7 @@ class DiffusionPriorEnergyViTModel(torch.nn.Module):
     Parameters:
       x (Tensor): input image tensor of shape (B, 3, H, W).
 
+
     Returns:
       torch.Tensor: classification logits of shape (B, numClasses).
     '''
@@ -1263,6 +1283,7 @@ class FractalResonanceBlock(torch.nn.Module):
 
     Parameters:
       x (Tensor): input tensor of shape (B, N, hiddenDim).
+
 
     Returns:
       torch.Tensor: output tensor of shape (B, N, hiddenDim).
@@ -1323,6 +1344,7 @@ class FractalResonanceViTModel(torch.nn.Module):
     Parameters:
       x (Tensor): input image tensor of shape (B, 3, H, W).
 
+
     Returns:
       torch.Tensor: classification logits of shape (B, numClasses).
     '''
@@ -1382,6 +1404,7 @@ class TopologicalQuantumAttention(torch.nn.Module):
 
     Parameters:
       x (Tensor): input tensor of shape (B, N, dim).
+
 
     Returns:
       torch.Tensor: output tensor of shape (B, N, dim).
@@ -1446,6 +1469,7 @@ class TopologicalQuantumBlock(torch.nn.Module):
     Parameters:
       x (Tensor): input tensor of shape (B, N, dim).
 
+
     Returns:
       torch.Tensor: output tensor of shape (B, N, dim).
     '''
@@ -1504,6 +1528,7 @@ class TopologicalQuantumViTModel(torch.nn.Module):
 
     Parameters:
       x (Tensor): input image tensor of shape (B, 3, H, W).
+
 
     Returns:
       torch.Tensor: classification logits of shape (B, numClasses).
@@ -1567,6 +1592,7 @@ class HolographicInterferenceBlock(torch.nn.Module):
 
     Parameters:
       x (Tensor): input tensor of shape (B, N, dim).
+
 
     Returns:
       torch.Tensor: output tensor of shape (B, N, dim).
@@ -1633,6 +1659,7 @@ class HolographicInterferenceViTModel(torch.nn.Module):
     Parameters:
       x (Tensor): input image tensor of shape (B, 3, H, W).
 
+
     Returns:
       torch.Tensor: classification logits of shape (B, numClasses).
     '''
@@ -1688,6 +1715,7 @@ class NeuromorphicLiquidStateBlock(torch.nn.Module):
 
     Parameters:
       x (Tensor): input tensor of shape (B, N, dim).
+
 
     Returns:
       torch.Tensor: output tensor of shape (B, N, dim).
@@ -1754,6 +1782,7 @@ class NeuromorphicLiquidStateViTModel(torch.nn.Module):
     Parameters:
       x (Tensor): input image tensor of shape (B, 3, H, W).
 
+
     Returns:
       torch.Tensor: classification logits of shape (B, numClasses).
     '''
@@ -1788,9 +1817,9 @@ def QuantumCircuit(qInputFeatures, qWeightsFlat, nQubits, qDepth):
     nQubits (int): number of qubits in the circuit.
     qDepth (int): depth of the quantum circuit.
 
+
   Returns:
-    tuple: tuple of expectation values for each qubit.
-  '''
+    torch.Tensor: The quantum circuit output features.'''
 
   # Reshape the flat weights into a depth by qubits matrix.
   qWeights = qWeightsFlat.reshape(qDepth, nQubits)
@@ -1864,6 +1893,7 @@ class DressedQuantumNet(torch.nn.Module):
     Parameters:
       inputFeatures (Tensor): input tensor of shape (B, 8).
 
+
     Returns:
       torch.Tensor: classification logits of shape (B, numClasses).
     '''
@@ -1895,8 +1925,8 @@ def BuildQuantumResNetModel(numClasses, device):
     device (torch.device): device to place the model on.
 
   Returns:
-    torch.nn.Module: the constructed quantum hybrid model.
-  '''
+    Any: The computed result (type depends on the inputs).
+'''
 
   # Load the pre-trained ResNet152 model from torchvision.
   baseModel = torchvision.models.resnet152(weights=torchvision.models.ResNet152_Weights.DEFAULT)
@@ -1959,6 +1989,7 @@ class SoftSplit(torch.nn.Module):
     Parameters:
       x (Tensor): input image tensor of shape (B, C, H, W).
 
+
     Returns:
       torch.Tensor: flattened and transposed tensor of shape (B, N, projDim).
     '''
@@ -2006,6 +2037,7 @@ class TokenTransformerBlock(torch.nn.Module):
     Parameters:
       x (Tensor): input tensor of shape (B, N, dim).
 
+
     Returns:
       torch.Tensor: output tensor of shape (B, N, dim).
     '''
@@ -2051,6 +2083,7 @@ class T2TModule(torch.nn.Module):
 
     Parameters:
       x (Tensor): input image tensor of shape (B, C, H, W).
+
 
     Returns:
       torch.Tensor: output tokens of shape (B, N, tokenDim).
@@ -2110,6 +2143,7 @@ class T2TViT(torch.nn.Module):
 
     Parameters:
       x (Tensor): input image tensor of shape (B, C, H, W).
+
 
     Returns:
       torch.Tensor: classification logits of shape (B, numClasses).
@@ -2178,6 +2212,7 @@ class HierarchicalBlock(torch.nn.Module):
     Parameters:
       x (Tensor): input tensor of shape (B, N, dim).
 
+
     Returns:
       torch.Tensor: output tensor of shape (B, N, dim).
     '''
@@ -2223,6 +2258,7 @@ class PatchMerging(torch.nn.Module):
       x (Tensor): input tensor of shape (B, N, inDim).
       height (int): current spatial height.
       width (int): current spatial width.
+
 
     Returns:
       tuple: merged tensor and new spatial dimensions (height, width).
@@ -2294,6 +2330,7 @@ class HierarchicalViT(torch.nn.Module):
     Parameters:
       x (Tensor): input image tensor of shape (B, 3, H, W).
 
+
     Returns:
       torch.Tensor: classification logits of shape (B, numClasses).
     '''
@@ -2354,6 +2391,7 @@ class PatchEmbedding(torch.nn.Module):
     Parameters:
       x (Tensor): input image tensor of shape (B, C, H, W).
 
+
     Returns:
       torch.Tensor: flattened and transposed tensor of shape (B, N, embedDim).
     '''
@@ -2396,6 +2434,7 @@ class TransformerEncoderBlock(torch.nn.Module):
 
     Parameters:
       x (Tensor): input tensor of shape (B, N, embedDim).
+
 
     Returns:
       torch.Tensor: output tensor of shape (B, N, embedDim).
@@ -2451,6 +2490,7 @@ class StandardViT(torch.nn.Module):
     Parameters:
       x (Tensor): input image tensor of shape (B, C, H, W).
 
+
     Returns:
       torch.Tensor: classification logits of shape (B, numClasses).
     '''
@@ -2499,6 +2539,7 @@ class CLIPClassifier(torch.nn.Module):
     Parameters:
       x (Tensor): input embedding tensor of shape (B, embedDim).
 
+
     Returns:
       torch.Tensor: classification logits of shape (B, numClasses).
     '''
@@ -2512,12 +2553,10 @@ def BuildCLIPModel(numClasses, device):
   Build a CLIP-based classification model.
 
   Parameters:
-    numClasses (int): number of output classes.
-    device (torch.device): device to place the model on.
 
   Returns:
-    tuple: a tuple containing the CLIP model and the classifier.
-  '''
+    Any: The computed result (type depends on the inputs).
+    numClasses (int): number of output classes.'''
 
   # Load the CLIP model and preprocessing.
   modelClip, preprocess = clip.load("ViT-B/16", device=device, jit=False)
@@ -2543,14 +2582,10 @@ def BuildViTModel(
   Parameters:
     modelName (str): Name of the ViT model to build.
     numClasses (int): Number of output classes for classification.
-    device (str): Device to place the model on (e.g., "cpu" or "cuda").
-    imageSize (int): Size of the input images (default is 224).
-    usePretrainedCustomModels (bool): Whether to use custom pre-trained models (default is False).
-    pretrainedModelName (str): Name of the pre-trained model to use if applicable (default is "vit_base_patch16_224").
 
   Returns:
-    Tuple[torch.nn.Module, Any]: A tuple containing the constructed model and an optional secondary model (e.g., for CLIP). The secondary model is None for most cases except for CLIP, where it returns the CLIP model alongside the classifier.
-  '''
+      Tuple[torch.nn.Module, Any]: The computed result.
+    device (str): Device to place the model on (e.g., "cpu" or "cuda").'''
 
   from HMB.PyTorchHelper import CreateTimmModel
 
@@ -2813,3 +2848,25 @@ def BuildViTModel(
   else:
     # Raise an error for unsupported models.
     raise ValueError(f"Unsupported ViT model: {modelName}")
+
+
+def ListAvailableModels():
+  r'''
+  List the classification model families provided by this module.
+
+  Returns:
+    Any: The computed result (type depends on the inputs).
+
+  The names correspond to the ``Build*Model`` factory functions; some families
+  (ViT, ResNet, EfficientNet) additionally accept a ``variant`` argument.
+
+  Examples:
+    ListAvailableModels()
+  '''
+
+  # Enumerate the module's public builder functions by reflection.
+  return sorted(
+    name.replace("Build", "").replace("Model", "")
+    for name, member in globals().items()
+    if (name.startswith("Build") and name.endswith("Model") and callable(member))
+  )

@@ -1,0 +1,97 @@
+name: "Bug report"
+description: "Report a reproducible problem in a helper module, test, or the packaging."
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a bug! Please fill in the sections
+        below so the issue can be reproduced and fixed quickly. Questions about
+        *how to use* a helper belong in Discussions, not here.
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: "What happened?"
+      description: "A clear and concise description of the defect. Include the full traceback when one exists."
+      placeholder: "The X helper raises ... when called with ..."
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: "What did you expect to happen?"
+      placeholder: "The helper should return ..."
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: "Minimal reproduction code"
+      description: "The smallest self-contained snippet that triggers the bug. Use synthetic data when possible."
+      render: python
+      placeholder: |
+        from HMB.ImagesHelper import ReadImage
+        ...
+    validations:
+      required: true
+
+  - type: dropdown
+    id: module
+    attributes:
+      label: "Which module is affected?"
+      options:
+        - Utils
+        - ImagesHelper
+        - ImagesComparisonMetrics
+        - ImageSegmentationMetrics
+        - ImagesNormalization
+        - MachineLearningHelper
+        - PerformanceMetrics
+        - StatisticalAnalysisHelper
+        - PyTorchHelper / PyTorch pipeline
+        - TFHelper / TFUNetHelper
+        - YOLOHelper
+        - WSIHelper
+        - TextHelper / ArabicTextHelper
+        - PDFHelper
+        - AudioHelper / VideosHelper
+        - VotingHelper / MetaheuristicsHelper
+        - AgentsHelper
+        - CompressionsHelper / DatasetsHelper
+        - Other / not module-specific
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: "Package version"
+      description: "Output of `python -c \"import HMB; print(HMB.__version__)\"` or the pip-installed version."
+      placeholder: "0.6.0"
+    validations:
+      required: true
+
+  - type: textarea
+    id: environment
+    attributes:
+      label: "Environment"
+      description: "OS, Python version, and the versions of the relevant dependencies (torch/tensorflow/opencv as applicable)."
+      placeholder: |
+        OS: Ubuntu 24.04
+        Python: 3.12.7
+        torch: 2.7.1, tensorflow: 2.22.0
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: "Checklist"
+      options:
+        - label: "I searched the existing issues (open and closed) for a duplicate."
+          required: true
+        - label: "The reproduction code is self-contained (no private data or paths)."
+          required: true

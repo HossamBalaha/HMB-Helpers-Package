@@ -1,0 +1,65 @@
+# Build the Sphinx documentation as a CI artifact.
+#
+# The canonical published docs live on Read the Docs (.readthedocs.yaml);
+# this workflow is the pull-request gate: it proves the docs build cleanly
+# on every PR and main push, and uploads the rendered HTML so reviewers can
+# inspect it without waiting for the RTD build.
+name: Docs
+
+# Trigger on pull requests and manual runs; also run on main pushes so the
+# artifact always reflects the current main branch.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build-docs:
+    runs-on: ubuntu-latest
+    steps:
+      # Check out the repository sources.
+      - uses: actions/checkout@v4
+      # Set up the documentation build interpreter.
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      # Install the package (autodoc imports it) and the doc toolchain.
+      # --no-deps keeps the heavy optional frameworks out; conf.py tolerates
+      # their absence for the API reference build.
+      - name: Install package and documentation toolchain
+        run: |
+          python -m pip install --upgrade pip
+          pip install --no-deps .
+          pip install -r docs-requirements.txt
+          pip install pyyaml
+      # Build the HTML documentation; warnings are visible in the log but do
+      # not fail the build (autodoc emits benign warnings for mocked imports).
+      - name: Build Sphinx HTML documentation
+        run: sphinx-build -n -b html source docs/_build/html --keep-going
+      # Upload the rendered site for reviewer inspection.
+      - name: Upload documentation artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: html-docs
+          path: docs/_build/html/
+          retention-days: 14
+
+  linkcheck:
+    # Verify that every external link in the built docs resolves.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install docs dependencies
+        run: pip install -r docs-requirements.txt
+      - name: Run Sphinx linkcheck
+        run: python -m sphinx -b linkcheck source linkcheck-out -q --keep-going
+      - name: Upload linkcheck report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: linkcheck-report
+          path: linkcheck-out/output.*

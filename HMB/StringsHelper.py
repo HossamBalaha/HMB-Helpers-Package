@@ -44,6 +44,8 @@ class StringsHelper(object):
 
     Parameters:
       string (str): The new value for the string.
+    Returns:
+      None.
     '''
 
     self.__string = string
@@ -464,18 +466,259 @@ class StringsHelper(object):
 
 
 # Add a lightweight demo to exercise each method safely.
+
+  def IsPalindrome(self, caseSensitive=False):
+    r"""
+    Returns True if the string reads the same forwards and backwards.
+
+    Parameters:
+      caseSensitive (bool): If False, comparison ignores letter case. Default is False.
+
+    Returns:
+      bool: True when the string is a palindrome, False otherwise.
+    """
+
+    text = self.__string if caseSensitive else self.__string.lower()
+    return text == text[::-1]
+
+  def CountVowels(self):
+    r"""
+    Returns the number of vowels (a, e, i, o, u) in the string.
+
+    Returns:
+      int: Total vowel count (case-insensitive).
+    """
+
+    return sum(1 for c in self.__string.lower() if c in "aeiou")
+
+  def WordFrequency(self, caseSensitive=False):
+    r"""
+    Returns a dictionary mapping each word to its number of occurrences.
+
+    Parameters:
+      caseSensitive (bool): If False, words are lowercased before counting. Default is False.
+
+    Returns:
+      dict: Word (str) to count (int) mapping.
+    """
+
+    words = self.__string.split()
+    if (not caseSensitive):
+      words = [w.lower() for w in words]
+    frequency = {}
+    for word in words:
+      frequency[word] = frequency.get(word, 0) + 1
+    return frequency
+
+  def ToTitleCase(self):
+    r"""
+    Returns the string in title case (the first letter of every word capitalized).
+
+    Returns:
+      str: The title-cased string.
+    """
+
+    return self.__string.title()
+
+  def ToSnakeCase(self):
+    r"""
+    Returns the string converted to snake_case.
+
+    CamelCase and space/kebab separated words become underscore separated
+    lowercase words; existing underscores are preserved.
+
+    Returns:
+      str: The snake_case string.
+    """
+
+    import re
+
+    text = self.__string.strip()
+    # Insert an underscore between a lower/digit and an upper letter.
+    text = re.sub(r"([a-z0-9])([A-Z])", r"\1_\2", text)
+    # Insert an underscore between letter sequences and acronyms (JSONFile -> JSON_File).
+    text = re.sub(r"([A-Z]+)([A-Z][a-z])", r"\1_\2", text)
+    # Replace spaces, hyphens, and dots with underscores.
+    text = re.sub(r"[\s\-.]+", "_", text)
+    # Collapse repeated underscores and lowercase the result.
+    text = re.sub(r"_+", "_", text).strip("_")
+    return text.lower()
+
+  def IsAnagram(self, string):
+    r"""
+    Returns True if the argument is an anagram of the stored string (ignoring spaces and case).
+
+    Parameters:
+      string (str): Candidate string to compare against the stored string.
+
+    Returns:
+      bool: True when both strings contain the same characters with the same counts.
+    """
+
+    normalize = lambda s: sorted(c for c in s.lower() if not c.isspace())
+    return normalize(self.__string) == normalize(string)
+
+  def RemoveDuplicateCharacters(self, keepFirst=True):
+    r"""
+    Returns the string with duplicate characters removed.
+
+    Parameters:
+      keepFirst (bool): If True keeps the first occurrence of each character, otherwise keeps the last. Default is True.
+
+    Returns:
+      str: The string with repeated characters removed.
+    """
+
+    if (keepFirst):
+      seen = set()
+      result = []
+      for c in self.__string:
+        if (c not in seen):
+          seen.add(c)
+          result.append(c)
+      return "".join(result)
+    return "".join(dict.fromkeys(self.__string[::-1]))[::-1]
+
+
+  def GetLongestCommonSubsequence(self, other):
+    r"""
+    Return the longest common subsequence (LCS) of this string and another.
+
+    Uses classic dynamic programming in O(len(a) * len(b)) time and space. The
+    comparison is case-sensitive; the returned subsequence keeps the character
+    order of both inputs.
+
+    Parameters:
+      other (str): The other string to compare against.
+
+    Returns:
+      str: The longest common subsequence (empty when there is none).
+
+    Examples:
+      StringsHelper("ABCBDAB").GetLongestCommonSubsequence("BDCABA")  # -> "BCBA"
+    """
+
+    # Guard against non-string inputs.
+    other = str(other)
+    a, b = self.__string, other
+    # Build the DP table of LCS lengths.
+    lengths = [[0] * (len(b) + 1) for _ in range(len(a) + 1)]
+    for i in range(1, len(a) + 1):
+      for j in range(1, len(b) + 1):
+        if (a[i - 1] == b[j - 1]):
+          lengths[i][j] = lengths[i - 1][j - 1] + 1
+        else:
+          lengths[i][j] = max(lengths[i - 1][j], lengths[i][j - 1])
+    # Walk the table backwards to reconstruct the subsequence itself.
+    result = []
+    i, j = len(a), len(b)
+    while (i > 0 and j > 0):
+      if (a[i - 1] == b[j - 1]):
+        result.append(a[i - 1])
+        i -= 1
+        j -= 1
+      elif (lengths[i - 1][j] >= lengths[i][j - 1]):
+        i -= 1
+      else:
+        j -= 1
+    # The walk collects characters in reverse order.
+    return "".join(reversed(result))
+
+  def GetLevenshteinDistance(self, other):
+    r"""
+    Return the Levenshtein (edit) distance between this string and another.
+
+    The edit distance is the minimum number of single-character insertions,
+    deletions, or substitutions needed to turn one string into the other. The
+    implementation uses the two-row DP variant, so it only needs O(len(b))
+    memory.
+
+    Parameters:
+      other (str): The other string to compare against.
+
+    Returns:
+      int: The edit distance (0 when the strings are identical).
+
+    Examples:
+      StringsHelper("kitten").GetLevenshteinDistance("sitting")  # -> 3
+    """
+
+    # Guard against non-string inputs.
+    other = str(other)
+    a, b = self.__string, other
+    # The empty-string cases fall out directly.
+    if (a == b):
+      return 0
+    if (not a):
+      return len(b)
+    if (not b):
+      return len(a)
+    # Keep only the previous and current DP rows.
+    previous = list(range(len(b) + 1))
+    for i in range(1, len(a) + 1):
+      current = [i] + [0] * len(b)
+      for j in range(1, len(b) + 1):
+        # Cost is 0 for a match, 1 for a substitution.
+        cost = 0 if (a[i - 1] == b[j - 1]) else 1
+        current[j] = min(previous[j] + 1, current[j - 1] + 1, previous[j - 1] + cost)
+      previous = current
+    return previous[-1]
+
+  def IsBalancedBrackets(self, pairs=None):
+    r"""
+    Check whether the string's brackets are balanced and correctly nested.
+
+    A stack-based scan verifies that every opening bracket has a matching
+    closing bracket of the same family and that no closing bracket appears
+    before its opener. Non-bracket characters are ignored.
+
+    Parameters:
+      pairs (dict, Optional): Mapping of opening to closing characters. Default is
+        {"(": ")", "[": "]", "{": "}", "<": ">"}.
+
+    Returns:
+      bool: True when all brackets are balanced and properly nested.
+
+    Examples:
+      StringsHelper("a(b[c]d)e").IsBalancedBrackets()  # -> True
+      StringsHelper("([)]").IsBalancedBrackets()       # -> False
+    """
+
+    # Use the standard bracket families unless overridden.
+    pairs = pairs or {"(": ")", "[": "]", "{": "}", "<": ">"}
+    closers = set(pairs.values())
+    # A stack records the currently open brackets in order.
+    stack = []
+    for char in self.__string:
+      if (char in pairs):
+        stack.append(char)
+      elif (char in closers):
+        # A closing bracket must match the most recent open one.
+        if (not stack or pairs[stack.pop()] != char):
+          return False
+    # Balanced means nothing is left open.
+    return not stack
+
+  def CountCharacters(self, ignoreWhitespace=False):
+    r"""
+    Returns the number of characters in the string.
+
+    Parameters:
+      ignoreWhitespace (bool): If True, whitespace characters are excluded from the count. Default is False.
+
+    Returns:
+      int: Character count.
+    """
+
+    if (ignoreWhitespace):
+      return sum(1 for c in self.__string if not c.isspace())
+    return len(self.__string)
 if __name__ == "__main__":
-  # SafeCall helper used to call methods and gracefully report failures.
+  # Use the shared SafeCall from HMB.Utils (fixes the duplicated placeholder copy).
+  from HMB.Utils import SafeCall as _SafeCallDemo
   def SafeCall(name, fn, *args, **kwargs):
-    try:
-      res = fn(*args, **kwargs)
-      print(f"{name} ->", res)
-      print("-" * 40)
-      return res
-    except Exception as e:
-      print(f"{name} raised {type(e).__name__}:", e)
-      print("-" * 40)
-      return None
+    '''Demo wrapper delegating to HMB.Utils.SafeCall.'''
+    return _SafeCallDemo(name, fn, *args, **kwargs)
 
 
   # Sample usage covering typical edge cases.

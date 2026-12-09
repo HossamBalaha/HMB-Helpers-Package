@@ -261,6 +261,8 @@ class VahadaneColorNormalization(object):
 
     Parameters:
       img (numpy.ndarray): Target RGB image.
+    Returns:
+      None.
     '''
 
     # Find the stain matrix for the target image using SNMF.
@@ -375,6 +377,8 @@ class MacenkoColorNormalization(object):
 
     Parameters:
       img (numpy.ndarray): Target RGB image.
+    Returns:
+      None.
     '''
 
     # Find the stain matrix for the target image.
@@ -477,6 +481,8 @@ class ReinhardColorNormalization(object):
 
     Parameters:
       img (numpy.ndarray): Target RGB image.
+    Returns:
+      None.
     '''
 
     # Standardize the brightness of the input image.
@@ -963,6 +969,8 @@ class HistogramColorNormalization(object):
 
     Parameters:
       img (numpy.ndarray): Target RGB image.
+    Returns:
+      None.
     '''
 
     # Ensure the image is in the range [0, 255].
@@ -1030,3 +1038,55 @@ class HistogramColorNormalization(object):
 
     # Return the normalized image.
     return normalizedImg  # Return the normalized image.
+
+
+def SaveNormalizer(normalizer, filePath):
+  r'''
+  Serialize a fitted normalizer (stain or histogram) to disk.
+
+  The fitted state is pickled via the package's Utils writer so the exact
+  same normalization can be re-applied to future images. Parent directories
+  are created when missing.
+
+  Parameters:
+    normalizer (object): A fitted normalizer instance (any pickleable object).
+    filePath (str or Path): Destination file path.
+
+  Returns:
+    str: The path the normalizer was written to.
+
+  Examples:
+    SaveNormalizer(fittedMacenko, "models/stain.pkl")
+  '''
+
+  # Reuse the package's pickle writer.
+  from HMB.Utils import WritePickleFile
+  filePath = str(filePath)
+  os.makedirs(os.path.dirname(os.path.abspath(filePath)) or ".", exist_ok=True)
+  WritePickleFile(filePath, normalizer)
+  return filePath
+
+
+def LoadNormalizer(filePath):
+  r'''
+  Load a normalizer previously saved with :func:`SaveNormalizer`.
+
+  Parameters:
+    filePath (str or Path): Path previously written by ``SaveNormalizer``.
+
+  Returns:
+    object: The deserialized, ready-to-use normalizer.
+
+  Raises:
+    FileNotFoundError: If the file does not exist.
+
+  Examples:
+    normalizer = LoadNormalizer("models/stain.pkl")
+  '''
+
+  # Reuse the package's pickle reader.
+  from HMB.Utils import ReadPickleFile
+  filePath = str(filePath)
+  if (not os.path.isfile(filePath)):
+    raise FileNotFoundError(f"Normalizer file not found: {filePath}")
+  return ReadPickleFile(filePath)

@@ -28,8 +28,16 @@ updates:
       - dependency-name: "torch"
       - dependency-name: "torchvision"
       - dependency-name: "torchaudio"
-  # Enable this block when GitHub Actions workflows are added under .github/workflows/.
-  # - package-ecosystem: "github-actions"
-  #   directory: "/"
-  #   schedule:
-  #     interval: "weekly"
+  # Keep the GitHub Actions workflows themselves up to date (actions/checkout
+  # and friends) now that .github/workflows/ contains a full pipeline.
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    open-pull-requests-limit: 3
+    reviewers:
+      - "HossamBalaha"
+    labels:
+      - "dependencies"
+      - "github-actions"

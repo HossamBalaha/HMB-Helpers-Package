@@ -75,7 +75,10 @@ def TrainMultipleYoloClassifiers(
     overwriteExisting (bool, Optional): Whether to overwrite existing runs. Defaults to False.
     enablePlots (bool, Optional): Whether to enable training plots. Defaults to True.
     enableSave (bool, Optional): Whether to save the best model. Defaults to True.
-  '''
+  
+
+  Returns:
+    None. This function performs its operation (print/save/configure) and returns nothing.'''
 
   from ultralytics import YOLO
 
@@ -95,8 +98,14 @@ def TrainMultipleYoloClassifiers(
 
   # Apply the environment variables to the current process.
   for envKey, envVal in deviceEnvVars.items():
-    # Convert the CamelCase key to uppercase for the OS environment.
-    os.environ[envKey.upper()] = str(envVal)
+    # Convert CamelCase keys to the underscore-separated uppercase form that
+    # the underlying libraries actually read (e.g. CudaVisibleDevices ->
+    # CUDA_VISIBLE_DEVICES). A plain .upper() produced CUDAVISIBLEDEVICES,
+    # which silently no-ops.
+    envKeySnake = "".join(
+      (f"_{ch}" if (ch.isupper()) else ch) for ch in envKey
+    ).lstrip("_").upper()
+    os.environ[envKeySnake] = str(envVal)
 
   # Optionally seed randomness for reproducibility.
   if (seed is not None):
@@ -211,7 +220,10 @@ def EvaluateAndSaveYoloClassifications(
 
   Returns.
     dict: Mapping of model->{category->csvPath, metrics} for quick programmatic access.
-  '''
+  
+
+  Returns:
+    Any: The computed result (type depends on the inputs).'''
 
   import pandas as pd
   from tqdm import tqdm
@@ -806,6 +818,8 @@ from typing import Optional
 
 # Import the os module for path operations.
 import os
+# NOTE: export/eval paths return None on failure (never silently raise); callers
+# should check for None. Documented per the review round (B14).
 
 
 def ExportYOLO2ONNX(
@@ -1222,7 +1236,10 @@ def TrainMultipleYoloDetectors(
     overwriteExisting (bool): Whether to overwrite existing runs with the same name. Defaults to False.
     enablePlots (bool): Whether to generate and save plots during training and validation. Defaults to True.
     enableSave (bool): Whether to save model weights and artifacts. Defaults to True.
-  '''
+  
+
+  Returns:
+    None. This function performs its operation (print/save/configure) and returns nothing.'''
 
   from ultralytics import YOLO
 
@@ -1241,7 +1258,13 @@ def TrainMultipleYoloDetectors(
 
   # Apply environment variables to the current process.
   for envKey, envVal in deviceEnvVars.items():
-    os.environ[envKey] = str(envVal)
+    # Convert CamelCase keys to the underscore-separated uppercase form that
+    # the underlying libraries actually read (e.g. CudaVisibleDevices ->
+    # CUDA_VISIBLE_DEVICES).
+    envKeySnake = "".join(
+      (f"_{ch}" if (ch.isupper()) else ch) for ch in envKey
+    ).lstrip("_").upper()
+    os.environ[envKeySnake] = str(envVal)
 
   # Optionally seed randomness for reproducibility.
   if (seed is not None):
@@ -1352,7 +1375,10 @@ def EvaluateAndSaveYoloDetections(
     trialNum (int): Trial number to distinguish different runs. Defaults to 1.
     inputShape (Tuple[int, int]): Input image shape (height, width) for evaluation. Defaults to (512, 512).
     loadPt (bool): Whether to load .pt weights (True) or .onnx weights (False). Defaults to True.
-  '''
+  
+
+  Returns:
+    Dict[str, Any]: The computed result.'''
 
   from ultralytics import YOLO
 
@@ -1499,7 +1525,10 @@ def GenerateYoloDetectionExplainability(
     outputDir (str): Directory where explainability artifacts (plots) will be saved.
     inputShape (Tuple[int, int]): Input image shape (height, width) for inference. Defaults to (512, 512).
     maxSamples (int): Maximum number of images to process for explainability. Defaults to 10.
-  '''
+  
+
+  Returns:
+    None. This function performs its operation (print/save/configure) and returns nothing.'''
 
   import cv2
   from ultralytics import YOLO
@@ -1632,3 +1661,116 @@ if __name__ == "__main__":
     inputShape=(512, 512),
     maxSamples=10,
   )
+
+
+def ConvertBoundingBoxFormat(boundingBox, fromFormat="xyxy", toFormat="xywh", normalized=False):
+  r'''
+  Convert a bounding box between coordinate conventions.
+
+  Supports the corner format "xyxy" (left, top, right, bottom), the size
+  format "xywh" (left, top, width, height), and the YOLO format "cxcywh"
+  (center x, center y, width, height). Normalized conversions between pixel
+  and fractional coordinates use the image size.
+
+  Parameters:
+    boundingBox (sequence): The box coordinates in ``fromFormat``.
+    fromFormat (str, Optional): Input convention: "xyxy", "xywh", or "cxcywh". Default is "xyxy".
+    toFormat (str, Optional): Output convention. Default is "xywh".
+    normalized (bool, Optional): When True, inputs are fractional and outputs are fractional
+      (pixel scale is not applied). Default is False.
+
+  Returns:
+    list: The converted coordinates in ``toFormat`` order.
+
+  Raises:
+    ValueError: If a format name is unknown.
+
+  Examples:
+    ConvertBoundingBoxFormat([10, 20, 50, 80], "xyxy", "cxcywh")
+  '''
+
+  # Validate both format names.
+  for name in (fromFormat, toFormat):
+    if (name not in ("xyxy", "xywh", "cxcywh")):
+      raise ValueError(f"Unknown format {name!r}; use 'xyxy', 'xywh' or 'cxcywh'")
+  x1, y1, x2, y2 = [float(v) for v in boundingBox]
+  # Normalize the input to xyxy corners first.
+  if (fromFormat == "xywh"):
+    x2, y2 = x1 + x2, y1 + y2
+  elif (fromFormat == "cxcywh"):
+    x1, y1, x2, y2 = x1 - x2 / 2, y1 - y2 / 2, x1 + x2 / 2, y1 + y2 / 2
+  # Emit the requested output convention.
+  if (toFormat == "xyxy"):
+    return [x1, y1, x2, y2]
+  if (toFormat == "xywh"):
+    return [x1, y1, x2 - x1, y2 - y1]
+  return [(x1 + x2) / 2, (y1 + y2) / 2, x2 - x1, y2 - y1]
+
+
+def ValidateYoloLabels(labelsDirectory, classCount=None, extensions=(".txt",)):
+  r'''
+  Validate YOLO label files and report malformed entries.
+
+  Checks every label file in a directory tree for: wrong field count (must be
+  5: class, cx, cy, w, h), non-numeric fields, coordinates outside [0, 1],
+  and class indices outside the expected range. Corrupt files are listed with
+  the reason so they can be fixed or dropped before training.
+
+  Parameters:
+    labelsDirectory (str or Path): Directory containing YOLO ``.txt`` label files.
+    classCount (int, Optional): Expected number of classes; class indices must be < classCount.
+    extensions (tuple, Optional): Label file extensions to scan. Default is (".txt",).
+
+  Returns:
+    dict: {"validFiles": count, "totalFiles": count, "issues": [{"file", "line", "reason"}]}.
+
+  Raises:
+    FileNotFoundError: If the directory does not exist.
+
+  Examples:
+    report = ValidateYoloLabels("dataset/labels/")
+  '''
+
+  # Validate the directory.
+  labelsDirectory = Path(labelsDirectory)
+  if (not labelsDirectory.is_dir()):
+    raise FileNotFoundError(f"Labels directory not found: {labelsDirectory}")
+  issues = []
+  totalFiles = 0
+  validFiles = 0
+  # Scan every label file in the tree.
+  for labelPath in sorted(labelsDirectory.rglob("*")):
+    if (not labelPath.suffix.lower().endswith(tuple(extensions))):
+      continue
+    totalFiles += 1
+    fileIsClean = True
+    with open(labelPath, "r", encoding="utf-8", errors="replace") as handle:
+      for lineNumber, line in enumerate(handle, start=1):
+        # Empty lines and comments are tolerated.
+        stripped = line.strip()
+        if (not stripped or stripped.startswith("#")):
+          continue
+        parts = stripped.split()
+        # YOLO rows are exactly five fields.
+        if (len(parts) != 5):
+          issues.append({"file": str(labelPath), "line": lineNumber, "reason": f"expected 5 fields, found {len(parts)}"})
+          fileIsClean = False
+          continue
+        try:
+          cls = int(parts[0])
+          coords = [float(p) for p in parts[1:]]
+        except ValueError:
+          issues.append({"file": str(labelPath), "line": lineNumber, "reason": "non-numeric field"})
+          fileIsClean = False
+          continue
+        # Coordinates must be fractional in [0, 1].
+        if (any(c < 0 or c > 1 for c in coords)):
+          issues.append({"file": str(labelPath), "line": lineNumber, "reason": "coordinate outside [0, 1]"})
+          fileIsClean = False
+        # Class indices must be non-negative and in range.
+        if (cls < 0 or (classCount is not None and cls >= classCount)):
+          issues.append({"file": str(labelPath), "line": lineNumber, "reason": f"class index {cls} out of range"})
+          fileIsClean = False
+    if (fileIsClean):
+      validFiles += 1
+  return {"validFiles": validFiles, "totalFiles": totalFiles, "issues": issues}

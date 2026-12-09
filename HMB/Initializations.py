@@ -19,7 +19,10 @@ def CheckInstalledModules(modules):
 
   Parameters:
     modules (list): A list of module names (as strings) to check for installation.
-  '''
+  
+
+  Returns:
+    None. This function performs its operation (print/save/configure) and returns nothing.'''
 
   for module in modules:
     print(f"Checking if module '{module}' is installed...")
@@ -52,7 +55,10 @@ def UpdateMatplotlibSettings(
     silent (bool): If True, suppresses the output of the updated settings. If False, prints the updated settings to
       the console.
     snsStyle (str): The Seaborn style to set for the plots (e.g., "whitegrid", "darkgrid", "ticks", etc.).
-  '''
+  
+
+  Returns:
+    None. This function performs its operation (print/save/configure) and returns nothing.'''
 
   import seaborn as sns
   import matplotlib as mpl
@@ -190,7 +196,10 @@ def SetMaxTextChunkSize(maxChunkSize=100 * (1024 ** 2)):
   r'''
   Set the maximum size for text chunks in PNG images.
   This is useful for controlling the size of metadata stored in PNG files.
-  '''
+  
+
+  Returns:
+    None. This function performs its operation (print/save/configure) and returns nothing.'''
 
   from PIL import PngImagePlugin
 
@@ -208,7 +217,15 @@ def SetEnvironmentVariables(defaultThreads=6):
   r'''
   Set environment variables to control the number of threads used by libraries like OpenBLAS, MKL, and OMP.
   This is useful for optimizing performance and avoiding excessive CPU usage.
-  '''
+
+  Parameters:
+    defaultThreads (int, Optional): Thread cap written to the environment. The historical
+    default was a hardcoded 6; pass your own value (e.g. os.cpu_count()) on machines
+    where 6 is not appropriate.
+  
+
+  Returns:
+    None. This function performs its operation (print/save/configure) and returns nothing.'''
 
   import os
 
@@ -231,7 +248,10 @@ def MaximizeThreads():
   r'''
   Maximize the number of threads used by libraries like OpenBLAS, MKL, and OMP.
   This is useful for optimizing performance on multi-core CPUs.
-  '''
+  
+
+  Returns:
+    None. This function performs its operation (print/save/configure) and returns nothing.'''
 
   import multiprocessing
 
@@ -249,7 +269,10 @@ def IgnoreWarnings():
   r'''
   Suppress all warnings globally.
   This function uses the `shutup` library to suppress warnings from various libraries.
-  '''
+  
+
+  Returns:
+    Any: The computed result (type depends on the inputs).'''
 
   import warnings, shutup, os
 
@@ -263,6 +286,15 @@ def IgnoreWarnings():
   _orig_warn = warnings.warn
 
   def warn(*args, **kwargs):
+    r'''
+    Execute ``warn``.
+
+    This helper performs one focused task used by the package's pipelines.
+
+    Returns:
+      the result of `_orig_warn(...)`.
+    '''
+
     kwargs.pop("skip_file_prefixes", None)
     return _orig_warn(*args, **kwargs)
 
@@ -290,9 +322,11 @@ def SeedEverything(seed=42, deterministic=True, benchmark=True):
     seed (int): The random seed to use for seeding.
     deterministic (bool): If True, sets cuDNN to be deterministic.
     benchmark (bool): If True, enables cuDNN benchmark mode.
-  '''
+  
 
-  import torch
+  Returns:
+    None. This function performs its operation (print/save/configure) and returns nothing.'''
+
   import numpy as np
   import random, os, torch
 
@@ -338,7 +372,10 @@ def DoRandomSeeding(verbose=False):
 
   Parameters:
     verbose (bool): If True, prints the random seed used for seeding. This is useful for tracking the seed value in logs or outputs for reproducibility purposes.
-  '''
+  
+
+  Returns:
+    None. This function performs its operation (print/save/configure) and returns nothing.'''
 
   import numpy as np
 
@@ -357,13 +394,22 @@ def DoRandomSeeding(verbose=False):
 def ShowGPUUtilization():
   r'''
   Show GPU utilization using GPUtil. This function displays the current GPU usage statistics.
-  '''
+  
+
+  Returns:
+    None. This function performs its operation (print/save/configure) and returns nothing.'''
 
   import GPUtil
   GPUtil.showUtilization(all=False, attrList=None, useOldCode=False)
 
 
 class ShowGPUUtilizationThread(Thread):
+  r'''
+  ShowGPUUtilizationThread: building block of the HMB Helpers Package. Subclass of Thread.
+
+  This class implements one self-contained component. Public methods: run, stop.
+  '''
+
   def __init__(self, interval=120):
     super().__init__()
     self.interval = interval
@@ -380,6 +426,15 @@ class ShowGPUUtilizationThread(Thread):
     self.stop()  # Ensure the thread stops when deleted.
 
   def run(self):
+    r'''
+    Execute ``run``.
+
+    This helper performs one focused task used by the package's pipelines.
+
+    Returns:
+      None. The procedure only produces side effects.
+    '''
+
     while (True):
       ShowGPUUtilization()
       time.sleep(self.interval)
@@ -387,10 +442,28 @@ class ShowGPUUtilizationThread(Thread):
         break
 
   def stop(self):
+    r'''
+    Execute ``stop``.
+
+    This helper performs one focused task used by the package's pipelines.
+
+    Returns:
+      None. The procedure only produces side effects.
+    '''
+
     self.isRunning = False
 
 
 def PrintGPUSpecs():
+  r'''
+  Execute ``PrintGPUSpecs``.
+
+  This helper performs one focused task used by the package's pipelines.
+
+  Returns:
+    None. The procedure only produces side effects.
+  '''
+
   import GPUtil, torch
 
   DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -489,7 +562,10 @@ def NLTKFindDownload(resource):
 
   Parameters:
     resource (str): The name of the NLTK resource to find and download (e.g., "punkt", "stopwords", "wordnet").
-  '''
+  
+
+  Returns:
+    None. This function performs its operation (print/save/configure) and returns nothing.'''
 
   import nltk
 
@@ -521,9 +597,10 @@ def DownloadNLTKPackages():
   r'''
   Download necessary NLTK packages for text processing.
   This function ensures that the required NLTK resources are available for natural language processing tasks.
-  '''
+  
 
-  import nltk
+  Returns:
+    None. This function performs its operation (print/save/configure) and returns nothing.'''
 
   # Download necessary NLTK resources for tokenization and POS tagging.
   # This is useful for natural language processing tasks.
@@ -545,7 +622,10 @@ def IncreaseSysRecursionLimit(limit=10000):
 
   Parameters:
     limit (int): The new recursion limit to set.
-  '''
+  
+
+  Returns:
+    None. This function performs its operation (print/save/configure) and returns nothing.'''
 
   import sys
 
@@ -566,7 +646,10 @@ def LoadEnglishModelSpacy(modelName="en_core_web_sm"):
 
   Parameters:
     modelName (str): The name of the spaCy model to load (e.g., "en_core_web_sm", "en_core_web_md", "en_core_web_lg").
-  '''
+  
+
+  Returns:
+    Any: The computed result (type depends on the inputs).'''
 
   import spacy
 
@@ -587,7 +670,10 @@ def ClearTensorFlowSession():
   r'''
   Clear the TensorFlow session to free up resources.
   This is useful for resetting the state of TensorFlow and releasing GPU memory.
-  '''
+  
+
+  Returns:
+    None. This function performs its operation (print/save/configure) and returns nothing.'''
 
   import tensorflow as tf
 
@@ -634,3 +720,112 @@ def ClearTensorFlowSession():
 # # Show GPU utilization at the start.
 # # ShowGPUUtilization()
 # # -------------------------------------------------- #
+
+
+def GetSystemInfo(asString=True):
+  r'''
+  Collect a reproducibility snapshot of the host system.
+
+  Gathers Python version, platform, CPU count, total RAM, and the package
+  version into one structure, which experiment trackers log alongside results
+  so runs can be reproduced and debugged on the machine that produced them.
+
+  Parameters:
+    asString (bool, Optional): Return a formatted multi-line string when True,
+      the raw dict when False. Default is True.
+
+  Returns:
+    str or dict: The system snapshot.
+
+  Examples:
+    print(GetSystemInfo())
+  '''
+
+  # Collect the fields lazily so the module import stays cheap.
+  import os as _os
+  import platform
+  import sys as _sys
+
+  info = {
+    "pythonVersion": _sys.version.split()[0],
+    "pythonImplementation": platform.python_implementation(),
+    "platform": platform.platform(),
+    "machine": platform.machine(),
+    "processor": platform.processor() or "unknown",
+    "cpuCount": _os.cpu_count(),
+    "hmbVersion": None,
+  }
+  # Read the package version when importable.
+  try:
+    from HMB.version import __version__
+    info["hmbVersion"] = __version__
+  except Exception:
+    pass
+  # Total RAM via /proc/meminfo when available (Linux), else psutil.
+  try:
+    with open("/proc/meminfo", "r") as handle:
+      for line in handle:
+        if (line.startswith("MemTotal:")):
+          info["totalRAMGB"] = round(int(line.split()[1]) / 1024 / 1024, 2)
+          break
+  except OSError:
+    try:
+      import psutil
+      info["totalRAMGB"] = round(psutil.virtual_memory().total / 1024 ** 3, 2)
+    except ImportError:
+      info["totalRAMGB"] = None
+  # Format on request.
+  if (asString):
+    return "\n".join(f"{key}: {value}" for key, value in info.items())
+  return info
+
+
+def GetGPUInfo(asString=True):
+  r'''
+  Collect the visible GPU inventory of the host.
+
+  Reports each framework's visible devices (PyTorch, TensorFlow) plus the
+  CUDA version when a GPU stack is present, so experiment logs capture the
+  compute environment. Frameworks that are not installed are simply absent
+  from the report.
+
+  Parameters:
+    asString (bool, Optional): Return a formatted multi-line string when True,
+      the raw dict when False. Default is True.
+
+  Returns:
+    str or dict: The GPU snapshot ("No GPU detected." as a string when none).
+
+  Examples:
+    print(GetGPUInfo())
+  '''
+
+  # Collect per-framework inventories.
+  info = {"gpus": [], "cudaVersion": None}
+  # PyTorch inventory.
+  try:
+    import torch  # noqa: F811  # Intentional local probe inside GetGPUInfo.
+    info['pytorchVersion'] = torch.__version__
+    if (torch.cuda.is_available()):
+      info["cudaVersion"] = torch.version.cuda
+      for index in range(torch.cuda.device_count()):
+        info["gpus"].append({"backend": "pytorch", "index": index, "name": torch.cuda.get_device_name(index)})
+  except ImportError:
+    pass
+  # TensorFlow inventory.
+  try:
+    import tensorflow as tf
+    info["tensorflowVersion"] = tf.__version__
+    for device in tf.config.list_physical_devices("GPU"):
+      info["gpus"].append({"backend": "tensorflow", "name": device.name})
+  except ImportError:
+    pass
+  # Format on request.
+  if (asString):
+    if (not info["gpus"]):
+      return "No GPU detected."
+    lines = [f"CUDA version: {info['cudaVersion']}"]
+    for gpu in info["gpus"]:
+      lines.append(f"[{gpu['backend']}] {gpu.get('name', 'GPU')}")
+    return "\n".join(lines)
+  return info

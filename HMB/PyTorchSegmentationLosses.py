@@ -341,3 +341,57 @@ if __name__ == "__main__":
   mcTargets[:, 1] = (torch.randint(0, 2, (2, 256, 256)) == 1).float()
   mcTargets[:, 2] = (torch.randint(0, 2, (2, 256, 256)) == 2).float()
   print(f"Generalized Dice Loss: {generalizedDiceLoss(mcLogits, mcTargets).item()}")
+
+
+def GetLossByName(lossName, **kwargs):
+  r'''
+  Instantiate a segmentation loss class by its friendly name.
+
+  Maps a lowercase name onto the module's loss classes so configuration files
+  and CLI arguments can select losses without importing classes manually.
+
+  Parameters:
+    lossName (str): Loss name, case-insensitive; one of "dice", "dicebce", "jaccard",
+      "tversky", "focal", "generalizeddice", or the exact class name.
+    **kwargs: Constructor arguments forwarded to the loss class.
+
+  Returns:
+    nn.Module: A fresh, unconfigured loss instance.
+
+  Raises:
+    ValueError: If the loss name is unknown.
+
+  Examples:'''
+
+  # Name registry: friendly lowercase key -> class.
+  registry = {
+    "dice": DiceLoss,
+    "dicebce": DiceBCELoss,
+    "jaccard": JaccardLoss,
+    "tversky": TverskyLoss,
+    "focal": FocalLoss,
+    "generalizeddice": GeneralizedDiceLoss,
+  }
+  # Also accept the exact class name.
+  for cls in registry.values():
+    if (cls.__name__.lower() == str(lossName).lower().replace(" ", "")):
+      return cls(**kwargs)
+  key = str(lossName).lower().replace(" ", "").replace("_", "").replace("-", "")
+  if (key not in registry):
+    raise ValueError(f"Unknown loss name {lossName!r}; available: {ListAvailableLosses()}")
+  return registry[key](**kwargs)
+
+
+def ListAvailableLosses():
+  r'''
+  List the names accepted by :func:`GetLossByName`.
+
+  Returns:
+    list: Sorted friendly names usable with the factory.
+
+  Examples:
+    ListAvailableLosses()
+  '''
+
+  # Keep in sync with GetLossByName's registry.
+  return sorted(["dice", "dicebce", "jaccard", "tversky", "focal", "generalizeddice"])

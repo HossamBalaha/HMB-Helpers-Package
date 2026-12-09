@@ -4,13 +4,39 @@ FAQ
 This file collects frequently asked questions (FAQ) about the **HMB Helpers Package** and its example scripts.
 
 Quick Pointers
+
+How do I choose which extras to install?
+----------------------------------------
+
+Install only what your workload touches. The common combinations:
+
+- Imaging + PyTorch training: ``pip install "hmb-helpers[cv,pytorch]"``
+- Scientific stack only (scipy, scikit-image): ``pip install "hmb-helpers[scientific]"``
+- NLP work: ``pip install "hmb-helpers[nlp]"``
+- PDF utilities: ``pip install "hmb-helpers[pdf]"``
+
+The ``[all]`` extra installs most optional dependencies but deliberately
+excludes PyTorch/TensorFlow/Keras so you can pick platform-specific (CPU or
+CUDA) wheels from the framework vendor. The full table lives in the README's
+*Optional Feature Groups*.
+
+How do I cite the software in a paper?
+--------------------------------------
+
+Use the BibTeX block in the repository README (it mirrors ``CITATION.cff``,
+which GitHub also renders natively on the repo sidebar). If you prefer a
+plain citation, cite the Zenodo DOI of the release you used, e.g.
+``10.5281/zenodo.XXXXXXX`` from https://doi.org/10.5281/zenodo.XXXXXXX.
+Every release mints a new DOI; the README badge always points at the latest
+concept DOI, which resolves to the newest version.
+
 --------------
 
 - **Project root**: Top-level Python package is ``HMB``.
 - **Example scripts**: ``HMB/Examples``.
 - **Documentation source**: ``source/`` (build with Sphinx into ``build/html``).
 - **Tests**: Run via ``tests/run_tests.py`` (see README for examples).
-- **Package version**: 0.3.0 (`Changelog <https://github.com/HossamBalaha/HMB-Helpers-Package/releases>`_).
+- **Package version**: 0.6.0 (`Changelog <https://github.com/HossamBalaha/HMB-Helpers-Package/releases>`_).
 
 General
 -------
@@ -428,3 +454,62 @@ Contact & Support
   - Minimal reproducible example or error traceback
 
 *This FAQ is a living document. If you have improvements or new questions, please open a pull request or file an issue.*
+
+
+Utilities and behavior
+----------------------
+
+**Q:** How do I silence the package's console output during a long pipeline?
+
+**A:** All package printing goes through ``HMB.Utils.fprint``. Call
+``HMB.Utils.SetVerbosity(0)`` to silence it, ``SetVerbosity(1)`` to restore
+the default (identical to the historical behavior), or ``SetVerbosity(2)``
+for the reserved debug level. ``GetVerbosity()`` returns the current level.
+
+**Q:** Why do my OpenCV installs conflict?
+
+**A:** The ``opencv-python``, ``opencv-contrib-python``, and
+``opencv-python-headless`` packages all provide the same ``cv2`` module and
+must be pinned to the same version (the package pins all three to
+``4.13.0.92``). Mixing major versions produces import errors; pick the
+variant you need (headless for servers) and keep the versions aligned.
+
+**Q:** How do the atomic writers protect my results?
+
+**A:** ``AtomicWriteText``, ``AtomicWriteJson``, and ``AtomicWriteYaml``
+write the payload to a temporary file in the target directory, flush and
+fsync it, and then move it onto the target with ``os.replace`` — an atomic
+rename on the same filesystem. Readers see either the old complete file or
+the new complete file, never a partial write.
+
+**Q:** How do I read a whole-slide thumbnail without openslide installed?
+
+**A:** ``WSIHelper.ReadGeoJSONAnnotations`` and the geometry helpers are
+framework-free, but the slide readers require ``openslide-python`` (and the
+openslide binaries on Linux). The torch-dependent WSI tests are skipped
+automatically when the framework is missing.
+
+**Q:** Which optimizer should I start with?
+
+**A:** ``MetaheuristicsHelper`` ships Manta Ray Foraging, a genetic
+algorithm, particle swarm, simulated annealing, differential evolution, and
+random search — all with the same ``fitnessFunction, lowerBounds,
+upperBounds`` calling convention and a seeded ``randomSeed`` for
+reproducibility. Random search is the baseline; differential evolution is
+usually the strongest default for smooth low-dimensional problems.
+
+Why do some tests report as skipped?
+------------------------------------
+
+The suite gates framework-heavy tests on availability: when PyTorch,
+TensorFlow, torchvision or other optional dependencies are not installed,
+the corresponding tests skip instead of failing. Install the optional extra
+for the framework you need (see ``Installation``), or run with
+``-m "not slow"`` for the core subset.
+
+Why does importing a module raise ``ModuleNotFoundError``?
+----------------------------------------------------------
+
+Most modules import their heavy framework lazily: the import error appears
+only when a function that needs the framework is called. Install the matching
+optional extra (for example ``pip install hmb-helpers[nlp]``) and retry.

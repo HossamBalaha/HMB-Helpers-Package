@@ -1,0 +1,13 @@
+# Development dependencies for the HMB Helpers Package.
+#
+# One list for every job that touches the code: local gates, CI jobs, and
+# docs builds install from here so the toolchain can never drift between
+# environments. Runtime dependencies live in setup.py (install_requires and
+# extras); doc-only extras live in docs-requirements.txt.
+pytest>=8.0
+pytest-cov>=5.0
+pyflakes>=3.2
+mypy>=1.10
+build>=1.2
+twine>=6.0
+flake8>=7.0

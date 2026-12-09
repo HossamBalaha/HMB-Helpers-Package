@@ -37,6 +37,10 @@ class VideosHelper(object):
     '''
 
     video = cv2.VideoCapture(videoPath)
+    # Surface an unreadable file instead of returning a dead capture object.
+    if (not video.isOpened()):
+      video.release()
+      raise FileNotFoundError(f"Could not open video: {videoPath}")
     return video
 
   def WriteVideo(self, videoPath, frames, fps, frameSize, fourccType="mp4v"):
@@ -49,6 +53,8 @@ class VideosHelper(object):
       fps (float): Frames per second.
       frameSize (tuple): (width, height) of the frames.
       fourccType (str): FourCC codec string (default "mp4v").
+    Returns:
+      None.
     '''
 
     # fourccType can be: DIVX, XVID, MJPG, X264, WMV1, WMV2, I420.
@@ -65,6 +71,8 @@ class VideosHelper(object):
     Parameters:
       video (cv2.VideoCapture): Video capture object.
       frameIndex (int): Index of the frame to display.
+    Returns:
+      None.
     '''
 
     frame = self.GetVideoFrame(video, frameIndex)
@@ -79,6 +87,8 @@ class VideosHelper(object):
     Parameters:
       video (cv2.VideoCapture): Video capture object.
       frameIndexRange (Iterable): Iterable of frame indices to display.
+    Returns:
+      None.
     '''
 
     for frameIndex in frameIndexRange:
@@ -276,28 +286,184 @@ class VideosHelper(object):
     return frames
 
 
+  def GetVideoMetadata(self, videoPath):
+    r'''
+    Read the metadata of a video file into a single dictionary.
+
+    Opens the file with OpenCV and returns width, height, frame count, frames
+    per second, codec fourcc string, and duration in seconds. This is the
+    single-call replacement for repeated ``cap.get`` chains.
+
+    Parameters:
+      videoPath (str): Path to the video file.
+
+    Returns:
+      dict: Keys "width", "height", "frameCount", "fps", "codec", "durationSeconds".
+      Unreadable files return a dict with "error" set instead of raising.
+
+    Examples:
+      meta = VideosHelper().GetVideoMetadata("clip.mp4")
+    '''
+
+    # Open the capture and validate it.
+    capture = cv2.VideoCapture(videoPath)
+    if (not capture.isOpened()):
+      capture.release()
+      return {"error": f"Could not open video: {videoPath}"}
+    # Read every property once.
+    width = int(capture.get(cv2.CAP_PROP_FRAME_WIDTH))
+    height = int(capture.get(cv2.CAP_PROP_FRAME_HEIGHT))
+    frameCount = int(capture.get(cv2.CAP_PROP_FRAME_COUNT))
+    fps = capture.get(cv2.CAP_PROP_FPS)
+    fourcc = int(capture.get(cv2.CAP_PROP_FOURCC))
+    # Decode the fourcc integer into its four characters.
+    codec = "".join([chr((fourcc >> (8 * i)) & 0xFF) for i in range(4)]).strip()
+    capture.release()
+    # Duration follows from count and rate; guard against a zero fps.
+    duration = (frameCount / fps) if (fps and fps > 0) else 0.0
+    return {
+      "width": width,
+      "height": height,
+      "frameCount": frameCount,
+      "fps": float(fps),
+      "codec": codec,
+      "durationSeconds": round(duration, 3),
+    }
+
+  def ResizeVideo(self, inputPath, outputPath, targetSize, fps=None, fourccType="mp4v"):
+    r'''
+    Re-encode a video at a new resolution.
+
+    Reads the input frame by frame, resizes each frame to ``targetSize``
+    (width, height), and writes the result with the requested codec. The
+    original frame rate is preserved unless ``fps`` overrides it.
+
+    Parameters:
+      inputPath (str): Path to the source video.
+      outputPath (str): Destination path for the resized video.
+      targetSize (tuple): (width, height) of the output frames.
+      fps (float, Optional): Output frame rate; the source rate when None. Default is None.
+      fourccType (str, Optional): OpenCV fourcc codec string. Default is "mp4v".
+
+    Returns:
+      str: The path the video was written to.
+
+    Raises:
+      FileNotFoundError: If the source video cannot be opened.
+      RuntimeError: If the output writer cannot be created.
+    '''
+
+    # Open and validate the source.
+    reader = cv2.VideoCapture(inputPath)
+    if (not reader.isOpened()):
+      reader.release()
+      raise FileNotFoundError(f"Could not open video: {inputPath}")
+    # Fall back to the source frame rate when none is given.
+    effectiveFps = fps if (fps is not None) else reader.get(cv2.CAP_PROP_FPS)
+    if (not effectiveFps or effectiveFps <= 0):
+      effectiveFps = 30.0
+    # Create the writer and validate it.
+    writer = cv2.VideoWriter(outputPath, cv2.VideoWriter_fourcc(*fourccType), effectiveFps, tuple(targetSize))
+    if (not writer.isOpened()):
+      reader.release()
+      writer.release()
+      raise RuntimeError(f"Could not create video writer for: {outputPath}")
+    # Transcode frame by frame.
+    while (True):
+      ok, frame = reader.read()
+      if (not ok):
+        break
+      writer.write(cv2.resize(frame, tuple(targetSize)))
+    reader.release()
+    writer.release()
+    return outputPath
+
+  def ConcatenateVideos(self, videoPaths, outputPath, fourccType="mp4v"):
+    r'''
+    Concatenate videos with identical frame size and rate into one file.
+
+    Videos are appended in the given order. The first video's frame size and
+    rate define the output; every input must match, which is the format the
+    package's own writers produce.
+
+    Parameters:
+      videoPaths (sequence): Paths of the videos to concatenate, in order.
+      outputPath (str): Destination path for the combined video.
+      fourccType (str, Optional): OpenCV fourcc codec string. Default is "mp4v".
+
+    Returns:
+      str: The path the video was written to.
+
+    Raises:
+      ValueError: If fewer than two videos are given or the formats differ.
+      FileNotFoundError: If any video cannot be opened.
+    '''
+
+    # At least two videos are needed to concatenate.
+    if (len(videoPaths) < 2):
+      raise ValueError("At least two videos are required to concatenate")
+    # Validate every input up front.
+    readers = []
+    for path in videoPaths:
+      reader = cv2.VideoCapture(path)
+      if (not reader.isOpened()):
+        for opened in readers:
+          opened.release()
+        reader.release()
+        raise FileNotFoundError(f"Could not open video: {path}")
+      readers.append(reader)
+    # The first video defines the output format.
+    width = int(readers[0].get(cv2.CAP_PROP_FRAME_WIDTH))
+    height = int(readers[0].get(cv2.CAP_PROP_FRAME_HEIGHT))
+    fps = readers[0].get(cv2.CAP_PROP_FPS) or 30.0
+    for reader in readers[1:]:
+      if (int(reader.get(cv2.CAP_PROP_FRAME_WIDTH)) != width or int(reader.get(cv2.CAP_PROP_FRAME_HEIGHT)) != height):
+        for opened in readers:
+          opened.release()
+        raise ValueError("All videos must share the same frame size to concatenate")
+    # Write every frame of every reader in order.
+    writer = cv2.VideoWriter(outputPath, cv2.VideoWriter_fourcc(*fourccType), fps, (width, height))
+    for reader in readers:
+      while (True):
+        ok, frame = reader.read()
+        if (not ok):
+          break
+        writer.write(frame)
+      reader.release()
+    writer.release()
+    return outputPath
+
 if __name__ == "__main__":
-  # SafeCall helper used to call methods and gracefully report failures.
+  # Use the shared SafeCall from HMB.Utils (fixes the duplicated placeholder copy).
+  from HMB.Utils import SafeCall as _SafeCallDemo
   def SafeCall(name, fn, *args, **kwargs):
-    try:
-      res = fn(*args, **kwargs)
-      print(f"{name} ->", res)
-      print("-" * 40)
-      return res
-    except Exception as e:
-      print(f"{name} raised {type(e).__name__}:", e)
-      print("-" * 40)
-      return None
+    '''Demo wrapper delegating to HMB.Utils.SafeCall.'''
+    return _SafeCallDemo(name, fn, *args, **kwargs)
 
 
   # Lightweight MockVideo to avoid depending on actual cv2.VideoCapture for demos.
   class MockVideo:
+    r'''
+    MockVideo: building block of the HMB Helpers Package.
+
+    This class implements one self-contained component. Public methods: read, set, get.
+    '''
+
     def __init__(self, frames, fps=30.0):
       self._frames = list(frames)
       self._fps = float(fps)
       self._pos = 0
 
     def read(self):
+      r'''
+      Execute ``read``.
+
+      This helper performs one focused task used by the package's pipelines.
+
+      Returns:
+        a sequence.
+      '''
+
       if self._pos < len(self._frames):
         f = self._frames[self._pos]
         self._pos += 1
@@ -305,6 +471,19 @@ if __name__ == "__main__":
       return False, None
 
     def set(self, prop, value):
+      r'''
+      Execute ``set``.
+
+      This helper performs one focused task used by the package's pipelines.
+
+      Parameters:
+        prop (object): Required.
+        value (object): Required.
+
+      Returns:
+        None. The procedure only produces side effects.
+      '''
+
       # Only support setting frame position
       if prop == 1 or getattr(prop, "name", None) == "CAP_PROP_POS_FRAMES":
         try:
@@ -313,6 +492,18 @@ if __name__ == "__main__":
           self._pos = 0
 
     def get(self, prop):
+      r'''
+      Execute ``get``.
+
+      This helper performs one focused task used by the package's pipelines.
+
+      Parameters:
+        prop (object): Required.
+
+      Returns:
+        one of: a computed value; an int; constant (int).
+      '''
+
       # Map common CAP_PROP_* codes that OpenCV uses; use numeric constants if available.
       # We will accept integer codes for CAP_PROP_FRAME_COUNT=7, CAP_PROP_FPS=5, CAP_PROP_FRAME_WIDTH=3, CAP_PROP_FRAME_HEIGHT=4
       try:
@@ -366,3 +557,152 @@ if __name__ == "__main__":
     print("WriteVideo skipped:", type(e).__name__, e)
 
   print("VideosHelper demo completed.")
+
+
+def _HasOpenCV():
+  r'''
+  Probe for an importable OpenCV without raising.
+
+  Returns:
+    bool: True when `import cv2` succeeded at least once in this process.
+
+  Examples:
+    >>> isinstance(_HasOpenCV(), bool)
+    True
+  '''
+  try:
+    import cv2 as _cv2Probe
+    return (_cv2Probe is not None)
+  except Exception:
+    return False
+
+
+# ---------------------------------------------------------------------------
+# v0.6.0 additions: frame sampling and synthesis helpers. OpenCV stays a
+# lazy import — every function raises a clear error when it is missing.
+# ---------------------------------------------------------------------------
+def ExtractFrames(videoPath, everyNFrames=1, maxFrames=None, indices=None):
+  r'''
+  Sample frames from a video: strided, capped, or by explicit index list.
+
+  Parameters:
+    videoPath (str): Path to the video file.
+    everyNFrames (int, optional): Keep every Nth frame. Default is 1.
+    maxFrames (int, optional): Stop after this many frames. Default is
+    ``None`` (no cap).
+    indices (list, optional): Explicit frame indices to grab (overrides
+    ``everyNFrames``). Default is ``None``.
+
+  Returns:
+    dict: ``{"frames": [ndarrays], "frameCount", "fps", "size"}``.
+
+  Raises:
+    ValueError: If the video cannot be opened or OpenCV is unavailable.
+
+  Examples:
+    >>> # Requires OpenCV; raises a clear ValueError otherwise.
+    >>> try:
+    ...     ExtractFrames("missing.mp4", everyNFrames=4)
+    ... except ValueError as e:
+    ...     print("requires OpenCV" in str(e) or "could not open" in str(e))
+    True
+  '''
+  if (not _HasOpenCV()):
+    raise ValueError("ExtractFrames requires OpenCV (pip install hmb-helpers[cv]).")
+  capture = cv2.VideoCapture(videoPath)
+  if (not capture.isOpened()):
+    capture.release()
+    raise ValueError(f"ExtractFrames could not open {videoPath!r}.")
+  frames = []
+  index = 0
+  wanted = set(int(i) for i in indices) if (indices is not None) else None
+  while (True):
+    ok, frame = capture.read()
+    if (not ok):
+      break
+    keep = (index in wanted) if (wanted is not None) else (index % everyNFrames == 0)
+    if (keep):
+      frames.append(frame)
+      if (maxFrames is not None and len(frames) >= maxFrames):
+        break
+    index += 1
+  fps = capture.get(cv2.CAP_PROP_FPS)
+  size = (int(capture.get(cv2.CAP_PROP_FRAME_WIDTH)), int(capture.get(cv2.CAP_PROP_FRAME_HEIGHT)))
+  capture.release()
+  return {"frames": frames, "frameCount": index, "fps": fps, "size": size}
+
+
+def GetFrameAtTime(videoPath, timeSeconds, fpsHint=None):
+  r'''
+  Seek to a timestamp and read exactly one frame.
+
+  Parameters:
+    videoPath (str): Path to the video file.
+    timeSeconds (float): Target timestamp in seconds.
+    fpsHint (float, optional): Fallback FPS when the file reports 0.
+    Default is ``None``.
+
+  Returns:
+    dict: ``{"frame": ndarray or None, "index", "timeSeconds"}``.
+
+  Raises:
+    ValueError: If the video cannot be opened or the timestamp is negative.
+
+  Examples:
+    >>> GetFrameAtTime("nonexistent.mp4", 1.0)  # doctest: +SKIP
+  '''
+  if (not _HasOpenCV()):
+    raise ValueError("GetFrameAtTime requires OpenCV (pip install hmb-helpers[cv]).")
+  if (timeSeconds < 0):
+    raise ValueError("GetFrameAtTime requires a non-negative timestamp.")
+  capture = cv2.VideoCapture(videoPath)
+  if (not capture.isOpened()):
+    capture.release()
+    raise ValueError(f"GetFrameAtTime could not open {videoPath!r}.")
+  fps = capture.get(cv2.CAP_PROP_FPS)
+  if ((not fps or fps <= 0) and fpsHint):
+    fps = fpsHint
+  if (not fps or fps <= 0):
+    fps = 30.0  # last-resort default; keeps the seek finite.
+  targetIndex = int(round(timeSeconds * fps))
+  capture.set(cv2.CAP_PROP_POS_FRAMES, targetIndex)
+  ok, frame = capture.read()
+  capture.release()
+  return {"frame": frame if ok else None, "index": targetIndex, "timeSeconds": float(timeSeconds)}
+
+
+def CreateVideoFromImages(images, outputPath, fps=24, isColor=True):
+  r'''
+  Write an image sequence to an mp4 file.
+
+  Parameters:
+    images (list): Frames as numpy arrays (all the same shape).
+    outputPath (str): Destination file path (``.mp4``).
+    fps (int, optional): Output frame rate. Default is 24.
+    isColor (bool, optional): Write color frames. Default is ``True``.
+
+  Returns:
+    dict: ``{"path", "frameCount", "size"}``.
+  Raises:
+  Examples:
+    >>> CreateVideoFromImages([], "x.mp4")  # doctest: +SKIP
+  '''
+  import numpy as np
+  if (not _HasOpenCV()):
+    raise ValueError("CreateVideoFromImages requires OpenCV (pip install hmb-helpers[cv]).")
+  if (not images):
+    raise ValueError("CreateVideoFromImages needs at least one frame.")
+  first = np.asarray(images[0])
+  height, width = first.shape[0], first.shape[1]
+  writer = cv2.VideoWriter(outputPath, cv2.VideoWriter_fourcc(*"mp4v"), fps, (width, height), isColor)
+  if (not writer.isOpened()):
+    raise ValueError(f"CreateVideoFromImages could not open {outputPath!r} for writing.")
+  count = 0
+  for frame in images:
+    arr = np.asarray(frame)
+    if (arr.shape[0] != height or arr.shape[1] != width):
+      continue
+    writer.write(arr)
+    count += 1
+  writer.release()
+  return {"path": outputPath, "frameCount": count, "size": (width, height)}

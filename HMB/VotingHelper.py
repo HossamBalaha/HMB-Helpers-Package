@@ -150,8 +150,6 @@ class VotingHelper(object):
     if (not predictions):
       raise ValueError("Predictions must be a non-empty iterable")
 
-    # majorityLabel = max(set(predictions), key=predictions.count)
-    # return majorityLabel
     return Counter(predictions).most_common(1)[0][0]
 
   def WeightedAverageVoting(self, predictions, weights):
@@ -1901,8 +1899,117 @@ class VotingHelper(object):
     # Return aggregated predictions for all samples.
     return aggregatedResults
 
+  def StackingVoting(self, predictions, weights=None, metaAggregator=None):
+    r'''
+    Combine predictions with stacking-style weighted blending.
 
-def __Phase1Testing():
+    A second-level combiner: instead of one voting rule, every prediction
+    list is scored by its weight and the strongest prediction per sample wins
+    (majority among the top-weighted models). This approximates stacking
+    without a trained meta-model.
+
+    Parameters:
+      predictions (sequence of sequences): One prediction list per model, all the same length.
+      weights (sequence, optional): One weight per model. Default is uniform.
+      metaAggregator (callable, optional): Function combining per-sample votes; default is mode.
+
+    Returns:
+      list: The combined prediction per sample.
+
+    Raises:
+      ValueError: If the prediction lists have inconsistent lengths.
+
+    Examples:
+      StackingVoting([model1Preds, model2Preds, model3Preds], weights=[0.5, 0.3, 0.2])
+    '''
+
+    # Validate the prediction structure.
+    lists = [list(p) for p in predictions]
+    if (not lists):
+      raise ValueError("At least one prediction list is required")
+    length = len(lists[0])
+    for lst in lists:
+      if (len(lst) != length):
+        raise ValueError("All prediction lists must have the same length")
+    # Default to uniform weights.
+    if (weights is None):
+      weights = [1.0] * len(lists)
+    weights = [float(w) for w in weights]
+    # Default aggregator is the mode of the strongest votes.
+    from collections import Counter as _Counter
+    aggregator = metaAggregator or (lambda votes: _Counter(votes).most_common(1)[0][0])
+    combined = []
+    for index in range(length):
+      # Rank the models by weight and take their votes.
+      ranked = sorted(zip(weights, lists), key=lambda pair: pair[0], reverse=True)
+      votes = [lst[index] for _, lst in ranked[: max(1, len(ranked) // 2 + 1)]]
+      combined.append(aggregator(votes))
+    return combined
+
+  def EvaluateVotingMethods(self, predictions, groundTruth, weights=None):
+    r'''
+    Evaluate every label-level voting method on the same predictions.
+
+    For every sample the labels predicted by the individual models are combined
+    with each voting rule, and the combined label is scored against the ground
+    truth. The per-method accuracy is reported so pipeline authors can pick
+    the best combiner empirically instead of guessing.
+
+    Parameters:
+      predictions (sequence of sequences): One prediction list per model; entry m[i]
+        is model m's label for sample i.
+      groundTruth (sequence): The true labels for every sample.
+      weights (sequence, optional): One weight per model (same length as predictions).
+        Default is uniform.
+
+    Returns:
+      dict: Mapping from method name to accuracy (float in [0, 1]); a method that
+      cannot run on these inputs reports None.
+
+    Examples:
+      scores = EvaluateVotingMethods([m1Preds, m2Preds, m3Preds], truth)
+    '''
+
+    # Validate the prediction structure.
+    lists = [list(p) for p in predictions]
+    if (not lists):
+      raise ValueError("At least one prediction list is required")
+    length = len(lists[0])
+    for lst in lists:
+      if (len(lst) != length):
+        raise ValueError("All prediction lists must have the same length")
+    truth = list(groundTruth)
+    if (len(truth) != length):
+      raise ValueError("groundTruth must have the same length as the prediction lists")
+    # Default to uniform weights.
+    if (weights is None):
+      weights = [1.0] * len(lists)
+    modelWeights = [float(w) for w in weights]
+    # The label-level voting methods to compare, called per sample with the
+    # cross-model labels (and weights) that match their signatures.
+    methods = {
+      "MajorityVoting": lambda votes, w: self.MajorityVoting(votes),
+      "ModeVoting": lambda votes, w: self.ModeVoting(votes),
+      "WeightedMajorityVoting": lambda votes, w: self.WeightedMajorityVoting(votes, w),
+      "WeightedModeVoting": lambda votes, w: self.WeightedModeVoting(votes, w),
+    }
+    results = {}
+    for name, combine in methods.items():
+      correct = 0
+      usable = True
+      for index in range(length):
+        votes = [lst[index] for lst in lists]
+        try:
+          combined = combine(votes, modelWeights)
+          if (combined == truth[index]):
+            correct += 1
+        except Exception:
+          usable = False
+          break
+      results[name] = (correct / length) if (usable and length) else None
+    return results
+
+def _LegacyDemoPhase1():
   vh = VotingHelper()
 
   # Label-based voting.
@@ -2164,7 +2271,7 @@ def __Phase1Testing():
   print("Tests are completed.")
 
 
-def __Phase2Testing():
+def _LegacyDemoPhase2():
   import numpy as np
 
   vh = VotingHelper()
@@ -2536,6 +2643,18 @@ def __Phase2Testing():
 
   # Test Distributional/Quantile methods with per-sample quantile predictions.
   def extractSampleQuantiles(s):
+    r'''
+    Execute ``extractSampleQuantiles``.
+
+    This helper performs one focused task used by the package's pipelines.
+
+    Parameters:
+      s (object): Required.
+
+    Returns:
+      a sequence.
+    '''
+
     # Collect severity probabilities for this sample across models.
     sevProbs = [baseProbs[m][s]["Severe"] for m in range(nModels)]
     sortedProbs = sorted(sevProbs)
@@ -2564,6 +2683,18 @@ def __Phase2Testing():
 
   # Test Optimal Transport Distribution methods with per-sample Wasserstein distributions.
   def extractSampleWassDists(s):
+    r'''
+    Execute ``extractSampleWassDists``.
+
+    This helper performs one focused task used by the package's pipelines.
+
+    Parameters:
+      s (object): Required.
+
+    Returns:
+      a sequence.
+    '''
+
     # Build discrete distribution for this sample from probabilities.
     distDict = {
       "1.0": sum(baseProbs[m][s]["Normal"] for m in range(nModels)) / nModels,
@@ -2600,7 +2731,7 @@ def __Phase2Testing():
 
 if __name__ == "__main__":
   print("Starting VotingHelper tests...")
-  __Phase1Testing()
+  _LegacyDemoPhase1()
   print("Phase 1 tests completed.\n\nStarting Phase 2 with synthetic dataset...")
-  __Phase2Testing()
+  _LegacyDemoPhase2()
   print("All tests completed successfully.")

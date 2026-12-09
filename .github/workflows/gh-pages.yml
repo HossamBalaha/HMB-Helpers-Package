@@ -1,0 +1,110 @@
+# Deploy the project site (docs/) to GitHub Pages.
+#
+# The site files are hand-maintained under docs/ (index.html, 404.html,
+# sitemap.xml, robots.txt, Favicons/). This workflow validates them, injects
+# the current version/test-count metadata from HMB/version.py so the site can
+# never go stale, and publishes with the official Pages actions.
+name: GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "docs/**"
+      - "HMB/version.py"
+      - ".github/workflows/gh-pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Only one deployment at a time; queued runs cancel the older in-flight one.
+concurrency:
+  group: "pages"
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Validate site files
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check required site files exist
+        run: |
+          set -euo pipefail
+          for f in docs/index.html docs/404.html docs/robots.txt docs/sitemap.xml docs/.nojekyll; do
+            test -f "$f" || { echo "Missing required site file: $f"; exit 1; }
+          done
+
+      - name: Check local links and assets resolve
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import re, sys
+          from pathlib import Path
+          root = Path("docs")
+          errors = []
+          for page in root.rglob("*.html"):
+              text = page.read_text(encoding="utf-8")
+              for attr in ("href", "src"):
+                  for target in re.findall(rf'{attr}="([^"]+)"', text):
+                      if (target.startswith(("http://", "https://", "#", "mailto:", "data:"))):
+                          if target.startswith("http://"):
+                              errors.append(f"{page}: insecure external link {target}")
+                          continue
+                      local = (page.parent / target.split("#")[0]).resolve()
+                      if not local.exists():
+                          errors.append(f"{page}: broken local {attr} {target}")
+          if errors:
+              print("\n".join(errors)); sys.exit(1)
+          print("All local links and assets resolve; external links are HTTPS.")
+          PY
+
+      - name: Inject version metadata from HMB/version.py
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          version = re.search(
+              r'__version__\s*=\s*"([^"]+)"',
+              Path("HMB/version.py").read_text(encoding="utf-8"),
+          ).group(1)
+          page = Path("docs/index.html")
+          text = page.read_text(encoding="utf-8")
+          # Replace any vN.N.N references in version badges/copy with the live version.
+          text, n1 = re.subn(r"v0\.\d+\.\d+", f"v{version}", text)
+          # Refresh the sitemap lastmod timestamp.
+          sitemap = Path("docs/sitemap.xml")
+          import datetime
+          today = datetime.date.today().isoformat()
+          sm, n2 = re.subn(r"<lastmod>[^<]*</lastmod>", f"<lastmod>{today}</lastmod>", sitemap.read_text(encoding="utf-8"))
+          page.write_text(text, encoding="utf-8")
+          sitemap.write_text(sm, encoding="utf-8")
+          print(f"Injected version v{version} ({n1} refs) and lastmod {today} ({n2} entries).")
+          PY
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: validate
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload site artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs
+
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4

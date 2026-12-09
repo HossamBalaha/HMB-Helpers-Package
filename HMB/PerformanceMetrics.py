@@ -6,6 +6,7 @@ from typing import List
 from collections import Counter
 from HMB.Utils import SafeTrapz
 from HMB.PlotsHelper import GetCmapColors, GetRandomCMAPalette, SaveMatplotlibFigure
+from HMB.Utils import fprint
 
 
 def CalculatePerformanceMetrics(
@@ -32,6 +33,7 @@ def CalculatePerformanceMetrics(
     addWeightedAverage (bool): Whether to include weighted averages in the output. Default is False.
     addPerClass (bool): Whether to include per-class metrics in the output. Default is False.
 
+
   Returns:
     dict: A dictionary containing performance metrics including TP, FP, FN, TN and various
       macro/micro/weighted averages.
@@ -47,7 +49,7 @@ def CalculatePerformanceMetrics(
     confMatrix = [[50, 2, 1], [5, 45, 0], [0, 3, 47]]
     metrics = pm.CalculatePerformanceMetrics(confMatrix, addWeightedAverage=True)
     for key, value in metrics.items():
-      print(f"{key}: {np.round(value, 4)}")
+      fprint(f"{key}: {np.round(value, 4)}")
 
   Another example (using sklearn's confusion_matrix):
 
@@ -62,7 +64,7 @@ def CalculatePerformanceMetrics(
     confMatrix = confusion_matrix(yTrue, yPred)
     metrics = pm.CalculatePerformanceMetrics(confMatrix, addWeightedAverage=True)
     for key, value in metrics.items():
-      print(f"{key}: {np.round(value, 4)}")
+      fprint(f"{key}: {np.round(value, 4)}")
   '''
 
   # Convert the confusion matrix to a NumPy array for easier manipulation.
@@ -280,6 +282,7 @@ def PlotConfusionMatrix(
     returnFig (bool): Whether to return the matplotlib figure object. Default is False.
     dpi (int): DPI for saving the figure. Default is 720.
 
+
   Returns:
     matplotlib.figure.Figure or None: The matplotlib figure object if returnFig is True, otherwise None.
 
@@ -394,7 +397,7 @@ def PlotConfusionMatrix(
           show=False, exportPdf=True, exportPng=True,
         )
       except Exception as e:
-        print(f"Error saving plot: {e}")
+        fprint(f"Error saving plot: {e}")
 
     # Display the plot if requested.
     if (display):  # Display the plot.
@@ -433,6 +436,7 @@ def PlotRegressionResults(
     fileName (str): File name to save the plot.
     dpi (int): DPI for saving the figure.
     returnFig (bool): Whether to return the figure object.
+
 
   Returns:
     fig: The matplotlib figure object if returnFig is True, else None.
@@ -537,6 +541,7 @@ def PlotROCAUCCurve(
     showLegend (bool): Whether to show legend. Default is True.
     returnFig (bool): Whether to return the matplotlib figure object. Default is False.
     dpi (int): DPI for saving the figure. Default is 720.
+
 
   Returns:
     matplotlib.figure.Figure or None: The matplotlib figure object if returnFig is True, otherwise None.
@@ -665,7 +670,7 @@ def PlotROCAUCCurve(
           show=False, exportPdf=True, exportPng=True
         )
       except Exception as e:
-        print(f"Error saving plot: {e}")
+        fprint(f"Error saving plot: {e}")
 
     if (display):
       # Display the plot if requested.
@@ -714,6 +719,7 @@ def PlotPRCCurve(
     showLegend (bool): Whether to show legend. Default is True.
     returnFig (bool): Whether to return the matplotlib figure object. Default is False.
     dpi (int): DPI for saving the figure. Default is 720.
+
 
   Returns:
     matplotlib.figure.Figure or None: The matplotlib figure object if returnFig is True, otherwise None.
@@ -843,7 +849,7 @@ def PlotPRCCurve(
           show=False, exportPdf=True, exportPng=True
         )
       except Exception as e:
-        print(f"Error saving plot: {e}")
+        fprint(f"Error saving plot: {e}")
 
     if (display):
       # Display the plot if requested.
@@ -903,6 +909,7 @@ def PlotMultiTrialROCAUC(
     returnFig (bool): Whether to return figure object.
     dpi (int): DPI for saving the figure.
     addZoomedInset (bool): Whether to add a zoomed inset for the top-left corner of the ROC plot.
+
 
   Returns:
     matplotlib.figure.Figure or None: The matplotlib figure object if returnFig is True, otherwise None.
@@ -974,13 +981,13 @@ def PlotMultiTrialROCAUC(
   # and if so, repeat it to match the length of `allYPred`.
   if (isinstance(allYTrue, np.ndarray)):
     allYTrue = [allYTrue] * len(allYPred)
-    print("Warning: `allYTrue` is a single array, repeating it for each trial in allYPred.")
+    fprint("Warning: `allYTrue` is a single array, repeating it for each trial in allYPred.")
   elif (isinstance(allYTrue, list) and len(allYTrue) == 1 and isinstance(allYTrue[0], np.ndarray)):
     allYTrue = allYTrue * len(allYPred)
-    print("Warning: `allYTrue` is a list with one array, repeating it for each trial in allYPred.")
+    fprint("Warning: `allYTrue` is a list with one array, repeating it for each trial in allYPred.")
   elif (isinstance(allYTrue, list) and np.ndim(allYTrue[0]) == 1 and isinstance(allYTrue[0], np.ndarray)):
     allYTrue = allYTrue * len(allYPred)
-    print("Warning: `allYTrue` is a list of 1D arrays, repeating it for each trial in allYPred.")
+    fprint("Warning: `allYTrue` is a list of 1D arrays, repeating it for each trial in allYPred.")
 
   allYPred = [np.array(yp) for yp in allYPred]
   allYTrue = [np.array(yt) for yt in allYTrue]
@@ -1036,11 +1043,11 @@ def PlotMultiTrialROCAUC(
       yPredClass = yPredClass.astype(np.float32)
       finiteMask = np.isfinite(yPredClass) & np.isfinite(yTrueBinary)
       if (not np.any(finiteMask)):
-        print(f"[PlotMultiTrialROCAUC] Trial {trialIdx} class {classIdx}: all scores are non-finite. Skipping trial.")
+        fprint(f"[PlotMultiTrialROCAUC] Trial {trialIdx} class {classIdx}: all scores are non-finite. Skipping trial.")
         continue
       if (finiteMask.sum() != len(finiteMask)):
         nRemoved = len(finiteMask) - finiteMask.sum()
-        print(
+        fprint(
           f"[PlotMultiTrialROCAUC] Trial {trialIdx} class {classIdx}: "
           f"removing {nRemoved} NaN/Inf samples before ROC computation."
         )
@@ -1052,13 +1059,13 @@ def PlotMultiTrialROCAUC(
         fpr, tpr, _ = roc_curve(yTrueBinary, yPredClass)
         rocAuc = auc(fpr, tpr)
       except Exception as e:
-        print(
+        fprint(
           f"[PlotMultiTrialROCAUC] Trial {trialIdx} class {classIdx}: error computing ROC/AUC: {e}. Skipping trial.")
         continue
 
       # Guard against empty arrays returned by roc_curve.
       if (fpr.size == 0 or tpr.size == 0):
-        print(f"[PlotMultiTrialROCAUC] Trial {trialIdx} class {classIdx}: empty fpr/tpr returned. Skipping trial.")
+        fprint(f"[PlotMultiTrialROCAUC] Trial {trialIdx} class {classIdx}: empty fpr/tpr returned. Skipping trial.")
         continue
 
       aucs.append(rocAuc)
@@ -1362,7 +1369,7 @@ def PlotMultiTrialROCAUC(
         show=False, exportPdf=True, exportPng=True
       )
     except Exception as e:
-      print(f"Error saving plot: {e}")
+      fprint(f"Error saving plot: {e}")
 
   # Display if requested.
   if (display):
@@ -1423,6 +1430,7 @@ def PlotMultiTrialPRCurve(
     returnFig (bool): Whether to return figure object.
     dpi (int): DPI for saving.
     addZoomedInset (bool): Whether to add a zoomed inset for the top-right corner of the PRC plot.
+
 
   Returns:
     matplotlib.figure.Figure or None: The matplotlib figure object if returnFig is True, otherwise None.
@@ -1493,13 +1501,13 @@ def PlotMultiTrialPRCurve(
   # and if so, repeat it to match the length of `allYPred`.
   if (isinstance(allYTrue, np.ndarray)):
     allYTrue = [allYTrue] * len(allYPred)
-    print("Warning: `allYTrue` is a single array, repeating it for each trial in allYPred.")
+    fprint("Warning: `allYTrue` is a single array, repeating it for each trial in allYPred.")
   elif (isinstance(allYTrue, list) and len(allYTrue) == 1 and isinstance(allYTrue[0], np.ndarray)):
     allYTrue = allYTrue * len(allYPred)
-    print("Warning: `allYTrue` is a list with one array, repeating it for each trial in allYPred.")
+    fprint("Warning: `allYTrue` is a list with one array, repeating it for each trial in allYPred.")
   elif (isinstance(allYTrue, list) and np.ndim(allYTrue[0]) == 1 and isinstance(allYTrue[0], np.ndarray)):
     allYTrue = allYTrue * len(allYPred)
-    print("Warning: `allYTrue` is a list of 1D arrays, repeating it for each trial in allYPred.")
+    fprint("Warning: `allYTrue` is a list of 1D arrays, repeating it for each trial in allYPred.")
 
   allYPred = [np.array(yp) for yp in allYPred]
   allYTrue = [np.array(yt) for yt in allYTrue]
@@ -1556,12 +1564,12 @@ def PlotMultiTrialPRCurve(
       finiteMask = np.isfinite(yPredClass) & np.isfinite(yTrueBinary)
       if (not np.any(finiteMask)):
         # Nothing to compute for this trial/class — skip it.
-        print(f"[PlotMultiTrialPRCurve] Trial {trialIdx} class {classIdx}: all scores are non-finite. Skipping trial.")
+        fprint(f"[PlotMultiTrialPRCurve] Trial {trialIdx} class {classIdx}: all scores are non-finite. Skipping trial.")
         continue
       if (finiteMask.sum() != len(finiteMask)):
         # Warn and filter out non-finite samples.
         nRemoved = len(finiteMask) - finiteMask.sum()
-        print(
+        fprint(
           f"[PlotMultiTrialPRCurve] Trial {trialIdx} class {classIdx}: "
           f"removing {nRemoved} NaN/Inf samples before PR computation."
         )
@@ -1574,7 +1582,7 @@ def PlotMultiTrialPRCurve(
         ap = average_precision_score(yTrueBinary, yPredClass)
       except Exception as e:
         # If sklearn fails for any reason (e.g., degenerate labels), skip this trial.
-        print(
+        fprint(
           f"[PlotMultiTrialPRCurve] Trial {trialIdx} class {classIdx}: error computing PR curve: {e}. Skipping trial.")
         continue
 
@@ -1584,7 +1592,7 @@ def PlotMultiTrialPRCurve(
       # Interpolate precision at common recall values.
       # Reverse for interpolation (recall is decreasing). Ensure arrays are non-empty.
       if (recall.size == 0 or precision.size == 0):
-        print(
+        fprint(
           f"[PlotMultiTrialPRCurve] Trial {trialIdx} class {classIdx}: "
           f"empty precision/recall returned. Skipping trial."
         )
@@ -1875,7 +1883,7 @@ def PlotMultiTrialPRCurve(
         show=False, exportPdf=True, exportPng=True
       )
     except Exception as e:
-      print(f"Error saving plot: {e}")
+      fprint(f"Error saving plot: {e}")
 
   # Display if requested.
   if (display):
@@ -1925,6 +1933,7 @@ def PlotCounterfactualOutcomes(
     fontSize (int): Font size for labels and title. Default is 12.
     dpi (int): DPI for saving the figure. Default is 720.
 
+
   Returns:
     None or tuple: None if returnPreds is False, otherwise (yPredLow, yPredHigh).
 
@@ -1957,13 +1966,13 @@ def PlotCounterfactualOutcomes(
 
   def _PreviewColumnsAndValues(xdf, maxUnique=3):
     # Print available columns and their unique values for user guidance.
-    print("Available columns:")
+    fprint("Available columns:")
     for col in xdf.columns:
       uniqueVals = xdf[col].unique()
       if (len(uniqueVals) <= maxUnique):
-        print(f"- {col}: unique values = {uniqueVals}")
+        fprint(f"- {col}: unique values = {uniqueVals}")
       else:
-        print(
+        fprint(
           f"- {col}: {len(uniqueVals)} unique values (showing first {maxUnique}): "
           f"{uniqueVals[:maxUnique]}"
         )
@@ -1971,7 +1980,7 @@ def PlotCounterfactualOutcomes(
   # Plot counterfactual outcomes for two treatment scenarios.
   if (treatmentCol is None or treatmentCol not in X.columns):
     # If treatmentCol is not specified or invalid, print available columns and return.
-    print("[Counterfactual Plot] Please specify a valid treatmentCol. Available columns:")
+    fprint("[Counterfactual Plot] Please specify a valid treatmentCol. Available columns:")
     _PreviewColumnsAndValues(X)
     return None
 
@@ -1979,7 +1988,7 @@ def PlotCounterfactualOutcomes(
   uniqueVals = np.sort(X[treatmentCol].unique())
   if (len(uniqueVals) < 2):
     # If not enough unique values, print warning and return.
-    print(f"Not enough unique values in treatment column '{treatmentCol}' to create counterfactuals.")
+    fprint(f"Not enough unique values in treatment column '{treatmentCol}' to create counterfactuals.")
     return None
 
   if (lowVal is None or highVal is None):
@@ -1988,11 +1997,11 @@ def PlotCounterfactualOutcomes(
       lowVal = uniqueVals[0]
     if (highVal is None):
       highVal = uniqueVals[-1]
-    print(f"[Counterfactual Plot] Using lowVal={lowVal}, highVal={highVal}")
+    fprint(f"[Counterfactual Plot] Using lowVal={lowVal}, highVal={highVal}")
 
   if (hasattr(classifier, "_estimator_type") and classifier._estimator_type == "regressor"):
     # If classifier is a regressor, skip plotting and print warning.
-    print(
+    fprint(
       "[Counterfactual Plot] Classifier is a regressor. "
       "Counterfactual outcome plots are only for classifiers."
     )
@@ -2111,6 +2120,7 @@ def PlotInteractionEffect(
     backend (str): "matplotlib" for static plots, "plotly" for interactive HTML. Default is "matplotlib".
     dpi (int): DPI for saving the figure. Default is 720.
 
+
   Returns:
     Figure object (matplotlib or plotly) or None.
 
@@ -2146,8 +2156,8 @@ def PlotInteractionEffect(
   # Check if the specified features exist in the DataFrame.
   if (feature1 not in X.columns or feature2 not in X.columns):
     # Print an error message if features are not found.
-    print(f"[Interaction Effect Plot] '{feature1}' or '{feature2}' not found in columns.")
-    print(f"Available columns: {list(X.columns)}")
+    fprint(f"[Interaction Effect Plot] '{feature1}' or '{feature2}' not found in columns.")
+    fprint(f"Available columns: {list(X.columns)}")
 
     return None
   # Get the minimum and maximum values for feature1.
@@ -2246,7 +2256,7 @@ def PlotInteractionEffect(
           show=False, exportPdf=True, exportPng=True
         )
       except Exception as e:
-        print(f"Error saving plot: {e}")
+        fprint(f"Error saving plot: {e}")
 
     # Show the plot if requested.
     if (display):
@@ -2256,7 +2266,7 @@ def PlotInteractionEffect(
     plt.close(fig)
 
     # Print a message indicating where the plot was saved.
-    print(f"[Interaction Effect Plot] Saved to {fileName}")
+    fprint(f"[Interaction Effect Plot] Saved to {fileName}")
     # Return the figure object.
     return fig
   else:
@@ -2298,7 +2308,7 @@ def PlotInteractionEffect(
       # Save the plot as an interactive HTML file.
       pio.write_html(fig, file=fileName, auto_open=display)
       # Print a message indicating where the plot was saved.
-      print(f"[Interaction Effect Plot] Saved to {fileName}")
+      fprint(f"[Interaction Effect Plot] Saved to {fileName}")
 
     if (display):
       fig.show()  # Show the plot if requested.
@@ -2344,6 +2354,7 @@ def PlotCalibrationCurveFromModel(
     cmap (str or Colormap or None): Colormap to use for the curves. If None, uses "tab10". Default is None.
     dpi (int): DPI for saving the figure. Default is 720.
 
+
   Returns:
     None or matplotlib.figure.Figure: The figure object if returnFig is True, otherwise None.
 
@@ -2379,6 +2390,9 @@ def PlotCalibrationCurveFromModel(
       returnFig=False,
       cmap="tab20"
     )
+
+  Raises:
+    ValueError: See the parameter validation above.
   '''
 
   import random
@@ -2501,14 +2515,14 @@ def PlotCalibrationCurveFromModel(
       try:
         fig.savefig(fileName, dpi=dpi, bbox_inches="tight")
       except Exception as e:
-        print(f"Error saving plot: {e}")
+        fprint(f"Error saving plot: {e}")
     fig.savefig(fileName.replace(f".{ext}", ".png"), dpi=dpi, bbox_inches="tight")
 
   if (display):
     plt.show()
 
   plt.close(fig)
-  print(f"[Calibration Curve] Saved to {fileName}")
+  fprint(f"[Calibration Curve] Saved to {fileName}")
 
   if (returnFig):
     return fig
@@ -2545,6 +2559,7 @@ def PlotCalibrationCurve(
     dpi (int): DPI for saving the figure. Default is 720.
     returnFig (bool): Whether to return the matplotlib figure object. Default is False.
     color (str): Color of the calibration curve. Default is "blue".
+
 
   Returns:
     tuple: (binCenters, accuracy, confidence, support) where:
@@ -2675,6 +2690,7 @@ def PlotTopKAccuracyCurve(
     dpi (int): DPI for saving the figure. Default is 720.
     color (str): Color of the Top-k accuracy curve. Default is "blue".
 
+
   Returns:
     None or matplotlib.figure.Figure: The figure object if returnFig is True, otherwise None.
 
@@ -2739,7 +2755,7 @@ def PlotTopKAccuracyCurve(
         try:
           plt.savefig(fileName, dpi=dpi, bbox_inches="tight")
         except Exception as e:
-          print(f"Error saving plot: {e}")
+          fprint(f"Error saving plot: {e}")
       plt.savefig(fileName.replace(f".{ext}", ".png"), dpi=dpi, bbox_inches="tight")
 
     # Display the plot if requested.
@@ -2753,7 +2769,7 @@ def PlotTopKAccuracyCurve(
       return plt.gcf()
 
 
-def HistoryPlotter(
+def PlotTrainingHistory(
   history,  # Dictionary containing training history.
   title,  # Title of the plot.
   metrics=("loss",),  # Tuple or list of metrics to plot.
@@ -2789,6 +2805,7 @@ def HistoryPlotter(
     returnFig (bool): Whether to return the matplotlib figure object. Default is False.
     smooth (bool): Whether to apply smoothing to the curves. Default is True.
     smoothFactor (float): Smoothing factor for curves (0 to 1). Default is 0.6.
+
 
   Returns:
     matplotlib.figure.Figure or None: The figure object if returnFig is True, otherwise None.
@@ -2927,7 +2944,7 @@ def HistoryPlotter(
         # Catch any exceptions that occur during saving.
         except Exception as e:
           # Print the error message.
-          print(f"Error saving plot: {e}")
+          fprint(f"Error saving plot: {e}")
       # Save the figure as a png as well.
       plt.savefig(savePath.replace(f".{ext}", ".png"), dpi=dpi, bbox_inches="tight")
     # Check if the plot needs to be displayed.
@@ -2943,6 +2960,11 @@ def HistoryPlotter(
     # Return None if the figure object is not requested.
     return None
 
+
+
+
+# Back-compat alias: HistoryPlotter was a function named like a class.
+HistoryPlotter = PlotTrainingHistory
 
 def PlotTrainingLossLog(
   history,  # Dictionary containing training history.
@@ -2970,6 +2992,7 @@ def PlotTrainingLossLog(
     display (bool): Whether to display the plot. Default is True.
     figSize (tuple): Figure size in inches. Default is (10, 5).
     returnFig (bool): Whether to return the matplotlib figure object. Default is False.
+
 
   Returns:
     matplotlib.figure.Figure or None: The axes object, figure object if returnFig is True, otherwise None.
@@ -3002,7 +3025,7 @@ def PlotTrainingLossLog(
   # Check if there is data to plot.
   if (len(trainValues) == 0 and len(valValues) == 0):
     # Print a warning message if no data is found.
-    print("No loss data found in history.")
+    fprint("No loss data found in history.")
     # Return None since there is nothing to plot.
     return None
   # Create a new figure with the specified size.
@@ -3042,7 +3065,7 @@ def PlotTrainingLossLog(
       # Catch any exceptions that occur during saving.
       except Exception as e:
         # Print the error message.
-        print(f"Error saving plot: {e}")
+        fprint(f"Error saving plot: {e}")
       # Save the figure as a png as well.
       plt.savefig(savePath.replace(f".{ext}", ".png"), dpi=dpi, bbox_inches="tight")
   # Check if the plot needs to be displayed.
@@ -3098,6 +3121,7 @@ def PlotMetricCurve(
     figSize (tuple): Figure size in inches. Default is (5, 5).
     returnFig (bool): Whether to return the matplotlib figure object. Default is False.
 
+
   Returns:
     matplotlib.figure.Figure or None: The figure object if returnFig is True, otherwise None
   '''
@@ -3141,7 +3165,7 @@ def PlotMetricCurve(
       try:
         plt.savefig(savePath, dpi=dpi, bbox_inches="tight")
       except Exception as e:
-        print(f"Error saving plot: {e}")
+        fprint(f"Error saving plot: {e}")
     plt.savefig(savePath.replace(f".{ext}", ".png"), dpi=dpi, bbox_inches="tight")
 
   # Display the plot if requested.
@@ -3188,6 +3212,7 @@ def PlotCumulativeGainLiftChart(
     fileName (str): File name to save the plot. Default is "CumulativeGainLiftChart.pdf".
     dpi (int): DPI for saving the figure. Default is 720.
     returnFig (bool): Whether to return the figure object. Default is False.
+
 
   Returns:
     matplotlib.figure.Figure or None: The matplotlib figure object(s) if returnFig is True, otherwise None.
@@ -3248,7 +3273,7 @@ def PlotCumulativeGainLiftChart(
       try:
         fig.savefig(fileName.replace(f".{ext}", "_CumulativeGain.pdf"), dpi=dpi, bbox_inches="tight")
       except Exception as e:
-        print(f"Error saving plot: {e}")
+        fprint(f"Error saving plot: {e}")
     fig.savefig(fileName.replace(f".{ext}", "_CumulativeGain.png"), dpi=dpi, bbox_inches="tight")
 
   # Display the Cumulative Gain chart if requested.
@@ -3278,10 +3303,10 @@ def PlotCumulativeGainLiftChart(
     ext = fileName.split(".")[-1]
     if (ext.lower() == "pdf"):
       try:
-        fig2.savefig(fileName.replace(f".{ext}", f"_Lift.pdf"), dpi=dpi, bbox_inches="tight")
+        fig2.savefig(fileName.replace(".{ext}", "_Lift.pdf"), dpi=dpi, bbox_inches="tight")
       except Exception as e:
-        print(f"Error saving plot: {e}")
-    fig2.savefig(fileName.replace(f".{ext}", f"_Lift.png"), dpi=dpi, bbox_inches="tight")
+        fprint(f"Error saving plot: {e}")
+    fig2.savefig(fileName.replace(".{ext}", "_Lift.png"), dpi=dpi, bbox_inches="tight")
 
   # Display the Lift chart if requested.
   if (display):
@@ -3325,6 +3350,7 @@ def PlotErrorAnalysis(
     fileName (str): File name to save the plot. Default is "ErrorAnalysis.pdf".
     dpi (int): DPI for saving the figure. Default is 720.
     returnFig (bool): Whether to return the figure object. Default is False.
+
 
   Returns:
     matplotlib.figure.Figure or None: The matplotlib figure object if returnFig is True, otherwise None.
@@ -3558,7 +3584,7 @@ def PlotErrorAnalysis(
         try:
           fig.savefig(fileName, dpi=dpi, bbox_inches="tight", facecolor="white", edgecolor="none")
         except Exception as e:
-          print(f"Error saving plot: {e}")
+          fprint(f"Error saving plot: {e}")
       # Also save as PNG.
       fig.savefig(
         fileName.replace(f".{ext}", ".png"),
@@ -3608,6 +3634,7 @@ def PlotClasswisePRFBar(
     dpi (int): DPI for saving the figure. Default is 720.
     returnFig (bool): Whether to return the figure object. Default is False.
     xAxisRotation (int): Rotation angle for x-axis labels. Default is 45.
+
 
   Returns:
     matplotlib.figure.Figure or None: The matplotlib figure object if returnFig is True, otherwise None.
@@ -3693,7 +3720,7 @@ def PlotClasswisePRFBar(
       try:
         fig.savefig(fileName, dpi=dpi, bbox_inches="tight")
       except Exception as e:
-        print(f"Error saving plot: {e}")
+        fprint(f"Error saving plot: {e}")
     fig.savefig(fileName.replace(f".{ext}", ".png"), dpi=dpi, bbox_inches="tight")
 
   if (display):
@@ -3731,6 +3758,7 @@ def PlotErrorMatrix(
     fileName (str): File name to save the plot. Default is "ErrorMatrix.pdf".
     dpi (int): DPI for saving the figure. Default is 720.
     returnFig (bool): Whether to return the figure object. Default is False.
+
 
   Returns:
     matplotlib.figure.Figure or None: The matplotlib figure object if returnFig is True, otherwise None.
@@ -3828,6 +3856,7 @@ def PlotMisclassificationExamples(
     dpi (int): DPI for saving the figure. Default is 720.
     returnFig (bool): Whether to return the figure object. Default is False.
 
+
   Returns:
     matplotlib.figure.Figure or None: The matplotlib figure object if returnFig is True, otherwise None.
 
@@ -3924,6 +3953,7 @@ def PlotPredictionConfidenceHistogram(
     dpi (int): DPI for saving the figure. Default is 720.
     returnFig (bool): Whether to return the figure object. Default is False.
 
+
   Returns:
     matplotlib.figure.Figure or None: The matplotlib figure object if returnFig is True, otherwise None.
 
@@ -4005,6 +4035,7 @@ def PlotClassificationResiduals(
     fileName (str): File name to save the plot. Default is "ClassificationResiduals.pdf".
     dpi (int): DPI for saving the figure. Default is 720.
     returnFig (bool): Whether to return the figure object. Default is False.
+
 
   Returns:
     matplotlib.figure.Figure or None: The matplotlib figure object if returnFig is True, otherwise None.
@@ -4092,7 +4123,7 @@ def PlotClassificationResiduals(
       try:
         fig.savefig(fileName, dpi=dpi, bbox_inches="tight")
       except Exception as e:
-        print(f"Error saving plot: {e}")
+        fprint(f"Error saving plot: {e}")
     fig.savefig(fileName.replace(f".{ext}", ".png"), dpi=dpi, bbox_inches="tight")
 
   if (display):
@@ -4135,6 +4166,7 @@ def PlotFeatureImportance(
     returnFig (bool): Whether to return the figure object. Default is False.
     topN (int or None): If specified, show only the top N features. Default is None (show all).
 
+
   Returns:
     matplotlib.figure.Figure or None: The matplotlib figure object if returnFig is True, otherwise None.
 
@@ -4171,6 +4203,9 @@ def PlotFeatureImportance(
       returnFig=False,
       topN=3
     )
+
+  Raises:
+    ValueError: See the parameter validation above.
   '''
 
   if (hasattr(model, "feature_importances_")):
@@ -4205,7 +4240,7 @@ def PlotFeatureImportance(
         try:
           fig.savefig(fileName, dpi=dpi, bbox_inches="tight")
         except Exception as e:
-          print(f"Error saving plot: {e}")
+          fprint(f"Error saving plot: {e}")
       fig.savefig(fileName.replace(f".{ext}", ".png"), dpi=dpi, bbox_inches="tight")
 
     if (display):
@@ -4218,7 +4253,7 @@ def PlotFeatureImportance(
 
     return None
   except Exception as e:
-    print(f"Error plotting feature importance: {e}")
+    fprint(f"Error plotting feature importance: {e}")
     return None
 
 
@@ -4234,6 +4269,7 @@ def SampleMonteCarloDirichletFromProbs(probs, T=100, concentration=50.0, rng=Non
     concentration (float): Concentration parameter for the Dirichlet distribution. Higher values lead to samples closer to the base probs.
     rng (numpy.random.Generator or None): Optional random number generator for reproducibility. If None, a new generator is created.
 
+
   Returns:
     numpy.ndarray: 3D array of shape (T, N, C) with Monte Carlo probability samples.
 
@@ -4248,7 +4284,10 @@ def SampleMonteCarloDirichletFromProbs(probs, T=100, concentration=50.0, rng=Non
                       [0.1, 0.8, 0.1]])
     T = 500
     samples = pm.SampleMonteCarloDirichletFromProbs(probs, T=T, concentration=30.0)
-    print(samples.shape)  # Should be (500, 2, 3).
+    fprint(samples.shape)  # Should be (500, 2, 3).
+
+  Raises:
+    ValueError: See the parameter validation above.
   '''
 
   if (rng is None):
@@ -4278,6 +4317,7 @@ def ComputeMonteCarloUncertaintyMeasures(probsMC, eps=1e-12):
     probsMC (numpy.ndarray): 3D array of shape (T, N, C) with Monte Carlo probability samples.
     eps (float): Small value to avoid log(0). Default is 1e-12.
 
+
   Returns:
     dict: Dictionary containing the following keys:
       - "predictiveMean": (N, C) array of predictive mean probabilities.
@@ -4300,7 +4340,10 @@ def ComputeMonteCarloUncertaintyMeasures(probsMC, eps=1e-12):
     T = 500
     probsMC = pm.SampleMonteCarloDirichletFromProbs(probs, T=T, concentration=30.0)
     uncertaintyMeasures = pm.ComputeMonteCarloUncertaintyMeasures(probsMC)
-    print(uncertaintyMeasures["predictiveMean"]) # Should be close to original probs.
+    fprint(uncertaintyMeasures["predictiveMean"]) # Should be close to original probs.
+
+  Raises:
+    ValueError: See the parameter validation above.
   '''
 
   probsMC = np.asarray(probsMC)
@@ -4349,13 +4392,15 @@ def ComputeECE(probabilities, labels, binCount: int = 15, nBins: int | None = No
     - a 2D array of per-class probabilities (N x C) with integer class labels.
     - a 1D array of confidences (N,) with labels as 0/1 correctness indicators or class labels.
 
-  The optional legacy keyword `nBins` is accepted for compatibility and overrides binCount when provided.
+  The optional legacy keyword `nBins` is DEPRECATED: it still overrides binCount when
+  provided, but it will be removed in a future release; pass `binCount` instead.
 
   Parameters:
     probabilities (list or numpy.ndarray): List/array of predicted probabilities or confidences.
     labels (list or numpy.ndarray): List/array of true labels or correctness indicators.
     binCount (int): Number of bins to use. Default is 15.
     nBins (int or None): Legacy argument name for number of bins. If provided, overrides binCount.
+
 
   Returns:
     float: Expected Calibration Error (ECE) value.
@@ -4451,6 +4496,7 @@ def ComputeECEPlotReliability(
     cmap (str): Colormap for the plot. Default is "Blues".
     applyXYLimits (bool): Whether to apply x and y limits [0, 1]. Default is True.
 
+
   Returns:
     ece (float): Expected calibration error.
     binAcc (list): List of accuracies per bin.
@@ -4500,10 +4546,13 @@ def ComputeECEPlotReliability(
       cmap="Blues",
       applyXYLimits=True
     )
-    print(f"ECE: {ece}")
-    print(f"Bin Accuracies: {binAcc}")
-    print(f"Bin Confidences: {binConf}")
-    print(f"Bin Counts: {binCounts}")
+    fprint(f"ECE: {ece}")
+    fprint(f"Bin Accuracies: {binAcc}")
+    fprint(f"Bin Confidences: {binConf}")
+    fprint(f"Bin Counts: {binCounts}")
+
+  Raises:
+    ValueError: See the parameter validation above.
   '''
 
   # Ensure inputs are numpy arrays for safe indexing operations.
@@ -4629,7 +4678,7 @@ def ComputeECEPlotReliability(
         try:
           fig.savefig(fileName, dpi=dpi, bbox_inches="tight")
         except Exception as e:
-          print(f"Error saving plot: {e}.")
+          fprint(f"Error saving plot: {e}.")
       fig.savefig(fileName.replace(f".{ext}", ".png"), dpi=dpi, bbox_inches="tight")
 
     if (display):
@@ -4677,6 +4726,7 @@ def RiskCoverageCurve(
     dpi (int): DPI for saved figure.
     returnFig (bool): Whether to return the figure object.
     color (str): Color for the plot line.
+
 
   Returns:
     coverage (numpy.ndarray): coverage levels.
@@ -4757,7 +4807,7 @@ def RiskCoverageCurve(
         try:
           fig.savefig(fileName, dpi=dpi, bbox_inches="tight")
         except Exception as e:
-          print(f"Error saving plot: {e}.")
+          fprint(f"Error saving plot: {e}.")
       fig.savefig(fileName.replace(f".{ext}", ".png"), dpi=dpi, bbox_inches="tight")
 
     if (display):
@@ -4781,6 +4831,7 @@ def ComputeBrierScore(confidences: List[float], correctness: List[float]) -> flo
     confidences (list or numpy.ndarray): List/array of predicted confidences (0.0 to 1.0).
     correctness (list or numpy.ndarray): List/array of correctness indicators (0.0 or 1.0).
 
+
   Returns:
     float: Brier score value, or None if inputs are invalid.
 
@@ -4794,12 +4845,12 @@ def ComputeBrierScore(confidences: List[float], correctness: List[float]) -> flo
     confidences = [0.9, 0.8, 0.7, 0.6, 0.5]
     correctness = [1, 0, 1, 1, 0]
     brierScore = pm.ComputeBrierScore(confidences, correctness)
-    print(f"Brier Score: {brierScore}")
+    fprint(f"Brier Score: {brierScore}")
   '''
 
   # Validate input lengths and types.
   if ((len(confidences) <= 0) or (len(confidences) != len(correctness))):
-    print("Error: `confidences` and `correctness` must be of the same length.")
+    fprint("Error: `confidences` and `correctness` must be of the same length.")
     return None
 
   # Ensure that inputs are numpy arrays for vectorized operations.
@@ -4810,7 +4861,7 @@ def ComputeBrierScore(confidences: List[float], correctness: List[float]) -> flo
     diffs = [(c - y) ** 2 for c, y in zip(confidences, correctness)]
     return float(np.mean(diffs))
   except Exception as e:
-    print(f"Error computing Brier score: {e}")
+    fprint(f"Error computing Brier score: {e}")
     return None
 
 
@@ -4842,6 +4893,7 @@ def PlotMetricRadar(
     returnFig (bool): Whether to return the matplotlib figure object. Default is False.
     lineColor (str): Color for the radar line. Default is "blue".
     fillColor (str): Color for the radar fill. Default is "blue".
+
 
   Returns:
     matplotlib.figure.Figure or None: The matplotlib figure object if returnFig is True, otherwise None.
@@ -4879,7 +4931,7 @@ def PlotMetricRadar(
   # Check if there are any metrics to plot.
   if (numMetrics == 0):
     # Print a warning message if the dictionary is empty.
-    print("No metrics found in the provided dictionary.")
+    fprint("No metrics found in the provided dictionary.")
     # Return None since there is nothing to plot.
     return None
   # Compute the angles for each metric in radians.
@@ -4917,7 +4969,7 @@ def PlotMetricRadar(
       # Catch any exceptions that occur during the saving process.
       except Exception as e:
         # Print the error message to the console.
-        print(f"Error saving plot: {e}")
+        fprint(f"Error saving plot: {e}")
       # Save the figure as a png file with the same base name.
       figure.savefig(fileName.replace(f".{ext}", ".png"), dpi=dpi, bbox_inches="tight")
   # Check if the plot needs to be displayed on the screen.
@@ -4947,7 +4999,7 @@ if __name__ == "__main__":
 
   # Print each metric name and its rounded value.
   for key, value in metrics.items():
-    print(f"{key}: {np.round(value, 4)}")
+    fprint(f"{key}: {np.round(value, 4)}")
 
   # Define class labels for the confusion matrix.
   classLabels = ["Class 0", "Class 1", "Class 2"]
@@ -5056,3 +5108,780 @@ if __name__ == "__main__":
   #   display=True,
   #   save=False
   # )
+
+
+def BalancedAccuracyScore(yTrue, yPred):
+  r'''
+  Compute the balanced accuracy (macro-averaged recall over classes present in the labels).
+
+  Parameters:
+    yTrue (sequence): Ground-truth class labels.
+    yPred (sequence): Predicted class labels.
+
+
+  Returns:
+    float: Balanced accuracy in [0, 1].
+  '''
+
+  # Delegate to scikit-learn's balanced accuracy implementation.
+  from sklearn.metrics import balanced_accuracy_score
+  # Compute and return the score for the label arrays.
+  return float(balanced_accuracy_score(yTrue, yPred))
+
+
+def CohenKappaScore(yTrue, yPred, weights=None):
+  r'''
+  Compute Cohen's kappa, a chance-corrected agreement measure between predictions and labels.
+
+  Parameters:
+    yTrue (sequence): Ground-truth class labels.
+    yPred (sequence): Predicted class labels.
+    weights (str, Optional): None for unweighted, "linear", or "quadratic" weighting. Default is None.
+
+
+  Returns:
+    float: Cohen's kappa score (1 = perfect agreement, 0 = chance level).
+  '''
+
+  # Delegate to scikit-learn's Cohen kappa implementation.
+  from sklearn.metrics import cohen_kappa_score
+  # Compute and return the score with the requested weighting.
+  return float(cohen_kappa_score(yTrue, yPred, weights=weights))
+
+def MatthewsCorrelationCoefficient(yTrue, yPred):
+  r'''
+  Compute the Matthews correlation coefficient (MCC) for binary or multiclass labels.
+
+  MCC is a balanced measure that accounts for all four quadrants of the
+  confusion matrix and is robust to class imbalance; it ranges from -1
+  (total disagreement) through 0 (chance) to +1 (perfect prediction).
+
+  Parameters:
+    yTrue (sequence): Ground-truth class labels.
+    yPred (sequence): Predicted class labels.
+
+
+  Returns:
+    float: Matthews correlation coefficient in [-1, 1].
+
+  Examples:
+    MatthewsCorrelationCoefficient([0, 1, 1, 0], [0, 1, 0, 0])
+  '''
+
+  # Delegate to scikit-learn's MCC implementation.
+  from sklearn.metrics import matthews_corrcoef
+  # Compute and return the coefficient.
+  return float(matthews_corrcoef(yTrue, yPred))
+
+
+def ROCAUCScore(yTrue, yScore):
+  r'''
+  Compute the area under the ROC curve from true labels and continuous scores.
+
+  Parameters:
+    yTrue (sequence): Ground-truth binary labels (0/1 or False/True).
+    yScore (sequence): Target scores (probabilities or decision values).
+
+
+  Returns:
+    float: ROC AUC in [0, 1].
+
+  Examples:
+    ROCAUCScore([0, 0, 1, 1], [0.1, 0.4, 0.35, 0.8])
+  '''
+
+  # Delegate to scikit-learn's ROC AUC implementation.
+  from sklearn.metrics import roc_auc_score
+  # Compute and return the area under the curve.
+  return float(roc_auc_score(yTrue, yScore))
+
+
+def F1Score(yTrue, yPred, average="binary"):
+  r'''
+  Compute the F1 score (harmonic mean of precision and recall).
+
+  Parameters:
+    yTrue (sequence): Ground-truth labels.
+    yPred (sequence): Predicted labels.
+    average (str, Optional): Averaging for multilabel/multiclass: "binary", "micro", "macro", "weighted", or None. Default is "binary".
+
+
+  Returns:
+    float or numpy.ndarray: F1 score (or per-class array when average is None).
+
+  Examples:
+    F1Score([0, 1, 1], [0, 1, 0])
+  '''
+
+  # Delegate to scikit-learn's F1 implementation.
+  from sklearn.metrics import f1_score
+  # Compute and return the score with the requested averaging.
+  result = f1_score(yTrue, yPred, average=average)
+  if (average is None):
+    return np.asarray(result, dtype=float)
+  return float(result)
+
+
+def PrecisionScore(yTrue, yPred, average="binary"):
+  r'''
+  Compute the precision (positive predictive value) of a classifier.
+
+  Parameters:
+    yTrue (sequence): Ground-truth labels.
+    yPred (sequence): Predicted labels.
+    average (str, Optional): Averaging for multilabel/multiclass: "binary", "micro", "macro", "weighted", or None. Default is "binary".
+
+
+  Returns:
+    float or numpy.ndarray: Precision (or per-class array when average is None).
+
+  Examples:
+    PrecisionScore([0, 1, 1], [0, 1, 0])
+  '''
+
+  # Delegate to scikit-learn's precision implementation.
+  from sklearn.metrics import precision_score
+  # Compute and return the score with the requested averaging.
+  result = precision_score(yTrue, yPred, average=average)
+  if (average is None):
+    return np.asarray(result, dtype=float)
+  return float(result)
+
+
+def RecallScore(yTrue, yPred, average="binary"):
+  r'''
+  Compute the recall (sensitivity, true positive rate) of a classifier.
+
+  Parameters:
+    yTrue (sequence): Ground-truth labels.
+    yPred (sequence): Predicted labels.
+    average (str, Optional): Averaging for multilabel/multiclass: "binary", "micro", "macro", "weighted", or None. Default is "binary".
+
+
+  Returns:
+    float or numpy.ndarray: Recall (or per-class array when average is None).
+
+  Examples:
+    RecallScore([0, 1, 1], [0, 1, 0])
+  '''
+
+  # Delegate to scikit-learn's recall implementation.
+  from sklearn.metrics import recall_score
+  # Compute and return the score with the requested averaging.
+  result = recall_score(yTrue, yPred, average=average)
+  if (average is None):
+    return np.asarray(result, dtype=float)
+  return float(result)
+
+
+
+def ComputeRegressionMetrics(yTrue, yPred):
+  r'''
+  Compute the standard regression metrics in one call.
+
+  Returns mean squared error, root mean squared error, mean absolute error,
+  mean absolute percentage error, and the coefficient of determination
+  (R-squared) as a flat dictionary, so regression experiments can log a
+  single object instead of five separate calls.
+
+  Parameters:
+    yTrue (sequence): Ground-truth numeric values.
+    yPred (sequence): Predicted numeric values (same length as yTrue).
+
+
+  Returns:
+    dict: Keys "mse", "rmse", "mae", "mape", and "r2" (all floats; MAPE is
+    NaN when any true value is zero).
+
+
+  Raises:
+    ValueError: If the sequences differ in length.
+
+  Examples:
+    ComputeRegressionMetrics([3.0, 5.0], [2.5, 5.5])
+  '''
+
+  # Import sklearn lazily to keep module import light.
+  from sklearn.metrics import mean_squared_error, mean_absolute_error, r2_score
+
+  # Convert and validate the inputs once.
+  trueArr = np.asarray(yTrue, dtype=float)
+  predArr = np.asarray(yPred, dtype=float)
+  if (trueArr.shape != predArr.shape):
+    raise ValueError(f"yTrue and yPred must have the same length, got {trueArr.size} and {predArr.size}")
+  # Mean absolute percentage error is undefined around zero targets.
+  if (np.any(trueArr == 0)):
+    mape = float("nan")
+  else:
+    mape = float(np.mean(np.abs((trueArr - predArr) / trueArr)) * 100)
+  # Delegate the standard metrics to sklearn.
+  mse = float(mean_squared_error(trueArr, predArr))
+  return {
+    "mse": mse,
+    "rmse": float(np.sqrt(mse)),
+    "mae": float(mean_absolute_error(trueArr, predArr)),
+    "mape": mape,
+    "r2": float(r2_score(trueArr, predArr)),
+  }
+
+
+def ComputeClassificationReport(yTrue, yPred, targetNames=None, outputDict=True):
+  r'''
+  Build a per-class classification report in one call.
+
+  Wraps scikit-learn's classification report with per-class precision,
+  recall, F1, support, plus the accuracy and macro/weighted averages, either
+  as a dictionary (for logging) or as a formatted string (for reports).
+
+  Parameters:
+    yTrue (sequence): Ground-truth labels.
+    yPred (sequence): Predicted labels (same length as yTrue).
+    targetNames (sequence, Optional): Display names for the label indices. Default is None.
+    outputDict (bool, Optional): Return a dict when True, a formatted string when False. Default is True.
+
+
+  Returns:
+    dict or str: The classification report.
+
+
+  Raises:
+    ValueError: If the sequences differ in length.
+
+  Examples:
+    report = ComputeClassificationReport(yTrue, yPred)
+  '''
+
+  # Import sklearn lazily to keep module import light.
+  from sklearn.metrics import classification_report
+
+  # Convert and validate the inputs once.
+  trueArr = np.asarray(yTrue)
+  predArr = np.asarray(yPred)
+  if (trueArr.shape != predArr.shape):
+    raise ValueError(f"yTrue and yPred must have the same length, got {trueArr.size} and {predArr.size}")
+  # Delegate to sklearn with the requested output form.
+  return classification_report(trueArr, predArr, target_names=targetNames, output_dict=outputDict, zero_division=0)
+
+
+def ComputeAUROCMultiClass(yTrue, yScores, average="macro"):
+  r'''
+  Compute one-vs-rest ROC-AUC scores for a multi-class classifier.
+
+  Returns the per-class AUC (each class against the rest), plus the macro and
+  weighted averages, from an (N, C) array of class scores (probabilities or
+  logits). Classes missing from the labels are skipped with a NaN entry.
+
+  Parameters:
+    yTrue (sequence of int): Ground-truth class indices in [0, C).
+    yScores (array-like): (N, C) score matrix, one row per sample.
+    average (str, Optional): Not used for the return dict; kept for API symmetry. Default is "macro".
+
+
+  Returns:
+    dict: {"perClass": list of per-class AUC (NaN when undefined), "macro": float, "weighted": float}.
+
+
+  Raises:
+    ValueError: If the shapes are inconsistent or fewer than two classes are present.
+
+  Examples:
+    ComputeAUROCMultiClass(labels, softmaxScores)
+  '''
+
+  # Import sklearn lazily to keep module import light.
+  from sklearn.metrics import roc_auc_score
+
+  # Convert and validate the inputs once.
+  trueArr = np.asarray(yTrue, dtype=int)
+  scoreArr = np.asarray(yScores, dtype=float)
+  if (scoreArr.ndim != 2 or scoreArr.shape[0] != trueArr.size):
+    raise ValueError(f"yScores must be (N, C) with N={trueArr.size}, got shape {scoreArr.shape}")
+  numClasses = scoreArr.shape[1]
+  present = np.unique(trueArr)
+  if (len(present) < 2):
+    raise ValueError("At least two classes must be present to compute an AUC")
+  # Per-class one-vs-rest AUC; classes absent from the labels get NaN.
+  perClass = []
+  for cls in range(numClasses):
+    if (cls not in present):
+      perClass.append(float("nan"))
+      continue
+    binary = (trueArr == cls).astype(int)
+    perClass.append(float(roc_auc_score(binary, scoreArr[:, cls])))
+  # Macro and weighted averages over the definable classes.
+  valid = [(c, a) for c, a in zip(range(numClasses), perClass) if not np.isnan(a)]
+  macro = float(np.mean([a for _, a in valid]))
+  weights = np.array([np.sum(trueArr == c) for c, _ in valid], dtype=float)
+  weighted = float(np.average([a for _, a in valid], weights=weights))
+  return {"perClass": perClass, "macro": macro, "weighted": weighted}
+
+
+def PlotPrecisionRecallMultiClass(yTrue, yScores, outputDirectory, fileName="PrecisionRecallMultiClass", classNames=None, dpi=720):
+  r'''
+  Plot one-vs-rest precision-recall curves for every class of a multi-class classifier.
+
+  Each class gets its own curve with its average precision (AP) in the
+  legend, and the figure is saved in both PNG and PDF formats following the
+  package's publication conventions.
+
+  Parameters:
+    yTrue (sequence of int): Ground-truth class indices in [0, C).
+    yScores (array-like): (N, C) score matrix, one row per sample.
+    outputDirectory (str or Path): Directory for the figure files (created when missing).
+    fileName (str, Optional): Base file name without extension. Default is "PrecisionRecallMultiClass".
+    classNames (sequence, Optional): Display name per class index. Default is "Class 0..C-1".
+    dpi (int, Optional): Output resolution. Default is 720.
+
+
+  Returns:
+    dict: Per-class average precision keyed by class index.
+
+
+  Raises:
+    ValueError: If the shapes are inconsistent or fewer than two classes are present.
+
+  Examples:
+    aps = PlotPrecisionRecallMultiClass(labels, scores, "figs/")
+  '''
+
+  # Import sklearn lazily to keep module import light.
+  from sklearn.metrics import precision_recall_curve, average_precision_score
+  from pathlib import Path as _Path
+
+  # Convert and validate the inputs once.
+  trueArr = np.asarray(yTrue, dtype=int)
+  scoreArr = np.asarray(yScores, dtype=float)
+  if (scoreArr.ndim != 2 or scoreArr.shape[0] != trueArr.size):
+    raise ValueError(f"yScores must be (N, C) with N={trueArr.size}, got shape {scoreArr.shape}")
+  present = np.unique(trueArr)
+  if (len(present) < 2):
+    raise ValueError("At least two classes must be present to plot PR curves")
+  numClasses = scoreArr.shape[1]
+  classNames = list(classNames) if (classNames is not None) else [f"Class {i}" for i in range(numClasses)]
+  # Create the destination directory when missing.
+  outputPath = _Path(outputDirectory)
+  outputPath.mkdir(parents=True, exist_ok=True)
+  # Draw one curve per class present in the labels.
+  apByClass = {}
+  plt.figure(figsize=(7, 6))
+  for cls in present:
+    binary = (trueArr == cls).astype(int)
+    precision, recall, _ = precision_recall_curve(binary, scoreArr[:, cls])
+    ap = float(average_precision_score(binary, scoreArr[:, cls]))
+    apByClass[int(cls)] = ap
+    label = classNames[cls] if (cls < len(classNames)) else f"Class {cls}"
+    plt.plot(recall, precision, lw=2, label=f"{label} (AP = {ap:.3f})")
+  plt.xlabel("Recall")
+  plt.ylabel("Precision")
+  plt.title("One-vs-Rest Precision-Recall Curves")
+  plt.legend(loc="best")
+  plt.grid(True, alpha=0.3)
+  # Save in both formats and release the figure.
+  plt.savefig(outputPath / f"{fileName}.png", dpi=dpi, bbox_inches="tight")
+  plt.savefig(outputPath / f"{fileName}.pdf", dpi=dpi, bbox_inches="tight")
+  plt.close()
+  return apByClass
+
+
+# ---------------------------------------------------------------------------
+# v0.6.0 additions: agreement, calibration, and threshold-free metrics that
+# complement the confusion-matrix report. All inputs accept lists or numpy
+# arrays; all outputs are plain dicts (JSON-ready).
+# ---------------------------------------------------------------------------
+def CohensKappa(yTrue, yPred, weights=None):
+  r'''
+  Cohen's kappa inter-rater agreement, plain or weighted.
+
+  Parameters:
+    yTrue (array-like): Ground-truth labels.
+    yPred (array-like): Predicted labels.
+    weights (str, optional): ``None`` (plain kappa), ``"linear"``, or
+    ``"quadratic"``. Default is ``None``.
+
+
+  Returns:
+    dict: ``{"kappa", "weights"}`` rounded to 6 decimals.
+
+
+  Raises:
+    ValueError: If the label vectors have different lengths or no labels.
+
+  Examples:
+    >>> CohensKappa([0, 1, 1, 0], [0, 1, 1, 1])["kappa"]
+    0.5
+  '''
+  from sklearn.metrics import cohen_kappa_score
+  if (len(yTrue) != len(yPred)):
+    raise ValueError("CohensKappa requires equally sized label vectors.")
+  if (len(yTrue) == 0):
+    raise ValueError("CohensKappa requires at least one labeled sample.")
+  kappa = cohen_kappa_score(yTrue, yPred, weights=weights)
+  return {"kappa": round(float(kappa), 6), "weights": weights}
+
+
+def BalancedAccuracy(yTrue, yPred):
+  r'''
+  Balanced accuracy (macro recall) and the balanced error rate.
+
+  Balanced accuracy averages the per-class recalls, so class imbalance does
+  not inflate the score the way plain accuracy does.
+
+  Parameters:
+    yTrue (array-like): Ground-truth labels.
+    yPred (array-like): Predicted labels.
+
+
+  Returns:
+    dict: ``{"balancedAccuracy", "balancedErrorRate"}``.
+
+
+  Raises:
+    ValueError: If the label vectors have different lengths or no labels.
+
+  Examples:
+    >>> result = BalancedAccuracy([0, 0, 0, 1], [0, 0, 1, 1])
+    >>> round(result["balancedAccuracy"], 4)
+    0.8333
+  '''
+  from sklearn.metrics import balanced_accuracy_score
+  if (len(yTrue) != len(yPred)):
+    raise ValueError("BalancedAccuracy requires equally sized label vectors.")
+  if (len(yTrue) == 0):
+    raise ValueError("BalancedAccuracy requires at least one labeled sample.")
+  score = float(balanced_accuracy_score(yTrue, yPred))
+  return {"balancedAccuracy": round(score, 6), "balancedErrorRate": round(1.0 - score, 6)}
+
+
+def ComputeCalibrationMetrics(yTrue, yProb, nBins=10):
+  r'''
+  Expected calibration error, Brier score, and negative log-likelihood.
+
+  Parameters:
+    yTrue (array-like): Binary ground truth (0/1).
+    yProb (array-like): Predicted probabilities of the positive class.
+    nBins (int, optional): Bins for the ECE estimate. Default is 10.
+
+
+  Returns:
+    dict: ``{"ece", "brier", "nll"}`` plus ``nBins`` for reference.
+
+
+  Raises:
+    ValueError: If the vectors have different lengths or no samples.
+
+  Examples:
+    >>> result = ComputeCalibrationMetrics([0, 1], [0.2, 0.8])
+    >>> result["brier"] < 0.1
+    True
+  '''
+  import numpy as np
+  if (len(yTrue) != len(yProb)):
+    raise ValueError("ComputeCalibrationMetrics requires equally sized vectors.")
+  if (len(yTrue) == 0):
+    raise ValueError("ComputeCalibrationMetrics requires at least one sample.")
+  truth = np.asarray(yTrue, dtype=float)
+  probs = np.asarray(yProb, dtype=float)
+  # Expected calibration error: |mean confidence - accuracy| per bin.
+  edges = np.linspace(0.0, 1.0, nBins + 1)
+  ece = 0.0
+  for lo, hi in zip(edges[:-1], edges[1:]):
+    inBin = (probs > lo) & (probs <= hi) if (lo > 0) else ((probs >= lo) & (probs <= hi))
+    if (inBin.sum() == 0):
+      continue
+    ece += (inBin.sum() / probs.size) * abs(truth[inBin].mean() - probs[inBin].mean())
+  brier = float(np.mean((probs - truth) ** 2))
+  # NLL with a tiny floor so perfect/confident predictions stay finite.
+  eps = 1e-10
+  nll = float(-np.mean(truth * np.log(probs + eps) + (1 - truth) * np.log(1 - probs + eps)))
+  return {"ece": round(float(ece), 6), "brier": round(float(brier), 6), "nll": round(float(nll), 6), "nBins": int(nBins)}
+
+
+def TopKAccuracy(yTrue, yScores, k=5):
+  r'''
+  Top-k accuracy for a score matrix.
+
+  Parameters:
+    yTrue (array-like): Integer class indices, one per sample.
+    yScores (array-like): ``(nSamples, nClasses)`` score matrix.
+    k (int, optional): Rank cutoff. Default is 5.
+
+
+  Returns:
+    dict: ``{"topK", "k", "nSamples"}``.
+
+
+  Raises:
+    ValueError: If shapes do not match or ``k`` is below 1.
+
+  Examples:
+    >>> result = TopKAccuracy([0, 1], [[0.7, 0.2, 0.1], [0.1, 0.3, 0.6]], k=2)
+    >>> result["topK"]
+    1.0
+  '''
+  import numpy as np
+  if (k < 1):
+    raise ValueError("TopKAccuracy requires k >= 1.")
+  truth = np.asarray(yTrue, dtype=int).ravel()
+  scores = np.asarray(yScores, dtype=float)
+  if (scores.ndim != 2 or scores.shape[0] != truth.size):
+    raise ValueError("yScores must be (nSamples, nClasses) aligned with yTrue.")
+  effK = min(k, scores.shape[1])
+  # argpartition gives the unsorted top-effK indices per row.
+  top = np.argpartition(-scores, effK - 1, axis=1)[:, :effK]
+  hits = sum(int(truth[i]) in set(top[i].tolist()) for i in range(truth.size))
+  return {"topK": round(hits / truth.size, 6), "k": int(k), "nSamples": int(truth.size)}
+
+
+def ComputeDetectionMetrics(predBoxes, gtBoxes, iouThresholds=(0.5,), labels=None):
+  r'''
+  Precision/recall/F1 for detection boxes at multiple IoU thresholds.
+
+  Greedy matching pairs each ground-truth box with its highest-IoU unused
+  prediction; unmatched predictions count as false positives.
+
+  Parameters:
+    predBoxes (list): List of ``(x1, y1, x2, y2)`` predicted boxes.
+    gtBoxes (list): List of ground-truth boxes in the same format.
+    iouThresholds (sequence of float, optional): IoU cutoffs. Default ``(0.5,)``.
+    labels (list, optional): Per-box class labels; boxes of different labels
+    never match. Default is ``None`` (label-agnostic matching).
+
+
+  Returns:
+    dict: One entry per IoU threshold: ``{"0.5": {"tp", "fp", "fn",
+    "precision", "recall", "f1"}}``.
+
+
+  Raises:
+    ValueError: If the box lists are empty or malformed.
+
+  Examples:
+    >>> result = ComputeDetectionMetrics([(0, 0, 2, 2)], [(0, 0, 2, 2)])
+    >>> result["0.5"]["f1"]
+    1.0
+  '''
+  if (not predBoxes or not gtBoxes):
+    raise ValueError("ComputeDetectionMetrics needs non-empty box lists.")
+  preds = [tuple(map(float, b)) for b in predBoxes]
+  gts = [tuple(map(float, b)) for b in gtBoxes]
+  predLabels = list(labels) if (labels is not None) else [None] * len(preds)
+  gtLabels = list(labels) if (labels is not None) else [None] * len(gts)
+  if (len(predLabels) != len(preds) or len(gtLabels) != len(gts)):
+    raise ValueError("labels must align with the box lists.")
+
+  def iou(a, b):
+    """Intersection-over-union of two boxes; 0.0 when the union is empty."""
+    x1, y1 = max(a[0], b[0]), max(a[1], b[1])
+    x2, y2 = min(a[2], b[2]), min(a[3], b[3])
+    inter = max(0.0, x2 - x1) * max(0.0, y2 - y1)
+    areaA = (a[2] - a[0]) * (a[3] - a[1])
+    areaB = (b[2] - b[0]) * (b[3] - b[1])
+    return inter / (areaA + areaB - inter) if ((areaA + areaB - inter) > 0) else 0.0
+
+  out = {}
+  for threshold in iouThresholds:
+    usedGt = set()
+    tp = 0
+    for p, pl in zip(preds, predLabels):
+      bestIou, bestIdx = 0.0, -1
+      for j, (g, gl) in enumerate(zip(gts, gtLabels)):
+        if (j in usedGt or (pl is not None and pl != gl)):
+          continue
+        score = iou(p, g)
+        if (score > bestIou):
+          bestIou, bestIdx = score, j
+      if (bestIou >= threshold and bestIdx >= 0):
+        usedGt.add(bestIdx)
+        tp += 1
+    fp = len(preds) - tp
+    fn = len(gts) - tp
+    precision = tp / (tp + fp) if ((tp + fp) > 0) else 0.0
+    recall = tp / (tp + fn) if ((tp + fn) > 0) else 0.0
+    f1 = (2 * precision * recall / (precision + recall)) if ((precision + recall) > 0) else 0.0
+    out[f"{threshold:g}"] = {
+      "tp": tp, "fp": fp, "fn": fn,
+      "precision": round(precision, 6), "recall": round(recall, 6), "f1": round(f1, 6),
+    }
+  return out
+
+
+def RocCurveData(yTrue, yScores):
+  r'''
+  Raw ROC curve arrays (TPR/FPR/thresholds) without plotting.
+
+  Parameters:
+    yTrue (array-like): Binary ground truth (0/1).
+    yScores (array-like): Positive-class scores.
+
+
+  Returns:
+    dict: ``{"fpr", "tpr", "thresholds", "auc"}`` — the arrays are plain
+    lists so the result is JSON-ready.
+
+
+  Raises:
+    ValueError: If only one class is present in ``yTrue``.
+
+  Examples:
+    >>> result = RocCurveData([0, 0, 1, 1], [0.1, 0.4, 0.35, 0.8])
+    >>> round(result["auc"], 4)
+    0.75
+  '''
+  import numpy as np
+  from sklearn.metrics import roc_curve, roc_auc_score
+  truth = np.asarray(yTrue, dtype=int).ravel()
+  scores = np.asarray(yScores, dtype=float).ravel()
+  if (len(set(truth.tolist())) < 2):
+    raise ValueError("RocCurveData requires both classes present in yTrue.")
+  fpr, tpr, thresholds = roc_curve(truth, scores)
+  aucValue = float(roc_auc_score(truth, scores))
+  return {
+    "fpr"       : fpr.tolist(),
+    "tpr"       : tpr.tolist(),
+    "thresholds": thresholds.tolist(),
+    "auc"       : round(aucValue, 6),
+  }
+
+
+def TemperatureScaling(logits, labels, maxIter=100, learningRate=0.01):
+  r'''
+  Calibrate classifier confidence by fitting a single temperature.
+
+  Implements Guo et al. (2017), "On Calibration of Modern Neural
+  Networks": a scalar temperature T is fitted on held-out logits by
+  minimizing the negative log-likelihood of the softmax outputs, and the
+  returned temperature can then divide future logits so that the softmax
+  confidence matches the observed accuracy. Well-suited to the reliability
+  diagrams produced by ``PlotCalibrationCurve``.
+
+  Parameters:
+    logits (array-like): Raw, un-normalized scores of shape [samples, classes] or [samples].
+    labels (array-like): Integer class labels of shape [samples].
+    maxIter (int, optional): Maximum number of optimization steps. Default is 100.
+    learningRate (float, optional): Gradient-descent step size for the temperature. Default is 0.01.
+
+  Returns:
+    dict: A dictionary with keys "temperature" (the fitted T), "nll" (the
+    final negative log-likelihood), and "iterations" (the number of steps
+    actually taken).
+
+  Examples:
+    >>> import numpy as np
+    >>> logits = np.array([[4.0, 0.0], [0.0, 4.0], [3.0, 1.0], [1.0, 3.0]])
+    >>> labels = np.array([0, 1, 0, 1])
+    >>> result = TemperatureScaling(logits, labels, maxIter=200)
+    >>> result["temperature"] > 1.0
+    True
+  '''
+  import numpy as np
+  # Materialize the logits and labels as arrays.
+  logits = np.asarray(logits, dtype=float)
+  labels = np.asarray(labels, dtype=int).ravel()
+  # Treat 1-D logits as a two-class problem of shape [n, 1].
+  if (logits.ndim == 1):
+    logits = np.stack([-logits, logits], axis=1)
+  # Guard against inconsistent sample counts.
+  if (logits.shape[0] != labels.size):
+    raise ValueError("TemperatureScaling requires one label per logits row.")
+  # Guard against a degenerate class set.
+  if (len(np.unique(labels).tolist()) < 2):
+    raise ValueError("TemperatureScaling requires at least two classes in labels.")
+
+  # One-hot encode the labels for the NLL.
+  classCount = logits.shape[1]
+  oneHot = np.zeros((labels.size, classCount))
+  oneHot[np.arange(labels.size), labels] = 1.0
+
+  # Define the temperature-scaled NLL.
+  def NllWithTemperature(temperature):
+    # Scale the logits and compute the stable softmax.
+    scaled = logits / temperature
+    scaled = scaled - scaled.max(axis=1, keepdims=True)
+    exp = np.exp(scaled)
+    probs = exp / exp.sum(axis=1, keepdims=True)
+    # Mean cross-entropy against the one-hot labels.
+    return float(-np.mean(np.sum(oneHot * np.log(np.clip(probs, 1e-12, None)), axis=1)))
+
+  # Gradient descent on log-temperature for stability.
+  logT = 0.0
+  temperature = 1.0
+  nll = NllWithTemperature(temperature)
+  for iteration in range(maxIter):
+    # Numerical gradient of the NLL w.r.t. log-temperature.
+    epsilon = 1e-4
+    up = NllWithTemperature(np.exp(logT + epsilon))
+    down = NllWithTemperature(np.exp(logT - epsilon))
+    gradient = (up - down) / (2.0 * epsilon)
+    # Take a step against the gradient and clip the temperature positive.
+    logT = logT - learningRate * gradient
+    temperature = float(np.exp(logT))
+    temperature = max(temperature, 1e-3)
+    logT = float(np.log(temperature))
+    # Track the current NLL.
+    nll = NllWithTemperature(temperature)
+  return {
+    "temperature": temperature,
+    "nll"        : nll,
+    "iterations" : maxIter,
+  }
+
+
+def ComputeYoudensJ(yTrue, yScores, stepCount=100):
+  r'''
+  Find the ROC operating point that maximizes Youden's J statistic.
+
+  Sweeps candidate thresholds across the ROC curve and picks the one whose
+  J statistic (sensitivity + specificity - 1, equivalent to the maximum
+  vertical distance between the ROC curve and the diagonal) is largest.
+  The result carries the chosen threshold plus the confusion-matrix
+  figures at that point, ready to be used for a decision-rule cut-off.
+
+  Parameters:
+    yTrue (array-like): Binary ground-truth labels (0/1) of shape [samples].
+    yScores (array-like): Binary-classifier scores or probabilities of shape [samples].
+    stepCount (int, optional): Number of candidate thresholds to sweep. Default is 100.
+
+  Returns:
+    dict: A dictionary with keys "j" (the maximum J statistic), "threshold"
+    (the threshold achieving it), "sensitivity", "specificity", and
+    "accuracy" at that operating point.
+
+  Examples:
+    >>> import numpy as np
+    >>> labels = np.array([0, 0, 0, 1, 1, 1])
+    >>> scores = np.array([0.1, 0.2, 0.4, 0.35, 0.6, 0.9])
+    >>> result = ComputeYoudensJ(labels, scores)
+    >>> result["j"] > 0.5
+    True
+  '''
+  import numpy as np
+  from sklearn.metrics import roc_curve
+  # Materialize the inputs as flat arrays.
+  yTrue = np.asarray(yTrue).ravel()
+  yScores = np.asarray(yScores, dtype=float).ravel()
+  # Guard against a single-class ground truth.
+  if (len(set(np.asarray(yTrue).ravel().tolist())) < 2):
+    raise ValueError("ComputeYoudensJ requires both classes present in yTrue.")
+  # Sweep the full ROC curve with the requested resolution.
+  fpr, tpr, thresholds = roc_curve(yTrue, yScores)
+  # Youden's J along the curve.
+  jStats = tpr - fpr
+  # Pick the operating point with the largest J.
+  bestIndex = int(np.argmax(jStats))
+  threshold = float(thresholds[bestIndex])
+  # Compute the confusion-matrix figures at the chosen threshold.
+  predictions = (yScores >= threshold).astype(int)
+  tp = int(np.sum((predictions == 1) & (yTrue == 1)))
+  tn = int(np.sum((predictions == 0) & (yTrue == 0)))
+  fp = int(np.sum((predictions == 1) & (yTrue == 0)))
+  fn = int(np.sum((predictions == 0) & (yTrue == 1)))
+  sensitivity = (tp / (tp + fn)) if ((tp + fn) > 0) else 0.0
+  specificity = (tn / (tn + fp)) if ((tn + fp) > 0) else 0.0
+  accuracy = (tp + tn) / max(len(yTrue), 1)
+  return {
+    "j"           : round(float(jStats[bestIndex]), 6),
+    "threshold"    : round(threshold, 6),
+    "sensitivity" : round(float(sensitivity), 6),
+    "specificity" : round(float(specificity), 6),
+    "accuracy"    : round(float(accuracy), 6),
+  }

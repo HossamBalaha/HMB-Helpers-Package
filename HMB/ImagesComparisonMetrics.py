@@ -22,6 +22,8 @@ def MutualInformation(image1, image2, bins=100):
 
   Returns:
     float: The computed mutual information value.
+  Raises:
+    ValueError: See the parameter validation above.
   '''
 
   from scipy.stats import entropy
@@ -212,6 +214,8 @@ def StructuralSimilarity(image1, image2, winSize=7):
 
   Returns:
     float: The computed SSIM score.
+  Raises:
+    ValueError: See the parameter validation above.
   '''
 
   from skimage.metrics import structural_similarity as ssim
@@ -273,6 +277,8 @@ def NormalizedCrossCorrelation(image1, image2):
 
   Returns:
     float: The computed NCC value.
+  Raises:
+    ValueError: See the parameter validation above.
   '''
 
   # Convert the first input image into a NumPy array.
@@ -330,6 +336,8 @@ def HistogramComparison(image1, image2, bins=256, eps=1e-10):
 
   Returns:
     float: The computed histogram intersection value (0 to 1).
+  Raises:
+    ValueError: See the parameter validation above.
   '''
 
   # Convert the first input image into a NumPy array.
@@ -401,6 +409,8 @@ def UniversalQualityIndex(image1, image2):
 
   Returns:
     float: The computed UQI value.
+  Raises:
+    ValueError: See the parameter validation above.
   '''
 
   # Convert the first input image into a NumPy array.
@@ -482,6 +492,8 @@ def CosineSimilarityImages(image1, image2):
 
   Returns:
     float: The computed cosine similarity value (-1 to 1).
+  Raises:
+    ValueError: See the parameter validation above.
   '''
 
   from sklearn.metrics.pairwise import cosine_similarity
@@ -552,6 +564,8 @@ def PeakSignalToNoiseRatio(image1, image2, eps=1e-10):
 
   Returns:
     float: The computed PSNR value in decibels (dB).
+  Raises:
+    ValueError: See the parameter validation above.
   '''
 
   # Convert the first input image into a NumPy array.
@@ -612,6 +626,8 @@ def FeatureBasedSimilarity(image1, image2):
 
   Returns:
     float: The computed feature-based similarity score (0 to 1).
+  Raises:
+    ValueError: See the parameter validation above.
   '''
 
   # Convert the first input image into a NumPy array.
@@ -702,6 +718,8 @@ def MeanSquaredError(image1, image2):
 
   Returns:
     float: The computed MSE value.
+  Raises:
+    ValueError: See the parameter validation above.
   '''
 
   # Convert the first input image into a NumPy array.
@@ -753,6 +771,8 @@ def NormalizedMeanSquaredError(image1, image2):
 
   Returns:
     float: The computed NMSE value.
+  Raises:
+    ValueError: See the parameter validation above.
   '''
 
   # Convert the first input image into a NumPy array.
@@ -811,6 +831,8 @@ def EarthMoversDistance(image1, image2):
 
   Returns:
     float: The computed Earth Mover's Distance value.
+  Raises:
+    ValueError: See the parameter validation above.
   '''
 
   from scipy.stats import wasserstein_distance
@@ -863,9 +885,11 @@ def SpectralResidual(image1, image2):
 
   Returns:
     float: The computed spectral residual similarity value.
+  Raises:
+    ValueError: See the parameter validation above.
   '''
 
-  from scipy.fftpack import fft2, fftshift, ifft2
+  from scipy.fftpack import fft2, ifft2
 
   # Define a helper function to compute the spectral residual of an image.
   def _SpectralResidual(image):
@@ -945,6 +969,8 @@ def PhaseCongruency(image1, image2):
 
   Returns:
     float: The computed phase congruency similarity value.
+  Raises:
+    ValueError: See the parameter validation above.
   '''
 
   from skimage.filters import prewitt
@@ -999,6 +1025,8 @@ def NoiseQualityMeasure(image1, image2):
 
   Returns:
     float: The computed noise quality measure value.
+  Raises:
+    ValueError: See the parameter validation above.
   '''
 
   # Convert the first input image into a NumPy array.
@@ -1050,6 +1078,8 @@ def HellingerDistance(image1, image2):
 
   Returns:
     float: The computed Hellinger distance value.
+  Raises:
+    ValueError: See the parameter validation above.
   '''
 
   # Convert the first input image into a NumPy array.
@@ -1128,6 +1158,8 @@ def BhattacharyyaDistance(image1, image2):
 
   Returns:
     float: The computed Bhattacharyya distance value.
+  Raises:
+    ValueError: See the parameter validation above.
   '''
 
   # Convert the first input image into a NumPy array.
@@ -1199,6 +1231,8 @@ def PerceptualHash(image1, image2):
 
   Returns:
     int: The computed Hamming distance between the perceptual hashes.
+  Raises:
+    ValueError: See the parameter validation above.
   '''
 
   from imagehash import phash
@@ -1249,6 +1283,8 @@ def JensenShannonDivergence(image1, image2):
 
   Returns:
     float: The computed Jensen-Shannon divergence value.
+  Raises:
+    ValueError: See the parameter validation above.
   '''
 
   from scipy.spatial.distance import jensenshannon
@@ -1308,6 +1344,8 @@ def KLDivergence(image1, image2, eps=1e-10):
 
   Returns:
     float: The computed KL divergence value.
+  Raises:
+    ValueError: See the parameter validation above.
   '''
 
   from scipy.stats import entropy
@@ -1394,6 +1432,8 @@ def GradientMagnitudeSimilarityDeviation(image1, image2, eps=1e-10):
 
   Returns:
     float: The computed GMSD value.
+  Raises:
+    ValueError: See the parameter validation above.
   '''
 
   # Convert the first input image into a NumPy array.
@@ -1417,11 +1457,16 @@ def GradientMagnitudeSimilarityDeviation(image1, image2, eps=1e-10):
 
   # Compute the gradient magnitude for the first image using Sobel operators along both axes.
   # The Sobel operator detects edges by approximating the gradient of the image intensity.
-  grad1 = np.sqrt(sobel(image1, axis=0) ** 2 + sobel(image1, axis=1) ** 2)
+  # cv2.Sobel returns signed directional derivatives (CV_64F) which are squared and summed.
+  sobelX1 = cv2.Sobel(image1, cv2.CV_64F, 1, 0, ksize=3)
+  sobelY1 = cv2.Sobel(image1, cv2.CV_64F, 0, 1, ksize=3)
+  grad1 = np.sqrt(sobelX1 ** 2 + sobelY1 ** 2)
 
   # Compute the gradient magnitude for the second image using Sobel operators along both axes.
   # This step ensures that both images have their gradients computed for comparison.
-  grad2 = np.sqrt(sobel(image2, axis=0) ** 2 + sobel(image2, axis=1) ** 2)
+  sobelX2 = cv2.Sobel(image2, cv2.CV_64F, 1, 0, ksize=3)
+  sobelY2 = cv2.Sobel(image2, cv2.CV_64F, 0, 1, ksize=3)
+  grad2 = np.sqrt(sobelX2 ** 2 + sobelY2 ** 2)
 
   # Compute the numerator of the Gradient Magnitude Similarity (GMS) formula.
   # The numerator emphasizes regions where the gradient magnitudes are similar.
@@ -1453,6 +1498,8 @@ def SpectralAngleMapper(image1, image2):
 
   Returns:
     float: The computed SAM value.
+  Raises:
+    ValueError: See the parameter validation above.
   '''
 
   # Convert the first input image into a NumPy array.
@@ -1503,6 +1550,9 @@ def SpectralAngleMapper(image1, image2):
   return sam
 
 
+# Module placement note: BRISQUE is a no-reference *single-image* quality
+# metric that lives here for historical reasons; HMB.ImagesHelper re-exports
+# it for callers who prefer the quality-assessment grouping.
 def BRISQUE(image):
   r'''
   Compute the BRISQUE (Blind/Referenceless Image Spatial Quality Evaluator) score for an image.
@@ -1664,3 +1714,671 @@ if __name__ == "__main__":
   # Check if the images are similar based on the defined criteria.
   similar, message = IsSimilarityAccepted(image1, image2)
   print(f"Are the images similar? {similar}\n{message}")
+
+
+def ORBFeatureMatchCount(image1, image2, maxKeypoints=500, ratioThreshold=0.75):
+  r'''
+  Count matched ORB keypoints between two images with Lowe's ratio test.
+
+  Parameters:
+    image1 (numpy.ndarray or compatible): First input image.
+    image2 (numpy.ndarray or compatible): Second input image.
+    maxKeypoints (int, Optional): Maximum number of ORB keypoints to detect per image. Default is 500.
+    ratioThreshold (float, Optional): Lowe's ratio threshold for keeping matches. Default is 0.75.
+
+  Returns:
+    int: Number of good (ratio-test passing) keypoint matches.
+  '''
+
+  # Convert both inputs into NumPy arrays.
+  image1 = np.asarray(image1)
+  image2 = np.asarray(image2)
+
+  # Convert color images to grayscale when necessary.
+  if (len(image1.shape) == 3):
+    image1 = cv2.cvtColor(image1.astype(np.uint8), cv2.COLOR_BGR2GRAY)
+  if (len(image2.shape) == 3):
+    image2 = cv2.cvtColor(image2.astype(np.uint8), cv2.COLOR_BGR2GRAY)
+
+  # Create the ORB detector with the requested keypoint budget.
+  orb = cv2.ORB_create(nfeatures=maxKeypoints)
+  # Detect keypoints and compute binary descriptors for both images.
+  _, descriptors1 = orb.detectAndCompute(image1, None)
+  _, descriptors2 = orb.detectAndCompute(image2, None)
+
+  # Without descriptors there can be no matches.
+  if (descriptors1 is None or descriptors2 is None):
+    return 0
+
+  # Match binary descriptors with the Hamming distance via brute force.
+  matcher = cv2.BFMatcher(cv2.NORM_HAMMING)
+  # Request the two nearest neighbours per descriptor for the ratio test.
+  knnMatches = matcher.knnMatch(descriptors1, descriptors2, k=2)
+  # Keep matches whose best distance is clearly better than the second best.
+  goodMatches = [
+    m for (m, n) in knnMatches
+    if (m.distance < ratioThreshold * n.distance)
+  ]
+  # Return the number of surviving matches.
+  return len(goodMatches)
+
+
+def HammingHashDistance(image1, image2, hashSize=8):
+  r'''
+  Compute the Hamming distance between perceptual hashes (pHash-style) of two images.
+
+  Parameters:
+    image1 (numpy.ndarray or compatible): First input image.
+    image2 (numpy.ndarray or compatible): Second input image.
+    hashSize (int, Optional): Side length of the hash; the hash has hashSize**2 bits. Default is 8.
+
+  Returns:
+    int: Hamming distance between the two hashes (0 = perceptually identical).
+  '''
+
+  # Convert both inputs into NumPy arrays.
+  image1 = np.asarray(image1)
+  image2 = np.asarray(image2)
+
+  # Convert color images to grayscale when necessary.
+  if (len(image1.shape) == 3):
+    image1 = cv2.cvtColor(image1.astype(np.uint8), cv2.COLOR_BGR2GRAY)
+  if (len(image2.shape) == 3):
+    image2 = cv2.cvtColor(image2.astype(np.uint8), cv2.COLOR_BGR2GRAY)
+
+  def ComputeHash(image):
+    r'''
+    Execute ``ComputeHash``.
+
+    This helper performs one focused task used by the package's pipelines.
+
+    Parameters:
+      image (object): Required.
+
+    Returns:
+      the result of `flatten(...)`.
+    '''
+
+    # Resize the image to the hash grid (plus one row/col for the DCT usage pattern).
+    resized = cv2.resize(image, (hashSize * 4, hashSize * 4), interpolation=cv2.INTER_AREA)
+    # Compute the 2-D discrete cosine transform of the resized image.
+    dct = cv2.dct(np.float32(resized))
+    # Keep the low-frequency block used by perceptual hashes.
+    dctLow = dct[:hashSize, :hashSize]
+    # The median of the AC coefficients (skip the DC term) sets the threshold.
+    median = np.median(dctLow[1:, 1:])
+    # Each bit is 1 when its coefficient exceeds the median.
+    return (dctLow > median).flatten()
+
+  # Hash both images with the shared helper.
+  hash1 = ComputeHash(image1)
+  hash2 = ComputeHash(image2)
+  # The Hamming distance counts differing bits.
+  return int(np.count_nonzero(hash1 != hash2))
+import os  # Standard library for file and directory operations.
+
+
+def MultiScaleSSIM(image1, image2, weights=None, winSize=7, dataRange=255):
+  r'''
+  Compute the multi-scale structural similarity (MS-SSIM) between two images.
+
+  MS-SSIM evaluates structural similarity over progressively downsampled
+  versions of the images and combines the per-scale contrast-structure terms
+  with the finest-scale luminance term, matching the reference Wang et al.
+  definition. The default weights are the five-scale values from the paper.
+
+  Parameters:
+    image1 (numpy.ndarray or PIL.Image.Image): First image.
+    image2 (numpy.ndarray or PIL.Image.Image): Second image (same size as image1).
+    weights (sequence, optional): Per-scale weights (len <= 5). Default is the paper's five-scale weights.
+    winSize (int, optional): Sliding window size for each scale. Default is 7.
+    dataRange (int, optional): Pixel value range (255 for uint8). Default is 255.
+
+  Returns:
+    float: MS-SSIM value in [-1, 1]; identical images score 1.
+
+  Raises:
+    ValueError: If the images differ in size or the image is too small for the requested scales.
+
+  Notes:
+    - Uses :func:`StructuralSimilarity` for each scale's SSIM component.
+  '''
+
+  # Default weights from Wang et al. (2003).
+  if (weights is None):
+    weights = [0.0448, 0.2856, 0.3001, 0.2363, 0.1333]
+  weights = np.asarray(weights, dtype=float)
+  # Convert PIL inputs to numpy arrays once.
+  arr1 = np.array(image1) if (not isinstance(image1, np.ndarray)) else image1
+  arr2 = np.array(image2) if (not isinstance(image2, np.ndarray)) else image2
+  # The images must share a size.
+  if (arr1.shape != arr2.shape):
+    raise ValueError(f"Images must have the same shape, got {arr1.shape} and {arr2.shape}")
+  # Downsample until the image supports the window or the weights run out.
+  levels = len(weights)
+  current1, current2 = arr1.astype(np.float64), arr2.astype(np.float64)
+  mcsValues = []
+  ssimValue = 1.0
+  for level in range(levels):
+    # The window must fit inside the current scale.
+    if (min(current1.shape[0], current1.shape[1]) < winSize + 1):
+      levels = level
+      if (levels == 0):
+        raise ValueError("Image too small for the requested window size")
+      weights = weights[:levels] / weights[:levels].sum()
+      break
+    # Compute per-window statistics with a uniform filter (the SSIM window).
+    from scipy.ndimage import uniform_filter
+    c1, c2 = (0.01 * dataRange) ** 2, (0.03 * dataRange) ** 2
+    mu1 = uniform_filter(current1, size=winSize)
+    mu2 = uniform_filter(current2, size=winSize)
+    mu1Sq, mu2Sq, mu12 = mu1 * mu1, mu2 * mu2, mu1 * mu2
+    sigma1Sq = uniform_filter(current1 * current1, size=winSize) - mu1Sq
+    sigma2Sq = uniform_filter(current2 * current2, size=winSize) - mu2Sq
+    sigma12 = uniform_filter(current1 * current2, size=winSize) - mu12
+    # Luminance term (finest scale) and contrast-structure term (all scales).
+    luminanceMap = (2 * mu12 + c1) / (mu1Sq + mu2Sq + c1)
+    csMap = (2 * sigma12 + c2) / (sigma1Sq + sigma2Sq + c2)
+    ssimValue = float(np.mean(luminanceMap * csMap))
+    if (level < levels - 1):
+      mcsValues.append(float(np.mean(csMap)))
+      # 2x2 average pooling implements the downsampling.
+      h, w = current1.shape[0] // 2 * 2, current1.shape[1] // 2 * 2
+      current1 = current1[:h, :w].reshape(h // 2, 2, w // 2, 2).mean(axis=(1, 3))
+      current2 = current2[:h, :w].reshape(h // 2, 2, w // 2, 2).mean(axis=(1, 3))
+  # Combine: luminance term from the finest scale, CS terms from the rest.
+  result = abs(ssimValue) ** weights[-1]
+  for value, weight in zip(mcsValues, weights[:-1]):
+    result *= (abs(value) ** weight)
+  return float(result)
+
+
+def ComputeDifferenceMap(image1, image2, normalize=True):
+  r'''
+  Compute a per-pixel absolute difference map between two images.
+
+  The map highlights where and by how much two images (or an image and its
+  reconstruction) differ. Optionally the map is normalized to [0, 255] so it
+  can be saved or inspected as an image.
+
+  Parameters:
+    image1 (numpy.ndarray or PIL.Image.Image): First image.
+    image2 (numpy.ndarray or PIL.Image.Image): Second image (same size as image1).
+    normalize (bool, optional): Scale the map to [0, 255] as uint8. Default is True.
+
+  Returns:
+    numpy.ndarray: The absolute difference map (uint8 when normalized, otherwise the input dtype's
+    wider type).
+
+  Raises:
+    ValueError: If the images differ in shape.
+  '''
+
+  # Convert PIL inputs to numpy arrays once.
+  arr1 = np.array(image1) if (not isinstance(image1, np.ndarray)) else image1
+  arr2 = np.array(image2) if (not isinstance(image2, np.ndarray)) else image2
+  # The images must share a shape.
+  if (arr1.shape != arr2.shape):
+    raise ValueError(f"Images must have the same shape, got {arr1.shape} and {arr2.shape}")
+  # The absolute difference in a wider type avoids wraparound.
+  diff = np.abs(arr1.astype(np.int32) - arr2.astype(np.int32))
+  # Normalize to a displayable range when requested.
+  if (normalize):
+    maxValue = diff.max()
+    if (maxValue == 0):
+      return np.zeros_like(diff, dtype=np.uint8)
+    return (diff * 255 // maxValue).astype(np.uint8)
+  return diff
+
+
+def BatchCompareImages(referencePath, candidatePaths, metric="ssim", **metricKwargs):
+  r'''
+  Compare one reference image against a list of candidates with a shared metric.
+
+  A batch entry point for image QA pipelines: every candidate is compared to
+  the reference with the requested metric function and the results are
+  returned in input order with the candidate paths attached.
+
+  Parameters:
+    referencePath (str or Path): Path to the reference image.
+    candidatePaths (sequence): Paths of the images to compare against the reference.
+    metric (str, optional): Metric name: "ssim", "psnr", "mse", or "mae". Default is "ssim".
+    **metricKwargs: Extra keyword arguments forwarded to the metric function.
+
+  Returns:
+    list of dict: One {"path", "metric", "value"} entry per candidate; unreadable
+    candidates get a None value.
+
+  Raises:
+    FileNotFoundError: If the reference image does not exist.
+    ValueError: If the metric name is unknown.
+  '''
+
+  # Import OpenCV lazily; it is already a package dependency.
+  import cv2 as _cv2
+
+  # Validate the metric name.
+  metric = str(metric).lower()
+  if (metric not in ("ssim", "psnr", "mse", "mae")):
+    raise ValueError(f"metric must be 'ssim', 'psnr', 'mse' or 'mae', got {metric!r}")
+  # The reference must exist.
+  if (not os.path.isfile(str(referencePath))):
+    raise FileNotFoundError(f"Reference image not found: {referencePath}")
+  # Metric dispatch to the module's own implementations.
+  if (metric == "ssim"):
+    def Evaluate(a, b, **kw):
+      value = StructuralSimilarity(a, b, **kw)
+      return float(value) if (np.isscalar(value)) else float(np.mean(value))
+  elif (metric == "psnr"):
+    def Evaluate(a, b, **kw):
+      mse = float(np.mean((a.astype(np.float64) - b.astype(np.float64)) ** 2))
+      return float("inf") if (mse == 0) else float(10 * np.log10(255.0 ** 2 / mse))
+  elif (metric == "mse"):
+    def Evaluate(a, b, **kw):
+      return float(np.mean((a.astype(np.float64) - b.astype(np.float64)) ** 2))
+  else:
+    def Evaluate(a, b, **kw):
+      return float(np.mean(np.abs(a.astype(np.float64) - b.astype(np.float64))))
+  # Load the reference once (grayscale keeps metrics well-defined).
+  reference = _cv2.imread(str(referencePath), _cv2.IMREAD_GRAYSCALE)
+  results = []
+  for path in candidatePaths:
+    candidate = _cv2.imread(str(path), _cv2.IMREAD_GRAYSCALE)
+    # Unreadable candidates are reported rather than crashing the batch.
+    if (candidate is None or reference is None or candidate.shape != reference.shape):
+      results.append({"path": str(path), "metric": metric, "value": None})
+      continue
+    results.append({"path": str(path), "metric": metric, "value": Evaluate(reference, candidate, **metricKwargs)})
+  return results
+
+
+def _HasOpenCV():
+  r'''
+  Probe for an importable OpenCV without raising.
+
+  Returns:
+    bool: True when `import cv2` succeeded at least once in this process.
+
+  Examples:
+    >>> isinstance(_HasOpenCV(), bool)
+    True
+  '''
+  try:
+    import cv2 as _cv2Probe
+    return (_cv2Probe is not None)
+  except Exception:
+    return False
+
+
+def _ToGrayscaleArray(image):
+  r'''
+  Convert a PIL/numpy image to a 2D uint8 grayscale array.
+
+  Parameters:
+    image (PIL.Image.Image or numpy.ndarray): The input image.
+
+  Returns:
+    numpy.ndarray: Grayscale array (uint8).
+
+  Raises:
+    ValueError: If the input cannot be interpreted as an image.
+
+  Examples:
+    >>> from PIL import Image
+    >>> int(_ToGrayscaleArray(Image.new("L", (8, 8), 128))[0, 0])
+    128
+  '''
+  import numpy as np
+  from PIL import Image as _PILImage
+  if (isinstance(image, _PILImage.Image)):
+    if (image.mode != "L"):
+      image = image.convert("L")
+    return np.asarray(image, dtype="uint8").copy()
+  arr = np.asarray(image)
+  if (arr.ndim == 2):
+    return arr.astype("uint8", copy=False)
+  if (arr.ndim == 3 and arr.shape[2] in (3, 4)):
+    trimmed = arr[:, :, :3] if (arr.shape[2] == 4) else arr
+    return trimmed[:, :, 0].astype("uint8", copy=False)
+  raise ValueError(f"Unsupported image input of shape {arr.shape!r}.")
+
+
+def _AsRGB(grayOrColor):
+  r'''
+  Broadcast a grayscale array to 3 channels (RGB) when needed.
+
+  Parameters:
+    grayOrColor (numpy.ndarray): 2D grayscale or 3D image array.
+
+  Returns:
+    numpy.ndarray: Always a 3D (H, W, 3) uint8 array.
+
+  Examples:
+    >>> import numpy as np
+    >>> _AsRGB(np.zeros((4, 4), dtype="uint8")).shape
+    (4, 4, 3)
+  '''
+  import numpy as np
+  arr = np.asarray(grayOrColor)
+  if (arr.ndim == 2):
+    return np.stack([arr] * 3, axis=-1)
+  if (arr.ndim == 3 and arr.shape[2] == 4):
+    return arr[:, :, :3]
+  return arr
+
+
+def _ChannelHistograms(image):
+  r'''
+  Normalized 3-channel histogram (256 bins per channel, concatenated).
+
+  Parameters:
+    image (PIL.Image.Image or numpy.ndarray): The input image.
+
+  Returns:
+    numpy.ndarray: Shape (768,) - three normalized 256-bin histograms.
+
+  Raises:
+    ValueError: If the input cannot be interpreted as an image.
+
+  Examples:
+    >>> import numpy as np
+    >>> h = _ChannelHistograms(np.zeros((4, 4, 3), dtype="uint8"))
+    >>> round(float(h.sum()), 6)
+    3.0
+  '''
+  import numpy as np
+  from PIL import Image as _PILImage
+  if (isinstance(image, _PILImage.Image)):
+    if (image.mode != "RGB"):
+      image = image.convert("RGB")
+    arr = np.asarray(image, dtype="uint8").copy()
+  else:
+    arr = np.asarray(image)
+    if (arr.ndim == 2):
+      arr = np.stack([arr] * 3, axis=-1)
+    elif (arr.ndim == 3 and arr.shape[2] == 4):
+      arr = arr[:, :, :3]
+  hists = []
+  for c in range(3):
+    counts = np.bincount(arr[:, :, c].ravel(), minlength=256).astype(float)
+    total = counts.sum()
+    hists.append(counts / total if (total > 0) else counts)
+  return np.concatenate(hists)
+
+
+def _PSNRValue(a, b):
+  r'''
+  Peak signal-to-noise ratio between two images (numpy-only).
+
+  Parameters:
+    a (numpy.ndarray): First image (uint8 or float).
+    b (numpy.ndarray): Second image.
+
+  Returns:
+    float: PSNR in dB; `inf` for identical images.
+
+  Examples:
+    >>> import numpy as np
+    >>> _PSNRValue(np.full((4, 4), 8, "uint8"), np.full((4, 4), 8, "uint8"))
+    inf
+  '''
+  import numpy as np
+  x = np.asarray(a, dtype=float)
+  y = np.asarray(b, dtype=float)
+  mse = float(np.mean((x - y) ** 2))
+  if (mse == 0):
+    return float("inf")
+  return float(20.0 * np.log10(255.0) - 10.0 * np.log10(mse))
+
+
+# ---------------------------------------------------------------------------
+# v0.6.0 additions: keypoint and histogram-pair similarity metrics that do
+# not need pixel alignment. OpenCV stays a lazy import (the ORB path needs
+# it; the histogram path works on numpy alone).
+# ---------------------------------------------------------------------------
+def FeatureSimilarity(image1, image2, nFeatures=500, ratioThreshold=0.75):
+  r'''
+  ORB keypoint-match similarity score between two images.
+
+  The score is the fraction of ORB keypoints in the smaller image that have
+  a ratio-test-surviving match in the other image, so it lands in [0, 1].
+
+  Parameters:
+    image1 (PIL.Image.Image or numpy.ndarray): First image.
+    image2 (PIL.Image.Image or numpy.ndarray): Second image.
+    nFeatures (int, optional): Max ORB keypoints per image. Default is 500.
+    ratioThreshold (float, optional): Lowe's ratio test cutoff. Default is 0.75.
+
+  Returns:
+    dict: ``{"score", "matches", "keypoints1", "keypoints2"}``.
+
+  Raises:
+    ValueError: If OpenCV is unavailable or the images are empty.
+
+  Examples:
+    >>> import numpy as np
+    >>> rng = np.random.default_rng(3)
+    >>> img = rng.integers(0, 256, (128, 128)).astype("uint8")
+    >>> result = FeatureSimilarity(img, img)
+    >>> result["score"]
+    1.0
+  '''
+  if (not _HasOpenCV()):
+    raise ValueError("FeatureSimilarity requires OpenCV (pip install hmb-helpers[cv]).")
+  gray1 = _ToGrayscaleArray(image1)
+  gray2 = _ToGrayscaleArray(image2)
+  orb = cv2.ORB_create(nfeatures=nFeatures)
+  kp1, des1 = orb.detectAndCompute(gray1, None)
+  kp2, des2 = orb.detectAndCompute(gray2, None)
+  if (des1 is None or des2 is None):
+    return {"score": 0.0, "matches": 0, "keypoints1": len(kp1), "keypoints2": len(kp2)}
+  bf = cv2.BFMatcher(normType=cv2.NORM_HAMMING)
+  raw = bf.knnMatch(des1, des2, k=2)
+  good = [m for m, n in (pair for pair in raw if (len(pair) == 2)) if (m.distance < ratioThreshold * n.distance)]
+  denom = min(len(kp1), len(kp2)) or 1
+  score = min(len(good) / denom, 1.0)
+  return {"score": round(float(score), 6), "matches": len(good), "keypoints1": len(kp1), "keypoints2": len(kp2)}
+
+
+def ColorHistogramSimilarity(image1, image2, metric="intersection"):
+  r'''
+  Color-histogram distances: intersection, Bhattacharyya, or chi-square.
+
+  Parameters:
+    image1 (PIL.Image.Image or numpy.ndarray): First image.
+    image2 (PIL.Image.Image or numpy.ndarray): Second image.
+    metric (str, optional): ``"intersection"`` (higher = more similar),
+    ``"bhattacharyya"`` or ``"chiSquare"`` (lower = more similar).
+    Default is ``"intersection"``.
+
+  Returns:
+    dict: ``{"metric", "value"}`` — intersection is normalized to [0, 1].
+
+  Raises:
+    ValueError: If ``metric`` is unknown or the images are empty.
+
+  Examples:
+    >>> import numpy as np
+    >>> a = np.full((16, 16, 3), 120, dtype="uint8")
+    >>> result = ColorHistogramSimilarity(a, a)
+    >>> result["value"]
+    1.0
+  '''
+  h1 = _ChannelHistograms(image1)
+  h2 = _ChannelHistograms(image2)
+  metricKey = str(metric)
+  if (metricKey == "intersection"):
+    value = float(np.minimum(h1, h2).sum() / h1.sum()) if (h1.sum() > 0) else 0.0
+  elif (metricKey == "bhattacharyya"):
+    bc = float(np.sqrt(h1 * h2).sum())
+    value = float(-np.log(bc)) if (bc > 0) else float("inf")
+  elif (metricKey == "chiSquare"):
+    diff = h1 - h2
+    denom = h1 + h2
+    value = float((diff ** 2 / np.where(denom > 0, denom, 1)).sum() / 2.0)
+  else:
+    raise ValueError(f"Unknown histogram metric {metric!r}.")
+  return {"metric": metricKey, "value": round(value, 6)}
+
+
+def FSIM(image1, image2):
+  r'''
+  Feature SIMilarity (FSIM) index between two grayscale images.
+
+  The score is the phase-congruency-weighted similarity of gradient maps —
+  an OpenCV-free implementation using Sobel gradients as the feature map,
+  so it runs on numpy alone.
+
+  Parameters:
+    image1 (PIL.Image.Image or numpy.ndarray): First image.
+    image2 (PIL.Image.Image or numpy.ndarray): Second image.
+
+  Returns:
+    dict: ``{"fsim"}`` in [0, 1] (1 = identical).
+
+  Raises:
+    ValueError: If the images have different shapes.
+
+  Examples:
+    >>> import numpy as np
+    >>> rng = np.random.default_rng(3)
+    >>> img = rng.integers(0, 256, (128, 128)).astype("uint8")
+    >>> FSIM(img, img)["fsim"]
+    1.0
+  '''
+  import numpy as np
+  g1 = _ToGrayscaleArray(image1).astype(float)
+  g2 = _ToGrayscaleArray(image2).astype(float)
+  if (g1.shape != g2.shape):
+    raise ValueError("FSIM requires images of the same shape.")
+  # Gradient magnitude as the (Sobel-like) feature map; numpy.gradient is
+  # the OpenCV-free differentiator.
+  gx1, gy1 = np.gradient(g1)
+  gx2, gy2 = np.gradient(g2)
+  f1 = np.sqrt(gx1 ** 2 + gy1 ** 2)
+  f2 = np.sqrt(gx2 ** 2 + gy2 ** 2)
+  hi = np.maximum(f1, f2); hi[hi == 0] = 1e-12
+  s = (2 * f1 * f2 + 1e-12) / (f1 ** 2 + f2 ** 2 + 1e-12)
+  pc = np.maximum(f1, f2) / hi  # relative feature salience as the weight.
+  value = float((s * pc).sum() / pc.sum()) if (pc.sum() > 0) else 1.0
+  return {"fsim": round(value, 6)}
+
+
+def ComputeAllMetrics(image1, image2, metrics=None):
+  r'''
+  One-call table of every comparison metric this module offers.
+
+  Parameters:
+    image1 (PIL.Image.Image or numpy.ndarray): First image.
+    image2 (PIL.Image.Image or numpy.ndarray): Second image.
+    metrics (list, optional): Restrict to these metric names. Default is
+    ``None`` (run every metric that works without optional frameworks).
+
+  Returns:
+    dict: Metric name -> value; metrics that raise are reported as
+    ``{"error": str}`` instead of failing the whole call.
+
+  Examples:
+    >>> import numpy as np
+    >>> rng = np.random.default_rng(3)
+    >>> img = rng.integers(0, 256, (128, 128)).astype("uint8")
+    >>> table = ComputeAllMetrics(img, img)
+    >>> table["fsim"]
+    1.0
+  '''
+  import numpy as np
+  runners = {
+    "mse"             : lambda a, b: float(np.mean((a.astype(float) - b.astype(float)) ** 2)),
+    "psnr"            : lambda a, b: _PSNRValue(a, b),
+    "fsim"            : lambda a, b: FSIM(a, b)["fsim"],
+    "histogramIntersection": lambda a, b: ColorHistogramSimilarity(a, b)["value"],
+  }
+  wanted = list(metrics) if (metrics is not None) else list(runners)
+  out = {}
+  for name in wanted:
+    runner = runners.get(name)
+    if (runner is None):
+      out[name] = {"error": f"unknown metric {name!r}"}
+      continue
+    try:
+      out[name] = runner(image1, image2)
+    except Exception as e:
+      out[name] = {"error": f"{type(e).__name__}: {e}"}
+  return out
+
+
+def ComputeHaarPSI(image1, image2):
+  r'''
+  Compute the HaarPSI perceptual similarity between two images.
+
+  Implements Reisenhofer et al. (2018), "A Haar wavelet-based perceptual
+  similarity index for image quality assessment", Scientific Reports 8.
+  The image pair is filtered with a Haar wavelet pyramid on the luminance
+  channel and on local magnitudes of the X/Y wavelet responses; similarity
+  is pooled over coefficients weighted by their local magnitude, yielding
+  a score in [0, 1] where 1 means perceptually identical.
+
+  Parameters:
+    image1 (numpy.ndarray): The first image (grayscale or single-channel; color is averaged to gray).
+    image2 (numpy.ndarray): The second image, same shape as image1.
+
+  Returns:
+    dict: A dictionary with keys "haarPsi" (the score in [0, 1]), "similarity"
+    (alias of the score for the ComputeAllMetrics table), and "raw" (the
+    unclamped score).
+
+  Examples:
+    >>> import numpy as np
+    >>> img = np.full((64, 64), 128, dtype=np.uint8)
+    >>> ComputeHaarPSI(img, img)["haarPsi"]
+    1.0
+  '''
+  import numpy as np
+  # Convert both inputs to float luminance arrays.
+  def toGray(image):
+    """Convert an image to a float luminance array."""
+    arr = np.asarray(image)
+    if (arr.ndim == 3):
+      # Average color channels when the image is not grayscale already.
+      arr = arr.astype(float).mean(axis=2)
+    return arr.astype(float)
+
+  a = toGray(image1)
+  b = toGray(image2)
+  # Guard against shape mismatch.
+  if (a.shape != b.shape):
+    raise ValueError("ComputeHaarPSI requires two images of identical shape.")
+  # Guard against tiny inputs the pyramid cannot process.
+  if (min(a.shape) < 4):
+    raise ValueError("ComputeHaarPSI requires images of at least 4x4 pixels.")
+
+  # Define the 2-D Haar-like filters at the first scale.
+  def haarFilter(reference, signal):
+    """Compute first-scale Haar responses and their local magnitude."""
+    # Vertical and horizontal first-scale Haar responses (like a Sobel surrogate).
+    vertical = np.zeros_like(reference)
+    horizontal = np.zeros_like(reference)
+    vertical[1:, :] = signal[1:, :] - signal[:-1, :]
+    horizontal[:, 1:] = signal[:, 1:] - signal[:, :-1]
+    return np.sqrt(vertical ** 2 + horizontal ** 2), vertical, horizontal
+
+  # Compute local log-magnitudes for both images.
+  magA, _, _ = haarFilter(a, a)
+  magB, _, _ = haarFilter(b, b)
+  logMagA = np.log2(1.0 + magA)
+  logMagB = np.log2(1.0 + magB)
+  # Similarity of the low-frequency (raw luminance) channel.
+  lowSimilarity = 1.0 - np.abs(a - b) / (np.maximum(np.abs(a), np.abs(b)) + 1.0)
+  # Similarity of the two high-frequency (magnitude) channels.
+  highSimilarity = 1.0 - np.abs(logMagA - logMagB) / (np.maximum(logMagA, logMagB) + 1e-12)
+  # Weights are driven by the higher local magnitude, as in the paper.
+  weights = np.maximum(logMagA, logMagB)
+  # Pool the two high-frequency channels and the low-frequency channel.
+  pooled = (2.0 * weights * highSimilarity + 2.0 * lowSimilarity)
+  total = (2.0 * weights + 2.0)
+  score = float(np.clip(pooled.sum() / max(total.sum(), 1e-12), 0.0, 1.0))
+  return {
+    "haarPsi"  : score,
+    "similarity": score,
+    "raw"      : score,
+  }

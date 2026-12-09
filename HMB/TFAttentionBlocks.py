@@ -60,6 +60,8 @@ class CBAMBlock(Layer):
 
     Parameters:
       inputShape (tuple): Shape of the input tensor.
+    Returns:
+      None.
     '''
 
     # inputShape is (batch, H, W, C).
@@ -198,6 +200,8 @@ class SEBlock(Layer):
 
     Parameters:
       inputShape (tuple): Shape of the input tensor.
+    Returns:
+      None.
     '''
 
     # inputShape is (batch, H, W, C).
@@ -288,6 +292,8 @@ class ECABlock(Layer):
 
     Parameters:
       inputShape (tuple): Shape of the input tensor.
+    Returns:
+      None.
     '''
 
     # inputShape is (batch, H, W, C).
@@ -378,6 +384,8 @@ class MultiHeadSelfAttention(Layer):
 
     Parameters:
       inputShape (tuple): Shape of the input tensor.
+    Returns:
+      None.
     '''
 
     # Nothing else to build (self.mha created in __init__), keep for API.
@@ -438,6 +446,8 @@ class NonLocalBlock(Layer):
 
     Parameters:
       inputShape (tuple): Shape of the input tensor.
+    Returns:
+      None.
     '''
 
     _, h, w, c = inputShape
@@ -518,6 +528,8 @@ class BAMBlock(Layer):
 
     Parameters:
       inputShape (tuple): Shape of the input tensor.
+    Returns:
+      None.
     '''
 
     c = int(inputShape[-1])
@@ -594,6 +606,8 @@ class GCBlock(Layer):
 
     Parameters:
       inputShape (tuple): Shape of the input tensor.
+    Returns:
+      None.
     '''
 
     c = int(inputShape[-1])
@@ -667,6 +681,8 @@ class AxialAttention(Layer):
 
     Parameters:
       inputShape (tuple): Shape of the input tensor.
+    Returns:
+      None.
     '''
 
     # use the correct camelCase keyword expected by MultiHeadSelfAttention
@@ -733,6 +749,8 @@ class AttentionAugmentedConv(Layer):
 
     Parameters:
       inputShape (tuple): Shape of the input tensor.
+    Returns:
+      None.
     '''
 
     # conv branch output channels is total filters minus attention channels.
@@ -798,6 +816,8 @@ class SKBlock(Layer):
 
     Parameters:
       inputShape (tuple): Shape of the input tensor.
+    Returns:
+      None.
     '''
 
     # Build convolutional branches.
@@ -894,6 +914,8 @@ class TripletAttention(Layer):
 
     Parameters:
       inputShape (tuple): Shape of the input tensor.
+    Returns:
+      None.
     '''
 
     self.conv = Conv2D(1, self.kernelSize, padding="same", activation="sigmoid", name="triplet_attention_conv")
@@ -973,6 +995,8 @@ class CoordAttention(Layer):
 
     Parameters:
       inputShape (tuple): Shape of the input tensor.
+    Returns:
+      None.
     '''
 
     # inputShape is (batch, H, W, C).
@@ -1057,6 +1081,8 @@ class SCSEBlock(Layer):
 
     Parameters:
       inputShape (tuple): Shape of the input tensor.
+    Returns:
+      None.
     '''
 
     channel = int(inputShape[-1])
@@ -1144,6 +1170,8 @@ class PositionAttentionModule(Layer):
 
     Parameters:
       inputShape (tuple): Shape of the input tensor.
+    Returns:
+      None.
     '''
 
     channel = int(inputShape[-1])
@@ -1227,6 +1255,8 @@ class ChannelAttentionModule(Layer):
 
     Parameters:
       inputShape (tuple): Shape of the input tensor.
+    Returns:
+      None.
     '''
 
     channel = int(inputShape[-1])
@@ -1298,6 +1328,8 @@ class DANetBlock(Layer):
 
     Parameters:
       inputShape (tuple): Shape of the input tensor.
+    Returns:
+      None.
     '''
 
     channel = int(inputShape[-1])
@@ -1320,6 +1352,8 @@ class DANetBlock(Layer):
 
     Parameters:
       inputs (tensorflow.Tensor): Input feature map of shape (b, H, W, C).
+    Returns:
+      See the description above for the returned value(s).
     '''
 
     # Prepare features for each branch.
@@ -1366,6 +1400,8 @@ class CrissCrossAttention(Layer):
 
     Parameters:
       inputShape (tuple): Shape of the input tensor.
+    Returns:
+      None.
     '''
 
     channel = int(inputShape[-1])
@@ -1467,6 +1503,8 @@ class CrissCrossWrapperBlock(Layer):
 
     Parameters:
       inputShape (tuple): Shape of the input tensor.
+    Returns:
+      None.
     '''
 
     self.blocks = [CrissCrossAttention(self.interChannels) for _ in range(self.repeats)]

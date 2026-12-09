@@ -205,7 +205,7 @@ def ListScikitMachineLearningRegressors():
   return regressorsDict
 
 
-def GetFilteredClassifiers(clsList=[]):
+def GetFilteredClassifiers(clsList=None):
   r'''
   Retrieve a filtered list of scikit-learn classifier classes.
 
@@ -233,6 +233,8 @@ def GetFilteredClassifiers(clsList=[]):
     for name, cls in classifiers:
       fprint(f"Classifier Name: {name}, Class: {cls}")
   '''
+  # Avoid a shared mutable default; copy per call.
+  clsList = list(clsList) if (clsList is not None) else []
 
   from sklearn.utils import all_estimators
 
@@ -309,7 +311,7 @@ def GetFilteredClassifiers(clsList=[]):
   return estimators
 
 
-def GetFilteredRegressors(regList=[]):
+def GetFilteredRegressors(regList=None):
   r'''
   Retrieve a filtered list of scikit-learn regressor classes.
 
@@ -338,6 +340,8 @@ def GetFilteredRegressors(regList=[]):
     for name, reg in regressors:
       fprint(f"Regressor Name: {name}, Class: {reg}")
   '''
+  # Avoid a shared mutable default; copy per call.
+  regList = list(regList) if (regList is not None) else []
 
   from sklearn.utils import all_estimators
 
@@ -471,7 +475,7 @@ def GetRegressorClassByName(regName):
   return None
 
 
-def GetMLClassificationModelObject(modelName, hyperparameters={}):
+def GetMLClassificationModelObject(modelName, hyperparameters=None):
   r'''
   Get a machine learning classification model object based on the given name and hyperparameters.
 
@@ -546,6 +550,8 @@ def GetMLClassificationModelObject(modelName, hyperparameters={}):
     accuracy = accuracy_score(yTest, yPred)
     fprint(f"Accuracy: {accuracy:.2f}")
   '''
+  # Avoid a shared mutable default; copy per call.
+  hyperparameters = dict(hyperparameters) if (hyperparameters is not None) else {}
 
   # Support common full class names in addition to short codes
   if (modelName in ["MLP", "MLPClassifier"]):
@@ -638,6 +644,8 @@ def GetClassifierModelSpace(classifierName, noOfFeatures=None, noOfSamples=None)
 
   Returns:
     dict: A dictionary representing the hyperparameter search space for the specified classifier.
+  Raises:
+    ValueError: See the parameter validation above.
   '''
 
   # Assign a default value to noOfFeatures if it is not provided.
@@ -788,7 +796,7 @@ def GetClassifierModelSpace(classifierName, noOfFeatures=None, noOfSamples=None)
   return modelSpace
 
 
-def GetMLRegressorModelObject(modelName, hyperparameters={}):
+def GetMLRegressorModelObject(modelName, hyperparameters=None):
   r'''
   Get a machine learning regressor model object based on the given name and hyperparameters.
 
@@ -824,6 +832,8 @@ def GetMLRegressorModelObject(modelName, hyperparameters={}):
   Raises:
     ValueError: If an invalid model name is provided.
   '''
+  # Avoid a shared mutable default; copy per call.
+  hyperparameters = dict(hyperparameters) if (hyperparameters is not None) else {}
 
   if (modelName == "MLP"):
     from sklearn.neural_network import MLPRegressor
@@ -1128,6 +1138,8 @@ def PerformFeatureRanking(trainDF, testDF, columns, rankTechStr, noOfFeatures):
 
   Returns:
     tuple: A tuple containing the reduced training DataFrame, reduced test DataFrame, and the list of selected columns.
+  Raises:
+    ValueError: See the parameter validation above.
   '''
 
   # Validate that trainDF is a pandas DataFrame.
@@ -1652,7 +1664,7 @@ def MachineLearningClassification(
   from sklearn.preprocessing import LabelEncoder
   from sklearn.model_selection import train_test_split
   from sklearn.metrics import confusion_matrix
-  import HMB.PerformanceMetrics as pm
+  import HMB.PerformanceMetrics as _pm  # Module alias (distinct from the local pm dict).
 
   # Read the CSV file into a pandas DataFrame.
   data = pd.read_csv(datasetFilePath)
@@ -1823,13 +1835,13 @@ def MachineLearningClassification(
   cm = confusion_matrix(yTest, predTest)
 
   # Calculate performance metrics.
-  metrics = pm.CalculatePerformanceMetrics(
+  metrics = _pm.CalculatePerformanceMetrics(
     cm,  # Pass the confusion matrix.
     eps=eps,  # Small value to avoid division by zero.
     addWeightedAverage=True,  # Whether to include weighted averages in the output.
   )
 
-  pltObject = pm.PlotConfusionMatrix(
+  pltObject = _pm.PlotConfusionMatrix(
     cm,  # Confusion matrix (2D list or numpy array).
     le.classes_,  # List of class labels.
     normalize=False,  # Whether to normalize the confusion matrix.
@@ -1964,7 +1976,7 @@ def MachineLearningRegression(
   from sklearn.preprocessing import LabelEncoder
   from sklearn.model_selection import train_test_split
   from sklearn.metrics import mean_squared_error, mean_absolute_error, r2_score
-  import HMB.PerformanceMetrics as pm
+  import HMB.PerformanceMetrics as _pm  # Module alias (distinct from any local pm dict).
 
   # Read the CSV file into a pandas DataFrame.
   data = pd.read_csv(datasetFilePath)
@@ -2079,7 +2091,7 @@ def MachineLearningRegression(
   }
 
   # Optionally, plot predictions vs. true values.
-  pltObject = pm.PlotRegressionResults(yTest, predTest)
+  pltObject = _pm.PlotRegressionResults(yTest, predTest)
 
   # Objects for saving.
   objects = {
@@ -2241,6 +2253,8 @@ class OptunaTuningClassification(object):
       eps (float): Small value to avoid division by zero (if needed).
       loadStudy (bool): Whether to load an existing study if available.
       verbose (bool): Whether to print verbose output.
+    Raises:
+      ValueError: See the parameter validation above.
     '''
 
     if (not scalers or len(scalers) <= 0):
@@ -2323,7 +2337,7 @@ class OptunaTuningClassification(object):
     else:
       raise ValueError(
         f"Unknown sampler technique: {samplerTech}. "
-        f"Please choose from 'TPE', 'Random', 'NSGAIISampler', or 'CmaEs'."
+        "Please choose from 'TPE', 'Random', 'NSGAIISampler', or 'CmaEs'."
       )
 
     # Apply random shuffling to the lists to ensure randomness in the selection of hyperparameters.
@@ -2467,6 +2481,8 @@ class OptunaTuningClassification(object):
     This function creates an Optuna study, optimizes the objective function,
     and saves the results including the best hyperparameters, trials history, and performance metrics.
     It also saves the study object for future reference.
+    Returns:
+      None.
     '''
 
     import optuna, shutil
@@ -2603,7 +2619,7 @@ def OptunaTuningClassificationTesting(
   plotCounterfactualOutcomes=False,
   numberOfTopExperiments=1,
   sortByMetric="Weighted Average",
-  includeFigures=["All"],
+  includeFigures=None,
 ):
   r'''
   Run inference using a saved preprocessing + model objects bundle.
@@ -2633,7 +2649,14 @@ def OptunaTuningClassificationTesting(
       - "RiskCoverageCurve": Plot the risk-coverage curve (if applicable).
       - "CounterfactualOutcomes": Plot the counterfactual outcomes (if applicable).
       - "All": Include all available figures.
-  '''
+  Raises:
+    ValueError: See the parameter validation above.
+  
+
+  Returns:
+    None. This function performs its operation (print/save/configure) and returns nothing.'''
+  # Avoid a shared mutable default; copy per call.
+  includeFigures = list(includeFigures) if (includeFigures is not None) else ["All"]
 
   import shutil
   from sklearn.metrics import confusion_matrix, classification_report
@@ -2707,7 +2730,7 @@ def OptunaTuningClassificationTesting(
     # Load the best model from the pickle file.
     pickleData = ReadPickleFile(pickleFilePath)
     fprint(f"Loaded from pickle file: {pickleFilePath}")
-    fprint(f"Pickle keys:")
+    fprint("Pickle keys:")
     for key in pickleData.keys():
       fprint(f"  - {key}")
 
@@ -2838,12 +2861,12 @@ def OptunaTuningClassificationTesting(
       "yPredLabels"     : yPredLabels.tolist(),
     }
     evalResultsDf = pd.DataFrame(evalResults)
-    evalResultsFilePath = os.path.join(newStorageDir, f"EvaluationResults.csv")
+    evalResultsFilePath = os.path.join(newStorageDir, "EvaluationResults.csv")
     evalResultsDf.to_csv(evalResultsFilePath, index=False)
 
     cm = confusion_matrix(yTrue, yPred)
     if ("ConfusionMatrix" in includeFigures or "All" in includeFigures):
-      cmPath = os.path.join(newStorageDir, f"ConfusionMatrix.pdf")
+      cmPath = os.path.join(newStorageDir, "ConfusionMatrix.pdf")
       PlotConfusionMatrix(
         cm,  # Confusion matrix (2D list or numpy array).
         classLabels,  # List of class labels.
@@ -2865,12 +2888,15 @@ def OptunaTuningClassificationTesting(
     classLabelsStr = [str(el) for el in classLabels]
     fprint(classification_report(yTrue, yPred, target_names=classLabelsStr))
 
-    pm = CalculatePerformanceMetrics(
+    metricsDict = CalculatePerformanceMetrics(
       confMatrix=cm,
       eps=1e-10,  # Small value to avoid division by zero.
       addWeightedAverage=True,  # Whether to include weighted averages in the output.
       addPerClass=True,  # Whether to include per-class metrics in the output.
     )
+    # Convert non-scalar metric values to strings so the CSV writer and the
+    # final history stay flat (lists/dicts/tuples are not CSV-friendly).
+    pm = dict(metricsDict)
     for k in pm.keys():
       # If a list of values is present for a metric,
       # convert it to a string for better display in the CSV file.
@@ -2883,9 +2909,9 @@ def OptunaTuningClassificationTesting(
       ):
         pm[k] = str(pm[k])
     pmDf = pd.DataFrame(pm)
-    pmFilePath = os.path.join(newStorageDir, f"PerformanceMetrics.csv")
+    pmFilePath = os.path.join(newStorageDir, "PerformanceMetrics.csv")
     pmDf.to_csv(pmFilePath, index=False)
-    for key, value in pm.items():
+    for key, value in metricsDict.items():
       fprint(f"{key}: {value}")
 
     # Append the performance metrics to the final history list for all top experiments.
@@ -2902,7 +2928,7 @@ def OptunaTuningClassificationTesting(
     )
 
     if ("ROCurve" in includeFigures or "All" in includeFigures):
-      rocPath = os.path.join(newStorageDir, f"ROCCurve.pdf")
+      rocPath = os.path.join(newStorageDir, "ROCCurve.pdf")
       PlotROCAUCCurve(
         yTrue,  # True labels (one-hot or binary).
         yPredProb if (yPredProb is not None) else yPred,  # Predicted probabilities or labels.
@@ -2923,7 +2949,7 @@ def OptunaTuningClassificationTesting(
       )
 
     if ("PRCurve" in includeFigures or "All" in includeFigures):
-      prcPath = os.path.join(newStorageDir, f"PRCCurve.pdf")
+      prcPath = os.path.join(newStorageDir, "PRCCurve.pdf")
       PlotPRCCurve(
         yTrue,  # True labels (one-hot or binary).
         yPredProb if (yPredProb is not None) else yPred,  # Predicted probabilities or labels.
@@ -2943,7 +2969,7 @@ def OptunaTuningClassificationTesting(
       )
 
     if ("ClasswisePRFBar" in includeFigures or "All" in includeFigures):
-      clsWisePRFPath = os.path.join(newStorageDir, f"ClasswisePRFBarPlot.pdf")
+      clsWisePRFPath = os.path.join(newStorageDir, "ClasswisePRFBarPlot.pdf")
       PlotClasswisePRFBar(
         cm,
         classNames=classLabels,
@@ -2957,7 +2983,7 @@ def OptunaTuningClassificationTesting(
       )
 
     if ("ErrorAnalysis" in includeFigures or "All" in includeFigures):
-      errorAnalysisPath = os.path.join(newStorageDir, f"ErrorAnalysis.pdf")
+      errorAnalysisPath = os.path.join(newStorageDir, "ErrorAnalysis.pdf")
       PlotErrorAnalysis(
         yTrue,
         yPred,
@@ -2974,7 +3000,7 @@ def OptunaTuningClassificationTesting(
       )
 
     if ("ErrorMatrix" in includeFigures or "All" in includeFigures):
-      errorMatrixPath = os.path.join(newStorageDir, f"ErrorMatrix.pdf")
+      errorMatrixPath = os.path.join(newStorageDir, "ErrorMatrix.pdf")
       PlotErrorMatrix(
         cm,
         classNames=classLabels,
@@ -2989,7 +3015,7 @@ def OptunaTuningClassificationTesting(
 
     if ("PredictionConfidenceHistogram" in includeFigures or "All" in includeFigures):
       if (yPredProb is not None):
-        predConfHistPath = os.path.join(newStorageDir, f"PredictionConfidenceHistogram.pdf")
+        predConfHistPath = os.path.join(newStorageDir, "PredictionConfidenceHistogram.pdf")
         PlotPredictionConfidenceHistogram(
           yPredProb,
           yPred=yPred,
@@ -3004,7 +3030,7 @@ def OptunaTuningClassificationTesting(
         )
 
     if ("ClassificationResiduals" in includeFigures or "All" in includeFigures):
-      clsResidualsPath = os.path.join(newStorageDir, f"ClassificationResiduals.pdf")
+      clsResidualsPath = os.path.join(newStorageDir, "ClassificationResiduals.pdf")
       PlotClassificationResiduals(
         yTrue,
         yPred,
@@ -3019,7 +3045,7 @@ def OptunaTuningClassificationTesting(
 
     if ("FeatureImportance" in includeFigures or "All" in includeFigures):
       if (hasattr(model, "feature_importances_") or hasattr(model, "coef_")):
-        featureImportancePath = os.path.join(newStorageDir, f"FeatureImportance.pdf")
+        featureImportancePath = os.path.join(newStorageDir, "FeatureImportance.pdf")
         PlotFeatureImportance(
           model,
           featureNames=selectedFeatures,
@@ -3043,7 +3069,7 @@ def OptunaTuningClassificationTesting(
       uncertaintyMeasures = ComputeMonteCarloUncertaintyMeasures(probsMC)
       confidences = uncertaintyMeasures["predictedConfidence"]
       predictions = uncertaintyMeasures["predictedIdx"]
-      ecePath = os.path.join(newStorageDir, f"ECEReliabilityPlot.pdf")
+      ecePath = os.path.join(newStorageDir, "ECEReliabilityPlot.pdf")
       ece, binAcc, binConf, binCounts = ComputeECEPlotReliability(
         confidences,
         predictions,
@@ -3066,7 +3092,7 @@ def OptunaTuningClassificationTesting(
       fprint(f"Bin Counts: {binCounts}")
 
       if ("RiskCoverageCurve" in includeFigures or "All" in includeFigures):
-        riskCoveragePath = os.path.join(newStorageDir, f"RiskCoverageCurve.pdf")
+        riskCoveragePath = os.path.join(newStorageDir, "RiskCoverageCurve.pdf")
         correctness = (predictions == yPred).astype(int)
         RiskCoverageCurve(
           confidences,
@@ -3083,7 +3109,7 @@ def OptunaTuningClassificationTesting(
         )
 
       if ("TopKAccuracyCurve" in includeFigures or "All" in includeFigures):
-        topKAccPath = os.path.join(newStorageDir, f"TopKAccuracyCurve.pdf")
+        topKAccPath = os.path.join(newStorageDir, "TopKAccuracyCurve.pdf")
         PlotTopKAccuracyCurve(
           yPredProb,
           yPred,
@@ -3100,7 +3126,7 @@ def OptunaTuningClassificationTesting(
         )
 
       if ("CalibrationCurve" in includeFigures or "All" in includeFigures):
-        calibCurvePath = os.path.join(newStorageDir, f"CalibrationCurve.pdf")
+        calibCurvePath = os.path.join(newStorageDir, "CalibrationCurve.pdf")
         PlotCalibrationCurve(
           yPredProb,
           yPred,
@@ -3239,7 +3265,7 @@ def OptunaTuningClassificationTrials(
   plotCounterfactualOutcomes=False,
   numberOfTopExperiments=1,
   sortByMetric="Weighted Average",
-  includeFigures=["All"]
+  includeFigures=None
 ):
   r'''
   Run multiple trials of inference using a saved preprocessing + model objects bundle with the best parameters
@@ -3271,7 +3297,14 @@ def OptunaTuningClassificationTrials(
       - "RiskCoverageCurve": Plot the risk-coverage curve (if applicable).
       - "CounterfactualOutcomes": Plot the counterfactual outcomes (if applicable).
       - "All": Include all available figures.
-  '''
+  Raises:
+    ValueError: See the parameter validation above.
+  
+
+  Returns:
+    None. This function performs its operation (print/save/configure) and returns nothing.'''
+  # Avoid a shared mutable default; copy per call.
+  includeFigures = list(includeFigures) if (includeFigures is not None) else ["All"]
 
   from HMB.Utils import ReadPickleFile
   from HMB.Initializations import DoRandomSeeding
@@ -3330,7 +3363,7 @@ def OptunaTuningClassificationTrials(
     pickleData = ReadPickleFile(pickleFilePath)
     fprint(f"Loaded from pickle file: {pickleFilePath}")
 
-    fprint(f"\nPickle keys:")
+    fprint("\nPickle keys:")
     for key in pickleData.keys():
       fprint(f"  - {key}")
 
@@ -3448,7 +3481,7 @@ def OptunaTuningClassificationTrials(
       recordFilePath = os.path.join(trialStorageDir, f"{pattern}_Metrics.csv")
       recordDf.to_csv(recordFilePath, index=False)  # Save the record as a CSV file.
 
-      recordFilePath = os.path.join(trialStorageDir, f"Metrics History.csv")
+      recordFilePath = os.path.join(trialStorageDir, "Metrics History.csv")
       recordDf.to_csv(recordFilePath, index=False)  # Save the record as a CSV file.
 
       fprint(
@@ -3600,7 +3633,7 @@ def OptunaTuningClassificationTrialsStatistics(
   plotMetricsIndividual=False,
   plotMetricsOverall=False,
   includeAverageInPlots=False,
-  includeFigures=["All"],
+  includeFigures=None,
 ):
   r'''
   Analyze the results from multiple trials of inference using a saved preprocessing + model objects bundle
@@ -3622,7 +3655,11 @@ def OptunaTuningClassificationTrialsStatistics(
 
   Returns:
     dict: A dictionary containing the aggregated performance metrics and results from all trials.
+  Raises:
+    ValueError: See the parameter validation above.
   '''
+  # Avoid a shared mutable default; copy per call.
+  includeFigures = list(includeFigures) if (includeFigures is not None) else ["All"]
 
   from sklearn.metrics import confusion_matrix
   from HMB.PerformanceMetrics import CalculatePerformanceMetrics, PlotMultiTrialROCAUC, PlotMultiTrialPRCurve
@@ -3659,7 +3696,7 @@ def OptunaTuningClassificationTrialsStatistics(
         if (len(trialFiles) == 0):
           fprint(
             f"\u26A0 No trial result folders found for model '{record}' (skipping). "
-            f"Expected subdirectories named 'Trial_X'."
+            "Expected subdirectories named 'Trial_X'."
           )
         else:
           filesToProcess[record] = trialFiles
@@ -3674,14 +3711,14 @@ def OptunaTuningClassificationTrialsStatistics(
     if (len(trialFiles) == 0):
       raise ValueError(
         f"No trial result folders found in the specified directory: {trialResultsPath}. "
-        f"Ensure that the directory contains subdirectories named 'Trial_X' for each trial."
+        "Ensure that the directory contains subdirectories named 'Trial_X' for each trial."
       )
     filesToProcess["Current"] = trialFiles
 
   if (len(filesToProcess) == 0):
     raise ValueError(
       f"No trial result folders found in the specified directory: {trialResultsPath}. "
-      f"Ensure that the directory contains subdirectories named 'Trial_X' for each trial."
+      "Ensure that the directory contains subdirectories named 'Trial_X' for each trial."
     )
 
   fprint(f"\u2713 Found the following trial files to process: {list(filesToProcess.keys())}")
@@ -3711,7 +3748,7 @@ def OptunaTuningClassificationTrialsStatistics(
       if (not os.path.isfile(csvPath) and not os.path.isfile(csvPathAlt)):
         raise FileNotFoundError(
           f"Expected file not found in {csvPath} or {csvPathAlt}. Please ensure that the trial results are "
-          f"generated correctly and the file structure is as expected."
+          "generated correctly and the file structure is as expected."
         )
       elif (not os.path.isfile(csvPath) and os.path.isfile(csvPathAlt)):
         csvPath = csvPathAlt
@@ -3724,7 +3761,9 @@ def OptunaTuningClassificationTrialsStatistics(
         yPredProb = df["yPredProb"].values
         # Parse the yPredProb column from string representation of list to actual list of floats.
         yPredProb = np.array([np.fromstring(probStr.strip("[]"), sep=",") for probStr in yPredProb])
-      except:
+      except (ValueError, TypeError) as error:
+        # Keep the historical None fallback; the parse failure is not retried.
+        _ = error  # Retained for debugging when patching this path.
         yPredProb = None
 
       yPredConfidences = df["yPredConfidences"].values
@@ -3900,12 +3939,12 @@ def OptunaTuningClassificationTrialsStatistics(
   noOfSystems = len(allHistory.keys())
   fprint(
     f"\n\u2713 Completed processing all trials for {noOfSystems} systems. "
-    f"Aggregated history and results are stored in the `allHistory` dictionary."
+    "Aggregated history and results are stored in the `allHistory` dictionary."
   )
   if (noOfSystems > 1):
     fprint(
-      f"\n\u2713 Note: Since multiple top experiments were processed, the `allHistory` dictionary contains "
-      f"separate entries for each model with their respective trial results and analyses."
+      "\n\u2713 Note: Since multiple top experiments were processed, the `allHistory` dictionary contains "
+      "separate entries for each model with their respective trial results and analyses."
     )
 
     # Now we need to report the statistics summary across the different top experiments (if there are multiple)
@@ -4010,10 +4049,10 @@ def OptunaTuningClassificationTrialsStatistics(
 
   if (noOfSystems > 1):
     fprint(
-      f"\n\u2713 Since multiple top experiments were processed, the `allHistory` dictionary contains "
-      f"separate entries for each model with their respective trial results and analyses. "
-      f"The statistics summary across the different top experiments has been generated and saved in the "
-      f"`Statistics Summary` folder inside the `statisticsStoragePath` directory for easier comparison."
+      "\n\u2713 Since multiple top experiments were processed, the `allHistory` dictionary contains "
+      "separate entries for each model with their respective trial results and analyses. "
+      "The statistics summary across the different top experiments has been generated and saved in the "
+      "`Statistics Summary` folder inside the `statisticsStoragePath` directory for easier comparison."
     )
     # Return the top-1 experiment history for each model in the `allHistory` dictionary for further analysis and comparison.
     topSystemDict = {}
@@ -4033,8 +4072,8 @@ def OptunaTuningClassificationTrialsStatistics(
     allHistory = topSystemDict
   else:
     fprint(
-      f"\n\u2713 Since there is only one top experiment, the `allHistory` dictionary "
-      f"contains the history and results for that single experiment."
+      "\n\u2713 Since there is only one top experiment, the `allHistory` dictionary "
+      "contains the history and results for that single experiment."
     )
 
   return allHistory
@@ -4121,8 +4160,6 @@ def ThreeStageFeatureEliminationCascade(
     shap = None
   # Set the random seed.
   np.random.seed(randomState)
-  # Extract the column names.
-  featureNames = list(X.columns)
   # Initialise the active feature list.
   activeFeatures = list(range(X.shape[1]))
   # Compute the mutual information per feature.
@@ -4209,9 +4246,7 @@ def ThreeStageFeatureEliminationCascade(
 
 
 if __name__ == "__main__":
-  import numpy as np
   import HMB.MachineLearningHelper as mlh
-  import HMB.PerformanceMetrics as pm
   from sklearn.model_selection import train_test_split
   from sklearn.datasets import load_iris
 
@@ -4263,3 +4298,576 @@ if __name__ == "__main__":
   fprint(f"Outlier Detection Technique: {rndOutlierTech}")
   fprint(f"xTrain shape after outlier detection: {xTrain.shape}")
   fprint(f"yTrain distribution after outlier detection: {np.bincount(yTrain)}")
+
+def CrossValidateClassifier(modelName, xData, yData, folds=5, scoring="accuracy", hyperparameters=None, randomState=42):
+  r"""
+  Cross-validate a scikit-learn classifier by name and return per-fold scores and a summary.
+
+  Parameters:
+    modelName (str): Classifier name resolvable by :func:`GetMLClassificationModelObject` (e.g. "RF", "DT", "MLP").
+    xData (array-like): Feature matrix of shape (samples, features).
+    yData (array-like): Target labels.
+    folds (int, Optional): Number of stratified folds. Default is 5.
+    scoring (str, Optional): scikit-learn scoring name. Default is "accuracy".
+    hyperparameters (dict, Optional): Model keyword arguments forwarded to the constructor. Default is None.
+    randomState (int, Optional): Seed for the splitter and estimators. Default is 42.
+
+  Returns:
+    dict: {"scores", "mean", "std", "folds", "scoring", "modelName"}.
+  """
+
+  # Import cross-validation utilities lazily.
+  from sklearn.model_selection import StratifiedKFold, cross_val_score
+
+  # Build a fresh estimator by friendly name.
+  model = GetMLClassificationModelObject(modelName, hyperparameters)
+  # Configure a stratified splitter for classification.
+  splitter = StratifiedKFold(n_splits=folds, shuffle=True, random_state=randomState)
+  # Score every fold.
+  scores = cross_val_score(model, xData, yData, cv=splitter, scoring=scoring)
+  # Assemble the summary dictionary.
+  return {
+    "scores"    : np.asarray(scores, dtype=float).tolist(),
+    "mean"      : float(np.mean(scores)),
+    "std"       : float(np.std(scores)),
+    "folds"     : int(folds),
+    "scoring"   : str(scoring),
+    "modelName" : str(modelName),
+  }
+
+
+def CrossValidateRegressor(modelName, xData, yData, folds=5, scoring="r2", hyperparameters=None, randomState=42):
+  r"""
+  Cross-validate a scikit-learn regressor by name and return per-fold scores and a summary.
+
+  Parameters:
+    modelName (str): Regressor name resolvable by :func:`GetMLRegressorModelObject` (e.g. "RF", "DT", "LR").
+    xData (array-like): Feature matrix of shape (samples, features).
+    yData (array-like): Target values.
+    folds (int, Optional): Number of K-folds. Default is 5.
+    scoring (str, Optional): scikit-learn scoring name. Default is "r2".
+    hyperparameters (dict, Optional): Model keyword arguments forwarded to the constructor. Default is None.
+    randomState (int, Optional): Seed for the splitter and estimators. Default is 42.
+
+  Returns:
+    dict: {"scores", "mean", "std", "folds", "scoring", "modelName"}.
+  """
+
+  # Import cross-validation utilities lazily.
+  from sklearn.model_selection import KFold, cross_val_score
+
+  # Build a fresh estimator by friendly name.
+  model = GetMLRegressorModelObject(modelName, hyperparameters)
+  # Configure a plain K-fold splitter for regression.
+  splitter = KFold(n_splits=folds, shuffle=True, random_state=randomState)
+  # Score every fold.
+  scores = cross_val_score(model, xData, yData, cv=splitter, scoring=scoring)
+  # Assemble the summary dictionary.
+  return {
+    "scores"    : np.asarray(scores, dtype=float).tolist(),
+    "mean"      : float(np.mean(scores)),
+    "std"       : float(np.std(scores)),
+    "folds"     : int(folds),
+    "scoring"   : str(scoring),
+    "modelName" : str(modelName),
+  }
+
+
+def GetFeatureImportances(model, featureNames=None, top=None):
+  r"""
+  Extract feature importances from a fitted model (tree-based ``feature_importances_`` or linear ``coef_``).
+
+  Parameters:
+    model (object): Fitted estimator exposing ``feature_importances_`` or ``coef_``.
+    featureNames (sequence, Optional): Feature labels aligned with the model input. Default is None (positional indices).
+    top (int, Optional): If set, return only the top-k features. Default is None.
+
+  Returns:
+    list: List of {"feature", "importance"} dictionaries sorted by descending importance (absolute value for ``coef_``).
+
+  Raises:
+    ValueError: If the model exposes neither ``feature_importances_`` nor ``coef_``.
+  """
+
+  # Resolve feature importance from either attribute.
+  if (hasattr(model, "feature_importances_")):
+    importances = np.abs(np.asarray(model.feature_importances_, dtype=float).ravel())
+  elif (hasattr(model, "coef_")):
+    importances = np.abs(np.asarray(model.coef_, dtype=float).ravel())
+  else:
+    raise ValueError("The model exposes neither 'feature_importances_' nor 'coef_'.")
+  # Build the labels (positional when names are absent).
+  names = list(featureNames) if (featureNames is not None) else [f"feature_{i}" for i in range(importances.size)]
+  # Pair, sort, and optionally truncate.
+  pairs = sorted(
+    ({"feature": n, "importance": float(v)} for n, v in zip(names, importances)),
+    key=lambda item: item["importance"],
+    reverse=True,
+  )
+  if (top is not None):
+    pairs = pairs[:max(0, int(top))]
+  # Return the ranked list.
+  return pairs
+
+
+
+def PerformClustering(data, method="kmeans", numClusters=3, randomState=42, **kwargs):
+  r'''
+  Cluster tabular data with a selectable algorithm.
+
+  A single entry point for K-Means, agglomerative clustering, and DBSCAN.
+  The model is returned alongside the labels so callers can predict on new
+  data, inspect cluster centers, or compute silhouettes afterwards.
+
+  Parameters:
+    data (array-like or pandas.DataFrame): (N, d) feature matrix.
+    method (str, Optional): "kmeans", "agglomerative", or "dbscan". Default is "kmeans".
+    numClusters (int, Optional): Number of clusters (k or n_clusters). Default is 3; ignored by DBSCAN.
+    randomState (int, Optional): Seed for reproducible fits. Default is 42.
+    **kwargs: Extra keyword arguments forwarded to the scikit-learn estimator.
+
+  Returns:
+    dict: {"labels": fitted per-sample labels, "model": the fitted estimator,
+    "method": the method used, "numClusters": effective cluster count}.
+
+  Raises:
+    ValueError: If the method is unknown or the data is empty.
+
+  Examples:
+    result = PerformClustering(embeddings, method="kmeans", numClusters=5)
+  '''
+
+  # Import the estimators lazily.
+  from sklearn.cluster import KMeans, AgglomerativeClustering, DBSCAN
+
+  # Validate the method name first.
+  method = str(method).lower()
+  if (method not in ("kmeans", "agglomerative", "dbscan")):
+    raise ValueError(f"method must be 'kmeans', 'agglomerative' or 'dbscan', got {method!r}")
+  # Convert the input once and validate it.
+  dataArray = np.asarray(data, dtype=float)
+  if (dataArray.size == 0):
+    raise ValueError("data must not be empty")
+  if (dataArray.ndim == 1):
+    dataArray = dataArray.reshape(-1, 1)
+  # Build the requested estimator.
+  if (method == "kmeans"):
+    model = KMeans(n_clusters=numClusters, random_state=randomState, n_init=10, **kwargs)
+  elif (method == "agglomerative"):
+    model = AgglomerativeClustering(n_clusters=numClusters, **kwargs)
+  else:
+    model = DBSCAN(**kwargs)
+  # Fit and read back the labels.
+  labels = model.fit_predict(dataArray)
+  return {
+    "labels": labels,
+    "model": model,
+    "method": method,
+    "numClusters": int(len(np.unique(labels))),
+  }
+
+
+def SaveMLModel(model, filePath, metadata=None):
+  r'''
+  Serialize a fitted scikit-learn-style model to disk with optional metadata.
+
+  The model is pickled together with its metadata (training configuration,
+  feature lists, versions) in a small dict envelope, and the parent
+  directories are created as needed.
+
+  Parameters:
+    model (object): The fitted estimator (any pickleable object).
+    filePath (str or Path): Destination file path; parent directories are created.
+    metadata (dict, Optional): Extra information stored next to the model. Default is None.
+
+  Returns:
+    str: The path the model was written to.
+
+  Examples:
+    SaveMLModel(classifier, "models/svm.pkl", metadata={"features": featureNames})
+  '''
+
+  # Reuse the package's pickle writer for consistent behavior.
+  from HMB.Utils import WritePickleFile
+  # Build the envelope once.
+  envelope = {"model": model, "metadata": metadata or {}}
+  # Ensure the destination directory exists via the path form.
+  filePath = str(filePath)
+  os.makedirs(os.path.dirname(os.path.abspath(filePath)) or ".", exist_ok=True)
+  WritePickleFile(filePath, envelope)
+  return filePath
+
+
+def LoadMLModel(filePath):
+  r'''
+  Load a model saved with :func:`SaveMLModel` from disk.
+
+  Reads the pickle envelope written by the save helper and returns the model
+  and its metadata separately. Plain (non-envelope) pickles are also
+  accepted for backward compatibility, with an empty metadata dict.
+
+  Parameters:
+    filePath (str or Path): Path previously written by ``SaveMLModel``.
+
+  Returns:
+    tuple: (model, metadata dict).
+
+  Raises:
+    FileNotFoundError: If the file does not exist.
+
+  Examples:
+    model, meta = LoadMLModel("models/svm.pkl")
+  '''
+
+  # Reuse the package's pickle reader.
+  from HMB.Utils import ReadPickleFile
+
+  # Validate the path before engaging pickle.
+  filePath = str(filePath)
+  if (not os.path.isfile(filePath)):
+    raise FileNotFoundError(f"Model file not found: {filePath}")
+  # Read the envelope (or a legacy plain model).
+  loaded = ReadPickleFile(filePath)
+  if (isinstance(loaded, dict) and "model" in loaded and "metadata" in loaded):
+    return loaded["model"], loaded["metadata"]
+  return loaded, {}
+
+
+def PlotLearningCurve(trainSizes, trainScores, validationScores, outputDirectory, fileName="LearningCurve", metricName="Score", dpi=720):
+  r'''
+  Plot training-set-size learning curves for a model.
+
+  Shows the mean training and validation scores (with a one-standard-deviation
+  band) against the training-set size, the standard diagnostic for bias versus
+  variance. The figure is saved in both PNG and PDF formats.
+
+  Parameters:
+    trainSizes (sequence): Training-set sizes on the x-axis.
+    trainScores (array-like): (numSizes,) or (numSizes, numFolds) training scores.
+    validationScores (array-like): Same shape as trainScores, validation scores.
+    outputDirectory (str or Path): Directory for the figure files (created when missing).
+    fileName (str, Optional): Base file name without extension. Default is "LearningCurve".
+    metricName (str, Optional): Y-axis label. Default is "Score".
+    dpi (int, Optional): Output resolution. Default is 720.
+
+  Raises:
+    ValueError: If the shapes are inconsistent.
+
+  Returns:
+    None. This function performs its operation (print/save/configure) and returns nothing.
+
+  Examples:
+    PlotLearningCurve(sizes, trainMean, valMean, "figs/")
+  '''
+
+  # Import the path helper lazily.
+  from pathlib import Path as _Path
+
+  # Convert the inputs once, supporting (numSizes,) and (numSizes, k).
+  sizesArr = np.asarray(trainSizes, dtype=float)
+  trainArr = np.asarray(trainScores, dtype=float)
+  valArr = np.asarray(validationScores, dtype=float)
+  if (trainArr.ndim == 1):
+    trainArr = trainArr.reshape(-1, 1)
+  if (valArr.ndim == 1):
+    valArr = valArr.reshape(-1, 1)
+  if (trainArr.shape[0] != sizesArr.size or valArr.shape[0] != sizesArr.size):
+    raise ValueError("trainSizes must match the first dimension of both score arrays")
+  # Create the destination directory when missing.
+  outputPath = _Path(outputDirectory)
+  outputPath.mkdir(parents=True, exist_ok=True)
+  # Aggregate over folds.
+  trainMean, trainStd = trainArr.mean(axis=1), trainArr.std(axis=1)
+  valMean, valStd = valArr.mean(axis=1), valArr.std(axis=1)
+  # Draw both curves with their bands.
+  plt.figure(figsize=(7, 5))
+  plt.plot(sizesArr, trainMean, "o-", color="#377eb8", label="Training score")
+  plt.fill_between(sizesArr, trainMean - trainStd, trainMean + trainStd, alpha=0.15, color="#377eb8")
+  plt.plot(sizesArr, valMean, "o-", color="#e41a1c", label="Validation score")
+  plt.fill_between(sizesArr, valMean - valStd, valMean + valStd, alpha=0.15, color="#e41a1c")
+  plt.xlabel("Number of training samples")
+  plt.ylabel(metricName)
+  plt.title("Learning Curve")
+  plt.legend(loc="best")
+  plt.grid(True, alpha=0.3)
+  # Save in both formats and release the figure.
+  plt.savefig(outputPath / f"{fileName}.png", dpi=dpi, bbox_inches="tight")
+  plt.savefig(outputPath / f"{fileName}.pdf", dpi=dpi, bbox_inches="tight")
+  plt.close()
+
+
+def ComputeClassWeights(labels, method="balanced"):
+  r'''
+  Compute per-class weights for imbalanced classification training.
+
+  "balanced" reproduces scikit-learn's ``class_weight="balanced"`` formula
+  (N / (C * count)), "sqrt" takes the square root of the balanced weights for
+  a softer correction, and "frequency" returns the inverse class frequency
+  normalized to sum to the number of classes.
+
+  Parameters:
+    labels (sequence): Per-sample class labels.
+    method (str, Optional): "balanced", "sqrt", or "frequency". Default is "balanced".
+
+  Returns:
+    dict: Mapping from class label to its weight.
+
+  Raises:
+    ValueError: If the method is unknown or fewer than two classes are present.
+
+  Examples:
+    weights = ComputeClassWeights(trainLabels, method="balanced")
+  '''
+
+  # Validate the method name first.
+  method = str(method).lower()
+  if (method not in ("balanced", "sqrt", "frequency")):
+    raise ValueError(f"method must be 'balanced', 'sqrt' or 'frequency', got {method!r}")
+  # Count the labels once.
+  labelsArray = np.asarray(labels).reshape(-1)
+  classes, counts = np.unique(labelsArray, return_counts=True)
+  if (len(classes) < 2):
+    raise ValueError("ComputeClassWeights requires at least two classes")
+  total = counts.sum()
+  # Apply the requested weighting scheme.
+  if (method == "balanced"):
+    weights = total / (len(classes) * counts.astype(float))
+  elif (method == "sqrt"):
+    weights = np.sqrt(total / (len(classes) * counts.astype(float)))
+  else:
+    weights = (total / counts.astype(float))
+    weights = weights / weights.sum() * len(classes)
+  return {str(cls): float(w) for cls, w in zip(classes, weights)}
+
+
+# ---------------------------------------------------------------------------
+# v0.6.0 additions: leakage checks, stratified splitting, validation, and
+# feature selection helpers. scikit-learn imports stay lazy.
+# ---------------------------------------------------------------------------
+def StratifiedSplit(X, y, testSize=0.2, seed=0):
+  r'''
+  Label-stratified split returning index arrays.
+
+  Parameters:
+    X (array-like): Feature matrix (used only for length alignment).
+    y (array-like): Labels to stratify by.
+    testSize (float, optional): Fraction for the test fold. Default is 0.2.
+    seed (int, optional): RNG seed. Default is 0.
+
+  Returns:
+    dict: ``{"trainIndices", "testIndices"}`` (lists of ints).
+
+  Raises:
+    ValueError: If ``X`` and ``y`` lengths disagree or a class is too small to stratify.
+
+  Examples:
+    >>> result = StratifiedSplit([[1], [2], [3], [4]], [0, 0, 1, 1])
+    >>> sorted(result["trainIndices"] + result["testIndices"])
+    [0, 1, 2, 3]
+  '''
+  import numpy as np
+  if (len(X) != len(y)):
+    raise ValueError("StratifiedSplit requires X and y of equal length.")
+  labels = np.asarray(y)
+  classCounts = {c: int((labels == c).sum()) for c in np.unique(labels)}
+  minCount = min(classCounts.values())
+  nTest = max(1, int(round(len(labels) * testSize)))
+  if (minCount < 2 or nTest < 1):
+    raise ValueError("StratifiedSplit needs every class to appear at least twice.")
+  rng = np.random.default_rng(seed)
+  trainIdx, testIdx = [], []
+  for c in sorted(classCounts):
+    idx = np.flatnonzero(labels == c)
+    idx = idx[rng.permutation(len(idx))]
+    take = max(1, int(round(len(idx) * testSize)))
+    testIdx.extend(idx[:take].tolist())
+    trainIdx.extend(idx[take:].tolist())
+  trainIdx = sorted(trainIdx)
+  testIdx = sorted(testIdx)
+  return {"trainIndices": trainIdx, "testIndices": testIdx}
+
+
+def DetectDataLeakage(XTrain, XTest, columns=None):
+  r'''
+  Report overlapping rows (and columns) between train and test matrices.
+
+  Parameters:
+    XTrain (array-like): Training features.
+    XTest (array-like): Test features.
+    columns (list, optional): Column names; when supplied, duplicated
+    *columns* are also reported by name.
+
+  Returns:
+    dict: ``{"duplicateRows": int, "rowIndicesTest": [ints], "overlapRatio":
+    float, "duplicateColumns": [names]}``.
+
+  Raises:
+    ValueError: If the two matrices have different widths.
+
+  Examples:
+    >>> result = DetectDataLeakage([[1, 2], [3, 4]], [[1, 2]])
+    >>> result["duplicateRows"]
+    1
+  '''
+  import numpy as np
+  a = np.asarray(XTrain, dtype=object) if (np.asarray(XTrain).dtype == object) else np.asarray(XTrain)
+  b = np.asarray(XTest, dtype=object) if (np.asarray(XTest).dtype == object) else np.asarray(XTest)
+  if (a.ndim != 2 or b.ndim != 2 or a.shape[1] != b.shape[1]):
+    raise ValueError("DetectDataLeakage needs 2D matrices of equal width.")
+  seen = {tuple(row) for row in a.tolist()}
+  dupRows, dupIdx = 0, []
+  for i, row in enumerate(b.tolist()):
+    if (tuple(row) in seen):
+      dupRows += 1
+      dupIdx.append(i)
+  dupCols = []
+  if (columns is not None):
+    aCols = {tuple(a[:, j].tolist()): j for j in range(a.shape[1])}
+    for j in range(b.shape[1]):
+      if (tuple(b[:, j].tolist()) in aCols):
+        dupCols.append(columns[j] if (j < len(columns)) else j)
+  return {
+    "duplicateRows" : dupRows,
+    "rowIndicesTest": dupIdx,
+    "overlapRatio"  : round(dupRows / b.shape[0], 6) if (b.shape[0] > 0) else 0.0,
+    "duplicateColumns": dupCols,
+  }
+
+
+def CrossValidate(X, y, model=None, k=5, scoring="accuracy", seed=0):
+  r'''
+  K-fold cross-validation with per-fold and aggregated scores.
+
+  Parameters:
+    X (array-like): Feature matrix.
+    y (array-like): Labels.
+    model (estimator, optional): Any scikit-learn compatible estimator with
+    ``fit``/``score``. Defaults to a ``LogisticRegression``.
+    k (int, optional): Number of folds. Default is 5.
+    scoring (str, optional): sklearn scorer name or "accuracy". Default is
+    ``"accuracy"``.
+    seed (int, optional): RNG seed. Default is 0.
+
+  Returns:
+    dict: ``{"foldScores": [...], "mean", "std", "k"}``.
+
+  Raises:
+    ValueError: If ``k`` is below 2.
+
+  Examples:
+    >>> import numpy as np
+    >>> X = np.arange(40, dtype=float).reshape(20, 2); y = [0, 1] * 10
+    >>> result = CrossValidate(X, y, k=4)
+    >>> len(result["foldScores"])
+    4
+  '''
+  from sklearn.model_selection import cross_val_score
+  if (k < 2):
+    raise ValueError("CrossValidate requires k >= 2.")
+  if (model is None):
+    from sklearn.linear_model import LogisticRegression
+    model = LogisticRegression(max_iter=1000)
+  scores = cross_val_score(model, X, y, cv=k, scoring=scoring, n_jobs=None)
+  return {
+    "foldScores": [round(float(s), 6) for s in scores],
+    "mean"      : round(float(scores.mean()), 6),
+    "std"       : round(float(scores.std()), 6),
+    "k"         : int(k),
+  }
+
+
+def FeatureSelection(X, y, k=5, method="mutualInfo"):
+  r'''
+  Rank features by mutual information or variance thresholding.
+
+  Parameters:
+    X (array-like): Feature matrix (numeric).
+    y (array-like): Labels (used by ``"mutualInfo"``; ignored by
+    ``"variance"``).
+    k (int, optional): Number of features to return. Default is 5.
+    method (str, optional): ``"mutualInfo"`` or ``"variance"``. Default is
+    ``"mutualInfo"``.
+
+  Returns:
+    dict: ``{"indices": [...], "scores": [...], "method"}`` sorted by score
+    (largest first).
+
+  Raises:
+    ValueError: If ``method`` is unknown.
+
+  Examples:
+    >>> import numpy as np
+    >>> X = np.arange(40, dtype=float).reshape(20, 2); y = [0, 1] * 10
+    >>> result = FeatureSelection(X, y, k=2)
+    >>> sorted(result["indices"])
+    [0, 1]
+  '''
+  import numpy as np
+  arr = np.asarray(X, dtype=float)
+  if (arr.ndim != 2):
+    raise ValueError("FeatureSelection requires a 2D feature matrix.")
+  if (method == "mutualInfo"):
+    from sklearn.feature_selection import mutual_info_classif
+    scores = mutual_info_classif(arr, y)
+  elif (method == "variance"):
+    scores = arr.var(axis=0)
+  else:
+    raise ValueError(f"Unknown FeatureSelection method {method!r}.")
+  order = np.argsort(-np.asarray(scores))
+  chosen = order[:int(k)].tolist()
+  return {
+    "indices": [int(i) for i in chosen],
+    "scores" : [round(float(scores[i]), 6) for i in chosen],
+    "method" : method,
+  }
+
+
+def PlotConfusionMatrixGrid(matrices, titles=None, normalize=False, suptitle=None):
+  r'''
+  Side-by-side confusion-matrix comparison grid (one subplot per matrix).
+
+  Parameters:
+    matrices (list): List of 2D confusion matrices.
+    titles (list, optional): Per-subplot titles. Defaults to "Matrix i".
+    normalize (bool, optional): Row-normalize each matrix before plotting.
+    Default is ``False``.
+    suptitle (str, optional): Figure super-title.
+
+  Returns:
+    dict: ``{"figure"}`` — the matplotlib figure (also drawn inline).
+
+  Examples:
+    >>> import numpy as np
+    >>> fig = PlotConfusionMatrixGrid([np.eye(3, dtype=int)])
+    >>> fig["figure"] is not None
+    True
+  '''
+  import numpy as np
+  import matplotlib.pyplot as plt
+  n = len(matrices)
+  if (n == 0):
+    raise ValueError("PlotConfusionMatrixGrid needs at least one matrix.")
+  cols = min(n, 3)
+  rows = (n + cols - 1) // cols
+  fig, axes = plt.subplots(rows, cols, figsize=(4.5 * cols, 4.0 * rows), squeeze=False)
+  for i, cm in enumerate(matrices):
+    ax = axes[i // cols][i % cols]
+    data = np.asarray(cm, dtype=float)
+    if (normalize):
+      rowSum = data.sum(axis=1, keepdims=True); rowSum[rowSum == 0] = 1
+      data = data / rowSum
+    im = ax.imshow(data, cmap="Blues", vmin=0)
+    ax.set_title(titles[i] if (titles and i < len(titles)) else f"Matrix {i}")
+    ax.set_xlabel("Predicted")
+    ax.set_ylabel("Actual")
+    for r in range(data.shape[0]):
+      for c in range(data.shape[1]):
+        ax.text(c, r, f"{data[r, c]:.2f}", ha="center", va="center",
+                color="white" if (data[r, c] > data.max() / 2) else "black")
+    fig.colorbar(im, ax=ax, fraction=0.046)
+  for j in range(n, rows * cols):
+    axes[j // cols][j % cols].axis("off")
+  if (suptitle):
+    fig.suptitle(suptitle)
+  fig.tight_layout()
+  return {"figure": fig}
