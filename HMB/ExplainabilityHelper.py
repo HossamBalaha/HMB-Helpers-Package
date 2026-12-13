@@ -61,8 +61,8 @@ class OptunaMLPipelineSHAPExplainer(object):
       csvName="Optuna_Best_Params.csv"
     )
     explainer.LoadModelAndData(maxNoRecords=100)
-    explainer.ComputeShapValues()
-    explainer.MakePredictions()
+    explainer.ComputeShapValues
+    explainer.MakePredictions
     explainer.VisualizeExplanations(
       instanceIndex=0,
       categoryToExplain="all",
@@ -369,7 +369,7 @@ class OptunaMLPipelineSHAPExplainer(object):
     width = 0.8 / len(categories)
 
     # Create matplotlib figure and axis with specified size.
-    # Be robust when `plt` is patched/mocked in tests: plt.subplots() may return a
+    # Be robust when `plt` is patched/mocked in tests: plt.subplots may return a
     # single object (e.g. a MagicMock) instead of a (fig, ax) tuple. Handle both
     # cases to avoid "not enough values to unpack" errors.
     _subp = plt.subplots(figsize=(12, 8))
@@ -797,14 +797,14 @@ class OptunaMLPipelineSHAPExplainer(object):
     # # Create a list to hold SHAP values for each category.
     # toPlot = [copy.copy(self.shapValues)]
     # for cat in distinctCats:
-    #   # Filter SHAP values for the specified category.
-    #   shapValuesAlt = copy.copy(self.shapValues)
-    #   shapValuesAlt.values = shapValuesAlt.values[self.yTest == cat]  # Filter SHAP values based on the category.
-    #   shapValuesAlt.data = shapValuesAlt.data[self.yTest == cat]  # Filter features based on the category.
-    #   if (shapValuesAlt.data.shape[0] == 0):
-    #     print(f"No records found for category '{cat}'. Skipping this category.")
-    #     continue
-    #   toPlot.append(shapValuesAlt)
+    # # Filter SHAP values for the specified category.
+    # shapValuesAlt = copy.copy(self.shapValues)
+    # shapValuesAlt.values = shapValuesAlt.values[self.yTest == cat] # Filter SHAP values based on the category.
+    # shapValuesAlt.data = shapValuesAlt.data[self.yTest == cat] # Filter features based on the category.
+    # if (shapValuesAlt.data.shape[0] == 0):
+    # print(f"No records found for category '{cat}'. Skipping this category.")
+    # continue
+    # toPlot.append(shapValuesAlt)
 
     # Generate SHAP plots for each category (including "All")
     for cat in distinctCats:
@@ -863,6 +863,9 @@ class OptunaMLPipelineSHAPExplainer(object):
 
     print(f"SHAP visualizations saved to the {self.storagePath} directory.")
 
+# Backward/forward-compatible alias: the example scripts import the explainer as SHAPExplainer.
+SHAPExplainer = OptunaMLPipelineSHAPExplainer
+
 
 class CAMExplainerPyTorch(object):
   r'''
@@ -906,9 +909,9 @@ class CAMExplainerPyTorch(object):
     # Create a tiny dummy model for a quick smoke test.
     model = torch.nn.Sequential(
       torch.nn.Conv2d(3, 8, kernel_size=3, padding=1),
-      torch.nn.ReLU(),
+      torch.nn.ReLU,
       torch.nn.AdaptiveAvgPool2d((8, 8)),
-      torch.nn.Flatten(),
+      torch.nn.Flatten,
       torch.nn.Linear(8 * 8 * 8, 10)
     )
 
@@ -2635,7 +2638,7 @@ class CAMExplainerPyTorch(object):
 
     Parameters:
       model (torch.nn.Module): Model containing the target layer.
-      targetLayer (torch.nn.Module | int | str | None): Specification of the target layer which can be: (a) None: pick the last Conv2d layer. (b) int: index of the Conv2d layer in model.modules(). (c) str: name of the module in model.named_modules(). (d) torch.nn.Module: already a module instance.
+      targetLayer (torch.nn.Module | int | str | None): Specification of the target layer which can be: (a) None: pick the last Conv2d layer. (b) int: index of the Conv2d layer in model.modules. (c) str: name of the module in model.named_modules. (d) torch.nn.Module: already a module instance.
 
     Returns:
       torch.nn.Module | None: Resolved module instance or None if not found.
@@ -7142,13 +7145,13 @@ def ShapSummaryPlot(
     try:
       # Call the centralized figure saving utility.
       SaveMatplotlibFigure(nameBase, fig=plt.gcf(), dpi=dpi, exportPdf=True, exportPng=True)
-    # Catch any exceptions during the primary save attempt.
+      # Catch any exceptions during the primary save attempt.
     except Exception:
       # Attempt a minimal save without specifying extra formats.
       try:
         # Call the centralized figure saving utility with default parameters.
         SaveMatplotlibFigure(nameBase, fig=plt.gcf())
-      # Catch any exceptions during the fallback save attempt.
+        # Catch any exceptions during the fallback save attempt.
       except Exception:
         # Silently ignore errors to prevent pipeline failure.
         pass
@@ -7188,7 +7191,7 @@ def ShapSummaryPlot(
   try:
     # Generate the SHAP summary plot with the random number generator.
     shap.summary_plot(shapValues, feature_names=featureNames, show=show, rng=rngObj)
-  # Fallback when shap.summary_plot does not accept the rng parameter.
+    # Fallback when shap.summary_plot does not accept the rng parameter.
   except TypeError:
     # Generate the SHAP summary plot without the random number generator.
     shap.summary_plot(shapValues, feature_names=featureNames, show=show)
@@ -7210,7 +7213,7 @@ def ShapSummaryPlot(
       _SaveBase(base + "_Beeswarm")
       # Close the current figure to free memory.
       plt.close()
-    # Catch and print any exceptions during beeswarm plot creation.
+      # Catch and print any exceptions during beeswarm plot creation.
     except Exception as ex:
       # Print a warning message with the exception details.
       print(f"[WARN] Failed to create SHAP beeswarm plot: {ex}")
@@ -7223,7 +7226,7 @@ def ShapSummaryPlot(
       _SaveBase(base + "_Bar")
       # Close the current figure to free memory.
       plt.close()
-    # Catch and print any exceptions during bar plot creation.
+      # Catch and print any exceptions during bar plot creation.
     except Exception as ex:
       # Print a warning message with the exception details.
       print(f"[WARN] Failed to create SHAP bar plot: {ex}")
@@ -7236,7 +7239,7 @@ def ShapSummaryPlot(
       _SaveBase(base + "_Scatter")
       # Close the current figure to free memory.
       plt.close()
-    # Catch and print any exceptions during scatter plot creation.
+      # Catch and print any exceptions during scatter plot creation.
     except Exception as ex:
       # Print a warning message with the exception details.
       print(f"[WARN] Failed to create SHAP scatter plot: {ex}")
@@ -7254,7 +7257,7 @@ def ShapSummaryPlot(
           features=(plotVals.data[:nInst] if (hasattr(plotVals, "data")) else None),
           show=False
         )
-      # Use a generic fallback if the attributes are not exposed.
+        # Use a generic fallback if the attributes are not exposed.
       else:
         # Generate the decision plot directly with the normalized values.
         shap.decision_plot(None, plotVals, show=False)
@@ -7262,7 +7265,7 @@ def ShapSummaryPlot(
       _SaveBase(base + "_Decision")
       # Close the current figure to free memory.
       plt.close()
-    # Catch and print any exceptions during decision plot creation.
+      # Catch and print any exceptions during decision plot creation.
     except Exception as ex:
       # Print a warning message with the exception details.
       print(f"[WARN] Failed to create SHAP decision plot: {ex}")
@@ -7279,7 +7282,7 @@ def ShapSummaryPlot(
         meanAbs = np.abs(plotVals.values).mean(0)
         # Find the indices of the top three features by mean absolute SHAP value.
         topIdx = np.argsort(meanAbs)[-3:][::-1]
-      # Catch any exceptions during the top feature calculation.
+        # Catch any exceptions during the top feature calculation.
       except Exception:
         # Set the top indices to None if calculation fails.
         topIdx = None
@@ -7295,11 +7298,11 @@ def ShapSummaryPlot(
             _SaveBase(f"{base}_Dependence_{i}")
             # Close the current figure to free memory.
             plt.close()
-          # Catch and ignore any exceptions during dependence plot creation.
+            # Catch and ignore any exceptions during dependence plot creation.
           except Exception:
             # Continue to the next feature index if an error occurs.
             continue
-    # Catch and print any exceptions during the dependence plots creation.
+      # Catch and print any exceptions during the dependence plots creation.
     except Exception as ex:
       # Print a warning message with the exception details.
       print(f"[WARN] Failed to create SHAP dependence plots: {ex}")
@@ -7387,7 +7390,7 @@ def ExtractAttentionWeights(model: Any, xArray: np.ndarray) -> List[np.ndarray]:
         try:
           # Append the converted numpy array to the collected weights.
           attnWeightsCollected[hookName].append(w.detach().cpu().numpy())
-        # Fallback to numpy conversion for unknown types.
+          # Fallback to numpy conversion for unknown types.
         except Exception:
           # Append the array converted via numpy to the collected weights.
           attnWeightsCollected[hookName].append(np.array(w))
@@ -8045,7 +8048,7 @@ def ExplainPrediction(model, inputData, mode="auto", topK=10, **kwargs):
 
 
 # ---------------------------------------------------------------------------
-# v0.6.0 additions: SHAP summary and aggregated permutation importance.
+# additions: SHAP summary and aggregated permutation importance.
 # Both paths import their engines lazily and degrade to sklearn-only
 # computation when SHAP is unavailable.
 # ---------------------------------------------------------------------------
@@ -8072,7 +8075,7 @@ def PlotSHAPSummary(model, X, featureNames=None, maxDisplay=20, returnFig=False)
     >>> from sklearn.linear_model import LogisticRegression
     >>> import numpy as np
     >>> X = np.arange(40, dtype=float).reshape(20, 2); y = [0, 1] * 10
-    >>> m = LogisticRegression().fit(X, y)
+    >>> m = LogisticRegression.fit(X, y)
     >>> out = PlotSHAPSummary(m, X[:5], returnFig=True)
     >>> out["figure"] is not None
     True
@@ -8132,7 +8135,7 @@ def GlobalFeatureImportance(model, X, y, nRepeats=5, seed=0, scoring=None):
     >>> from sklearn.linear_model import LogisticRegression
     >>> import numpy as np
     >>> X = np.arange(40, dtype=float).reshape(20, 2); y = [0, 1] * 10
-    >>> m = LogisticRegression().fit(X, y)
+    >>> m = LogisticRegression.fit(X, y)
     >>> result = GlobalFeatureImportance(m, X, y)
     >>> len(result["features"])
     2
@@ -8150,3 +8153,425 @@ def GlobalFeatureImportance(model, X, y, nRepeats=5, seed=0, scoring=None):
     for i in order
   ]
   return {"features": features, "scoring": scoring or "model.score"}
+
+
+# ======================================================================================================================
+# Tabular Mutual Information & SHAP Importance Utilities.
+# The utilities below extend the explainability tooling with: (1) deterministic
+# histogram-binned tabular MI (equal-width and quantile variants) that
+# complements the kNN-based sklearn estimator, (2) layout-agnostic SHAP value
+# reduction, (3) a bounded reproducible SHAP importance computation with
+# TreeExplainer fast-path and permutation fallback, (4) redundancy-aware
+# residual SHAP for greedy subset selection, and (5) a stability audit that
+# compares importance vectors across runs with rank correlations and top-k
+# consensus.
+# ======================================================================================================================
+
+
+def ComputeBinnedMutualInformation(X, y, bins=20, quantileEdges=False):
+  r'''
+  Compute the per-feature mutual information with the label using histogram binning.
+
+  Every feature is discretised into bins (equal-width over the observed range
+  by default, or quantile-fitted edges for skewed features), the joint
+  feature-label histogram is built, and the MI contribution is summed over the
+  populated cells. The estimator is deterministic and dependency-free (pure
+  NumPy), unlike the kNN estimator behind scikit-learn's ``mutual_info_classif``
+  wrappers, which makes it reproducible across library versions.
+
+  Parameters:
+    X (array-like): Feature matrix of shape [samples, features].
+    y (array-like): Integer class labels of shape [samples].
+    bins (int, optional): Number of discretisation bins per feature.
+      Default is 20.
+    quantileEdges (bool, optional): When True, bin edges are fitted at
+      quantiles of each feature (robust to skewed distributions) instead of
+      equal widths. Default is False.
+
+  Returns:
+    numpy.ndarray: MI value per feature of shape [features] (in nats; higher
+      means more label information).
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.ExplainabilityHelper import ComputeBinnedMutualInformation
+
+    # An informative feature, a noisy feature, and a redundant one.
+    rng = np.random.default_rng(0)
+    y = rng.integers(0, 2, size=500)
+    X = np.stack([y + rng.normal(0, 0.1, 500), rng.normal(0, 1, 500)], axis=1)
+    mi = ComputeBinnedMutualInformation(X, y)
+    print(mi[0] > mi[1])  # The informative feature dominates.
+  '''
+
+  # Coerce the features to a float32 matrix.
+  X = np.asarray(X, dtype=np.float32)
+  # Coerce the labels to an int64 array.
+  y = np.asarray(y, dtype=np.int64)
+  # Resolve the feature count.
+  numFeatures = X.shape[1]
+  # Initialise the mutual-information vector.
+  mi = np.zeros(numFeatures, dtype=np.float32)
+  # Resolve the distinct classes.
+  classes = np.unique(y)
+  # Iterate over every feature.
+  for j in range(numFeatures):
+    # Extract the current feature column.
+    values = X[:, j]
+    # Resolve the bin edges for the requested scheme.
+    if (quantileEdges):
+      # Fit the edges at the quantiles of the observed values.
+      edges = np.unique(np.quantile(values, np.linspace(0.0, 1.0, bins + 1)))
+      # Fall back to the observed extrema on degenerate edges.
+      if (len(edges) < 2):
+        # Resolve the degenerate edges.
+        edges = np.array([values.min(), values.max() + 1e-8])
+    else:
+      # Fit the equal-width edges over the observed range.
+      edges = np.linspace(values.min(), values.max() + 1e-8, bins + 1)
+    # Digitise the values into the bins (clipped to the valid range).
+    binIdx = np.clip(np.digitize(values, edges) - 1, 0, len(edges) - 2)
+    # Accumulate the joint counts per bin and class.
+    joint = np.zeros((len(edges) - 1, len(classes)), dtype=np.float64)
+    # Iterate over the classes.
+    for i, c in enumerate(classes):
+      # Accumulate the per-class bin counts.
+      joint[:, i] = np.bincount(binIdx[y == c], minlength=len(edges) - 1).astype(np.float64)
+    # Normalise the joint counts to probabilities.
+    joint /= max(joint.sum(), 1.0)
+    # Compute the feature marginal probabilities.
+    px = joint.sum(axis=1, keepdims=True)
+    # Compute the class marginal probabilities.
+    pc = joint.sum(axis=0, keepdims=True)
+    # Compute the MI contribution over the populated cells.
+    with np.errstate(divide="ignore", invalid="ignore"):
+      # Locate the nonzero joint entries.
+      nonzero = joint > 0
+      # Broadcast the marginals to the joint shape for the cell-wise ratio.
+      pxGrid = np.repeat(px, len(classes), axis=1)
+      # Broadcast the class marginal down the bins.
+      pcGrid = np.repeat(pc, joint.shape[0], axis=0)
+      # Accumulate the MI in nats.
+      miVal = np.sum(joint[nonzero] * np.log(joint[nonzero] / (pxGrid[nonzero] * pcGrid[nonzero] + 1e-12)))
+    # Store the feature MI.
+    mi[j] = float(miVal)
+  # Return the per-feature mutual information.
+  return mi
+
+
+def ReduceShapToImportance(rawValues):
+  r'''
+  Reduce SHAP values of any layout to one importance score per feature.
+
+  The reducer accepts every layout the shap library produces: the legacy
+  list-of-classes layout (binary tree models), the 3-D (samples, features,
+  classes) layout of multiclass explainers, the 2-D (samples, features)
+  layout, and Explanation objects (unwrapped through their ``values``
+  attribute). The absolute contributions are averaged over samples and
+  classes into a single non-negative importance per feature.
+
+  Parameters:
+    rawValues (array-like or shap.Explanation): SHAP values in any layout.
+
+  Returns:
+    numpy.ndarray: Non-negative importance per feature of shape [features].
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.ExplainabilityHelper import ReduceShapToImportance
+
+    # The 3-D multiclass layout and the 2-D layout reduce to the same vector.
+    v3 = np.ones((4, 3, 2))       # 4 samples, 3 features, 2 classes.
+    v2 = np.ones((4, 3))          # 4 samples, 3 features.
+    print(ReduceShapToImportance(v3))  # [1., 1., 1.]
+    print(ReduceShapToImportance(v2))  # [1., 1., 1.]
+  '''
+
+  # Unwrap Explanation objects.
+  if (hasattr(rawValues, "values")):
+    # Extract the underlying values.
+    rawValues = rawValues.values
+  # Handle the legacy list-of-classes layout.
+  if (isinstance(rawValues, list)):
+    # Stack the per-class arrays into shape (classes, samples, features).
+    stacked = np.stack([np.abs(np.asarray(v, dtype=np.float64)) for v in rawValues], axis=0)
+    # Average over classes and samples.
+    return np.mean(stacked, axis=(0, 1)).astype(np.float32)
+  # Cast the remaining layouts to an array of magnitudes.
+  values = np.abs(np.asarray(rawValues, dtype=np.float64))
+  # Handle the (samples, features, classes) layout.
+  if (values.ndim == 3):
+    # Average over samples and classes.
+    return np.mean(values, axis=(0, 2)).astype(np.float32)
+  # Average over samples for the (samples, features) layout.
+  return np.mean(values, axis=0).astype(np.float32)
+
+
+def ComputeSHAPImportance(model, X, featureNames=None, explainerKind="auto", backgroundSize=100, maxSamples=2000, numRepeats=1, seed=42):
+  r'''
+  Compute a bounded, reproducible SHAP importance vector for a fitted tabular model.
+
+  The routine draws the explained and background rows deterministically, then
+  tries the exact TreeExplainer backend first (when the model is a supported
+  tree ensemble), the bounded permutation-explainer backend second (with an
+  explicit per-row evaluation budget), and a deterministic permutation-
+  importance surrogate last so the call never fails on an exotic model. The
+  result is one non-negative importance per feature.
+
+  Parameters:
+    model (object): A fitted model exposing ``predict`` or ``predict_proba``
+      (or a supported tree ensemble for the exact backend).
+    X (array-like or pandas.DataFrame): Feature matrix of shape [samples,
+      features].
+    featureNames (list, optional): Unused placeholder retained for call-site
+      compatibility; the importance vector is positional. Default is None.
+    explainerKind (str, optional): "auto" (tree fast-path then permutation),
+      "tree" (exact tree backend only, raises on failure), or "permutation".
+      Default is "auto".
+    backgroundSize (int, optional): Number of background rows for the
+      permutation masker. Default is 100.
+    maxSamples (int, optional): Maximum number of explained rows.
+      Default is 2000.
+    numRepeats (int, optional): Permutation repeats per row (evaluation budget
+      multiplier). Default is 1.
+    seed (int, optional): Seed of the deterministic row draw.
+      Default is 42.
+
+  Returns:
+    numpy.ndarray: Non-negative importance per feature of shape [features]
+    (the fallback surrogate reports prediction-disagreement rates in [0, 1]).
+  '''
+
+  # Coerce the input through the canonical matrix helper.
+  from HMB.Utils import ToFeatureMatrix
+  X = ToFeatureMatrix(X)
+  # Return a zero vector for an empty feature matrix.
+  if (X.shape[0] == 0):
+    # Report no importance.
+    return np.zeros(X.shape[1], dtype=np.float32)
+  # Build a dedicated generator so the global RNG state is untouched.
+  rng = np.random.default_rng(seed)
+  # Resolve the number of explained rows.
+  numExplain = int(min(maxSamples, X.shape[0]))
+  # Draw the explained row indices deterministically.
+  explainIdx = np.sort(rng.choice(X.shape[0], size=numExplain, replace=False))
+  # Slice the explained rows.
+  Xexplain = X[explainIdx]
+  # Resolve the number of background rows.
+  numBackground = int(min(backgroundSize, X.shape[0]))
+  # Draw the background row indices deterministically.
+  backgroundIdx = np.sort(rng.choice(X.shape[0], size=numBackground, replace=False))
+  # Slice the background rows.
+  Xbackground = X[backgroundIdx]
+  # Attempt the exact tree backend when permitted.
+  if (explainerKind in ("auto", "tree")):
+    try:
+      # Import the shap library.
+      import shap
+      # Build the exact tree explainer.
+      treeExplainer = shap.TreeExplainer(model)
+      # Compute exact SHAP values on the explained rows.
+      rawValues = treeExplainer.shap_values(Xexplain, check_additivity=False)
+      # Reduce the values to one importance per feature.
+      return ReduceShapToImportance(rawValues)
+    except Exception:
+      # Re-raise when the caller demanded the tree backend.
+      if (explainerKind == "tree"):
+        # Propagate the exact-backend failure.
+        raise
+  # Attempt the bounded permutation backend.
+  try:
+    # Import the shap library.
+    import shap
+    # Build an independent masker over the background rows.
+    masker = shap.maskers.Independent(Xbackground, max_samples=numBackground)
+    # Select the prediction callable.
+    predictFn = model.predict_proba if (hasattr(model, "predict_proba")) else model.predict
+    # Build the permutation explainer explicitly.
+    explainer = shap.Explainer(predictFn, masker, algorithm="permutation")
+    # Bound the per-row evaluation budget.
+    maxEvals = int(numRepeats) * (2 * X.shape[1] + 1)
+    # Attempt the bounded call.
+    try:
+      # Explain with an explicit budget.
+      explanation = explainer(Xexplain, max_evals=maxEvals, silent=True)
+    except TypeError:
+      # Fall back to the default call signature on older shap versions.
+      explanation = explainer(Xexplain)
+    # Reduce the explanation to one importance per feature.
+    return ReduceShapToImportance(explanation.values)
+  except Exception:
+    # Fall through to the permutation-importance surrogate.
+    pass
+  # Resolve the prediction callable of the fallback.
+  predictFallback = model.predict if (hasattr(model, "predict")) else (lambda rows: model.predict_proba(rows).argmax(axis=1))
+  # Compute the baseline predictions for the fallback.
+  baseline = predictFallback(Xexplain)
+  # Initialise the fallback importance vector.
+  importance = np.zeros(X.shape[1], dtype=np.float32)
+  # Iterate over the features.
+  for j in range(X.shape[1]):
+    # Copy the explained rows.
+    permuted = Xexplain.copy()
+    # Permute the current feature deterministically.
+    permuted[:, j] = rng.permutation(permuted[:, j])
+    # Compute the permuted predictions.
+    permPred = predictFallback(permuted)
+    # Record the prediction disagreement rate.
+    importance[j] = float(np.mean(baseline != permPred))
+  # Return the fallback importance vector.
+  return importance
+
+
+def ComputeRedundantShap(shapValues, selectedIndices):
+  r'''
+  Compute the residual SHAP value of each candidate feature after controlling for the selected subset.
+
+  Greedy subset selection must avoid picking the same signal twice: once a
+  feature (or a correlate of it) is selected, the residual importance of the
+  remaining candidates should shrink. This utility subtracts the average
+  selected magnitude from every candidate (floored at zero) and zeroes the
+  already-selected features, producing the acquisition scores for the next
+  greedy step.
+
+  Parameters:
+    shapValues (array-like): Per-feature SHAP importance of shape [features].
+    selectedIndices (sequence): Indices of the already-selected features.
+
+  Returns:
+    numpy.ndarray: Residual importance per feature (selected features are
+    zeroed; candidates are floored at zero).
+  '''
+
+  # Coerce the SHAP values to a float32 array.
+  shapValues = np.asarray(shapValues, dtype=np.float32)
+  # Initialise the residual vector with the original values.
+  residual = shapValues.copy()
+  # Return the original values when nothing is selected.
+  if (len(selectedIndices) == 0):
+    # Return the original residual.
+    return residual
+  # Coerce the selected indices to an integer array.
+  selectedIndices = np.asarray(selectedIndices, dtype=np.int64)
+  # Build the selected SHAP magnitude vector.
+  selectedShap = shapValues[selectedIndices]
+  # Compute the normalisation factor with a floor.
+  norm = np.sum(selectedShap) + 1e-12
+  # Compute the average selected magnitude.
+  avgSelected = norm / max(len(selectedIndices), 1)
+  # Subtract the average selected magnitude from the residual (floored at zero).
+  residual = np.maximum(residual - avgSelected, 0.0)
+  # Zero out the already-selected features.
+  residual[selectedIndices] = 0.0
+  # Return the residual SHAP values.
+  return residual
+
+
+def AuditGroup(vectors, topK):
+  r'''
+  Compute the pairwise and consensus stability statistics of a group of importance vectors.
+
+  Given the same importance vector computed across several runs, seeds, or
+  partitions, the audit reports the pairwise Spearman and Kendall rank
+  correlations, the Jaccard overlap of the top-k feature sets, and the
+  consensus/coverage sizes of the intersected/unioned top-k sets. This is the
+  richer sibling of :func:`ExplanationStability`: instead of a single mean
+  correlation, it localizes instability to specific pairs and quantifies the
+  reproducible feature core.
+
+  Parameters:
+    vectors (list): Importance vectors of identical shape, one per
+      run/partition.
+    topK (int): Size of the compared top-k feature sets.
+
+  Returns:
+    tuple: (summary, pairs) where summary is a dict with keys
+      "NumPartitions", "NumFeatures", "TopK", "SpearmanMean"/"Min"/"Max",
+      "KendallMean"/"Min"/"Max", "TopKJaccardMean"/"Min"/"Max",
+      "TopKConsensusSize", "TopKCoverageSize", and pairs is a list of
+      per-pair records with "PartitionA", "PartitionB", "Spearman",
+      "Kendall", "TopKJaccard".
+
+  Raises:
+    ValueError: If fewer than two vectors are supplied.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.ExplainabilityHelper import AuditGroup
+
+    # Two stable runs and one divergent run.
+    base = np.array([5.0, 4.0, 3.0, 2.0, 1.0])
+    vectors = [base, base + 0.01, base[::-1].copy]
+    summary, pairs = AuditGroup(vectors, topK=3)
+    print(summary["SpearmanMean"])  # High mean with one divergent member.
+    print(summary["TopKConsensusSize"])  # The features every run agrees on.
+  '''
+
+  # Import the ranking statistics.
+  from scipy.stats import spearmanr, kendalltau
+  # Import the combinations helper.
+  from itertools import combinations
+  # Validate the vector group.
+  if ((len(vectors) < 2) or (not isinstance(vectors, (list, tuple)))):
+    # Refuse degenerate groups.
+    raise ValueError("AuditGroup requires at least two importance vectors.")
+  # Resolve the top-k indices helper (descending value order).
+  def TopKIndices(vector, k):
+    # Sort the indices by value descending and take the first k.
+    return list(np.argsort(-vector)[:k])
+  # Initialise the pairwise statistics.
+  spearmanValues, kendallValues, jaccardValues = [], [], []
+  # Initialise the pairwise detail rows.
+  pairs = []
+  # Iterate over every unordered pair of partitions.
+  for (i, j) in combinations(range(len(vectors)), 2):
+    # Compute the Spearman rank correlation.
+    spearman = float(spearmanr(vectors[i], vectors[j]).statistic)
+    # Compute the Kendall rank correlation.
+    kendall = float(kendalltau(vectors[i], vectors[j]).statistic)
+    # Compute the top-k sets of both partitions.
+    topI, topJ = set(TopKIndices(vectors[i], topK)), set(TopKIndices(vectors[j], topK))
+    # Compute the Jaccard overlap of the two top-k sets.
+    jaccard = float(len(topI & topJ) / max(len(topI | topJ), 1))
+    # Collect the statistics.
+    spearmanValues.append(spearman)
+    # Collect the Kendall statistic.
+    kendallValues.append(kendall)
+    # Collect the Jaccard statistic.
+    jaccardValues.append(jaccard)
+    # Record the pairwise row.
+    pairs.append({"PartitionA": i, "PartitionB": j, "Spearman": spearman, "Kendall": kendall, "TopKJaccard": jaccard})
+  # Build the consensus top-k sets of every partition.
+  topSets = [set(TopKIndices(v, topK)) for v in vectors]
+  # Intersect every top-k set into the consensus set.
+  consensus = set.intersection(*topSets)
+  # Union every top-k set into the coverage set.
+  coverage = set.union(*topSets)
+  # Assemble the summary dictionary.
+  summary = {
+    "NumPartitions": len(vectors),
+    "NumFeatures": int(np.asarray(vectors[0]).shape[0]),
+    "TopK": int(topK),
+    "SpearmanMean": float(np.mean(spearmanValues)),
+    "SpearmanMin": float(np.min(spearmanValues)),
+    "SpearmanMax": float(np.max(spearmanValues)),
+    "KendallMean": float(np.mean(kendallValues)),
+    "KendallMin": float(np.min(kendallValues)),
+    "KendallMax": float(np.max(kendallValues)),
+    "TopKJaccardMean": float(np.mean(jaccardValues)),
+    "TopKJaccardMin": float(np.min(jaccardValues)),
+    "TopKJaccardMax": float(np.max(jaccardValues)),
+    "TopKConsensusSize": len(consensus),
+    "TopKCoverageSize": len(coverage),
+  }
+  # Return the summary and the pairwise rows.
+  return summary, pairs

@@ -6,10 +6,10 @@ from HMB.AudioHelper import AudiosHelper
 
 
 class TestAudioHelper(unittest.TestCase):
-  """
+  r'''
   Unit tests for AudiosHelper using synthetic signals to avoid file I/O.
   Focus on feature shape, basic numerical properties, and edge-case handling.
-  """
+  '''
 
   def setUp(self):
     # Synthetic signals
@@ -28,7 +28,7 @@ class TestAudioHelper(unittest.TestCase):
     # Silence noisy warnings from underlying libraries in tests
     warnings.filterwarnings("ignore")
 
-  # ===== Duration and STFT =====
+# ===== Duration and STFT =====
 
   def test_get_segment_duration_basic(self):
     dur = self.helper.GetSegmentDuration(self.y_sine, sr=self.sr, roundTo=3)
@@ -50,7 +50,7 @@ class TestAudioHelper(unittest.TestCase):
     self.assertFalse(np.iscomplexobj(S))
     self.assertTrue(np.all(S >= 0))
 
-  # ===== Harmonic / Percussive separation =====
+# ===== Harmonic / Percussive separation =====
 
   def test_harmonic_effect_on_sine(self):
     y_h = self.helper.GetHarmonicEffect(self.y_sine)
@@ -60,7 +60,7 @@ class TestAudioHelper(unittest.TestCase):
     y_p = self.helper.GetPercussiveEffect(self.y_impulse)
     self.assertEqual(y_p.shape, self.y_impulse.shape)
 
-  # ===== MFCCs (Slaney and HTK) =====
+# ===== MFCCs (Slaney and HTK) =====
 
   def test_slaney_mfcc_default(self):
     mfcc = self.helper.GetSlaneyMFCC(self.y_sine, sr=self.sr)
@@ -92,7 +92,7 @@ class TestAudioHelper(unittest.TestCase):
     self.assertEqual(m.ndim, 1)
     self.assertEqual(m.shape[0], 10)
 
-  # ===== Chroma features =====
+# ===== Chroma features =====
 
   def test_mean_chroma(self):
     c = self.helper.GetMeanChroma(self.y_sine, sr=self.sr)
@@ -114,7 +114,7 @@ class TestAudioHelper(unittest.TestCase):
     self.assertEqual(c.ndim, 1)
     self.assertEqual(c.shape[0], 12)
 
-  # ===== Spectrogram-derived features =====
+# ===== Spectrogram-derived features =====
 
   def test_mean_mel_spectrogram(self):
     m = self.helper.GetMeanMelSpectrogram(self.y_sine, sr=self.sr)
@@ -125,7 +125,7 @@ class TestAudioHelper(unittest.TestCase):
     s = self.helper.GetMeanSpectralContrast(self.y_sine, sr=self.sr)
     self.assertGreater(s.size, 0)
 
-  # ===== Tonnetz =====
+# ===== Tonnetz =====
 
   def test_mean_tonnetz(self):
     t = self.helper.GetMeanTonnetz(self.y_sine, sr=self.sr)
@@ -137,7 +137,7 @@ class TestAudioHelper(unittest.TestCase):
     self.assertEqual(t.ndim, 1)
     self.assertGreater(t.shape[0], 0)
 
-  # ===== Edge cases =====
+# ===== Edge cases =====
 
   def test_zero_input(self):
     y = np.zeros(1024, dtype=np.float32)

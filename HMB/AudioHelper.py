@@ -1216,7 +1216,7 @@ class AudiosHelper(object):
       "MeanLPC"              : self.GetMeanLPC(y, sr),
       "MeanLPCC"             : self.GetMeanLPCC(y, sr),
       "MeanMFCC"             : self.GetMeanMFCC(y, sr),
-      # "MeanIMFCC"            : self.GetMeanIMFCC(y, sr),
+    # "MeanIMFCC" : self.GetMeanIMFCC(y, sr),
       "MeanMSRCC"            : self.GetMeanMSRCC(y, sr),
       "MeanNGCC"             : self.GetMeanNGCC(y, sr),
       "MeanPNCC"             : self.GetMeanPNCC(y, sr),
@@ -1330,7 +1330,7 @@ class AudiosHelper(object):
       str: The path the audio was written to.
 
     Examples:
-      AudiosHelper().SaveAudio(waveform, 16000, "out/sample.wav")
+      AudiosHelper.SaveAudio(waveform, 16000, "out/sample.wav")
     '''
 
     # Import the writer lazily so the module imports without soundfile.
@@ -1370,7 +1370,7 @@ class AudiosHelper(object):
       matplotlib.figure.Figure: The generated figure (closed after saving when outputPath is given).
 
     Examples:
-      AudiosHelper().PlotWaveform(y, sr=22050, outputPath="figs/")
+      AudiosHelper.PlotWaveform(y, sr=22050, outputPath="figs/")
     '''
 
     # Import matplotlib lazily to keep module import light.
@@ -1417,7 +1417,7 @@ class AudiosHelper(object):
       ValueError: If either sample rate is not positive.
 
     Examples:
-      resampled = AudiosHelper().ResampleAudio(y, 48000, 16000)
+      resampled = AudiosHelper.ResampleAudio(y, 48000, 16000)
     '''
 
     # Import librosa lazily (optional dependency).
@@ -1451,7 +1451,7 @@ class AudiosHelper(object):
       ValueError: If either input is empty.
 
     Examples:
-      snr = AudiosHelper().CalculateAudioSNR(clean, clean - noisy)
+      snr = AudiosHelper.CalculateAudioSNR(clean, clean - noisy)
     '''
 
     # Validate the inputs.
@@ -1515,7 +1515,7 @@ class AudiosHelper(object):
 
 
 # ---------------------------------------------------------------------------
-# v0.6.0 additions: segmentation, spectrograms, and metadata. librosa stays
+# additions: segmentation, spectrograms, and metadata. librosa stays
 # optional; the pure-numpy paths cover the basics.
 # ---------------------------------------------------------------------------
 def SplitAudio(audioPath, method="silence", minSilence=0.4, minSegment=0.5, topDb=30):

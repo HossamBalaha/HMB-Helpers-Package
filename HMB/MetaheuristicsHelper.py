@@ -360,7 +360,7 @@ def SimulatedAnnealingOptimizer(
   stepSize=None,
   randomSeed=None,
 ):
-  r"""
+  r'''
   Run simulated annealing and return the best candidate found.
 
   Each iteration proposes a Gaussian step from the current point, accepting
@@ -378,7 +378,7 @@ def SimulatedAnnealingOptimizer(
     iterations (int, Optional): Number of proposals. Default is 1000.
     stepSize (float, Optional): Standard deviation of the proposal steps; defaults to 10% of the range. Default is None.
     randomSeed (int, Optional): Seed for reproducibility. Default is None.
-"""
+'''
 
   # Create a dedicated random generator for reproducibility.
   rng = np.random.default_rng(randomSeed)
@@ -433,7 +433,7 @@ def DifferentialEvolutionOptimizer(
   crossoverProbability=0.9,
   randomSeed=None,
 ):
-  r"""
+  r'''
   Run differential evolution (DE/rand/1/bin) and return the best candidate found.
 
   Parameters:
@@ -447,7 +447,7 @@ def DifferentialEvolutionOptimizer(
     differentialWeight (float, Optional): DE step weight F. Default is 0.8.
     crossoverProbability (float, Optional): Binomial crossover rate CR. Default is 0.9.
     randomSeed (int, Optional): Seed for reproducibility. Default is None.
-"""
+'''
 
   # Create a dedicated random generator for reproducibility.
   rng = np.random.default_rng(randomSeed)
@@ -502,7 +502,7 @@ def RandomSearchOptimizer(
   iterations=500,
   randomSeed=None,
 ):
-  r"""
+  r'''
   Run uniform random search and return the best candidate found.
 
   Useful as a strong baseline: every candidate is sampled uniformly inside
@@ -516,7 +516,7 @@ def RandomSearchOptimizer(
     upperBounds (sequence): Upper bound per dimension.
     iterations (int, Optional): Number of random candidates to evaluate. Default is 500.
     randomSeed (int, Optional): Seed for reproducibility. Default is None.
-"""
+'''
 
   # Create a dedicated random generator for reproducibility.
   rng = np.random.default_rng(randomSeed)

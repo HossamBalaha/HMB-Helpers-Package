@@ -26,7 +26,7 @@ class RandomAgent(object):
       state: Ignored by RandomAgent but kept for API compatibility.
 
     Returns:
-      int: Random action index returned by ActionSpaceSampleFunc().
+      int: Random action index returned by ActionSpaceSampleFunc.
     '''
 
     # Delegate to the provided sampler and return the result.
@@ -494,7 +494,7 @@ class SARSALambdaAgent(QAgent):
   On-policy SARSA(\u03BB) agent with eligibility traces.
 
   This agent implements accumulating or replacing eligibility traces for
-  SARSA-style on-policy learning. Call ResetTraces() at episode start.
+  SARSA-style on-policy learning. Call ResetTraces at episode start.
 
   Parameters:
     ActionSpaceSampleFunc (callable): Action sampler used for exploration.
@@ -1236,7 +1236,7 @@ class ReplayBuffer(object):
       int: Current buffer occupancy.
     '''
 
-    # Expose the occupancy for len() and truthiness checks.
+    # Expose the occupancy for len and truthiness checks.
     return len(self.buffer)
 
 
@@ -1264,7 +1264,7 @@ class EpsilonDecaySchedule(object):
 
     schedule = EpsilonDecaySchedule(1.0, 0.05, 0.99)
     for _ in range(10):
-      schedule.Decay()
+      schedule.Decay
     print(schedule.epsilon)
   '''
 
@@ -1505,7 +1505,7 @@ def TrainAgent(agent, environment, numEpisodes=100, gamma=0.99, verboseEvery=0):
 
   Parameters:
     agent (object): An agent from this module exposing ChooseAction/UpdateParameters.
-    environment (object): Gym-style environment with reset() -> state and
+    environment (object): Gym-style environment with reset -> state and
       step(action) -> (state, reward, done, info).
     numEpisodes (int, Optional): Training episodes. Default is 100.
     gamma (float, Optional): Discount factor recorded in the history. Default is 0.99.

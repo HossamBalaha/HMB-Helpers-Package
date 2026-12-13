@@ -229,11 +229,11 @@ def GetDefaultVitTargetLayer(model):
       # print("Found in last block:", found)
       if (found is not None):
         return found
-      # return lastBlock
+    # return lastBlock
     found = FindLastCAMLayer(lastStage)
     if ((found is not None)):
       return found
-    # return lastStage
+  # return lastStage
 
   if (hasattr(model, "blocks") and IsContainer(model.blocks)):
     lastBlock = list(model.blocks)[-1]
@@ -248,7 +248,7 @@ def GetDefaultVitTargetLayer(model):
     found = FindLastCAMLayer(lastBlock)
     if (found is not None):
       return found
-    # return lastBlock
+  # return lastBlock
 
   if (hasattr(model, "layers") and IsContainer(model.layers)):
     lastLayer = list(model.layers)[-1]
@@ -265,11 +265,11 @@ def GetDefaultVitTargetLayer(model):
       found = FindLastCAMLayer(lastBlock)
       if (found is not None):
         return found
-      # return lastBlock
+    # return lastBlock
     found = FindLastCAMLayer(lastLayer)
     if (found is not None):
       return found
-    # return lastLayer
+  # return lastLayer
 
   # Top-level norm.
   if (hasattr(model, "norm")):

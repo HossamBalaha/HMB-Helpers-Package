@@ -19,7 +19,7 @@ except ImportError:
 
 @unittest.skipUnless(TF_AVAILABLE, "TensorFlow is not installed")
 class TestTensorFlowHeavy(unittest.TestCase):
-  """Framework-loading smoke tests for the TensorFlow helpers."""
+  r'''Framework-loading smoke tests for the TensorFlow helpers.'''
 
   def testTFDeviceName(self):
     from HMB.TFHelper import GetTFDeviceName

@@ -955,14 +955,14 @@ def CalculateGLSZMFeatures(szMatrix, data, N, Z, epsilon=1e-6):
 
   # Gray Level Variance.
   glv = np.sum(
-    # Compute variance for each gray level.
+  # Compute variance for each gray level.
     (np.sum(szMatrix, axis=1)) *
     ((np.arange(1, N + 1) - np.mean(np.arange(1, N + 1))) ** 2),
   ) / szN  # Normalize by the total number of zones.
 
   # Zone Size Variance.
   zsv = np.sum(
-    # Compute variance for zone sizes.
+  # Compute variance for zone sizes.
     (np.sum(szMatrix, axis=0)) *
     ((np.arange(1, Z + 1) - np.mean(np.arange(1, Z + 1))) ** 2),
   ) / szN  # Normalize by the total number of zones.
@@ -972,44 +972,44 @@ def CalculateGLSZMFeatures(szMatrix, data, N, Z, epsilon=1e-6):
   log[log == -np.inf] = 0  # Replace -inf with 0.
   log[log < 0] = 0  # Replace negative values with 0.
   zse = np.sum(
-    # Compute entropy for zone sizes.
+  # Compute entropy for zone sizes.
     szMatrix * log,
   ) / szN  # Normalize by the total number of zones.
 
   # Low Gray Level Zone Emphasis.
   lgze = np.sum(
-    # Divide each gray level by its squared value.
+  # Divide each gray level by its squared value.
     szMatrix / (np.arange(1, N + 1)[:, None] ** 2),
   ).sum() / szN  # Normalize by the total number of zones.
 
   # High Gray Level Zone Emphasis.
   hgze = np.sum(
-    # Multiply each gray level by its squared value.
+  # Multiply each gray level by its squared value.
     szMatrix * (np.arange(1, N + 1)[:, None] ** 2),
   ).sum() / szN  # Normalize by the total number of zones.
 
   # Small Zone Low Gray Level Emphasis.
   # Adding epsilon to avoid division by zero.
   szlge = np.sum(
-    # Combine small zone and low gray level emphasis.
+  # Combine small zone and low gray level emphasis.
     szMatrix / ((np.arange(1, Z + 1) ** 2) * (np.arange(1, N + 1)[:, None] ** 2) + epsilon),
   ).sum() / szN  # Normalize by the total number of zones.
 
   # Small Zone High Gray Level Emphasis.
   szhge = np.sum(
-    # Combine small zone and high gray level emphasis.
+  # Combine small zone and high gray level emphasis.
     szMatrix * (np.arange(1, N + 1)[:, None] ** 2) / ((np.arange(1, Z + 1) ** 2) + epsilon),
   ).sum() / szN  # Normalize by the total number of zones.
 
   # Large Zone Low Gray Level Emphasis.
   lzgle = np.sum(
-    # Combine large zone and low gray level emphasis.
+  # Combine large zone and low gray level emphasis.
     szMatrix * (np.arange(1, Z + 1) ** 2) / (np.arange(1, N + 1)[:, None] ** 2),
   ).sum() / szN  # Normalize by the total number of zones.
 
   # Large Zone High Gray Level Emphasis.
   lzhge = np.sum(
-    # Combine large zone and high gray level emphasis.
+  # Combine large zone and high gray level emphasis.
     szMatrix * (np.arange(1, Z + 1) ** 2) * (np.arange(1, N + 1)[:, None] ** 2),
   ).sum() / szN  # Normalize by the total number of zones.
 
@@ -1223,7 +1223,7 @@ def CalculateGLSZMSizeZoneMatrix3D(volume, connectivity=6, isNorm=True, ignoreZe
     # Add small epsilon to avoid division by zero.
     szMatrix = szMatrix / (np.sum(szMatrix) + epsilon)
 
-    # Return the size-zone matrix, dictionary, and metadata.
+  # Return the size-zone matrix, dictionary, and metadata.
   return szMatrix, szDict, N, Z  # Return the computed outputs.
 
 
@@ -1602,7 +1602,7 @@ def ComputeHogImage(imgGray, pixelsPerCell=(8, 8), orientations=9, eps=1e-5):
   if (maxv - minv > 1e-8):
     # Scale the image to [0,1].
     hogImage = (hogImage - minv) / (maxv - minv)
-  # When no variation is present, return zeros.
+    # When no variation is present, return zeros.
   else:
     # Create a zero image matching hogImage shape.
     hogImage = np.zeros_like(hogImage)
@@ -1669,7 +1669,7 @@ def ComputeGaborResponses(imgGray, scales=3, orientations=4, ksize=31, sigma=Non
       if (maxr - minr > 1e-8):
         # Subtract min and divide by range.
         normResp = (absResp - minr) / (maxr - minr)
-      # Otherwise use a zero array to avoid division by zero.
+        # Otherwise use a zero array to avoid division by zero.
       else:
         # Provide a zero response when there's no variation.
         normResp = np.zeros_like(absResp)
@@ -1818,7 +1818,7 @@ def ComputeSobelMaps(imgGray, ksize=3):
   if (maxv - minv > 1e-8):
     # Convert normalized magnitude to uint8.
     magN = ((mag - minv) / (maxv - minv) * 255.0).astype(np.uint8)
-  # Otherwise use zeros to avoid divide-by-zero.
+    # Otherwise use zeros to avoid divide-by-zero.
   else:
     # Create zero magnitude map with same shape as input.
     magN = np.zeros_like(imgGray, dtype=np.uint8)
@@ -1886,13 +1886,13 @@ def ComputeLocalEntropy(imgGray, winSize=9):
     if (maxv - minv > 1e-8):
       # Convert to uint8 after normalization.
       entN = ((ent - minv) / (maxv - minv) * 255.0).astype(np.uint8)
-    # Otherwise return zeros matching input dtype.
+      # Otherwise return zeros matching input dtype.
     else:
       # Return zero entropy map when no variation exists.
       entN = np.zeros_like(imgU8)
     # Return the normalized entropy map.
     return entN
-  # Fallback path when skimage is not available.
+    # Fallback path when skimage is not available.
   else:
     # Convert input to float for local variance computation.
     imgF = imgGray.astype(np.float32)
@@ -1914,7 +1914,7 @@ def ComputeLocalEntropy(imgGray, winSize=9):
     if (maxv - minv > 1e-8):
       # Convert normalized std map to uint8.
       stdN = ((std - minv) / (maxv - minv) * 255.0).astype(np.uint8)
-    # Otherwise return zero map of correct dtype.
+      # Otherwise return zero map of correct dtype.
     else:
       # Return zeros when no variation exists.
       stdN = np.zeros_like(imgGray, dtype=np.uint8)
@@ -1954,7 +1954,7 @@ def ComputeDistanceTransform(maskImg, signed=True):
     signedDist = distInside - distOutside
     # Use signed distances as the output.
     imgOut = signedDist
-  # For unsigned case just use inside distances.
+    # For unsigned case just use inside distances.
   else:
     # Use inside distances for unsigned output.
     imgOut = distInside
@@ -1964,7 +1964,7 @@ def ComputeDistanceTransform(maskImg, signed=True):
   if (maxv - minv > 1e-8):
     # Convert normalized distances to uint8.
     imgN = ((imgOut - minv) / (maxv - minv) * 255.0).astype(np.uint8)
-  # Otherwise return zeros with same shape as mask.
+    # Otherwise return zeros with same shape as mask.
   else:
     # Provide zero image when no variation exists.
     imgN = np.zeros_like(maskImg, dtype=np.uint8)
@@ -2378,3 +2378,116 @@ def NGTDMFeatures(image, distance=1, levels=32):
     "Complexity": float(complexity),
     "Strength": float(strength),
   }
+
+
+def ComputeSignalWindowFeatures(frame, signalColumns, timestampColumn=None, groupColumn=None, window=100):
+  r'''
+  Compute rolling-window statistical, temporal, and spectral features per signal column.
+
+  For every signal column the utility derives the classic windowed feature
+  families used in sensor and time-series classification: distribution
+  statistics (mean, std, skew, kurtosis, median, quartiles, IQR, coefficient
+  of variation, range), shape statistics (zero-crossing rate, peak count,
+  lag-1 autocorrelation, time-to-peak), and frequency-domain summaries
+  (spectral energy, dominant frequency, spectral entropy). Windows roll over
+  the row order; optionally sort by timestamp first and roll within groups
+  (per user/session) so windows never straddle a group boundary. This is the
+  signal-domain complement of the image texture features of this module.
+
+  Parameters:
+    frame (pandas.DataFrame): The signal frame.
+    signalColumns (list): The signal columns to enrich.
+    timestampColumn (str, optional): Column to sort by before rolling.
+      Default is None.
+    groupColumn (str, optional): Column whose values define independent
+      rolling groups. Default is None.
+    window (int, optional): Rolling window length in rows.
+      Default is 100.
+
+  Returns:
+    pandas.DataFrame: The enriched frame with one column per (signal, feature)
+    pair; the leading ``window - 1`` rows of each group carry NaN and are
+    dropped.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np, pandas as pd
+    from HMB.HandCraftedFeatures import ComputeSignalWindowFeatures
+
+    # Enrich a 300-row, 2-sensor signal with rolling features.
+    frame = pd.DataFrame({
+      "t": np.arange(300),
+      "AccX": np.sin(np.arange(300) * 0.1) + np.random.default_rng(0).normal(0, 0.05, 300),
+      "AccY": np.cos(np.arange(300) * 0.1),
+    })
+    enriched = ComputeSignalWindowFeatures(frame, ["AccX", "AccY"], timestampColumn="t", window=50)
+    print(len(enriched.columns))  # 2 raw + 2*19 derived features.
+  '''
+
+  # Import pandas for the rolling operations.
+  import pandas as pd
+  # Work on a copy so the input frame is never modified.
+  df = frame.copy()
+  # Sort by timestamp when a timestamp column is configured.
+  if (timestampColumn is not None):
+    # Sort by the timestamp.
+    df = df.sort_values(by=timestampColumn)
+  # Define the per-group feature builder (applied group-wise or globally).
+  def BuildGroupFeatures(groupDf):
+    # Copy the group frame.
+    g = groupDf.copy()
+    # Iterate over the signal columns.
+    for column in signalColumns:
+      # Extract the rolling object of the signal.
+      rolling = g[column].rolling(window=window)
+      # Mean of the window.
+      g[f"{column}-Mean"] = rolling.mean()
+      # Standard deviation of the window.
+      g[f"{column}-Std"] = rolling.std()
+      # Skewness of the window.
+      g[f"{column}-Skew"] = rolling.skew()
+      # Kurtosis of the window.
+      g[f"{column}-Kurtosis"] = rolling.kurt()
+      # Median of the window.
+      g[f"{column}-Median"] = rolling.median()
+      # 25th percentile of the window.
+      g[f"{column}-Q25"] = rolling.quantile(0.25)
+      # 75th percentile of the window.
+      g[f"{column}-Q75"] = rolling.quantile(0.75)
+      # Interquartile range of the window.
+      g[f"{column}-IQR"] = g[f"{column}-Q75"] - g[f"{column}-Q25"]
+      # Coefficient of variation of the window (std over mean).
+      g[f"{column}-CoV"] = g[f"{column}-Std"] / g[f"{column}-Mean"]
+      # Range of the window (max minus min).
+      g[f"{column}-Range"] = rolling.max() - rolling.min()
+      # Zero-crossing count of the window.
+      g[f"{column}-ZeroCrossings"] = ((g[column] * g[column].shift(1)) < 0).rolling(window=window).sum()
+      # Peak count of the window (strict local maxima above the mean).
+      g[f"{column}-Peaks"] = rolling.apply(lambda x: ((x > x.mean()) & (x > np.roll(x, 1)) & (x > np.roll(x, -1))).sum(), raw=True)
+      # Lag-1 autocorrelation of the window.
+      g[f"{column}-AutoCorr"] = rolling.apply(lambda x: np.corrcoef(x[:-1], x[1:])[0, 1] if (len(x) > 1) else np.nan, raw=True)
+      # Index of the window maximum (time-to-peak).
+      g[f"{column}-TimeToPeak"] = rolling.apply(lambda x: np.argmax(x), raw=True)
+      # Spectral energy of the window (sum of squared FFT magnitudes).
+      g[f"{column}-SpectralEnergy"] = rolling.apply(lambda x: np.sum(np.abs(np.fft.fft(x)) ** 2), raw=True)
+      # Dominant frequency index of the window (peak FFT bin of the positive half).
+      g[f"{column}-DominantFreq"] = rolling.apply(lambda x: np.argmax(np.abs(np.fft.fft(x))[:len(x) // 2]), raw=True)
+      # Spectral entropy of the window (Shannon entropy of the normalized power spectrum).
+      g[f"{column}-SpectralEntropy"] = rolling.apply(lambda x: (lambda power: -np.sum((power / np.sum(power)) * np.log((power / np.sum(power)) + 1e-12)))(np.abs(np.fft.fft(x)) ** 2), raw=True)
+    # Return the enriched group frame.
+    return g
+  # Branch on the grouping configuration.
+  if (groupColumn is not None):
+    # Apply the builder within every group, preserving the row order.
+    df = df.groupby(groupColumn, group_keys=False).apply(BuildGroupFeatures)
+  else:
+    # Apply the builder over the full frame.
+    df = BuildGroupFeatures(df)
+  # Drop the NaN rows introduced by the rolling warm-up.
+  df = df.dropna()
+  # Reset the index of the enriched frame.
+  df = df.reset_index(drop=True)
+  # Return the enriched frame.
+  return df

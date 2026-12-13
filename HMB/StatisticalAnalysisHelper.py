@@ -1,9 +1,9 @@
-import os, matplotlib, traceback
+import os, inspect, traceback
 import numpy as np
 import pandas as pd
 import scipy.stats as stats
 import matplotlib.pyplot as plt
-from scipy.stats import skew, kurtosis, bootstrap, wilcoxon
+from scipy.stats import skew, kurtosis, bootstrap
 from HMB.PlotsHelper import GetCmapColors, GetRandomCMAPalette
 from HMB.Initializations import UpdateMatplotlibSettings
 from HMB.Utils import fprint
@@ -139,7 +139,7 @@ class GeneralStatisticsHelper(object):
 
     from HMB.StatisticalAnalysisHelper import GeneralStatisticsHelper
 
-    statsHelper = GeneralStatisticsHelper()
+    statsHelper = GeneralStatisticsHelper
     data = np.random.normal(loc=0, scale=1, size=1000)
     mean = statsHelper.Mean(data)
     median = statsHelper.Median(data)
@@ -1698,16 +1698,30 @@ class GeneralStatisticsHelper(object):
       dict: {"statistic", "criticalValues", "significanceLevels", "rejected"} where rejected is True at the 5% level.
     '''
 
-    # Delegate the statistic to scipy.
-    result = stats.anderson(np.asarray(data, dtype=float), dist=dist)
-    # Reject when the statistic exceeds the 5% critical value.
-    idx5 = list(result.significance_level).index(5.0) if (5.0 in list(result.significance_level)) else 2
-    rejected = bool(result.statistic > result.critical_values[idx5])
+    # Delegate the statistic to scipy. SciPy 1.17+ replaced the deprecated
+    # method-less call with an explicit p-value method: method='interpolate'
+    # reproduces the classic table-interpolated p-value. Its result carries
+    # only statistic/pvalue, so the 5% rejection is read off the p-value;
+    # older SciPy releases keep the critical-value result object.
+    dataArr = np.asarray(data, dtype=float)
+    methodSupported = "method" in inspect.signature(stats.anderson).parameters
+    if (methodSupported):
+      result = stats.anderson(dataArr, dist=dist, method="interpolate")
+      rejected = bool(result.pvalue < 0.05)
+      criticalValues = [0.752, 0.783, 1.092] if (dist == "norm") else [None, None, None]
+      significanceLevels = [15.0, 10.0, 5.0]
+    else:
+      result = stats.anderson(dataArr, dist=dist)
+      idx5 = list(result.significance_level).index(5.0) if (5.0 in list(result.significance_level)) else 2
+      rejected = bool(result.statistic > result.critical_values[idx5])
+      criticalValues = np.asarray(result.critical_values, dtype=float).tolist()
+      significanceLevels = [float(x) for x in result.significance_level]
     return {
       "statistic"        : float(result.statistic),
-      "criticalValues"   : np.asarray(result.critical_values, dtype=float).tolist(),
-      "significanceLevels": [float(x) for x in result.significance_level],
+      "criticalValues"   : criticalValues,
+      "significanceLevels": significanceLevels,
       "rejected"         : rejected,
+      "pValue"           : (float(result.pvalue) if (methodSupported) else None),
     }
 class StatisticalAnalysisFramework(object):
   r'''
@@ -1852,7 +1866,7 @@ class StatisticalAnalysisFramework(object):
       threshold=threshold,
       equivalenceMargin=equivalenceMargin
     )
-    results = validator.RunValidation()
+    results = validator.RunValidation
     fprint(results)
   '''
 
@@ -2526,14 +2540,11 @@ class StatisticalAnalysisFramework(object):
         paired["PermutationTest"] = {"pValue": pVal, "nPermutations": nPerm}
       # Run McNemar test for binary paired comparisons when applicable.
       if (self.applicableMethods.get("McNemarTest", False)):
-        # Count observations where both new and baseline are correct.
-        bothCorrect = int(np.sum((self.data == 1) & (self.baseline == 1)))
         # Count observations where new is correct only.
         newOnly = int(np.sum((self.data == 1) & (self.baseline == 0)))
         # Count observations where baseline is correct only.
         baseOnly = int(np.sum((self.data == 0) & (self.baseline == 1)))
-        # Count neither correct (both zero)
-        neither = int(np.sum((self.data == 0) & (self.baseline == 0)))
+        # Discordant pairs drive the exact binomial / chi-squared decision.
         discordant = newOnly + baseOnly
         # Use exact binomial test for small discordant counts.
         if (discordant > 0) and (discordant < 25):
@@ -2553,7 +2564,7 @@ class StatisticalAnalysisFramework(object):
         meanDiff = float(np.mean(diffs))
         sdDiff = float(np.std(diffs, ddof=1))
         se = sdDiff / (nDiff ** 0.5) if (nDiff > 0) else float('nan')
-        # lower test: H0 mean <= -margin  vs H1 mean > -margin
+        # lower test: H0 mean <= -margin vs H1 mean > -margin
         tLower = (meanDiff - (-self.equivalenceMargin)) / (se + 1e-12)
         pLower = 1.0 - stats.t.cdf(tLower, df=nDiff - 1)
         # upper test: H0 mean >= margin vs H1 mean < margin
@@ -3048,18 +3059,18 @@ def StatisticalAnalysis(results, hypothesizedMean=0, secondMetricList=None, conf
   # Convert the list of results to a numpy array for easier calculations.
   results = np.array(results)
 
-  # ==============================================================================================================
+# ==============================================================================================================
   # Descriptive Statistics
   # Descriptive statistics summarize and describe the main features of a dataset. They provide a quick overview
   # of the data's central tendency, dispersion, and shape, making them essential for initial data exploration.
-  # ==============================================================================================================
+# ==============================================================================================================
   report.update(
     {
       "Mean"                           : np.mean(results),  # Central tendency: average value.
       "Median"                         : np.median(results),  # Central tendency: middle value.
       "Mode"                           : stats.mode(results)[0] if (len(results) > 0) else np.nan,
-      # Most frequent value.
-      # Dispersion: spread of the data (sample standard deviation).
+  # Most frequent value.
+  # Dispersion: spread of the data (sample standard deviation).
       "Standard Deviation (Sample)"    : np.std(results, ddof=1),
       "Standard Deviation (Population)": np.std(results, ddof=0),
       "Coefficient of Variation (CV)"  : (
@@ -3067,18 +3078,18 @@ def StatisticalAnalysis(results, hypothesizedMean=0, secondMetricList=None, conf
       ),  # Relative measure of dispersion: standard deviation as a percentage of the mean.
       "Variance (Sample)"              : np.var(results, ddof=1),  # Dispersion: squared standard deviation.
       "Variance (Population)"          : np.var(results, ddof=0),
-      # Dispersion: squared standard deviation for population.
+  # Dispersion: squared standard deviation for population.
       "Minimum"                        : np.min(results),  # Minimum value in the dataset.
       "Maximum"                        : np.max(results),  # Maximum value in the dataset.
       "Range"                          : np.max(results) - np.min(results),  # Difference between max and min.
       "Interquartile Range (IQR)"      : stats.iqr(results),  # Dispersion: range of the middle 50% of data.
       "Geometric Mean"                 : stats.gmean(results),  # Central tendency: multiplicative average.
       "Harmonic Mean"                  : stats.hmean(results),
-      # Central tendency: reciprocal of the arithmetic mean of reciprocals.
+  # Central tendency: reciprocal of the arithmetic mean of reciprocals.
       "Trimmed Mean (10%)"             : stats.trim_mean(results, proportiontocut=0.1),
-      # Robust central tendency: mean after trimming outliers.
+  # Robust central tendency: mean after trimming outliers.
       "Winsorized Mean (10%)"          : stats.mstats.winsorize(results, limits=[0.1, 0.1]).mean(),
-      # Robust central tendency: mean after capping outliers.
+  # Robust central tendency: mean after capping outliers.
       "Percentiles"                    : {  # Distribution: key percentiles.
         "10th": np.percentile(results, 10),
         "25th": np.percentile(results, 25),
@@ -3087,18 +3098,18 @@ def StatisticalAnalysis(results, hypothesizedMean=0, secondMetricList=None, conf
         "90th": np.percentile(results, 90),
       },
       "Skewness"                       : skew(results),  # Measure of asymmetry of the distribution.
-      # Measure of the "tailedness" of the distribution.
+  # Measure of the "tailedness" of the distribution.
       "Kurtosis (Fisher)"              : kurtosis(results, fisher=True),
       "Kurtosis (Pearson)"             : kurtosis(results, fisher=False),
     }
   )
 
-  # ==============================================================================================================
+# ==============================================================================================================
   # Inferential Statistics
   # Inferential statistics allow us to make predictions or inferences about a population based on sample data.
   # They include confidence intervals, hypothesis testing, and effect sizes, which are crucial for drawing
   # conclusions from data.
-  # ==============================================================================================================
+# ==============================================================================================================
   # Apply t-stat using scipy.
   mean = np.mean(results)
   stdDev = np.std(results, ddof=1)
@@ -3225,7 +3236,7 @@ def StatisticalAnalysis(results, hypothesizedMean=0, secondMetricList=None, conf
       "Effect Size"               : {  # Measure the magnitude of the difference or relationship.
         "Cohen's d": (mean - hypothesizedMean) / stdDev,  # Standardized difference between means.
         "Hedges' g": (mean - hypothesizedMean) / stdDev * (1 - (3) / (4 * (n - 1) - 1)),
-        # Adjusted Cohen's d for small samples.
+  # Adjusted Cohen's d for small samples.
       },
       "Statistical Power"         : TTestPower().power(  # Probability of detecting an effect if it exists.
         effect_size=(mean - hypothesizedMean) / stdDev,
@@ -3235,12 +3246,12 @@ def StatisticalAnalysis(results, hypothesizedMean=0, secondMetricList=None, conf
     }
   )
 
-  # ==============================================================================================================
+# ==============================================================================================================
   # Normality Tests
   # Normality tests assess whether a dataset follows a normal distribution. This is important because many
   # statistical methods assume normality. These tests help determine if parametric or non-parametric methods
   # should be used.
-  # ==============================================================================================================
+# ==============================================================================================================
   # Run Shapiro-Wilk and Jarque-Bera tests only when data have sufficient variation.
   shapiroStat, shapiroPValue = (np.nan, np.nan)
   jbStat, jbP = (np.nan, np.nan)
@@ -3284,19 +3295,19 @@ def StatisticalAnalysis(results, hypothesizedMean=0, secondMetricList=None, conf
         "P-value"  : jbP,
       },
       "Anderson-Darling Test"  : stats.anderson(results, dist="norm"),  # Test for normality, sensitive to tails.
-      # Specify `method` to choose p-value calculation approach (SciPy >= 1.17 requires explicit choice).
+  # Specify `method` to choose p-value calculation approach (SciPy >= 1.17 requires explicit choice).
       "Kolmogorov-Smirnov Test": stats.kstest(results, "norm", method="interpolate"),
-      # Test for normality by comparing to a reference distribution.
+  # Test for normality by comparing to a reference distribution.
     }
   )
 
-  # ==============================================================================================================
+# ==============================================================================================================
   # Distribution Fit Testing
   # Distribution fit testing evaluates how well a dataset fits a specific probability distribution.
   # This is important for understanding the underlying distribution of the data, which can inform further
   # analysis and modeling choices. Common distributions tested include normal, log-normal, exponential,
   # gamma, and Weibull distributions.
-  # ==============================================================================================================
+# ==============================================================================================================
 
   # Distribution Fit Testing.
   distributionsToTest = ["norm", "lognorm", "expon", "gamma", "weibull_min"]
@@ -3344,11 +3355,11 @@ def StatisticalAnalysis(results, hypothesizedMean=0, secondMetricList=None, conf
     "Best KS PValue"          : bestKsPvalue,
   }
 
-  # ==============================================================================================================
+# ==============================================================================================================
   # Outlier Detection
   # Outlier detection identifies data points that deviate significantly from the rest of the data. Outliers can
   # skew results and affect the validity of statistical analyses, so it's important to detect and handle them.
-  # ==============================================================================================================
+# ==============================================================================================================
   Q1 = np.percentile(results, 25)
   Q3 = np.percentile(results, 75)
   iqr = Q3 - Q1
@@ -3381,26 +3392,26 @@ def StatisticalAnalysis(results, hypothesizedMean=0, secondMetricList=None, conf
     }
   )
 
-  # ==============================================================================================================
+# ==============================================================================================================
   # Transformations
   # Data transformations are applied to make data more suitable for analysis. Common transformations include
   # log, Box-Cox, and Yeo-Johnson, which can stabilize variance, normalize data, or improve model performance.
-  # ==============================================================================================================
+# ==============================================================================================================
   report.update(
     {
       "Log Transformation"        : np.log(results),  # Stabilizes variance and reduces skewness.
       "Yeo-Johnson Transformation": stats.yeojohnson(results)[0],  # Handles positive and negative values.
       "Standardized Data"         : (results - mean) / stdDev,  # Scales data to have mean 0 and standard deviation 1.
       "Min-Max Scaled Data"       : (results - np.min(results)) / (np.max(results) - np.min(results)),
-      # Scales data to a range of 0 to 1.
+  # Scales data to a range of 0 to 1.
     }
   )
 
-  # ==============================================================================================================
+# ==============================================================================================================
   # Correlation and Regression
   # Correlation and regression analysis explore relationships between variables. Correlation measures the strength
   # and direction of the relationship, while regression models the relationship to make predictions.
-  # ==============================================================================================================
+# ==============================================================================================================
   if (secondMetricList is not None):
     secondMetricList = np.array(secondMetricList)
     if (len(results) == len(secondMetricList)):
@@ -3447,11 +3458,11 @@ def StatisticalAnalysis(results, hypothesizedMean=0, secondMetricList=None, conf
     else:
       report["Correlation and Regression"] = "Skipped: The two metric lists must have the same length."
 
-  # ==============================================================================================================
+# ==============================================================================================================
   # Time Series Analysis
   # Time series analysis examines data points collected over time to identify patterns, trends, and dependencies.
   # Autocorrelation measures the relationship between a variable's current and past values.
-  # ==============================================================================================================
+# ==============================================================================================================
   if (len(results) > 1):
     autocorrelation = np.correlate(results - np.mean(results), results - np.mean(results), mode="full")
 
@@ -3470,7 +3481,7 @@ def StatisticalAnalysis(results, hypothesizedMean=0, secondMetricList=None, conf
 
     report.update(
       {
-        # Measures the correlation of a variable with itself over time.
+    # Measures the correlation of a variable with itself over time.
         "Autocorrelation": autocorrelation[len(results) - 1:],
         "Ljung-Box Test" : ljungboxResult,  # Tests for autocorrelation in time series data.
       }
@@ -3753,11 +3764,11 @@ def PlotDistributionEDA(
       plt.subplot(noRows, noCols, i + 1)
 
       # To use dynamic colors for each subplot, we can use a simple rule:
-      # color = plt.cm.viridis(i / len(filteredColumns))  # Use colormap for dynamic colors.
-      # color = plt.cm.tab10(i % 10)  # Use tab10 colormap for distinct colors.
-      # color = plt.cm.get_cmap("Set1", len(filteredColumns))(i)  # Use Set1 colormap for distinct colors.
-      # color = plt.cm.get_cmap("tab20", len(filteredColumns))(i)  # Use tab20 colormap for distinct colors.
-      # color = plt.cm.get_cmap("Accent", len(filteredColumns))(i)  # Use Accent colormap for distinct colors.
+      # color = plt.cm.viridis(i / len(filteredColumns)) # Use colormap for dynamic colors.
+      # color = plt.cm.tab10(i % 10) # Use tab10 colormap for distinct colors.
+      # color = plt.cm.get_cmap("Set1", len(filteredColumns))(i) # Use Set1 colormap for distinct colors.
+      # color = plt.cm.get_cmap("tab20", len(filteredColumns))(i) # Use tab20 colormap for distinct colors.
+      # color = plt.cm.get_cmap("Accent", len(filteredColumns))(i) # Use Accent colormap for distinct colors.
       # More can be found at: https://matplotlib.org/stable/tutorials/colors/colormaps.html
 
       color = plt.cm.get_cmap("tab20", len(filteredColumns))(i)  # Use tab20 colormap for distinct colors.
@@ -3766,7 +3777,7 @@ def PlotDistributionEDA(
       sns.histplot(
         df[col],  # Column to plot distribution for.
         kde=False,  # Disable kernel density estimate.
-        # bins=30,  # Number of bins for histogram.
+      # bins=30, # Number of bins for histogram.
         color=color,  # Use dynamic color for each subplot.
         stat="count",  # Use count for histogram.
         edgecolor="black",  # Edge color for histogram bars.
@@ -3914,7 +3925,7 @@ def PlotMetrics(
         "loss": np.random.rand(100) * 0.45 + 0.55,     # Random losses between 0.55 and 1.0.
       },
     }
-    names = list(data.keys())
+    names = list(data.keys)
     metrics = ["accuracy", "loss"]
 
     # Or you can use ExtractDataFromSummaryFile to get the data, names, and metrics from a summary file.
@@ -3964,11 +3975,11 @@ def PlotMetrics(
 
   # # Determine the number of rows and columns for subplots.
   # if (noOfMetrics <= 5):
-  #   noRows = 1
-  #   noCols = noOfMetrics
+  # noRows = 1
+  # noCols = noOfMetrics
   # else:
-  #   noRows = 2 if (noOfMetrics < 8) else (3 if (noOfMetrics < 12) else 4)
-  #   noCols = (noOfMetrics // noRows + 1) if (noOfMetrics % noRows != 0) else (noOfMetrics // noRows)
+  # noRows = 2 if (noOfMetrics < 8) else (3 if (noOfMetrics < 12) else 4)
+  # noCols = (noOfMetrics // noRows + 1) if (noOfMetrics % noRows != 0) else (noOfMetrics // noRows)
 
   # Determine the number of rows and columns for subplots based on noOfPlotsPerRow.
   if (noOfMetrics <= noOfPlotsPerRow):
@@ -3987,7 +3998,7 @@ def PlotMetrics(
 
   if (len(whichToPlot) == 0):
     whichToPlot = [
-      # --- Distribution & Single Metric Analysis ---
+  # --- Distribution & Single Metric Analysis ---
       "Histograms",  # Frequency distribution of a single metric.
       "DensityPlots",  # Smoothed probability density (often with RugPlots).
       "BoxPlots",  # Summarize distribution (median, quartiles, outliers).
@@ -4003,22 +4014,22 @@ def PlotMetrics(
       "Histogram2DPlots",  # 2D histogram for joint distribution of two metrics.
       "StepPlots",  # Step plot for discrete changes.
 
-      # --- Comparative Analysis (Multiple Datasets/Metrics) ---
+  # --- Comparative Analysis (Multiple Datasets/Metrics) ---
       "BarPlots",  # Compare aggregated values (e.g., means) across datasets.
       "LinePlots",  # Show trends over trials/iterations for each dataset.
 
-      # --- Relationships & Correlations (Between Metrics) ---
+  # --- Relationships & Correlations (Between Metrics) ---
       "ScatterPlots",  # Show relationship between two metrics.
       "HexbinPlots",  # 2D density plot for large datasets in scatter plots.
       "PairPlots",  # Matrix of scatter plots for multiple metrics (often includes CorrelationHeatmaps).
       "CorrelationHeatmaps",  # Standalone heatmap of correlation matrix (can be part of PairPlots).
       "BlandAltmanPlots",  # Compare agreement between two measurement methods/metrics.
 
-      # --- Advanced Diagnostics (often related to others) ---
+  # --- Advanced Diagnostics (often related to others) ---
       "ResidualPlots",  # Diagnostics for regression (ScatterPlot related)
       "QQResidualPlots",  # Diagnostics for regression normality (ScatterPlot related)
 
-      # --- Other/Advanced ---
+  # --- Other/Advanced ---
       "ContourPlots",  # Show 3D relationships in 2D (requires specific data structure).
       "PieCharts",  # Show proportions (use sparingly, often better replaced by BarPlots).
       "RaincloudPlots",  # Raincloud plot: distribution + box/violin + raw data.
@@ -4071,14 +4082,14 @@ def PlotMetrics(
     else:
       return cmapColors[idx % len(cmapColors)]
 
-  # =================================================================================================================
+# =================================================================================================================
   # Residual Plots (vs Trial Index)
   # Residual plots are used to assess the fit of a model. Here, we fit a simple linear model
   # of the metric value against the trial index (1, 2, 3, ...) and plot the residuals
   # (differences between observed and predicted values) against the trial index.
   # This helps identify patterns over time that may indicate issues with the model, such as trends
   # or changing variance.
-  # =================================================================================================================
+# =================================================================================================================
   if ("ResidualPlots" in whichToPlot):
     try:
       fprint("Generating Residual plots...")
@@ -4105,7 +4116,6 @@ def PlotMetrics(
               X = sm.add_constant(trialIndices)  # Add intercept.
               try:
                 model = sm.OLS(trialsData, X).fit()
-                predictedVals = model.fittedvalues
                 residuals = model.resid
 
                 plt.subplot(resRows, resCols, plotIdx)
@@ -4127,7 +4137,7 @@ def PlotMetrics(
                 plt.text(
                   0.5, 0.5, f"Fit Error:\n{str(e)[:30]}...", ha="center", va="center",
                   transform=plt.gca().transAxes,
-                  # fontsize=10
+                # fontsize=10
                 )
                 plt.title(f"Residuals vs Trial Index\n{metric} - {names[j]}\n(Fit Failed)", color="red")
                 plt.xlabel("Trial Index")
@@ -4157,14 +4167,14 @@ def PlotMetrics(
       fprint("Skipping Residual Plots.")
       fprint("=" * 80)
 
-  # ===============================================================================================================
+# ===============================================================================================================
   # Q-Q Residual Plots (vs Normal Distribution)
   # Q-Q (Quantile-Quantile) plots compare the distribution of residuals
   # (calculated from fitting metric value vs trial index) to a theoretical normal distribution.
   # If the points fall approximately along the reference line, it suggests that the residuals are
   # normally distributed. Deviations indicate departures from normality.
   # This checks the normality assumption often made in statistical models.
-  # ===============================================================================================================
+# ===============================================================================================================
   try:
     if ("QQResidualPlots" in whichToPlot):
       fprint("Generating Q-Q Residual plots...")
@@ -4198,7 +4208,7 @@ def PlotMetrics(
                 sm.qqplot(residuals, line="s", ax=plt.gca())
                 # Manually get the line for labeling if needed (qqplot usually handles it)
                 # Get current axes lines to potentially modify labels
-                # line = plt.gca().getLines()[-1] # Example to access line if needed.
+                # line = plt.gca.getLines[-1] # Example to access line if needed.
                 plt.title(
                   f"Q-Q Plot of Residuals\n{metric} - {names[j]}",
                   color=cmapColors[j]
@@ -4220,7 +4230,7 @@ def PlotMetrics(
                   f"Fit/Q-Q Error:\n{str(e)[:30]}...",
                   ha="center", va="center",
                   transform=plt.gca().transAxes,
-                  # fontsize=10,
+                # fontsize=10,
                 )
                 plt.title(f"Q-Q Plot of Residuals\n{metric} - {names[j]}\n(Fit/Q-Q Failed)", color="red")
                 plotIdx += 1
@@ -4251,11 +4261,11 @@ def PlotMetrics(
     fprint("Skipping Q-Q Residual Plots.")
     fprint("=" * 80)
 
-  # ===============================================================================================================
+# ===============================================================================================================
   # Bland-Altman Plots
   # Bland-Altman plots are used to visualize the agreement between two different measurement methods.
   # They plot the difference between the two methods against their average, helping to identify any systematic bias.
-  # ===============================================================================================================
+# ===============================================================================================================
   try:
     if ("BlandAltmanPlots" in whichToPlot and len(metrics) >= 2):
       fprint("Generating Bland-Altman plots...")
@@ -4308,11 +4318,11 @@ def PlotMetrics(
     fprint("Skipping Bland-Altman Plots.")
     fprint("=" * 80)
 
-  # ==============================================================================================================
+# ==============================================================================================================
   # Histograms
   # Histograms are fundamental plots for visualizing the frequency distribution of data.
   # They help understand the shape, central tendency, and spread of the data.
-  # ==============================================================================================================
+# ==============================================================================================================
   try:
     if ("Histograms" in whichToPlot):
       fprint("Generating histograms...")
@@ -4351,12 +4361,12 @@ def PlotMetrics(
     fprint("Skipping Histograms.")
     fprint("=" * 80)
 
-  # ==============================================================================================================
+# ==============================================================================================================
   # Boxplots
   # Boxplots are useful for visualizing the distribution of data based on a five-number summary:
   # minimum, first quartile (Q1), median, third quartile (Q3), and maximum. They are particularly
   # effective for identifying outliers and comparing distributions across different groups.
-  # ==============================================================================================================
+# ==============================================================================================================
   try:
     if ("BoxPlots" in whichToPlot):
       fprint("Generating boxplots...")
@@ -4408,12 +4418,12 @@ def PlotMetrics(
     fprint("Skipping Box Plots.")
     fprint("=" * 80)
 
-  # ==============================================================================================================
+# ==============================================================================================================
   # Violin Plots
   # Violin plots combine the benefits of boxplots and density plots. They show the distribution of data
   # across different groups, including the probability density of the data at different values. This makes
   # them ideal for comparing the shape and spread of distributions.
-  # ==============================================================================================================
+# ==============================================================================================================
   try:
     if ("ViolinPlots" in whichToPlot):
       fprint("Generating violin plots...")
@@ -4454,12 +4464,12 @@ def PlotMetrics(
     fprint("Skipping Violin Plots.")
     fprint("=" * 80)
 
-  # ==============================================================================================================
+# ==============================================================================================================
   # Q-Q Plots
   # Q-Q (Quantile-Quantile) plots are used to assess whether a dataset follows a particular distribution,
   # often the normal distribution. They compare the quantiles of the dataset to the quantiles of a theoretical
   # distribution, helping to identify deviations from normality.
-  # ==============================================================================================================
+# ==============================================================================================================
   try:
     if ("QQPlots" in whichToPlot):
       fprint("Generating Q-Q plots...")
@@ -4490,12 +4500,12 @@ def PlotMetrics(
     fprint("Skipping Q-Q Plots.")
     fprint("=" * 80)
 
-  # ==============================================================================================================
+# ==============================================================================================================
   # Density Plots (KDE)
   # Density plots are a powerful visualization tool that provides insights into the distribution of data,
   # particularly in understanding the shape, central tendency, and spread of the data. They are useful for
   # identifying peaks, valleys, and overlaps in distributions.
-  # ==============================================================================================================
+# ==============================================================================================================
   try:
     if ("DensityPlots" in whichToPlot):
       fprint("Generating density plots...")
@@ -4554,11 +4564,11 @@ def PlotMetrics(
     fprint("Skipping Density Plots.")
     fprint("=" * 80)
 
-  # ==============================================================================================================
+# ==============================================================================================================
   # Scatter Plots
   # Scatter plots are used to visualize the relationship between two variables. They are ideal for identifying
   # correlations, trends, and outliers in paired data.
-  # ==============================================================================================================
+# ==============================================================================================================
   try:
     if ("ScatterPlots" in whichToPlot):
       fprint("Generating scatter plots...")
@@ -4620,11 +4630,11 @@ def PlotMetrics(
     fprint("Skipping Scatter Plots.")
     fprint("=" * 80)
 
-  # ==============================================================================================================
+# ==============================================================================================================
   # Line Plots (Trend Analysis)
   # Line plots are used to visualize trends over time or across ordered categories. They are particularly
   # useful for showing changes in metrics over trials or iterations.
-  # ==============================================================================================================
+# ==============================================================================================================
   try:
     if ("LinePlots" in whichToPlot):
       fprint("Generating line plots...")
@@ -4660,11 +4670,11 @@ def PlotMetrics(
     fprint("Skipping Line Plots.")
     fprint("=" * 80)
 
-  # ==============================================================================================================
+# ==============================================================================================================
   # Bar Plots
   # Bar plots are used to compare the mean or median of metrics across different groups. They are effective
   # for summarizing and comparing aggregated data.
-  # ==============================================================================================================
+# ==============================================================================================================
   try:
     if ("BarPlots" in whichToPlot):
       fprint("Generating bar plots...")
@@ -4695,11 +4705,11 @@ def PlotMetrics(
     fprint("Skipping Bar Plots.")
     fprint("=" * 80)
 
-  # ==============================================================================================================
+# ==============================================================================================================
   # Correlation Heatmaps
   # Correlation heatmaps visualize the correlation matrix of multiple metrics. They are useful for identifying
   # relationships and dependencies between different metrics.
-  # ==============================================================================================================
+# ==============================================================================================================
   try:
     if ("CorrelationHeatmaps" in whichToPlot and len(metrics) > 1):
       fprint("Generating correlation heatmaps...")
@@ -4725,11 +4735,11 @@ def PlotMetrics(
     fprint("Skipping Correlation Heatmaps.")
     fprint("=" * 80)
 
-  # ==============================================================================================================
+# ==============================================================================================================
   # Pair Plots (Pairwise Relationships)
   # Pair plots are used to visualize pairwise relationships between multiple variables. They are useful for
   # identifying correlations and patterns across multiple metrics.
-  # ==============================================================================================================
+# ==============================================================================================================
   try:
     if ("PairPlots" in whichToPlot):
       fprint("Generating pair plots...")
@@ -4751,11 +4761,11 @@ def PlotMetrics(
     fprint("Skipping Pair Plots.")
     fprint("=" * 80)
 
-  # ==============================================================================================================
+# ==============================================================================================================
   # CDF Plots
   # CDF (Cumulative Distribution Function) plots show the cumulative probability of a variable. They are useful
   # for understanding the distribution and comparing the spread of data across different groups.
-  # ==============================================================================================================
+# ==============================================================================================================
   try:
     if ("CDFPlots" in whichToPlot):
       fprint("Generating CDF plots...")
@@ -4788,11 +4798,11 @@ def PlotMetrics(
     fprint("Skipping CDF Plots.")
     fprint("=" * 80)
 
-  # ==============================================================================================================
+# ==============================================================================================================
   # ECDF Plots
   # ECDF (Empirical Cumulative Distribution Function) plots are similar to CDF plots but focus on the empirical
   # distribution of the data. They are useful for visualizing the distribution of individual datasets.
-  # ==============================================================================================================
+# ==============================================================================================================
   try:
     if ("ECDFPlots" in whichToPlot):
       fprint("Generating ECDF plots...")
@@ -4825,11 +4835,11 @@ def PlotMetrics(
     fprint("Skipping ECDF Plots.")
     fprint("=" * 80)
 
-  # ==============================================================================================================
+# ==============================================================================================================
   # Swarm Plots
   # Swarm plots are used to visualize individual data points and their distribution. They are useful for
   # showing the density of data points and identifying patterns or clusters.
-  # ==============================================================================================================
+# ==============================================================================================================
   try:
     if ("SwarmPlots" in whichToPlot):
       fprint("Generating swarm plots...")
@@ -4867,12 +4877,12 @@ def PlotMetrics(
     fprint("Skipping Swarm Plots.")
     fprint("=" * 80)
 
-  # ==============================================================================================================
+# ==============================================================================================================
   # Pie Charts
   # Pie charts are used to visualize the proportion of different categories within a dataset.
   # They are effective for showing the relative sizes of different groups or categories.
   # In this context, it shows the relative average values of different metrics for each dataset/system.
-  # ==============================================================================================================
+# ==============================================================================================================
   try:
     if ("PieCharts" in whichToPlot):
       fprint("Generating pie charts...")
@@ -4884,8 +4894,8 @@ def PlotMetrics(
         # Check for non-positive values which can cause issues or misleading representations.
         if (any(s <= 0 for s in sizes)):
           fprint(f"Warning: Non-positive values found for dataset '{names[i]}'. Pie chart might be misleading or empty.")
-          # Optionally, you could filter out non-positive values or adjust them.
-          # For now, we'll proceed but matplotlib will handle <=0 values by not showing them or showing warnings.
+        # Optionally, you could filter out non-positive values or adjust them.
+        # For now, we'll proceed but matplotlib will handle <=0 values by not showing them or showing warnings.
 
         # Ensure there is data to plot.
         if (sum(sizes) <= 0):
@@ -4902,7 +4912,7 @@ def PlotMetrics(
           labels=metrics,
           autopct="%1.1f%%",
           startangle=140,
-          # textprops={"fontsize": max(8, fontSize - 2)},
+        # textprops={"fontsize": max(8, fontSize - 2)},
           textprops={"fontsize": fontSize},
           colors=GetCmapColors(cmap, len(metrics))
         )
@@ -4910,7 +4920,7 @@ def PlotMetrics(
         # Set the title for the current dataset.
         plt.title(
           f"Pie Chart of Metrics for {names[i]}",
-          # fontsize=fontSize,
+        # fontsize=fontSize,
           color=cmapColors[i]
         )
         plt.xlabel("", color=GetTickColor(i))
@@ -4934,11 +4944,11 @@ def PlotMetrics(
     fprint("Skipping Pie Charts.")
     fprint("=" * 80)
 
-  # ==============================================================================================================
+# ==============================================================================================================
   # Area Plots
   # Area plots are used to visualize the cumulative total of a metric over time or across categories
   # They are effective for showing trends and the relative contribution of different groups.
-  # ==============================================================================================================
+# ==============================================================================================================
   try:
     if ("AreaPlots" in whichToPlot):
       fprint("Generating area plots...")
@@ -4974,11 +4984,11 @@ def PlotMetrics(
     fprint("Skipping Area Plots.")
     fprint("=" * 80)
 
-  # ==============================================================================================================
+# ==============================================================================================================
   # Hexbin Plots
   # Hexbin plots are used to visualize the density of data points in a two-dimensional space
   # They are effective for showing the distribution of data points and identifying clusters.
-  # ==============================================================================================================
+# ==============================================================================================================
   try:
     if ("HexbinPlots" in whichToPlot):
       # Print a message indicating the start of hexbin plot generation.
@@ -5052,12 +5062,12 @@ def PlotMetrics(
     fprint("Skipping Hexbin Plots.")
     fprint("=" * 80)
 
-  # ==============================================================================================================
+# ==============================================================================================================
   # Contour Plots
   # Contour plots are used to visualize three-dimensional data in two dimensions by plotting contour lines.
   # They are effective for showing the relationship between two variables and a third variable represented
   # by contour lines.
-  # ==============================================================================================================
+# ==============================================================================================================
   try:
     if ("ContourPlots" in whichToPlot and noOfMetrics >= 2):
       fprint("Generating contour plots...")
@@ -5087,10 +5097,10 @@ def PlotMetrics(
     fprint("Skipping Contour Plots.")
     fprint("=" * 80)
 
-  # ==============================================================================================================
+# ==============================================================================================================
   # Strip Plots
   # Strip plots show individual data points for each group, allowing overlap.
-  # ==============================================================================================================
+# ==============================================================================================================
   try:
     if ("StripPlots" in whichToPlot):
       fprint("Generating strip plots...")
@@ -5125,10 +5135,10 @@ def PlotMetrics(
     fprint("Skipping Strip Plots.")
     fprint("=" * 80)
 
-  # ==============================================================================================================
+# ==============================================================================================================
   # Dot Plots
   # Dot plots show dots for each data point, grouped by category.
-  # ==============================================================================================================
+# ==============================================================================================================
   try:
     if ("DotPlots" in whichToPlot):
       fprint("Generating dot plots...")
@@ -5157,10 +5167,10 @@ def PlotMetrics(
     fprint("Skipping Dot Plots.")
     fprint("=" * 80)
 
-  # ==============================================================================================================
+# ==============================================================================================================
   # Stacked Bar Plots
   # Stacked bar plots show the mean values of each metric for each dataset, stacked.
-  # ==============================================================================================================
+# ==============================================================================================================
   try:
     if ("StackedBarPlots" in whichToPlot):
       fprint("Generating stacked bar plots...")
@@ -5196,10 +5206,10 @@ def PlotMetrics(
     fprint("Skipping Stacked Bar Plots.")
     fprint("=" * 80)
 
-  # ==============================================================================================================
+# ==============================================================================================================
   # Stacked Area Plots
   # Stacked area plots show cumulative trends for each group/metric over trials.
-  # ==============================================================================================================
+# ==============================================================================================================
   try:
     if ("StackedAreaPlots" in whichToPlot):
       # Print a message indicating the start of stacked area plot generation.
@@ -5245,10 +5255,10 @@ def PlotMetrics(
     fprint("Skipping Stacked Area Plots.")
     fprint("=" * 80)
 
-  # ==============================================================================================================
+# ==============================================================================================================
   # Histogram2DPlots
   # 2D histograms for all unique pairs of metrics.
-  # ==============================================================================================================
+# ==============================================================================================================
   try:
     if ("Histogram2DPlots" in whichToPlot):
       # Print a message indicating the start of 2D histogram plot generation.
@@ -5313,10 +5323,10 @@ def PlotMetrics(
     fprint("Skipping 2D Histogram Plots.")
     fprint("=" * 80)
 
-  # ==============================================================================================================
+# ==============================================================================================================
   # StepPlots
   # Step plots for all unique pairs of metrics.
-  # ==============================================================================================================
+# ==============================================================================================================
   try:
     if ("StepPlots" in whichToPlot):
       fprint("Generating step plots...")
@@ -5365,9 +5375,9 @@ def PlotMetrics(
     fprint("Skipping Step Plots.")
     fprint("=" * 80)
 
-  # ==============================================================================================================
+# ==============================================================================================================
   # Raincloud Plots
-  # ==============================================================================================================
+# ==============================================================================================================
   try:
     if ("RaincloudPlots" in whichToPlot):
       fprint("Generating raincloud plots...")
@@ -5458,9 +5468,9 @@ def PlotMetrics(
     fprint("Skipping Raincloud Plots.")
     fprint("=" * 80)
 
-  # ==============================================================================================================
+# ==============================================================================================================
   # Andrews Curves
-  # ==============================================================================================================
+# ==============================================================================================================
   try:
     if ("AndrewsCurves" in whichToPlot):
       fprint("Generating Andrews curves...")
@@ -5505,9 +5515,9 @@ def PlotMetrics(
     fprint("Skipping Andrews Curves.")
     fprint("=" * 80)
 
-  # ==============================================================================================================
+# ==============================================================================================================
   # Parallel Coordinates
-  # ==============================================================================================================
+# ==============================================================================================================
   try:
     if ("ParallelCoordinates" in whichToPlot):
       fprint("Generating parallel coordinates plots...")
@@ -5533,9 +5543,9 @@ def PlotMetrics(
     fprint("Skipping Parallel Coordinates.")
     fprint("=" * 80)
 
-  # ==============================================================================================================
+# ==============================================================================================================
   # Radar (Spider) Plots
-  # ==============================================================================================================
+# ==============================================================================================================
   try:
     if ("RadarPlots" in whichToPlot):
       fprint("Generating radar plots...")
@@ -5603,9 +5613,9 @@ def PlotMetrics(
     fprint("Skipping Radar Plots.")
     fprint("=" * 80)
 
-  # ==============================================================================================================
+# ==============================================================================================================
   # Boxen Plots
-  # ==============================================================================================================
+# ==============================================================================================================
   try:
     if ("BoxenPlots" in whichToPlot):
       fprint("Generating boxen plots...")
@@ -5637,9 +5647,9 @@ def PlotMetrics(
     fprint("Skipping Boxen Plots.")
     fprint("=" * 80)
 
-  # ==============================================================================================================
+# ==============================================================================================================
   # Lollipop Plots
-  # ==============================================================================================================
+# ==============================================================================================================
   try:
     if ("LollipopPlots" in whichToPlot):
       fprint("Generating lollipop plots...")
@@ -5665,9 +5675,9 @@ def PlotMetrics(
     fprint("Skipping Lollipop Plots.")
     fprint("=" * 80)
 
-  # ==============================================================================================================
+# ==============================================================================================================
   # Slope Charts
-  # ==============================================================================================================
+# ==============================================================================================================
   try:
     if ("SlopeCharts" in whichToPlot and len(metrics) >= 2):
       fprint("Generating slope charts...")
@@ -5692,9 +5702,9 @@ def PlotMetrics(
     fprint("Skipping Slope Charts.")
     fprint("=" * 80)
 
-  # ==============================================================================================================
+# ==============================================================================================================
   # Dumbbell Plots
-  # ==============================================================================================================
+# ==============================================================================================================
   try:
     if ("DumbbellPlots" in whichToPlot and len(metrics) >= 2):
       fprint("Generating dumbbell plots...")
@@ -5720,9 +5730,9 @@ def PlotMetrics(
     fprint("Skipping Dumbbell Plots.")
     fprint("=" * 80)
 
-  # ==============================================================================================================
+# ==============================================================================================================
   # Treemap Plots
-  # ==============================================================================================================
+# ==============================================================================================================
   try:
     if ("TreemapPlots" in whichToPlot):
       fprint("Generating treemap plots...")
@@ -5751,9 +5761,9 @@ def PlotMetrics(
     fprint("Skipping Treemap Plots.")
     fprint("=" * 80)
 
-  # ==============================================================================================================
+# ==============================================================================================================
   # Sunburst Plots
-  # ==============================================================================================================
+# ==============================================================================================================
   try:
     if ("SunburstPlots" in whichToPlot):
       fprint("Generating sunburst plots...")
@@ -6018,7 +6028,7 @@ def PerformPowerAnalysis(effectSize, alpha=0.05, power=0.8, alternative="two-sid
 
 
 # ---------------------------------------------------------------------------
-# v0.6.0 additions: classical inference tests and descriptive tables.
+# additions: classical inference tests and descriptive tables.
 # Every helper is self-contained, returns plain dicts/DataFrames (they
 # serialize directly to JSON/CSV), and imports scipy/statsmodels lazily so
 # the base install stays framework-free.
@@ -6158,10 +6168,20 @@ def NormalityTests(sample, alpha=0.05):
   if (data.size >= 20):
     stat, p = normaltest(data)
     out["dagostino"] = {"statistic": float(stat), "pValue": float(p), "isNormal": bool(p >= alpha)}
-    ad = anderson(data)
-    # The 5% critical value sits at index 2 of the default significance list.
-    adNormal = bool(ad.statistic < ad.critical_values[2])
-    out["anderson"] = {"statistic": float(ad.statistic), "pValue": None, "isNormal": adNormal}
+    # SciPy 1.17+ replaced the deprecated method-less call with an explicit
+    # p-value method; interpolate reproduces the classic table behavior.
+    # The new result carries statistic/pvalue (no critical values), so the
+    # 5% decision is read off the p-value; older SciPy keeps critical values.
+    if ("method" in inspect.signature(anderson).parameters):
+      ad = anderson(data, method="interpolate")
+      adP = float(ad.pvalue)
+      adNormal = bool(adP >= alpha)
+    else:
+      ad = anderson(data)
+      # The 5% critical value sits at index 2 of the default significance list.
+      adNormal = bool(ad.statistic < ad.critical_values[2])
+      adP = None
+    out["anderson"] = {"statistic": float(ad.statistic), "pValue": adP, "isNormal": adNormal}
   out["allNormal"] = bool(out) and all(t["isNormal"] for t in out.values())
   return out
 
@@ -6315,7 +6335,7 @@ def BootstrapConfidenceInterval(data, statistic=None, nBoot=2000, alpha=0.05, se
     raise ValueError("nBoot must be at least 100 for a stable interval.")
   if (statistic is None):
     def defaultStatistic(x):
-      """Default estimator: the arithmetic mean."""
+      r'''Default estimator: the arithmetic mean.'''
       return float(np.mean(x))
     statistic = defaultStatistic
   rng = np.random.default_rng(seed)
@@ -6561,7 +6581,7 @@ def MultipleComparisonCorrection(pValues, method="bh", alpha=0.05):
     # Restore the original input order.
     corrected = [correctedSorted[i] for i in range(m)]
 
-  # Reject anything not covered by the three implemented families.
+    # Reject anything not covered by the three implemented families.
   else:
     raise ValueError(f"MultipleComparisonCorrection method {method!r} is not supported (use 'bonferroni', 'holm', or 'bh').")
 
@@ -6573,3 +6593,349 @@ def MultipleComparisonCorrection(pValues, method="bh", alpha=0.05):
     "method"    : method,
     "alpha"     : alpha,
   }
+
+
+# ======================================================================================================================
+# Post-Hoc Power Analysis & Standalone Paired-Test Helpers.
+# The utilities below close two gaps: (1) the package could compute PROSPECTIVE
+# sample sizes (PerformPowerAnalysis) but not the ACHIEVED power of an observed
+# test, and (2) the paired tests existed only inside the framework class gated
+# behind applicability machinery, with no standalone module-level callables.
+# ======================================================================================================================
+
+
+def ComputeAchievedPowerT(tValue, df, alpha=0.05):
+  r'''
+  Compute the achieved two-sided power of a paired t-test from its statistic.
+
+  Given the observed t statistic and its degrees of freedom, the achieved
+  power is the probability of rejecting the null under a noncentral t
+  distribution whose noncentrality equals the observed effect. This is the
+  post-hoc companion of the prospective :func:`PerformPowerAnalysis`: it
+  diagnoses whether a non-significant result reflects a genuinely absent
+  effect or an under-powered design.
+
+  Parameters:
+    tValue (float): Observed t statistic of the paired test (sign is ignored).
+    df (int): Degrees of freedom of the test (typically n - 1).
+    alpha (float, optional): Nominal two-sided significance level.
+      Default is 0.05.
+
+  Returns:
+    float: Achieved two-sided power in [alpha, 1.0]. Degenerate statistics
+      (zero t or non-positive df) report the nominal false-positive rate.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.StatisticalAnalysisHelper import ComputeAchievedPowerT
+
+    # A paired t-test observed t=2.5 with 29 degrees of freedom.
+    print(ComputeAchievedPowerT(2.5, 29))  # A strong, well-powered effect.
+    # A weak effect on the same sample size.
+    print(ComputeAchievedPowerT(0.8, 29))  # A likely under-powered design.
+  '''
+
+  # Import the noncentral t distribution.
+  from scipy.stats import nct as noncentralT
+  # Guard against a degenerate statistic.
+  if ((df <= 0) or (abs(tValue) < 1e-12)):
+    # Report the nominal alpha-level false-positive rate.
+    return float(alpha)
+  # Resolve the two-sided critical value of the central t distribution.
+  tCrit = float(noncentralT.ppf(1.0 - alpha / 2.0, df, 0.0))
+  # Compute the noncentral survival mass on the upper tail.
+  upperMass = float(noncentralT.sf(tCrit, df, abs(tValue)))
+  # Compute the noncentral cumulative mass on the lower tail.
+  lowerMass = float(noncentralT.cdf(-tCrit, df, abs(tValue)))
+  # Sum the two rejection masses into the achieved power.
+  return float(min(1.0, upperMass + lowerMass))
+
+
+def ComputeAchievedPowerMcNemar(chi2Value, alpha=0.05):
+  r'''
+  Compute the achieved power of a McNemar test from its observed statistic.
+
+  The observed chi-square statistic is treated as the noncentrality parameter
+  of a noncentral chi-square distribution with one degree of freedom, and the
+  achieved power is its rejection mass beyond the central critical value.
+
+  Parameters:
+    chi2Value (float): Observed continuity-corrected chi-square statistic of
+      the McNemar test (must be non-negative).
+    alpha (float, optional): Nominal two-sided significance level.
+      Default is 0.05.
+
+  Returns:
+    float: Achieved power in [alpha, 1.0]. A degenerate statistic reports the
+      nominal false-positive rate.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.StatisticalAnalysisHelper import ComputeAchievedPowerMcNemar
+
+    # A strong discordance between two classifiers.
+    print(ComputeAchievedPowerMcNemar(9.0))  # Well-powered.
+    # A marginal discordance.
+    print(ComputeAchievedPowerMcNemar(1.5))  # Under-powered.
+  '''
+
+  # Import the noncentral chi-square distribution and the normal quantile.
+  from scipy.stats import ncx2 as noncentralChi2, norm as normalDist
+  # Guard against a degenerate statistic.
+  if (chi2Value <= 0.0):
+    # Report the nominal alpha-level false-positive rate.
+    return float(alpha)
+  # Resolve the critical value of the central chi-square distribution at one degree of freedom.
+  crit = float(normalDist.ppf(1.0 - alpha / 2.0) ** 2)
+  # Compute the noncentral survival mass as the achieved power.
+  return float(min(1.0, noncentralChi2.sf(crit, 1, chi2Value)))
+
+
+def ComputeMinimumDetectableEffect(meanDiff, tValue, numRows, alpha=0.05, targetPower=0.8):
+  r'''
+  Compute the minimum detectable paired mean difference at a target power.
+
+  The standard deviation of the paired differences is recovered from the
+  observed t statistic (sd = meanDiff * sqrt(n) / t, in absolute value), and
+  the minimum detectable effect is the difference that the design would
+  detect with the requested power: (z_alpha/2 + z_target) * sd / sqrt(n).
+
+  Parameters:
+    meanDiff (float): Observed mean of the paired differences.
+    tValue (float): Observed t statistic of the paired test.
+    numRows (int): Number of paired observations.
+    alpha (float, optional): Nominal two-sided significance level.
+      Default is 0.05.
+    targetPower (float, optional): Target power of the design.
+      Default is 0.8.
+
+  Returns:
+    float: Minimum detectable paired mean difference. Degenerate statistics
+      (zero t or fewer than 2 rows) return NaN.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.StatisticalAnalysisHelper import ComputeMinimumDetectableEffect
+
+    # An observed paired effect of +0.3 with t=1.2 over 30 rows.
+    print(ComputeMinimumDetectableEffect(0.3, 1.2, 30))  # The smallest resolvable effect.
+  '''
+
+  # Import the normal quantile function.
+  from scipy.stats import norm as normalDist
+  # Guard against a degenerate statistic.
+  if ((abs(tValue) < 1e-12) or (numRows < 2)):
+    # Report an undefined effect as a sentinel.
+    return float("nan")
+  # Resolve the two-sided normal quantile of the nominal level.
+  zAlphaHalf = float(normalDist.ppf(1.0 - alpha / 2.0))
+  # Resolve the normal quantile of the target power.
+  zTarget = float(normalDist.ppf(targetPower))
+  # Recover the standard deviation of the paired differences from the t statistic.
+  sdDiff = abs(meanDiff) * np.sqrt(numRows) / abs(tValue)
+  # Convert the standard deviation into the minimum detectable difference.
+  return float((zAlphaHalf + zTarget) * sdDiff / np.sqrt(numRows))
+
+
+def _CheckPairedSamples(sampleA, sampleB, testName):
+  r'''
+  Coerce two paired samples to float64 arrays and validate their alignment.
+
+  The private helper backs :func:`PairedTTest` and
+  :func:`WilcoxonSignedRankTest`: both consume aligned measurements of the
+  same experimental units, so misaligned inputs are refused with an explicit
+  error naming the test.
+
+  Parameters:
+    sampleA (array-like): First sample of shape [n].
+    sampleB (array-like): Second sample of shape [n], aligned with sampleA.
+    testName (str): Display name of the calling test (for the error message).
+
+  Returns:
+    tuple: The coerced (sampleA, sampleB) float64 arrays.
+
+  Raises:
+    ValueError: If the samples are misaligned.
+  '''
+
+  # Coerce the first sample to a float64 array.
+  sampleA = np.asarray(sampleA, dtype=np.float64)
+  # Coerce the second sample to a float64 array.
+  sampleB = np.asarray(sampleB, dtype=np.float64)
+  # Validate the sample alignment.
+  if (sampleA.shape != sampleB.shape):
+    # Refuse misaligned samples.
+    raise ValueError(f"{testName} samples must be aligned; received {sampleA.shape} and {sampleB.shape}.")
+  # Return the coerced pair.
+  return (sampleA, sampleB)
+
+
+def PairedTTest(sampleA, sampleB):
+  r'''
+  Compute the two-sided paired t-test between two metric samples.
+
+  Both samples must be aligned measurements of the same experimental units
+  (for example the accuracy of two models on the same folds). Identical
+  samples short-circuit to a neutral result, avoiding scipy's NaN on
+  zero-variance differences.
+
+  Parameters:
+    sampleA (array-like): First sample of shape [n].
+    sampleB (array-like): Second sample of shape [n], aligned with sampleA.
+
+  Returns:
+    dict: Test record with keys "t" (statistic), "pValue" (two-sided), and
+      "df" (degrees of freedom).
+
+  Raises:
+    ValueError: If the samples are misaligned.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.StatisticalAnalysisHelper import PairedTTest
+
+    # Two aligned accuracy samples over the same folds.
+    a = np.array([0.91, 0.92, 0.90, 0.93, 0.91])
+    b = np.array([0.88, 0.87, 0.89, 0.88, 0.86])
+    print(PairedTTest(a, b))  # A significant paired difference.
+  '''
+
+  # Coerce and validate the pair through the shared guard.
+  sampleA, sampleB = _CheckPairedSamples(sampleA, sampleB, "PairedTTest")
+  # Return a neutral result when the samples are identical.
+  if (np.allclose(sampleA, sampleB)):
+    # Report a non-significant outcome.
+    return {"t": 0.0, "pValue": 1.0, "df": int(len(sampleA) - 1)}
+  # Import the scipy stats module.
+  from scipy import stats as scipyStats
+  # Compute the paired t statistic and p-value.
+  tStat, pValue = scipyStats.ttest_rel(sampleA, sampleB)
+  # Return the result record.
+  return {"t": float(tStat), "pValue": float(pValue), "df": int(len(sampleA) - 1)}
+
+
+def WilcoxonSignedRankTest(sampleA, sampleB):
+  r'''
+  Compute the two-sided Wilcoxon signed-rank test between paired samples.
+
+  The test is the non-parametric analogue of the paired t-test: it compares
+  the magnitude ranks of the paired differences and assumes no distribution.
+  Identical samples short-circuit to a neutral result.
+
+  Parameters:
+    sampleA (array-like): First sample of shape [n].
+    sampleB (array-like): Second sample of shape [n], aligned with sampleA.
+
+  Returns:
+    dict: Test record with keys "statistic" (signed-rank statistic) and
+      "pValue" (two-sided).
+
+  Raises:
+    ValueError: If the samples are misaligned.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.StatisticalAnalysisHelper import WilcoxonSignedRankTest
+
+    # Two aligned metric samples with an asymmetric difference.
+    a = np.array([0.91, 0.92, 0.90, 0.93, 0.91])
+    b = np.array([0.88, 0.87, 0.89, 0.88, 0.86])
+    print(WilcoxonSignedRankTest(a, b))
+  '''
+
+  # Coerce and validate the pair through the shared guard.
+  sampleA, sampleB = _CheckPairedSamples(sampleA, sampleB, "WilcoxonSignedRankTest")
+  # Return a neutral result when the samples are identical.
+  if (np.allclose(sampleA, sampleB)):
+    # Report a non-significant outcome.
+    return {"statistic": 0.0, "pValue": 1.0}
+  # Import the scipy stats module.
+  from scipy import stats as scipyStats
+  # Compute the Wilcoxon statistic and p-value.
+  statistic, pValue = scipyStats.wilcoxon(sampleA, sampleB)
+  # Return the result record.
+  return {"statistic": float(statistic), "pValue": float(pValue)}
+
+
+def McnemarTest(yTrue, predA, predB):
+  r'''
+  Compute the McNemar test on paired classifier predictions.
+
+  The test compares the discordant cells of the paired contingency table
+  (rows where exactly one classifier is correct). Small discordant counts
+  (fewer than 25) use the exact binomial test; larger counts use the
+  continuity-corrected chi-square approximation.
+
+  Parameters:
+    yTrue (array-like): Ground-truth labels of shape [n].
+    predA (array-like): Predictions of the first model of shape [n].
+    predB (array-like): Predictions of the second model of shape [n].
+
+  Returns:
+    dict: Test record with keys "chi2" (statistic) and "pValue".
+
+  Raises:
+    ValueError: If the prediction arrays are misaligned with the labels.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.StatisticalAnalysisHelper import McnemarTest
+
+    # Paired predictions of two classifiers over the same test set.
+    yTrue = np.array([0, 1, 0, 1, 0, 1, 0, 1, 0, 1])
+    predA = np.array([0, 1, 0, 1, 0, 1, 0, 1, 0, 0])
+    predB = np.array([0, 0, 0, 1, 0, 1, 1, 1, 0, 0])
+    print(McnemarTest(yTrue, predA, predB))
+  '''
+
+  # Coerce the inputs to arrays.
+  yTrue = np.asarray(yTrue)
+  # Coerce the first prediction vector.
+  predA = np.asarray(predA)
+  # Coerce the second prediction vector.
+  predB = np.asarray(predB)
+  # Validate the alignment.
+  if ((predA.shape != yTrue.shape) or (predB.shape != yTrue.shape)):
+    # Refuse misaligned predictions.
+    raise ValueError(f"McnemarTest inputs must be aligned; received yTrue {yTrue.shape}, predA {predA.shape}, predB {predB.shape}.")
+  # Import the scipy stats module.
+  from scipy import stats as scipyStats
+  # Compute the correctness masks.
+  correctA = (predA == yTrue)
+  # Compute the correctness mask of the second model.
+  correctB = (predB == yTrue)
+  # Build the contingency table: b = A right and B wrong, c = A wrong and B right.
+  b = int(np.sum(correctA & (~correctB)))
+  # Count the A-wrong/B-right discordant rows.
+  c = int(np.sum((~correctA) & correctB))
+  # Return a neutral result when the models never disagree.
+  if ((b + c) == 0):
+    # Report a non-significant outcome.
+    return {"chi2": 0.0, "pValue": 1.0}
+  # Use the exact binomial test for small discordant counts.
+  if ((b + c) < 25):
+    # Run the two-sided exact binomial test.
+    result = scipyStats.binomtest(min(b, c), b + c, 0.5, alternative="two-sided")
+    # Return the exact result record.
+    return {"chi2": float(min(b, c)), "pValue": float(result.pvalue)}
+  # Use the continuity-corrected chi-square approximation otherwise.
+  chi2 = ((abs(b - c) - 1) ** 2) / (b + c)
+  # Compute the chi-square p-value.
+  pValue = float(1.0 - scipyStats.chi2.cdf(chi2, df=1))
+  # Return the approximate result record.
+  return {"chi2": float(chi2), "pValue": pValue}

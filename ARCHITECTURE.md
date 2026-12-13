@@ -6,7 +6,7 @@ documentation pipeline, the testing layout, and the packaging flow of the HMB He
 
 # Architecture Overview — HMB Helpers Package
 
-This document describes how the repository is organized, how the 44 modules are grouped, how dependencies are
+This document describes how the repository is organized, how the 49 modules are grouped, how dependencies are
 managed, and how versioning, documentation, testing, and packaging fit together.
 
 ---
@@ -15,7 +15,7 @@ managed, and how versioning, documentation, testing, and packaging fit together.
 
 ```
 HMB-Helpers-Package/
-├── HMB/                        The importable Python package (44 modules).
+├── HMB/                        The importable Python package (49 modules).
 │   ├── Examples/               Runnable example scripts + platform wrappers (BAT Files, SH Files).
 │   ├── __init__.py             Package initializer; imports the version from HMB/version.py.
 │   ├── version.py              Single source of truth for the package version.
@@ -42,20 +42,34 @@ HMB-Helpers-Package/
 
 ## Module Map
 
-The `HMB` package groups its 44 modules by domain:
+The `HMB` package groups its 49 modules by domain:
 
 | Domain                               | Modules                                                                                                                                                                                                                   |
 |--------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | **Core utilities**                   | `Utils`, `Initializations`, `CompressionsHelper`, `ResourceMonitorHelper`, `MetaheuristicsHelper`, `VotingHelper`                                                                                                         |
 | **Image processing**                 | `ImagesHelper`, `ImagesNormalization`, `ImagesComparisonMetrics`, `ImageSegmentationMetrics`, `ImagesToEmbeddings`, `DataAugmentationHelper`, `HandCraftedFeatures`, `AttentionMapsHelper`                                |
-| **Medical imaging**                  | `WSIHelper` (whole slide images, H&E stain processing)                                                                                                                                                                    |
+| **Medical imaging & spatial**        | `WSIHelper` (whole slide images, H&E stain processing), `SpatialAnalysisHelper` (tile graphs, Moran's I, risk foci)                                                                                                       |
 | **Deep learning — PyTorch**          | `PyTorchHelper`, `PyTorchTrainingPipeline`, `PyTorchClassificationModelsZoo`, `PyTorchUNetModelsZoo`, `PyTorchTabularModelsZoo`, `PyTorchClassificationLosses`, `PyTorchSegmentationLosses`, `PyTorchModelMemoryProfiler` |
-| **Deep learning — TensorFlow/Keras** | `TFHelper`, `TFUNetHelper`, `TFAttentionBlocks`, `TFSegmentationLosses`                                                                                                                                                   |
+| **Deep learning — TensorFlow/Keras** | `TFHelper`, `TFUNetHelper`, `TFAttentionBlocks`, `TFSegmentationLosses`, `TFSequenceModelsZoo`                                                                                                                            |
 | **Detection & export**               | `YOLOHelper` (training, inference, ONNX/OpenVINO/TensorRT export)                                                                                                                                                         |
-| **Classical ML & statistics**        | `MachineLearningHelper`, `StatisticalAnalysisHelper`, `PerformanceMetrics`, `PlotsHelper`                                                                                                                                 |
-| **NLP & text**                       | `TextHelper`, `ArabicTextHelper`, `StringsHelper`, `TextGenerationMetrics`, `EmbeddingsToTextHelper`                                                                                                                      |
+| **Classical ML & statistics**        | `MachineLearningHelper`, `StatisticalAnalysisHelper`, `PerformanceMetrics`, `PlotsHelper`, `DatasetsHelper`, `LaTeXHelper`                                                                                                |
+| **NLP, text & vectors**              | `TextHelper`, `ArabicTextHelper`, `StringsHelper`, `TextGenerationMetrics`, `EmbeddingsToTextHelper`, `VectorsHelper`                                                                                                     |
 | **Audio, video, PDF & documents**    | `AudioHelper`, `VideosHelper`, `PDFHelper`                                                                                                                                                                                |
-| **Agents & explainability**          | `AgentsHelper`, `ExplainabilityHelper`                                                                                                                                                                                    |
+| **Agents, XAI & serving**            | `AgentsHelper`, `ExplainabilityHelper`, `InferenceServerHelper`, `StreamlitHelper`                                                                                                                                        |
+
+The dependency philosophy in one picture:
+
+```mermaid
+flowchart TB
+    U["Your scripts and notebooks"] --> H["HMB Helpers Package - 49 modules"]
+    H --> C["Core utilities<br/>Utils - Initializations - Compressions<br/>Resources - Metaheuristics - Voting"]
+    H --> I["Imaging and vision<br/>Images - metrics - WSI<br/>augmentation - hand-crafted features"]
+    H --> D["Deep learning extras<br/>PyTorch and TensorFlow helpers<br/>model zoos - losses - pipelines"]
+    H --> T["Text, PDF, audio, video<br/>TextHelper - Arabic - PDF<br/>Audio - Videos"]
+    H --> S["Analysis and serving<br/>Statistics - metrics - ML<br/>XAI - LaTeX - FastAPI serving"]
+    C -.-> R1["Core install only<br/>numpy - pillow - pandas<br/>matplotlib - scikit-learn"]
+    D -.-> R2["Optional extras<br/>torch - tensorflow - timm<br/>transformers - lightgbm"]
+```
 
 Modules are deliberately independent: each one focuses on a cohesive set of responsibilities and imports its own
 dependencies lazily where possible, so heavy optional frameworks (PyTorch, TensorFlow) are only required when the
@@ -84,9 +98,9 @@ corresponding helpers are used.
 
 ## Documentation Pipeline
 
-- Sphinx sources live in `source/` (one `.rst` per module plus `index.rst`, `Installation.rst`, `FAQ.rst`,
-  `Examples.rst`).
-- Build locally from the repository root: `make html` (POSIX) or `call make.bat html` (Windows); output lands in
+- Sphinx sources live in `source/` (one `.rst` per module plus `index.rst`, `Installation.rst`, `GettingStarted.rst`,
+  `FAQ.rst`, `EXAMPLES_GUIDE.md`, and the per-workflow guides under `source/guides/`).
+- Build locally from the repository root: `make docs` (POSIX) or `make.bat docs` (Windows); output lands in
   `build/html/`.
 - Read the Docs builds the hosted documentation via `.readthedocs.yaml` (Python 3.10, installs the package plus
   `docs-requirements.txt`).
@@ -115,7 +129,7 @@ corresponding helpers are used.
 
 ## Current Inventory
 
-- Modules under `HMB/`: **44** (plus `Examples` demo subpackage).
+- Modules under `HMB/`: **49** (plus `Examples` demo subpackage).
 - Public and private functions defined in package code: **1653**.
 - Classes defined in package code: **246**.
 - Fully documented public API: every public function and class carries a docstring

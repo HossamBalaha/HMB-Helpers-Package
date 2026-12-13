@@ -1,4 +1,5 @@
 import math
+import numpy as np
 from collections import Counter
 from HMB.Utils import SafeCall
 
@@ -260,14 +261,14 @@ class VotingHelper(object):
 
     # # If labels are non-numeric, return the label with largest cumulative weight.
     # try:
-    #   # try numeric path: compute weighted frequencies per unique value
-    #   cumulative = {}
-    #   for p, w in zip(predictions, weights):
-    #     cumulative[p] = cumulative.get(p, 0) + w
-    #   # return the key with max cumulative weight
-    #   return max(cumulative, key=cumulative.get)
+    # # try numeric path: compute weighted frequencies per unique value
+    # cumulative = {}
+    # for p, w in zip(predictions, weights):
+    # cumulative[p] = cumulative.get(p, 0) + w
+    # # return the key with max cumulative weight
+    # return max(cumulative, key=cumulative.get)
     # except Exception:
-    #   return self.WeightedMajorityVoting(predictions, weights)
+    # return self.WeightedMajorityVoting(predictions, weights)
 
     cumulative = {}
     for p, w in zip(predictions, weights):
@@ -671,7 +672,7 @@ class VotingHelper(object):
       # Apply exponential decay weighting scheme.
       elif (uncertaintyType == "exponential"):
         w = math.exp(-u)
-      # Raise error for unknown weighting scheme.
+        # Raise error for unknown weighting scheme.
       else:
         raise ValueError(f"Unknown uncertaintyType: {uncertaintyType}")
       # Append computed weight to list.
@@ -1428,7 +1429,7 @@ class VotingHelper(object):
     random.seed(randomSeed)
 
     # Assign each model to a random bucket.
-    modelBuckets = [random.randint(0, nBuckets - 1) for _ in range(nModels)]
+    modelBuckets = [random.randint(0, int(nBuckets) - 1) for _ in range(nModels)]
 
     # Initialize list for aggregated results.
     aggregatedResults = []
@@ -2727,6 +2728,328 @@ def _LegacyDemoPhase2():
 
   # Print completion message for test suite.
   print("All methods tested successfully with 5 models and 10 records.")
+
+
+# ======================================================================================================================
+# Trained Stacking.
+# The voting utilities above aggregate predictions with fixed or heuristic
+# weights; the meta-learner below LEARNS the fusion weights. Base-learner
+# probability blocks are standardized (their raw columns are collinear within
+# each block because every block's columns sum to one), a ridge eta is selected
+# by deterministic log-grid or optional Bayesian search maximizing 3-fold CV
+# macro F1, and the fitted weights are un-standardized back into the raw
+# probability space. An optional post-fusion temperature calibrator fixes the
+# fused confidence scale.
+# ======================================================================================================================
+
+
+class RidgeStackingMetaLearner:
+  r'''
+  Ridge-stacking meta-learner that learns the fusion weights over base-learner probability blocks.
+
+  The learner consumes the horizontally stacked (optionally calibrated)
+  probability matrices of K base learners over C classes - shape
+  (n, K * C) - and fits a multi-output ridge regression onto the one-hot
+  labels. Because the raw probability blocks are perfectly collinear within
+  each learner block (columns of each block sum to one), the stacked matrix is
+  standardized per column before the ridge solve, and the fitted weights are
+  un-standardized back into the raw probability space afterwards; solving on
+  the raw blocks directly yields ill-conditioned systems whose weights can
+  flip sign and invert the predictions.
+
+  The ridge strength (eta) is selected by a deterministic log-grid search
+  maximizing 3-fold cross-validated macro F1 (``optimizerKind="grid"``, the
+  default), or by an optional Gaussian-process Bayesian search
+  (``optimizerKind="bayes"``) when the ``bayes-optimization`` package is
+  installed. Every evaluated candidate is recorded in ``bayesTrace``.
+
+  Parameters:
+    numClasses (int): Number of classes C.
+    eta (float, optional): Default ridge strength used when the search fails.
+      Default is 1.0.
+    numBayesIters (int, optional): Bayesian search iterations.
+      Default is 10.
+    bayesBounds (dict, optional): Search interval as {"eta": (low, high)}.
+      Default is None (uses (1e-2, 1e2)).
+    optimizerKind (str, optional): "grid" (deterministic log-grid) or "bayes"
+      (Gaussian-process search). Default is "grid".
+    numGridPoints (int, optional): Number of log-spaced grid candidates.
+      Default is 13.
+
+  Attributes:
+    weights (numpy.ndarray): Fitted fusion weights of shape (K * C, C).
+    bias (numpy.ndarray): Fitted intercept of shape (C,).
+    optimalEta (float): Selected ridge strength.
+    bayesTrace (list): Evaluated (eta, cv macro F1) records.
+    temperatureScaler (object or None): Fitted post-fusion temperature scaler.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.VotingHelper import RidgeStackingMetaLearner
+
+    # Two competent base learners over 3 classes: 400 rows of stacked probabilities.
+    rng = np.random.default_rng(0)
+    y = rng.integers(0, 3, size=400)
+    base = rng.dirichlet([2.0, 1.5, 1.0], size=400)
+    noisy = np.clip(base + rng.normal(0, 0.05, base.shape), 1e-6, 1)
+    stacked = np.concatenate([base, noisy / noisy.sum(axis=1, keepdims=True)], axis=1)
+    meta = RidgeStackingMetaLearner(numClasses=3)
+    meta.Fit(stacked, y)
+    print(meta.optimalEta, meta.Predict(stacked)[:5])
+  '''
+
+  def __init__(self, numClasses, eta=1.0, numBayesIters=10, bayesBounds=None, optimizerKind="grid", numGridPoints=13):
+    # Store the number of classes.
+    self.numClasses = numClasses
+    # Store the default ridge strength.
+    self.eta = eta
+    # Store the Bayesian iteration budget.
+    self.numBayesIters = numBayesIters
+    # Store the eta search bounds with a floor that keeps the ridge solve well-conditioned.
+    self.bayesBounds = bayesBounds or {"eta": (1e-2, 1e2)}
+    # Store the eta search mode ("grid" is the deterministic default).
+    self.optimizerKind = str(optimizerKind).lower()
+    # Store the number of log-spaced grid points.
+    self.numGridPoints = int(numGridPoints)
+    # Initialise the fitted fusion weights.
+    self.weights = None
+    # Initialise the fitted intercept.
+    self.bias = None
+    # Initialise the selected ridge strength.
+    self.optimalEta = eta
+    # Initialise the search trace.
+    self.bayesTrace = []
+    # Initialise the optional post-fusion temperature scaler.
+    self.temperatureScaler = None
+    # Initialise the standardization statistics.
+    self.featureMean = None
+    # Initialise the standardization statistics.
+    self.featureStd = None
+
+  @staticmethod
+  def _SanitizeProbabilities(baseProbabilities):
+    # Delegate to the canonical probability sanitizer of PerformanceMetrics.
+    from HMB.PerformanceMetrics import SanitizeProbabilityMatrix
+    # Return the sanitised matrix.
+    return SanitizeProbabilityMatrix(baseProbabilities)
+
+  @staticmethod
+  def _Softmax(logits):
+    # Compute the row-wise maximum for numerical stability.
+    maxLogits = np.max(logits, axis=1, keepdims=True)
+    # Exponentiate the shifted logits.
+    expLogits = np.exp(logits - maxLogits)
+    # Return the normalised probabilities.
+    return expLogits / np.sum(expLogits, axis=1, keepdims=True)
+
+  @staticmethod
+  def _ComputeF1Macro(labels, predLabels, numClasses):
+    # Initialise the per-class F1 accumulator.
+    f1Scores = []
+    # Iterate over the classes.
+    for cls in range(numClasses):
+      # Resolve the true-positive count of the class.
+      tp = float(np.sum((labels == cls) & (predLabels == cls)))
+      # Resolve the false-positive count of the class.
+      fp = float(np.sum((labels != cls) & (predLabels == cls)))
+      # Resolve the false-negative count of the class.
+      fn = float(np.sum((labels == cls) & (predLabels != cls)))
+      # Guard against division by zero.
+      denom = (2 * tp + fp + fn)
+      # Compute the per-class F1.
+      f1 = (2 * tp / denom) if (denom > 0) else 0.0
+      # Append the per-class F1.
+      f1Scores.append(f1)
+    # Return the macro mean.
+    return float(np.mean(f1Scores))
+
+  def Fit(self, baseProbabilities, labels):
+    r'''
+    Fit the ridge-stacking meta-learner on stacked base-learner probabilities.
+
+    The stacked probability blocks are standardized before the ridge solve,
+    the eta is selected by the configured search, and the fitted weights are
+    un-standardized back into the raw probability space.
+
+    Parameters:
+      baseProbabilities (array-like): Stacked probability matrix of shape
+        (n, numLearners * numClasses).
+      labels (array-like): Integer class labels of shape (n,).
+
+    Returns:
+      RidgeStackingMetaLearner: self, for chaining.
+    '''
+
+    # Sanitise the stacked probabilities.
+    baseProbabilities = self._SanitizeProbabilities(baseProbabilities)
+    # Coerce the labels to an int64 array.
+    labels = np.asarray(labels, dtype=np.int64)
+    # Clip the labels into the valid class range.
+    labels = np.clip(labels, 0, self.numClasses - 1)
+    # Compute the per-column feature mean.
+    self.featureMean = baseProbabilities.mean(axis=0, keepdims=True)
+    # Compute the per-column feature standard deviation.
+    self.featureStd = baseProbabilities.std(axis=0, keepdims=True)
+    # Replace degenerate zero standard deviations with one.
+    self.featureStd = np.where(self.featureStd < 1e-8, 1.0, self.featureStd)
+    # Standardise the stacked probabilities.
+    standardized = ((baseProbabilities - self.featureMean) / self.featureStd).astype(np.float32)
+    # Build the one-hot regression targets.
+    oneHotLabels = np.eye(self.numClasses, dtype=np.float32)[labels]
+
+    # Define the objective function maximising the cross-validated macro F1.
+    def Objective(eta):
+      # Cast the candidate to a float.
+      eta = float(eta)
+      # Import the cross-validation helper.
+      from sklearn.model_selection import cross_val_predict
+      # Import the ridge regressor.
+      from sklearn.linear_model import Ridge
+      # Build the ridge regressor of the candidate strength.
+      ridge = Ridge(alpha=eta)
+      # Initialise the fold score.
+      f1Score = 0.0
+      # Score the candidate defensively so one bad fold cannot abort the search.
+      try:
+        # Cross-validate the multi-output ridge predictions.
+        preds = cross_val_predict(ridge, standardized, oneHotLabels, cv=3)
+        # Replace any non-finite prediction entries.
+        preds = np.nan_to_num(preds, nan=0.0, posinf=0.0, neginf=0.0)
+        # Reduce the predictions to class labels.
+        predLabels = np.argmax(preds, axis=1)
+        # Compute the macro F1 of the fold predictions.
+        f1Score = self._ComputeF1Macro(labels, predLabels, self.numClasses)
+      except Exception:
+        # Keep the neutral score on failure.
+        f1Score = 0.0
+      # Append the search trace entry.
+      self.bayesTrace.append({"Eta": eta, "MacroF1": float(f1Score)})
+      # Return the macro F1 to maximise.
+      return f1Score
+
+    # Branch on the eta search mode.
+    if (self.optimizerKind == "grid"):
+      # Read the bounded interval.
+      lowEta, highEta = self.bayesBounds["eta"]
+      # Derive the log-spaced candidates in strictly ascending order.
+      gridEtas = np.exp(np.linspace(np.log(lowEta), np.log(highEta), self.numGridPoints))
+      # Initialise the best score with the neutral value.
+      bestScore, bestEta = -np.inf, float(self.eta)
+      # Evaluate every grid candidate in order (first-max tie-breaking keeps the search deterministic).
+      for candidate in gridEtas:
+        # Score the candidate through the shared objective.
+        score = float(Objective(float(candidate)))
+        # Keep the first maximum.
+        if (score > bestScore):
+          # Record the improved candidate.
+          bestScore, bestEta = score, float(candidate)
+      # Store the deterministic optimum.
+      self.optimalEta = bestEta
+    else:
+      # Attempt the optional Bayesian search.
+      try:
+        # Import the optimiser.
+        from bayes_opt import BayesianOptimization
+        # Build the optimiser.
+        optimiser = BayesianOptimization(f=Objective, pbounds=self.bayesBounds, random_state=42, allow_duplicate_points=True)
+        # Maximise the cross-validated macro F1.
+        optimiser.maximize(init_points=3, n_iter=self.numBayesIters)
+        # Store the Bayesian optimum.
+        self.optimalEta = float(optimiser.max["params"]["eta"])
+      except Exception as exc:
+        # Report the fallback so a missing optimiser is visible in the run logs.
+        print(f"RidgeStackingMetaLearner: Bayesian optimisation unavailable ({exc}); using the default eta={self.eta}.")
+        # Fall back to the default eta.
+        self.optimalEta = self.eta
+    # Import the ridge regressor for the final fit.
+    from sklearn.linear_model import Ridge
+    # Build the final ridge regressor with the selected strength.
+    ridge = Ridge(alpha=self.optimalEta)
+    # Fit on the full standardised probabilities.
+    ridge.fit(standardized, oneHotLabels)
+    # Read the standardised-space weights of shape (features, classes).
+    stdWeights = np.asarray(ridge.coef_.T, dtype=np.float64)
+    # Read the standardised-space intercept of shape (classes,).
+    stdBias = np.asarray(ridge.intercept_, dtype=np.float64).flatten()
+    # Un-standardise the weights back into the raw probability space.
+    self.weights = (stdWeights / self.featureStd.T).astype(np.float32)
+    # Un-standardise the intercept back into the raw probability space.
+    self.bias = (stdBias - ((self.featureMean / self.featureStd) @ stdWeights).flatten()).astype(np.float32)
+    # Return self for chaining.
+    return self
+
+  def FitCalibrator(self, baseProbabilities, labels):
+    r'''
+    Fit a post-fusion temperature scaler on the stacked validation probabilities.
+
+    Parameters:
+      baseProbabilities (array-like): Stacked probability matrix of shape
+        (n, numLearners * numClasses).
+      labels (array-like): Integer class labels of shape (n,).
+
+    Returns:
+      RidgeStackingMetaLearner: self, for chaining.
+    '''
+
+    # Sanitise the stacked probabilities.
+    baseProbabilities = self._SanitizeProbabilities(baseProbabilities)
+    # Compute the raw logits from the ridge stacker.
+    logits = np.dot(baseProbabilities, self.weights) + self.bias
+    # Build the temperature scaler.
+    from HMB.PerformanceMetrics import TemperatureScaler
+    self.temperatureScaler = TemperatureScaler()
+    # Fit the temperature parameter on the integer labels.
+    self.temperatureScaler.Fit(logits, labels)
+    # Return self for chaining.
+    return self
+
+  def Predict(self, baseProbabilities):
+    r'''
+    Predict the fused class labels from the base-learner probabilities.
+
+    Parameters:
+      baseProbabilities (array-like): Stacked probability matrix.
+
+    Returns:
+      numpy.ndarray: Fused argmax class labels of shape (n,).
+    '''
+
+    # Compute the fused probabilities.
+    probs = self.PredictProba(baseProbabilities)
+    # Return the argmax labels.
+    return np.argmax(probs, axis=1)
+
+  def PredictProba(self, baseProbabilities):
+    r'''
+    Predict the fused class probabilities from the base-learner probabilities.
+
+    Parameters:
+      baseProbabilities (array-like): Stacked probability matrix.
+
+    Returns:
+      numpy.ndarray: Fused probability matrix of shape (n, numClasses).
+    '''
+
+    # Sanitise and coerce the probabilities.
+    baseProbabilities = self._SanitizeProbabilities(baseProbabilities)
+    # Compute the fused logits.
+    logits = np.dot(baseProbabilities, self.weights) + self.bias
+    # Replace any non-finite logit entries.
+    logits = np.nan_to_num(logits, nan=0.0, posinf=1e6, neginf=-1e6)
+    # Apply the temperature calibration when a calibrator is fitted.
+    if (self.temperatureScaler is not None):
+      # Apply the temperature scaling.
+      probs = self.temperatureScaler.Transform(logits)
+    else:
+      # Apply the plain softmax.
+      probs = self._Softmax(logits)
+    # Delegate the final sanitization to the canonical probability helper.
+    from HMB.PerformanceMetrics import SanitizeProbabilityMatrix
+    # Return the normalised probabilities.
+    return SanitizeProbabilityMatrix(probs)
 
 
 if __name__ == "__main__":

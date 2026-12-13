@@ -4,63 +4,63 @@ from HMB.VectorsHelper import VectorsHelper
 
 
 class TestVectorsHelper(unittest.TestCase):
-  """
+  r'''
   Unit tests for VectorsHelper covering basic operations and edge cases.
-  """
+  '''
 
   def setUp(self):
-    """Initialize VectorsHelper instance before each test."""
+    r'''Initialize VectorsHelper instance before each test.'''
     self.vh = VectorsHelper()
 
   def testLengthSimpleVector(self):
-    """Test Length method with simple 2D vector."""
+    r'''Test Length method with simple 2D vector.'''
     vector = np.array([3.0, 4.0])
     result = self.vh.Length(vector)
     expected = 5.0  # sqrt(3^2 + 4^2) = sqrt(25) = 5.
     self.assertAlmostEqual(result, expected, places=10)
 
   def testLengthUnitVector(self):
-    """Test Length method with unit vector."""
+    r'''Test Length method with unit vector.'''
     vector = np.array([1.0, 0.0, 0.0])
     result = self.vh.Length(vector)
     self.assertAlmostEqual(result, 1.0, places=10)
 
   def testLengthZeroVector(self):
-    """Test Length method with zero vector."""
+    r'''Test Length method with zero vector.'''
     vector = np.array([0.0, 0.0, 0.0])
     result = self.vh.Length(vector)
     self.assertAlmostEqual(result, 0.0, places=10)
 
   def testLengthNegativeValues(self):
-    """Test Length method with negative values."""
+    r'''Test Length method with negative values.'''
     vector = np.array([-3.0, -4.0])
     result = self.vh.Length(vector)
     expected = 5.0
     self.assertAlmostEqual(result, expected, places=10)
 
   def testLengthHighDimension(self):
-    """Test Length method with high-dimensional vector."""
+    r'''Test Length method with high-dimensional vector.'''
     vector = np.array([1.0, 2.0, 3.0, 4.0, 5.0])
     result = self.vh.Length(vector)
     expected = np.sqrt(1 + 4 + 9 + 16 + 25)  # sqrt(55).
     self.assertAlmostEqual(result, expected, places=10)
 
   def testLengthListInput(self):
-    """Test Length method with list input."""
+    r'''Test Length method with list input.'''
     vector = [3.0, 4.0]
     result = self.vh.Length(vector)
     expected = 5.0
     self.assertAlmostEqual(result, expected, places=10)
 
   def testDotproductOrthogonalVectors(self):
-    """Test DotProduct with orthogonal vectors (should be 0)."""
+    r'''Test DotProduct with orthogonal vectors (should be 0).'''
     vector1 = np.array([1.0, 0.0])
     vector2 = np.array([0.0, 1.0])
     result = self.vh.DotProduct(vector1, vector2)
     self.assertAlmostEqual(result, 0.0, places=10)
 
   def testDotproductParallelVectors(self):
-    """Test DotProduct with parallel vectors."""
+    r'''Test DotProduct with parallel vectors.'''
     vector1 = np.array([2.0, 3.0])
     vector2 = np.array([4.0, 6.0])
     result = self.vh.DotProduct(vector1, vector2)
@@ -68,14 +68,14 @@ class TestVectorsHelper(unittest.TestCase):
     self.assertAlmostEqual(result, expected, places=10)
 
   def testDotproductIdenticalVectors(self):
-    """Test DotProduct with identical vectors."""
+    r'''Test DotProduct with identical vectors.'''
     vector = np.array([3.0, 4.0])
     result = self.vh.DotProduct(vector, vector)
     expected = 3.0 * 3.0 + 4.0 * 4.0  # 9 + 16 = 25.
     self.assertAlmostEqual(result, expected, places=10)
 
   def testDotproductNegativeValues(self):
-    """Test DotProduct with negative values."""
+    r'''Test DotProduct with negative values.'''
     vector1 = np.array([1.0, -2.0, 3.0])
     vector2 = np.array([-1.0, 2.0, -3.0])
     result = self.vh.DotProduct(vector1, vector2)
@@ -83,7 +83,7 @@ class TestVectorsHelper(unittest.TestCase):
     self.assertAlmostEqual(result, expected, places=10)
 
   def testCrossproductStandardBasis(self):
-    """Test CrossProduct with standard basis vectors."""
+    r'''Test CrossProduct with standard basis vectors.'''
     vector1 = np.array([1.0, 0.0, 0.0])
     vector2 = np.array([0.0, 1.0, 0.0])
     result = self.vh.CrossProduct(vector1, vector2)
@@ -91,7 +91,7 @@ class TestVectorsHelper(unittest.TestCase):
     np.testing.assert_array_almost_equal(result, expected, decimal=10)
 
   def testCrossproductReversedOrder(self):
-    """Test CrossProduct with reversed order (should negate result)."""
+    r'''Test CrossProduct with reversed order (should negate result).'''
     vector1 = np.array([0.0, 1.0, 0.0])
     vector2 = np.array([1.0, 0.0, 0.0])
     result = self.vh.CrossProduct(vector1, vector2)
@@ -99,7 +99,7 @@ class TestVectorsHelper(unittest.TestCase):
     np.testing.assert_array_almost_equal(result, expected, decimal=10)
 
   def testCrossproductParallelVectors(self):
-    """Test CrossProduct with parallel vectors (should be zero vector)."""
+    r'''Test CrossProduct with parallel vectors (should be zero vector).'''
     vector1 = np.array([1.0, 2.0, 3.0])
     vector2 = np.array([2.0, 4.0, 6.0])
     result = self.vh.CrossProduct(vector1, vector2)
@@ -107,7 +107,7 @@ class TestVectorsHelper(unittest.TestCase):
     np.testing.assert_array_almost_equal(result, expected, decimal=10)
 
   def testCrossproductGeneralCase(self):
-    """Test CrossProduct with general 3D vectors."""
+    r'''Test CrossProduct with general 3D vectors.'''
     vector1 = np.array([2.0, 3.0, 4.0])
     vector2 = np.array([5.0, 6.0, 7.0])
     result = self.vh.CrossProduct(vector1, vector2)
@@ -116,13 +116,13 @@ class TestVectorsHelper(unittest.TestCase):
     np.testing.assert_array_almost_equal(result, expected, decimal=10)
 
   def testDistanceIdenticalVectors(self):
-    """Test Distance between identical vectors (should be 0)."""
+    r'''Test Distance between identical vectors (should be 0).'''
     vector = np.array([1.0, 2.0, 3.0])
     result = self.vh.Distance(vector, vector)
     self.assertAlmostEqual(result, 0.0, places=10)
 
   def testDistanceSimpleCase(self):
-    """Test Distance with simple 2D vectors."""
+    r'''Test Distance with simple 2D vectors.'''
     vector1 = np.array([0.0, 0.0])
     vector2 = np.array([3.0, 4.0])
     result = self.vh.Distance(vector1, vector2)
@@ -130,7 +130,7 @@ class TestVectorsHelper(unittest.TestCase):
     self.assertAlmostEqual(result, expected, places=10)
 
   def testDistanceNegativeCoordinates(self):
-    """Test Distance with negative coordinates."""
+    r'''Test Distance with negative coordinates.'''
     vector1 = np.array([1.0, 2.0])
     vector2 = np.array([-2.0, -2.0])
     result = self.vh.Distance(vector1, vector2)
@@ -139,7 +139,7 @@ class TestVectorsHelper(unittest.TestCase):
     self.assertAlmostEqual(result, expected, places=10)
 
   def testDistanceSymmetry(self):
-    """Test that Distance is symmetric."""
+    r'''Test that Distance is symmetric.'''
     vector1 = np.array([1.0, 2.0, 3.0])
     vector2 = np.array([4.0, 5.0, 6.0])
     result1 = self.vh.Distance(vector1, vector2)
@@ -147,7 +147,7 @@ class TestVectorsHelper(unittest.TestCase):
     self.assertAlmostEqual(result1, result2, places=10)
 
   def testAngleOrthogonalVectorsRad(self):
-    """Test Angle between orthogonal vectors in radians."""
+    r'''Test Angle between orthogonal vectors in radians.'''
     vector1 = np.array([1.0, 0.0])
     vector2 = np.array([0.0, 1.0])
     result = self.vh.Angle(vector1, vector2, mode="rad")
@@ -155,7 +155,7 @@ class TestVectorsHelper(unittest.TestCase):
     self.assertAlmostEqual(result, expected, places=10)
 
   def testAngleOrthogonalVectorsDeg(self):
-    """Test Angle between orthogonal vectors in degrees."""
+    r'''Test Angle between orthogonal vectors in degrees.'''
     vector1 = np.array([1.0, 0.0])
     vector2 = np.array([0.0, 1.0])
     result = self.vh.Angle(vector1, vector2, mode="deg")
@@ -163,14 +163,14 @@ class TestVectorsHelper(unittest.TestCase):
     self.assertAlmostEqual(result, expected, places=10)
 
   def testAngleParallelVectors(self):
-    """Test Angle between parallel vectors (should be 0)."""
+    r'''Test Angle between parallel vectors (should be 0).'''
     vector1 = np.array([1.0, 2.0, 3.0])
     vector2 = np.array([2.0, 4.0, 6.0])
     result = self.vh.Angle(vector1, vector2, mode="rad")
     self.assertAlmostEqual(result, 0.0, places=10)
 
   def testAngleOppositeVectorsRad(self):
-    """Test Angle between opposite vectors in radians."""
+    r'''Test Angle between opposite vectors in radians.'''
     vector1 = np.array([1.0, 0.0])
     vector2 = np.array([-1.0, 0.0])
     result = self.vh.Angle(vector1, vector2, mode="rad")
@@ -178,7 +178,7 @@ class TestVectorsHelper(unittest.TestCase):
     self.assertAlmostEqual(result, expected, places=10)
 
   def testAngleOppositeVectorsDeg(self):
-    """Test Angle between opposite vectors in degrees."""
+    r'''Test Angle between opposite vectors in degrees.'''
     vector1 = np.array([1.0, 0.0])
     vector2 = np.array([-1.0, 0.0])
     result = self.vh.Angle(vector1, vector2, mode="deg")
@@ -186,7 +186,7 @@ class TestVectorsHelper(unittest.TestCase):
     self.assertAlmostEqual(result, expected, places=10)
 
   def testAngle45Degrees(self):
-    """Test Angle for vectors at 45 degrees."""
+    r'''Test Angle for vectors at 45 degrees.'''
     vector1 = np.array([1.0, 0.0])
     vector2 = np.array([1.0, 1.0])
     result = self.vh.Angle(vector1, vector2, mode="deg")
@@ -194,7 +194,7 @@ class TestVectorsHelper(unittest.TestCase):
     self.assertAlmostEqual(result, expected, places=10)
 
   def testAngle3dVectors(self):
-    """Test Angle with 3D vectors."""
+    r'''Test Angle with 3D vectors.'''
     vector1 = np.array([1.0, 0.0, 0.0])
     vector2 = np.array([0.0, 1.0, 0.0])
     result = self.vh.Angle(vector1, vector2, mode="deg")
@@ -202,7 +202,7 @@ class TestVectorsHelper(unittest.TestCase):
     self.assertAlmostEqual(result, expected, places=10)
 
   def testChangebasisSingleBasisVector(self):
-    """Test ChangeBasis with a single basis vector."""
+    r'''Test ChangeBasis with a single basis vector.'''
     v = np.array([3.0, 4.0])
     basis = np.array([1.0, 0.0])
     result = self.vh.ChangeBasis(v, basis)
@@ -212,7 +212,7 @@ class TestVectorsHelper(unittest.TestCase):
     self.assertAlmostEqual(result[0], expected[0], places=10)
 
   def testChangebasisMultipleBasisVectors(self):
-    """Test ChangeBasis with multiple basis vectors."""
+    r'''Test ChangeBasis with multiple basis vectors.'''
     v = np.array([6.0, 8.0])
     basis1 = np.array([1.0, 0.0])
     basis2 = np.array([0.0, 1.0])
@@ -224,7 +224,7 @@ class TestVectorsHelper(unittest.TestCase):
     self.assertAlmostEqual(result[1], expected[1], places=10)
 
   def testChangebasisNonOrthogonalBasis(self):
-    """Test ChangeBasis with non-orthogonal basis vectors."""
+    r'''Test ChangeBasis with non-orthogonal basis vectors.'''
     v = np.array([10.0, 5.0])
     basis1 = np.array([2.0, 1.0])
     basis2 = np.array([-2.0, 4.0])
@@ -237,7 +237,7 @@ class TestVectorsHelper(unittest.TestCase):
     self.assertAlmostEqual(result[1], expected[1], places=10)
 
   def testChangebasis3dVector(self):
-    """Test ChangeBasis with 3D vector and basis."""
+    r'''Test ChangeBasis with 3D vector and basis.'''
     v = np.array([1.0, 2.0, 3.0])
     basis1 = np.array([1.0, 0.0, 0.0])
     basis2 = np.array([0.0, 1.0, 0.0])
@@ -249,7 +249,7 @@ class TestVectorsHelper(unittest.TestCase):
       self.assertAlmostEqual(result[i], expected[i], places=10)
 
   def testChangebasisZeroVector(self):
-    """Test ChangeBasis with zero vector."""
+    r'''Test ChangeBasis with zero vector.'''
     v = np.array([0.0, 0.0])
     basis = np.array([1.0, 1.0])
     result = self.vh.ChangeBasis(v, basis)
@@ -258,7 +258,7 @@ class TestVectorsHelper(unittest.TestCase):
     self.assertAlmostEqual(result[0], expected[0], places=10)
 
   def testChangebasisScaledBasis(self):
-    """Test ChangeBasis with scaled basis vector."""
+    r'''Test ChangeBasis with scaled basis vector.'''
     v = np.array([6.0, 8.0])
     basis = np.array([3.0, 4.0])  # length = 5.
     result = self.vh.ChangeBasis(v, basis)
@@ -270,7 +270,7 @@ class TestVectorsHelper(unittest.TestCase):
     self.assertAlmostEqual(result[0], expected[0], places=10)
 
   def testInputTypesNumpyArrays(self):
-    """Test that methods work with numpy arrays."""
+    r'''Test that methods work with numpy arrays.'''
     v1 = np.array([1.0, 2.0, 3.0])
     v2 = np.array([4.0, 5.0, 6.0])
 
@@ -283,7 +283,7 @@ class TestVectorsHelper(unittest.TestCase):
     self.assertIsInstance(distance, (float, np.floating, np.ndarray))
 
   def testInputTypesLists(self):
-    """Test that methods work with Python lists."""
+    r'''Test that methods work with Python lists.'''
     v1 = [1.0, 2.0, 3.0]
     v2 = [4.0, 5.0, 6.0]
 
@@ -335,7 +335,7 @@ class TestVectorsHelper(unittest.TestCase):
     self.assertTrue(-1.0 <= val <= 1.0)
 
   def testAngleZeroVectorHandling(self):
-    """Angle with a zero vector should result in NaN; ensure it's a float and is NaN."""
+    r'''Angle with a zero vector should result in NaN; ensure it's a float and is NaN.'''
     v1 = np.array([0.0, 0.0])
     v2 = np.array([1.0, 0.0])
     ang = self.vh.Angle(v1, v2, mode="rad")
@@ -343,7 +343,7 @@ class TestVectorsHelper(unittest.TestCase):
     self.assertTrue(np.isnan(ang))
 
   def testChangebasisZeroBasisVector(self):
-    """ChangeBasis with a zero-norm basis vector should handle division by zero (inf) in projection."""
+    r'''ChangeBasis with a zero-norm basis vector should handle division by zero (inf) in projection.'''
     v = np.array([1.0, 2.0])
     zero_basis = np.array([0.0, 0.0])
     res = self.vh.ChangeBasis(v, zero_basis)
@@ -352,7 +352,7 @@ class TestVectorsHelper(unittest.TestCase):
     self.assertTrue(not np.isfinite(res[0]))
 
   def testAngleNumericStability(self):
-    """Angle numerical stability near parallel vectors should stay within [0, pi]."""
+    r'''Angle numerical stability near parallel vectors should stay within [0, pi].'''
     a = np.array([1e8, 1e8])
     b = np.array([2e8, 2e8])
     ang = self.vh.Angle(a, b, mode="rad")

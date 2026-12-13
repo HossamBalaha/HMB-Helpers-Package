@@ -15,7 +15,7 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 
 
 class TestRequirementsConsistency(unittest.TestCase):
-  """Regression tests for the opencv pin alignment fix."""
+  r'''Regression tests for the opencv pin alignment fix.'''
 
   def _read(self, name):
     # Read a requirements-style file from the repository root.
@@ -44,7 +44,7 @@ class TestRequirementsConsistency(unittest.TestCase):
 
 
 class TestRegexRawStrings(unittest.TestCase):
-  """Regression tests for the ArabicTextHelper raw-string fix (A2)."""
+  r'''Regression tests for the ArabicTextHelper raw-string fix (A2).'''
 
   def test_arabic_text_helper_compiles_without_syntax_warning(self):
     # Compiling the module must not emit any invalid-escape SyntaxWarning.
@@ -72,7 +72,7 @@ class TestRegexRawStrings(unittest.TestCase):
 
 
 class TestStarImportElimination(unittest.TestCase):
-  """Regression tests for the explicit-import conversion (A7/A8)."""
+  r'''Regression tests for the explicit-import conversion (A7/A8).'''
 
   def test_no_hmb_star_imports_in_package(self):
     # HMB-internal star imports are banned; third-party framework stars
@@ -104,7 +104,7 @@ class TestStarImportElimination(unittest.TestCase):
 
 
 class TestPackageRegistry(unittest.TestCase):
-  """Regression tests for the package __all__ registry (A10)."""
+  r'''Regression tests for the package __all__ registry (A10).'''
 
   def test_init_registry_lists_all_modules(self):
     # Every public module file must appear in HMB/__init__.py's __all__.
@@ -129,7 +129,7 @@ class TestPackageRegistry(unittest.TestCase):
 
 
 class TestFStringPlaceholders(unittest.TestCase):
-  """Regression tests for the stray f-prefix cleanup (A9)."""
+  r'''Regression tests for the stray f-prefix cleanup (A9).'''
 
   def _pyflakesFindings(self):
     # Run pyflakes (the authoritative checker used by the lint budget).
@@ -151,7 +151,7 @@ class TestFStringPlaceholders(unittest.TestCase):
 
 
 class TestHeavyTestsFolder(unittest.TestCase):
-  """Regression test for the README/HeavyTests path fix (A5)."""
+  r'''Regression test for the README/HeavyTests path fix (A5).'''
 
   def test_heavy_tests_folder_exists(self):
     # The folder referenced by README.md must exist with its README.
@@ -161,7 +161,7 @@ class TestHeavyTestsFolder(unittest.TestCase):
 
 
 class TestWheelPackaging(unittest.TestCase):
-  """Build the wheel and verify its contents (G5)."""
+  r'''Build the wheel and verify its contents (G5).'''
 
   @classmethod
   def setUpClass(cls):

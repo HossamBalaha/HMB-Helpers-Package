@@ -302,8 +302,8 @@ def SafeReadCsv(path: Path, nrows=None):
     if (nrows is None):
       return pd.read_csv(path, low_memory=False)
     return pd.read_csv(path, low_memory=False, nrows=nrows)
-  # Handle exceptions: retry once without the low_memory flag (which older
-  # pandas versions reject); a second identical call would fail identically.
+    # Handle exceptions: retry once without the low_memory flag (which older
+    # pandas versions reject); a second identical call would fail identically.
   except Exception as error:
     fprint(f"SafeReadCsv retry without low_memory: {type(error).__name__}: {error}")
     if (nrows is None):
@@ -900,7 +900,7 @@ class GenericImagesDatasetHandler(object):
     handler = GenericImagesDatasetHandler(datasetPath)
 
     # Print detected configuration summary.
-    handler.PrintSummary()
+    handler.PrintSummary
 
     # Prepare dataset in standard train/val/test layout under output folder with balancing.
     outputPath = Path("/path/to/output_dataset")
@@ -2289,7 +2289,7 @@ class PyTorchSegmentationDataset(torch.utils.data.Dataset):
       img = cv2.cvtColor(img, cv2.COLOR_BGR2RGB)
       # Return the image array.
       return img
-    # Fallback to PIL if cv2 is not available.
+      # Fallback to PIL if cv2 is not available.
     except Exception:
       # Open image with PIL and convert to RGB.
       img = Image.open(path).convert("RGB")
@@ -2316,7 +2316,7 @@ class PyTorchSegmentationDataset(torch.utils.data.Dataset):
       mask = cv2.imread(path, cv2.IMREAD_GRAYSCALE)
       # Return the mask array.
       return mask
-    # Fallback to PIL when cv2 is not available.
+      # Fallback to PIL when cv2 is not available.
     except Exception:
       # Open mask and convert to grayscale.
       mask = Image.open(path).convert("L")
@@ -2743,11 +2743,11 @@ class PyTorchVideoClassificationDataset(torch.utils.data.Dataset):
       processedTensor = processedTensor.permute(3, 0, 1, 2)
     # Construct and return the standardized output dictionary.
     return {
-      # Store the processed video tensor for model ingestion.
+    # Store the processed video tensor for model ingestion.
       "PixelValues": processedTensor,
-      # Store the numeric label wrapped in a PyTorch tensor.
+    # Store the numeric label wrapped in a PyTorch tensor.
       "Labels"     : torch.tensor(currentLabel, dtype=torch.long),
-      # Store the original file path for debugging or logging purposes.
+    # Store the original file path for debugging or logging purposes.
       "VideoPath"  : currentPath
     }
 
@@ -3049,7 +3049,7 @@ def SanitizeArray(inputData):
             inputData[col] = inputData[col].ffill().bfill()
             # Fill remaining NaN values with an empty string.
             inputData[col].fillna("", inplace=True)
-        # Catch any exceptions during column processing.
+          # Catch any exceptions during column processing.
         except Exception:
           # Fill NaN values with 0.0 as a last resort.
           inputData[col].fillna(0.0, inplace=True)
@@ -3060,7 +3060,7 @@ def SanitizeArray(inputData):
   try:
     # Convert input data to a numpy array.
     arr = np.array(inputData, dtype=np.float64)
-  # Catch exceptions if conversion fails.
+    # Catch exceptions if conversion fails.
   except (ValueError, TypeError):
     # Return the original input if conversion fails.
     return inputData
@@ -3271,10 +3271,10 @@ class TFFolderBasedDataPipeline:
       "Test" : pipeline.test,
     }
     # Filter out None values for missing splits.
-    availableLoaders = {k: v for k, v in availableLoaders.items() if (v is not None)}
+    availableLoaders = {k: v for k, v in availableLoaders.items if (v is not None)}
 
     # Print the available loader keys.
-    fprint("Available Loaders:", list(availableLoaders.keys()))
+    fprint("Available Loaders:", list(availableLoaders.keys))
     # Print the sample batch shapes header.
     fprint("Sample batch shapes:")
 
@@ -3282,36 +3282,36 @@ class TFFolderBasedDataPipeline:
     fprint(f"Number of classes: {numOfClasses}")
 
     # Iterate through the available loaders to print batch shapes.
-    for split, loader in availableLoaders.items():
-      # Take one batch from the loader.
+    for split, loader in availableLoaders.items:
+    # Take one batch from the loader.
       for batch in loader.take(1):
-        # Unpack the batch into images, labels, and filenames.
+      # Unpack the batch into images, labels, and filenames.
         images, labels, filenames = batch
         # Print the shapes for the current split.
         fprint(f"{split} - Images shape: {images.shape}, Labels shape: {labels.shape}, Filenames shape: {filenames.shape}")
 
     # Visualize a few samples from the training set to verify augmentations.
     if (pipeline.train is not None):
-      # Create a matplotlib figure for the visualization.
+    # Create a matplotlib figure for the visualization.
       plt.figure(figsize=(12, 6))
       # Take one batch from the training loader.
       for i, batch in enumerate(pipeline.train.take(1)):
-        # Unpack the batch.
+      # Unpack the batch.
         images, labels, filenames = batch
         # Iterate through the first 8 images in the batch.
         for j in range(min(8, images.shape[0])):
-          # Add a subplot for the current image.
+        # Add a subplot for the current image.
           plt.subplot(2, 4, j + 1)
           # Display the image.
-          plt.imshow(images[j].numpy())
+          plt.imshow(images[j].numpy)
           # Set the title with the label and class name.
-          plt.title(f"Label: {labels[j].numpy()} - {pipeline.classNames[labels[j].numpy()]}")
+          plt.title(f"Label: {labels[j].numpy} - {pipeline.classNames[labels[j].numpy]}")
           # Turn off the axis.
           plt.axis("off")
       # Set the main title for the figure.
       plt.suptitle("Sample Augmented Training Images")
       # Display the plot.
-      plt.show()
+      plt.show
   '''
 
   def __init__(
@@ -3621,7 +3621,7 @@ class TFFolderBasedDataPipeline:
       )
     )
 
-    # Explicitly assert the cardinality so model.fit() knows the exact number of steps.
+    # Explicitly assert the cardinality so model.fit knows the exact number of steps.
     # This must be done BEFORE batching.
     if (numElements > 0):
       dataset = dataset.apply(tf.data.experimental.assert_cardinality(numElements))
@@ -3632,6 +3632,1157 @@ class TFFolderBasedDataPipeline:
     dataset = dataset.prefetch(tf.data.AUTOTUNE)
     # Return the configured dataset.
     return dataset
+
+
+# ======================================================================================================================
+# Leakage-Safe Tabular Data Hygiene.
+# The utilities below implement the "split-then-fit" protocol: raw row indices are
+# partitioned first, and every feature statistic (column screen, median imputer,
+# normalizer) is fitted on the training partition only and applied unchanged to
+# the validation and test partitions. This closes the three classic tabular
+# leakage gaps: corpus-level preprocessing, corpus-level imputation, and
+# group-level (patient/incident/session) partition overlap.
+# ======================================================================================================================
+
+
+def FitColumnScreen(X, dropConstant=True):
+  r'''
+  Fit the feature-column screen on a TRAINING matrix only.
+
+  The screen maps infinities to missing values and records which columns carry
+  usable variance. Constant or all-missing columns are dropped because they
+  carry no generalizable signal and break the z-score division. Fitting this
+  screen on the full corpus leaks held-out statistics into the training
+  pipeline; it must be fitted on the training partition and applied unchanged
+  to the held-out partitions.
+
+  Parameters:
+    X (array-like): Feature matrix of shape [samples, features]. Non-finite
+      entries are tolerated and routed to the median imputer downstream.
+    dropConstant (bool, optional): When True, columns whose finite standard
+      deviation is at most 1e-8 (including all-missing columns) are dropped.
+      When False, every column is kept and only the infinity-to-NaN mapping is
+      fitted. Default is True.
+
+  Returns:
+    dict: Fitted screen statistics with keys:
+      - "keepIndices" (numpy.ndarray): Integer indices of the retained columns.
+      - "numFeatures" (int): Width of the matrix the screen was fitted on.
+      - "droppedIndices" (numpy.ndarray): Integer indices of the dropped columns.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.DatasetsHelper import FitColumnScreen, ApplyColumnScreen
+
+    # Build a training matrix with a constant column and a missing column.
+    xTrain = np.array([[1.0, 5.0, np.nan], [2.0, 5.0, np.nan], [3.0, 6.0, np.nan]])
+    # Fit the screen on the training rows only.
+    screen = FitColumnScreen(xTrain)
+    # Apply it unchanged to any partition.
+    print(screen["keepIndices"])  # Only the informative columns survive.
+    print(ApplyColumnScreen(xTrain, screen).shape)
+  '''
+
+  # Coerce the input matrix to a contiguous float32 array.
+  X = np.asarray(X, dtype=np.float32)
+  # Map non-finite entries to NaN so they route into the imputer.
+  finite = np.where(np.isfinite(X), X, np.nan)
+  # Count the finite entries per column.
+  validCounts = np.sum(np.isfinite(finite), axis=0)
+  # Initialise the per-column standard deviations as NaN (dropped by default).
+  stds = np.full(X.shape[1], np.nan, dtype=np.float64)
+  # Compute the standard deviation only where at least two finite values exist.
+  populated = validCounts > 1
+  if (populated.any()):
+    # Compute the nan-aware standard deviation of the populated columns.
+    stds[populated] = np.nanstd(finite[:, populated], axis=0)
+  # Keep columns with positive finite variance (NaN stds map to zero).
+  keepMask = np.nan_to_num(stds, nan=0.0, posinf=0.0, neginf=0.0) > 1e-8
+  # Honour the caller's opt-out.
+  if (not dropConstant):
+    # Keep every column regardless of variance.
+    keepMask = np.ones(X.shape[1], dtype=bool)
+  # Return the fitted screen statistics.
+  return {
+    "keepIndices": np.flatnonzero(keepMask).astype(np.int64),
+    "numFeatures": int(X.shape[1]),
+    "droppedIndices": np.flatnonzero(~keepMask).astype(np.int64),
+  }
+
+
+def ApplyColumnScreen(X, screen):
+  r'''
+  Apply a fitted column screen to any matrix.
+
+  Non-finite entries become NaN (they are imputed afterwards by the train-only
+  imputer) and only the fitted keep-columns survive.
+
+  Parameters:
+    X (array-like): Feature matrix of shape [samples, features].
+    screen (dict): Screen statistics returned by :func:`FitColumnScreen`.
+
+  Returns:
+    numpy.ndarray: The screened matrix of shape [samples, len(keepIndices)].
+  '''
+
+  # Coerce the input matrix to a float32 array.
+  X = np.asarray(X, dtype=np.float32)
+  # Route infinities to missing values.
+  X = np.where(np.isfinite(X), X, np.nan)
+  # Retain the fitted keep-columns.
+  return X[:, screen["keepIndices"]]
+
+
+def FitMedianImputer(X):
+  r'''
+  Fit per-column median imputation on a TRAINING matrix only.
+
+  All-missing columns resolve to the neutral fill value 0.0; such columns are
+  normally removed earlier by the column screen, and the neutral value only
+  guards degenerate corner cases.
+
+  Parameters:
+    X (array-like): Feature matrix of shape [samples, features] containing the
+      training rows. Non-finite entries are treated as missing.
+
+  Returns:
+    dict: Fitted imputer statistics with key "medians" (numpy.ndarray of shape
+      [features]) holding the per-column training medians (0.0 for all-missing
+      columns).
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.DatasetsHelper import FitMedianImputer, ApplyMedianImputer
+
+    # Build a training matrix with missing entries.
+    xTrain = np.array([[1.0, np.nan], [2.0, 4.0], [3.0, 6.0]])
+    # Fit the medians on the training rows only.
+    imputer = FitMedianImputer(xTrain)
+    # Impute any partition with the training medians.
+    print(ApplyMedianImputer(xTrain, imputer))
+  '''
+
+  # Coerce the input matrix to a float32 array.
+  X = np.asarray(X, dtype=np.float32)
+  # Count the finite entries per column.
+  validCounts = np.sum(np.isfinite(X), axis=0)
+  # Initialise the medians as the neutral fill.
+  medians = np.zeros(X.shape[1], dtype=np.float64)
+  # Compute the median only where at least one finite value exists.
+  populated = validCounts > 0
+  if (populated.any()):
+    # Compute the nan-aware median of the populated columns.
+    medians[populated] = np.nanmedian(X[:, populated], axis=0)
+  # Return the fitted imputer statistics.
+  return {"medians": medians}
+
+
+def ApplyMedianImputer(X, imputer):
+  r'''
+  Apply fitted train-only medians to any matrix.
+
+  Missing entries are filled with the medians of the TRAINING partition, never
+  with statistics of the matrix being imputed.
+
+  Parameters:
+    X (array-like): Feature matrix of shape [samples, features].
+    imputer (dict): Imputer statistics returned by :func:`FitMedianImputer`.
+
+  Returns:
+    numpy.ndarray: The imputed matrix (a copy; the input is never modified).
+  '''
+
+  # Coerce the input matrix to a writable float32 array.
+  X = np.asarray(X, dtype=np.float32).copy()
+  # Locate the missing entries.
+  missing = np.isnan(X)
+  # Fill the missing entries with the fitted per-column medians.
+  X[missing] = np.broadcast_to(imputer["medians"], X.shape)[missing]
+  # Return the imputed matrix.
+  return X
+
+
+def FitNormalizer(X, mode="zscore"):
+  r'''
+  Fit normalization statistics on a TRAINING matrix only.
+
+  Returns a serializable statistics dictionary that :func:`ApplyNormalizer`
+  applies to any partition. The statistics never see validation or test rows.
+
+  Parameters:
+    X (array-like): Feature matrix of the training rows.
+    mode (str, optional): "zscore" for mean/std standardization or "minmax"
+      for min/max scaling. Default is "zscore".
+
+  Returns:
+    dict: Fitted scaler statistics. For "zscore": keys "mode", "mean", "std".
+      For "minmax": keys "mode", "min", "max", "range". The arrays are stored
+      with a leading unit axis so they broadcast along the feature dimension.
+
+  Raises:
+    ValueError: If the normalization mode is unknown.
+  '''
+
+  # Coerce the input matrix to a float32 array.
+  X = np.asarray(X, dtype=np.float32)
+  # Fit the z-score statistics when requested.
+  if (mode == "zscore"):
+    # Compute the training mean per column.
+    mean = X.mean(axis=0, keepdims=True)
+    # Compute the training std per column with an epsilon guard.
+    std = X.std(axis=0, keepdims=True) + 1e-8
+    # Return the fitted z-score statistics.
+    return {"mode": "zscore", "mean": mean, "std": std}
+  # Fit the min-max statistics when requested.
+  elif (mode == "minmax"):
+    # Compute the training minimum per column.
+    minimum = X.min(axis=0, keepdims=True)
+    # Compute the training maximum per column.
+    maximum = X.max(axis=0, keepdims=True)
+    # Compute the value range with an epsilon guard.
+    valueRange = (maximum - minimum) + 1e-8
+    # Return the fitted min-max statistics.
+    return {"mode": "minmax", "min": minimum, "max": maximum, "range": valueRange}
+  # Raise on any unknown mode.
+  raise ValueError(f"Unknown normalization mode: {mode}")
+
+
+def ApplyNormalizer(X, scaler):
+  r'''
+  Apply fitted normalization statistics to any matrix.
+
+  The statistics are read from the fitted scaler dictionary; the given matrix
+  only provides the values to transform, never the statistics themselves.
+
+  Parameters:
+    X (array-like): Feature matrix of shape [samples, features].
+    scaler (dict): Scaler statistics returned by :func:`FitNormalizer`.
+
+  Returns:
+    numpy.ndarray: The normalized matrix.
+
+  Raises:
+    ValueError: If the fitted scaler mode is unknown.
+  '''
+
+  # Coerce the input matrix to a float32 array.
+  X = np.asarray(X, dtype=np.float32)
+  # Apply the z-score statistics when fitted.
+  if (scaler["mode"] == "zscore"):
+    # Standardize with the training mean and std.
+    return (X - scaler["mean"]) / scaler["std"]
+  # Apply the min-max statistics when fitted.
+  elif (scaler["mode"] == "minmax"):
+    # Scale with the training minimum and range.
+    return (X - scaler["min"]) / scaler["range"]
+  # Raise on any unknown fitted mode.
+  raise ValueError(f"Unknown normalization mode: {scaler['mode']}")
+
+
+def SplitIndices(y, groups=None, ratios=(0.7, 0.15, 0.15), stratify=True, seed=42):
+  r'''
+  Partition ROW INDICES without touching any feature values.
+
+  Splitting at the index level is what makes the split-then-fit protocol
+  possible: the feature statistics (screen, medians, normalizer, SHAP
+  surrogate) are fitted after this call, on the training rows only.
+
+  Row-level corpora pass ``groups=None`` and receive the label-stratified
+  random split. Group-level corpora (patients, incidents, sessions) pass the
+  per-row group keys and receive a group-aware split: every group lands
+  entirely in one partition, which closes the group-level leakage gap. Group
+  assignment approximates the label stratification by allocating whole groups
+  per majority class against the configured row ratios.
+
+  The partition is deterministic given (y, groups, ratios, stratify, seed).
+
+  Parameters:
+    y (array-like): Integer class labels of shape [samples].
+    groups (array-like, optional): Group key per row (any hashable value) of
+      shape [samples]. When provided, whole groups are allocated to partitions
+      and never split. Default is None (row-level split).
+    ratios (tuple, optional): Train/val/test fractions summing to 1.0.
+      Default is (0.7, 0.15, 0.15).
+    stratify (bool, optional): When True and no groups are given, the split is
+      label-stratified. Default is True.
+    seed (int, optional): Seed of the deterministic partition.
+      Default is 42.
+
+  Returns:
+    dict: Partitioned row indices with keys "train", "val", "test" (each a
+      sorted-shuffled numpy.ndarray of int64).
+
+  Raises:
+    ValueError: If the ratios do not sum to 1.0 or the group keys do not align
+      with the labels.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.DatasetsHelper import SplitIndices
+
+    # Build labels for 30 rows and 2 classes.
+    y = np.array([0, 1] * 15)
+    # Split the row indices with label stratification.
+    indices = SplitIndices(y, ratios=(0.7, 0.15, 0.15), stratify=True, seed=42)
+    print(indices["train"].shape, indices["val"].shape, indices["test"].shape)
+  '''
+
+  # Coerce the labels to an int64 array.
+  y = np.asarray(y, dtype=np.int64)
+  # Validate the ratio budget.
+  if (abs(sum(ratios) - 1.0) > 1e-6):
+    # Refuse mis-configured ratios.
+    raise ValueError("Ratios must sum to 1.0")
+  # Create the deterministic random generator.
+  rng = np.random.default_rng(seed)
+  # Seed the legacy global random state for downstream consumers.
+  np.random.seed(seed)
+
+  # Handle the row-level split when no group keys are provided.
+  if (groups is None):
+    # Collect the per-class index parts.
+    trainParts, valParts, testParts = [], [], []
+    # Perform the label-stratified split when requested.
+    if (stratify):
+      # Iterate the unique class labels.
+      for cls in np.unique(y):
+        # Collect the class indices.
+        clsIdx = np.flatnonzero(y == cls)
+        # Shuffle the class indices deterministically.
+        rng.shuffle(clsIdx)
+        # Compute the per-class size.
+        nCls = clsIdx.size
+        # Compute the per-class partition sizes.
+        nTrain = int(round(nCls * ratios[0]))
+        nVal = int(round(nCls * ratios[1]))
+        # Append the per-class partitions.
+        trainParts.append(clsIdx[:nTrain])
+        valParts.append(clsIdx[:nTrain][0:0] if False else clsIdx[nTrain:nTrain + nVal])
+        testParts.append(clsIdx[nTrain + nVal:])
+    else:
+      # Draw a global permutation for the unstratified split.
+      permutation = rng.permutation(y.shape[0])
+      # Compute the global partition sizes.
+      nTrain = int(y.shape[0] * ratios[0])
+      nVal = int(y.shape[0] * ratios[1])
+      # Append the global partitions.
+      trainParts.append(permutation[:nTrain])
+      valParts.append(permutation[nTrain:nTrain + nVal])
+      testParts.append(permutation[nTrain + nVal:])
+    # Concatenate the row-level partitions.
+    trainIdx = np.concatenate(trainParts) if (len(trainParts) > 0) else np.array([], dtype=np.int64)
+    valIdx = np.concatenate(valParts) if (len(valParts) > 0) else np.array([], dtype=np.int64)
+    testIdx = np.concatenate(testParts) if (len(testParts) > 0) else np.array([], dtype=np.int64)
+  else:
+    # Coerce the group keys and validate their alignment.
+    groupKeys = np.asarray(groups)
+    if (groupKeys.shape[0] != y.shape[0]):
+      # Refuse misaligned group keys.
+      raise ValueError(f"Group keys ({groupKeys.shape[0]}) must align with the labels ({y.shape[0]}).")
+    # Encode the group keys into dense codes.
+    uniqueGroups, groupCodes = np.unique(groupKeys, return_inverse=True)
+    # Count the groups.
+    numGroups = int(uniqueGroups.shape[0])
+    # Compute the size and majority label of every group (argmax breaks ties toward the lowest class label, deterministically).
+    groupSizes = np.bincount(groupCodes, minlength=numGroups).astype(np.int64)
+    # Resolve the majority label of every group.
+    groupMajority = np.full(numGroups, -1, dtype=np.int64)
+    # Iterate the groups to resolve their majority labels.
+    for g in range(numGroups):
+      # Collect the member labels of the group.
+      memberLabels = y[groupCodes == g]
+      # Resolve the majority label of the group.
+      groupMajority[g] = int(np.argmax(np.bincount(memberLabels, minlength=int(y.max()) + 1)))
+    # Allocate whole groups per majority class against the row-ratio targets.
+    trainGroupSet, valGroupSet, testGroupSet = set(), set(), set()
+    # Iterate the unique class labels.
+    for cls in np.unique(y):
+      # Collect the groups whose majority label is this class.
+      clsGroups = np.flatnonzero(groupMajority == cls)
+      # Shuffle the group order deterministically.
+      rng.shuffle(clsGroups)
+      # Compute the per-class row budgets from the groups of this class.
+      clsRows = int(groupSizes[clsGroups].sum())
+      # Compute the per-class partition budgets.
+      trainBudget = int(round(clsRows * ratios[0]))
+      valBudget = int(round(clsRows * ratios[1]))
+      # Track the rows already assigned per partition for this class.
+      trainCount, valCount = 0, 0
+      # Walk the shuffled groups and assign each whole group to the first partition whose budget is not yet exhausted.
+      for g in clsGroups:
+        # Read the group size.
+        size = int(groupSizes[g])
+        # Assign the group to the training partition when its budget allows.
+        if (trainCount < trainBudget):
+          # Add the group to the training set.
+          trainGroupSet.add(int(g))
+          # Accumulate the training rows.
+          trainCount += size
+        # Assign the group to the validation partition when its budget allows.
+        elif (valCount < valBudget):
+          # Add the group to the validation set.
+          valGroupSet.add(int(g))
+          # Accumulate the validation rows.
+          valCount += size
+          # Assign the group to the test partition otherwise.
+        else:
+          # Add the group to the test set.
+          testGroupSet.add(int(g))
+    # Expand the group partitions back to row indices.
+    trainIdx = np.flatnonzero(np.isin(groupCodes, np.asarray(sorted(trainGroupSet), dtype=np.int64)))
+    valIdx = np.flatnonzero(np.isin(groupCodes, np.asarray(sorted(valGroupSet), dtype=np.int64)))
+    testIdx = np.flatnonzero(np.isin(groupCodes, np.asarray(sorted(testGroupSet), dtype=np.int64)))
+
+  # Shuffle the row order inside every partition.
+  rng.shuffle(trainIdx)
+  rng.shuffle(valIdx)
+  rng.shuffle(testIdx)
+
+  # Return the partitioned indices.
+  return {
+    "train": trainIdx.astype(np.int64),
+    "val"  : valIdx.astype(np.int64),
+    "test" : testIdx.astype(np.int64),
+  }
+
+
+def PrepareHardenedSplits(X, y, featureNames=None, groupIds=None, ratios=(0.7, 0.15, 0.15), stratify=True, seed=42, normalizationMode="zscore", groupSplit="auto", dropConstant=True):
+  r'''
+  Leakage-safe data preparation: split first, then fit on the training rows.
+
+  This is the single preparation entry point implementing the split-then-fit
+  protocol: raw row indices are partitioned before any statistic is fitted,
+  then the column screen, the median imputer, and the normalizer are fitted on
+  the training partition only and applied unchanged to the validation and test
+  partitions. When group keys are provided, the split allocates whole groups,
+  so no group (patient, incident, session) spans two partitions.
+
+  Parameters:
+    X (array-like): Raw feature matrix of shape [samples, features]. Non-finite
+      entries are tolerated (screened and imputed downstream).
+    y (array-like): Integer class labels of shape [samples].
+    featureNames (list, optional): Names of the raw feature columns, used to
+      re-slice the names through the fitted screen. Default is None.
+    groupIds (array-like, optional): Group key per row. When present (and the
+      policy allows), whole groups are allocated to partitions. Default is None.
+    ratios (tuple, optional): Train/val/test fractions summing to 1.0.
+      Default is (0.7, 0.15, 0.15).
+    stratify (bool, optional): Whether to label-stratify the row-level split.
+      Default is True.
+    seed (int, optional): Seed of the deterministic partition and fits.
+      Default is 42.
+    normalizationMode (str, optional): "zscore" or "minmax" normalization
+      fitted on the training rows. Default is "zscore".
+    groupSplit (str, optional): "auto" (group exactly when keys are provided),
+      "on" (require group keys), or "off" (always row-level). Default is "auto".
+    dropConstant (bool, optional): Whether the train-fitted screen drops
+      constant and all-missing columns. Default is True.
+
+  Returns:
+    dict: Hardened preparation record with keys:
+      - "splits": {"train": (Xtrain, yTrain), "val": (Xval, yVal), "test": (Xtest, yTest)}
+      - "indices": The raw row-index partition from :func:`SplitIndices`.
+      - "screen": The fitted column screen.
+      - "imputer": The fitted median imputer.
+      - "scaler": The fitted normalizer statistics.
+      - "featureNames": The post-screen feature names (or None).
+      - "grouped": Whether the split was group-aware.
+      - "normalizationMode": The normalization mode used.
+
+  Raises:
+    ValueError: If the groupSplit policy is "on" but no group keys are
+      provided, or the feature names do not match the matrix width.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.DatasetsHelper import PrepareHardenedSplits
+
+    # Build a small imbalanced corpus with a constant column.
+    rng = np.random.default_rng(0)
+    X = rng.normal(size=(200, 5))
+    X[:, 4] = 1.0  # A constant column, dropped by the screen.
+    X[:10, 1] = np.nan  # Some missing entries.
+    y = np.concatenate([np.zeros(180, dtype=int), np.ones(20, dtype=int)])
+    # Prepare leakage-safe splits (screen/imputer/scaler fitted on train only).
+    prepared = PrepareHardenedSplits(X, y, ratios=(0.7, 0.15, 0.15), seed=42)
+    print(prepared["splits"]["train"][0].shape)
+    print(prepared["screen"]["droppedIndices"])  # Column 4 is dropped.
+  '''
+
+  # Coerce the corpus to float32 and the labels to int64.
+  X = np.asarray(X, dtype=np.float32)
+  y = np.asarray(y, dtype=np.int64)
+  # Resolve the group-split policy.
+  if (groupSplit == "on"):
+    # Require group keys when the policy demands them.
+    if (groupIds is None):
+      # Refuse the group-aware split without keys.
+      raise ValueError("GroupSplit is 'on' but no group keys were provided; use 'auto' or supply group keys.")
+    # Enable the group-aware split.
+    useGroups = True
+  elif (groupSplit == "off"):
+    # Disable the group-aware split.
+    useGroups = False
+  else:
+    # Group exactly when keys are provided under the "auto" policy.
+    useGroups = groupIds is not None
+
+  # Split the raw indices before any statistic is fitted.
+  indices = SplitIndices(y, groups=(groupIds if (useGroups) else None), ratios=ratios, stratify=stratify, seed=seed)
+  # Slice the raw matrices.
+  XtrainRaw = X[indices["train"]]
+  XvalRaw = X[indices["val"]]
+  XtestRaw = X[indices["test"]]
+  # Slice the labels.
+  yTrain = y[indices["train"]]
+  yVal = y[indices["val"]]
+  yTest = y[indices["test"]]
+
+  # Fit the column screen on the training rows only.
+  screen = FitColumnScreen(XtrainRaw, dropConstant=dropConstant)
+  # Apply the screen to every partition.
+  XtrainScreened = ApplyColumnScreen(XtrainRaw, screen)
+  XvalScreened = ApplyColumnScreen(XvalRaw, screen)
+  XtestScreened = ApplyColumnScreen(XtestRaw, screen)
+  # Fit the median imputer on the screened training rows only.
+  imputer = FitMedianImputer(XtrainScreened)
+  # Impute every partition with the training medians.
+  XtrainImputed = ApplyMedianImputer(XtrainScreened, imputer)
+  XvalImputed = ApplyMedianImputer(XvalScreened, imputer)
+  XtestImputed = ApplyMedianImputer(XtestScreened, imputer)
+  # Fit the normalizer on the imputed training rows only.
+  scaler = FitNormalizer(XtrainImputed, mode=normalizationMode)
+  # Normalize every partition with the training statistics.
+  Xtrain = ApplyNormalizer(XtrainImputed, scaler)
+  Xval = ApplyNormalizer(XvalImputed, scaler)
+  Xtest = ApplyNormalizer(XtestImputed, scaler)
+
+  # Re-slice the feature names through the screen when provided.
+  if (featureNames is not None):
+    # Validate the feature-name width against the fitted screen.
+    if (len(featureNames) != screen["numFeatures"]):
+      # Refuse misaligned feature names.
+      raise ValueError(f"Feature names ({len(featureNames)}) do not match the matrix width ({screen['numFeatures']}).")
+    # Re-slice the names through the kept columns.
+    featureNames = [featureNames[int(j)] for j in screen["keepIndices"]]
+
+  # Return the hardened preparation record.
+  return {
+    "splits": {
+      "train": (Xtrain, yTrain),
+      "val"  : (Xval, yVal),
+      "test" : (Xtest, yTest),
+    },
+    "indices": indices,
+    "screen": screen,
+    "imputer": imputer,
+    "scaler": scaler,
+    "featureNames": featureNames,
+    "grouped": bool(useGroups),
+    "normalizationMode": normalizationMode,
+  }
+
+
+def ChronologicalSplit(X, y, ratios=(0.7, 0.15, 0.15)):
+  r'''
+  Slice an ORDERED corpus into chronological train/val/test partitions.
+
+  The rows are taken in their given order (oldest to newest) and the partitions
+  are cut by position with no shuffling, so the model is never trained on
+  samples from the future. This is the temporal analogue of
+  :func:`PrepareHardenedSplits`: pair it with the train-only fits (for example
+  ``PrepareHardenedSplits`` on the chronological partitions or the individual
+  Fit/Apply utilities) to obtain a fully leakage-safe temporal evaluation.
+
+  Parameters:
+    X (array-like): Feature matrix of shape [samples, features] in
+      chronological order.
+    y (array-like): Labels of shape [samples] in the same order.
+    ratios (tuple, optional): Train/val/test fractions summing to 1.0.
+      Default is (0.7, 0.15, 0.15).
+
+  Returns:
+    dict: Chronological partitions with keys "train", "val", "test", each a
+      (features, labels) tuple of the corresponding contiguous row slice.
+
+  Raises:
+    ValueError: If the ratios do not sum to 1.0.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.DatasetsHelper import ChronologicalSplit
+
+    # Build an ordered corpus of 100 rows.
+    X = np.arange(200).reshape(100, 2).astype(float)
+    y = (np.arange(100) % 2)
+    # Slice it chronologically: the future never leaks into the past.
+    parts = ChronologicalSplit(X, y, ratios=(0.7, 0.15, 0.15))
+    print(parts["train"][0].shape, parts["val"][0].shape, parts["test"][0].shape)
+  '''
+
+  # Coerce the corpus and labels to arrays.
+  X = np.asarray(X)
+  y = np.asarray(y)
+  # Validate the ratio budget.
+  if (abs(sum(ratios) - 1.0) > 1e-6):
+    # Refuse mis-configured ratios.
+    raise ValueError("Ratios must sum to 1.0")
+  # Resolve the chronological split boundaries.
+  numRows = int(X.shape[0])
+  trainEnd = int(numRows * ratios[0])
+  valEnd = int(numRows * (ratios[0] + ratios[1]))
+  # Slice the contiguous chronological partitions without shuffling.
+  return {
+    "train": (X[:trainEnd], y[:trainEnd]),
+    "val"  : (X[trainEnd:valEnd], y[trainEnd:valEnd]),
+    "test" : (X[valEnd:], y[valEnd:]),
+  }
+
+
+def CountDuplicateRows(X, y=None):
+  r'''
+  Quantify exact-duplicate feature rows in a matrix.
+
+  The audit coerces the corpus to a contiguous float matrix, hashes the exact
+  byte content of every row, and reports the duplicate multiplicity, the
+  per-class duplicate composition, and an optional deduplicated index that
+  keeps the first occurrence of every unique row. Cross-partition duplicates
+  are the classic silent train-test leakage channel; run this audit before
+  splitting any corpus of unknown provenance.
+
+  Parameters:
+    X (array-like): Feature matrix of shape [samples, features].
+    y (array-like, optional): Labels of shape [samples]. When provided, the
+      per-class duplicate composition is reported. Default is None.
+
+  Returns:
+    dict: Duplicate audit record with keys:
+      - "numRows" (int): Total number of audited rows.
+      - "numDuplicates" (int): Rows whose exact content occurs more than once.
+      - "duplicateRate" (float): Fraction of rows that are duplicates.
+      - "numUnique" (int): Number of unique rows.
+      - "maxMultiplicity" (int): Highest occurrence count of any unique row.
+      - "perClass" (dict or None): Per-class record with "rows", "duplicateRows",
+        and "duplicateRate" per class (None when y is not given).
+      - "dedupKeepIndices" (numpy.ndarray): Indices of the first occurrence of
+        every unique row, preserving the original row order.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.DatasetsHelper import CountDuplicateRows
+
+    # Build a corpus with duplicated rows.
+    X = np.array([[1.0, 2.0], [3.0, 4.0], [1.0, 2.0], [1.0, 2.0]])
+    y = np.array([0, 1, 0, 0])
+    # Audit the duplicates before splitting.
+    audit = CountDuplicateRows(X, y)
+    print(audit["numDuplicates"], audit["maxMultiplicity"])
+    print(X[audit["dedupKeepIndices"]].shape)  # The deduplicated corpus.
+  '''
+
+  # Coerce the corpus to a contiguous float64 matrix for exact row hashing.
+  Xcontiguous = np.ascontiguousarray(np.asarray(X, dtype=np.float64))
+  # Resolve the unique rows, inverse indices, and occurrence counts.
+  _, inverseCounts, multiplicity = np.unique(Xcontiguous, axis=0, return_inverse=True, return_counts=True)
+  # Resolve the duplicate row mask of the raw corpus.
+  duplicateMask = multiplicity[inverseCounts.ravel()] > 1
+  # Count the duplicate rows.
+  numDuplicates = int(duplicateMask.sum())
+  # Resolve the unique-row first-occurrence indices preserving the original order.
+  _, dedupKeepIndices = np.unique(inverseCounts.ravel(), return_index=True)
+  # Build the per-class duplicate record when the labels are provided.
+  perClass = None
+  if (y is not None):
+    # Coerce the labels to an int64 array.
+    y = np.asarray(y, dtype=np.int64)
+    # Initialise the per-class duplicate record.
+    perClass = {}
+    # Iterate the unique class labels.
+    for cls in np.unique(y):
+      # Resolve the class row mask.
+      classMask = (y == cls)
+      # Record the class duplicate statistics.
+      perClass[int(cls)] = {
+        "rows": int(classMask.sum()),
+        "duplicateRows": int((classMask & duplicateMask).sum()),
+        "duplicateRate": float((classMask & duplicateMask).sum() / max(int(classMask.sum()), 1)),
+      }
+  # Return the duplicate audit record.
+  return {
+    "numRows": int(Xcontiguous.shape[0]),
+    "numDuplicates": numDuplicates,
+    "duplicateRate": float(numDuplicates / max(Xcontiguous.shape[0], 1)),
+    "numUnique": int(multiplicity.shape[0]),
+    "maxMultiplicity": int(multiplicity.max()) if (Xcontiguous.shape[0] > 0) else 0,
+    "perClass": perClass,
+    "dedupKeepIndices": dedupKeepIndices.astype(np.int64),
+  }
+
+
+def ValidateSchemaCompatibility(sourceSchema, targetSchema, sourceName="source", targetName="target"):
+  r'''
+  Refuse cross-dataset transfers between incompatible schemas.
+
+  A model fitted on one corpus can only be applied to another when the feature
+  spaces and the label spaces agree. This guard compares the two schema
+  records and raises an explicit, actionable error naming both datasets when
+  either space mismatches, instead of failing downstream with an opaque
+  shape error or silently predicting garbage.
+
+  Parameters:
+    sourceSchema (dict): Schema of the fitting corpus with optional keys
+      "featureNames" (list) and "numClasses" (int).
+    targetSchema (dict): Schema of the application corpus, same keys.
+    sourceName (str, optional): Display name of the source corpus.
+      Default is "source".
+    targetName (str, optional): Display name of the target corpus.
+      Default is "target".
+
+  Raises:
+    ValueError: If the feature spaces or the label spaces are incompatible.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.DatasetsHelper import ValidateSchemaCompatibility
+
+    # Two schemas with different feature widths cannot transfer.
+    source = {"featureNames": [f"F{i}" for i in range(10)], "numClasses": 2}
+    target = {"featureNames": [f"F{i}" for i in range(12)], "numClasses": 2}
+    try:
+      ValidateSchemaCompatibility(source, target, "CorpusA", "CorpusB")
+    except ValueError as exc:
+      print(exc)  # An explicit, actionable error.
+  '''
+
+  # Read the source feature count.
+  sourceNumFeatures = len(sourceSchema.get("featureNames", []))
+  # Read the target feature count.
+  targetNumFeatures = len(targetSchema.get("featureNames", []))
+  # Read the source class count.
+  sourceNumClasses = sourceSchema.get("numClasses", None)
+  # Read the target class count.
+  targetNumClasses = targetSchema.get("numClasses", None)
+  # Raise when the feature spaces differ.
+  if (sourceNumFeatures != targetNumFeatures):
+    # Raise with an explicit, actionable message.
+    raise ValueError(
+      f"Cross-dataset transfer from {sourceName} ({sourceNumFeatures} features) to "
+      f"{targetName} ({targetNumFeatures} features) is not defined: the feature spaces "
+      f"are incompatible. Use the within-dataset probe instead."
+    )
+  # Raise when the label spaces differ.
+  if (sourceNumClasses != targetNumClasses):
+    # Raise with an explicit, actionable message.
+    raise ValueError(
+      f"Cross-dataset transfer from {sourceName} ({sourceNumClasses} classes) to "
+      f"{targetName} ({targetNumClasses} classes) is not defined: the label spaces "
+      f"are incompatible. Use the within-dataset probe instead."
+    )
+
+
+def SubsampleMinority(X, y, keepRate=0.1, minorityClass=None, seed=42):
+  r'''
+  Deterministically subsample the minority class to build rare-class regimes.
+
+  The minority rows are thinned to the requested keep rate while every other
+  class is left untouched, producing the class-starved training corpora used to
+  stress-test classifiers under simulated rare-class conditions. This is the
+  inverse of the oversampling balancers: it makes the problem harder, not
+  easier, and the retained rows are drawn deterministically so the stress
+  regime is reproducible.
+
+  Parameters:
+    X (array-like): Feature matrix of shape [samples, features].
+    y (array-like): Integer class labels of shape [samples].
+    keepRate (float, optional): Fraction of minority rows retained (between 0
+      exclusive and 1 inclusive). Default is 0.1.
+    minorityClass (int, optional): Explicit minority class index. When None,
+      the class with the fewest rows is chosen. Default is None.
+    seed (int, optional): Seed of the deterministic subsample draw.
+      Default is 42.
+
+  Returns:
+    dict: Subsample record with keys:
+      - "X" (numpy.ndarray): The subsampled feature matrix.
+      - "y" (numpy.ndarray): The subsampled labels.
+      - "keepIndices" (numpy.ndarray): Indices of the retained rows (into the
+        original matrix).
+      - "minorityClass" (int): The class that was thinned.
+      - "keptMinorityRows" (int): Minority rows retained.
+
+  Raises:
+    ValueError: If keepRate is outside (0, 1] or no labels are provided.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.DatasetsHelper import SubsampleMinority
+
+    # Build an imbalanced corpus.
+    X = np.random.default_rng(0).normal(size=(100, 4))
+    y = np.concatenate([np.zeros(95, dtype=int), np.ones(5, dtype=int)])
+    # Thin the minority class to 20% of its rows.
+    result = SubsampleMinority(X, y, keepRate=0.2, seed=42)
+    print(np.unique(result["y"], return_counts=True))  # 95 vs 1 rows.
+  '''
+
+  # Coerce the corpus and labels to arrays.
+  X = np.asarray(X)
+  y = np.asarray(y, dtype=np.int64)
+  # Validate the keep rate range.
+  if ((keepRate <= 0) or (keepRate > 1)):
+    # Refuse out-of-range keep rates.
+    raise ValueError(f"keepRate must be in (0, 1]; received {keepRate}.")
+  # Refuse empty label vectors.
+  if (y.shape[0] == 0):
+    # Refuse the subsample without labels.
+    raise ValueError("SubsampleMinority requires at least one labeled row.")
+  # Resolve the minority class index.
+  if (minorityClass is None):
+    # Choose the class with the fewest rows.
+    classes, counts = np.unique(y, return_counts=True)
+    # Resolve the rarest class (ties break toward the lowest label).
+    minorityClass = int(classes[int(np.argmin(counts))])
+  # Resolve the minority row indices.
+  minorityIndices = np.flatnonzero(y == minorityClass)
+  # Resolve the number of retained minority rows (at least one row survives).
+  keepCount = max(1, int(len(minorityIndices) * keepRate))
+  # Draw the retained minority indices deterministically.
+  rng = np.random.default_rng(seed)
+  keptMinority = rng.choice(minorityIndices, size=keepCount, replace=False) if (len(minorityIndices) > 0) else np.array([], dtype=np.int64)
+  # Collect the retained rows: every non-minority row plus the kept minority rows.
+  keepMask = (y != minorityClass)
+  # Combine the non-minority indices with the kept minority indices.
+  keepIndices = np.concatenate([np.flatnonzero(keepMask), np.sort(keptMinority)]).astype(np.int64)
+  # Return the subsample record.
+  return {
+    "X": X[keepIndices],
+    "y": y[keepIndices],
+    "keepIndices": keepIndices,
+    "minorityClass": int(minorityClass),
+    "keptMinorityRows": int(keptMinority.shape[0]),
+  }
+
+
+def _SplitEncodedFrame(featureFrame, labels, encodeLabels, testSize, seed):
+  r'''
+  Encode the labels and perform the stratified train/test split shared by the loaders.
+
+  The private helper backs :func:`GetCSVTrainTestData` and
+  :func:`GetEmbeddingsTrainTestData`: it label-encodes the classes (returning
+  the fitted encoder), splits the features/labels/case-identifiers
+  stratified, and assembles the shared train/test record.
+
+  Parameters:
+    featureFrame (pandas.DataFrame): The feature columns of the corpus.
+    labels (array-like): The raw (string or integer) labels.
+    encodeLabels (bool): Whether to map the labels through a fitted LabelEncoder.
+    testSize (float): Fraction of the rows held out for testing.
+    seed (int): Seed of the stratified split.
+
+  Returns:
+    dict: The shared train/test record with the encoded matrices, the case
+    identifiers, the class values, and the fitted encoder.
+  '''
+
+  # Encode the labels when requested.
+  encoder = None
+  if (encodeLabels):
+    # Import the label encoder.
+    from sklearn.preprocessing import LabelEncoder
+    # Instantiate the encoder.
+    encoder = LabelEncoder()
+    # Fit and transform the labels.
+    labels = encoder.fit_transform(labels)
+  # Collect the case identifiers (row indices of the original file).
+  caseIds = np.arange(featureFrame.shape[0])
+  # Perform the stratified split.
+  from sklearn.model_selection import train_test_split
+  # Split the features, labels, and case identifiers.
+  xTrain, xTest, yTrain, yTest, trainCases, testCases = train_test_split(
+    featureFrame.to_numpy(dtype=np.float32),
+    labels,
+    caseIds,
+    test_size=testSize,
+    random_state=seed,
+    stratify=labels,
+  )
+  # Resolve the class values.
+  classes = list(encoder.classes_) if (encodeLabels) else list(np.unique(labels))
+  # Return the shared train/test record.
+  return {
+    "xTrain": xTrain,
+    "xTest": xTest,
+    "yTrain": yTrain,
+    "yTest": yTest,
+    "trainCases": trainCases,
+    "testCases": testCases,
+    "classes": classes,
+    "encoder": encoder,
+  }
+
+
+def GetCSVTrainTestData(csvPath, labelColumn="label", testSize=0.2, seed=42, encodeLabels=True):
+  r'''
+  Load a CSV corpus, encode the labels, and split it into train/test sets.
+
+  The loader reads the CSV, separates the label column from the features,
+  label-encodes the classes (returning the fitted encoder for later decoding),
+  and performs a stratified split. The returned records carry the case
+  identifiers (row indices) so predictions can be traced back to rows of the
+  original file.
+
+  Parameters:
+    csvPath (str or Path): Path to the CSV file. The label column must be
+      present; every other column is used as a feature.
+    labelColumn (str, optional): Name of the label column.
+      Default is "label".
+    testSize (float, optional): Fraction of the rows held out for testing.
+      Default is 0.2.
+    seed (int, optional): Seed of the stratified split. Default is 42.
+    encodeLabels (bool, optional): When True, string labels are mapped to
+      dense integer codes with a fitted LabelEncoder. Default is True.
+
+  Returns:
+    dict: Train/test record with keys:
+      - "xTrain", "xTest" (numpy.ndarray): Feature matrices.
+      - "yTrain", "yTest" (numpy.ndarray): Integer labels.
+      - "trainCases", "testCases" (numpy.ndarray): Row indices of the split.
+      - "classes" (list): Unique label values (original strings when encoded).
+      - "encoder" (sklearn.preprocessing.LabelEncoder or None): The fitted
+        encoder when encodeLabels is True.
+
+  Raises:
+    ValueError: If the label column is absent from the CSV.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.DatasetsHelper import GetCSVTrainTestData
+
+    # Load a labeled CSV corpus and split it stratified.
+    record = GetCSVTrainTestData("path/to/data.csv", labelColumn="diagnosis", testSize=0.2)
+    print(record["xTrain"].shape, record["yTrain"].shape, record["classes"])
+  '''
+
+  # Read the CSV corpus with pandas.
+  frame = pd.read_csv(csvPath)
+  # Validate the label column.
+  if (labelColumn not in frame.columns):
+    # Refuse corpora without the configured label column.
+    raise ValueError(f"Label column '{labelColumn}' not found in {csvPath}; columns are {list(frame.columns)}.")
+  # Separate the features from the labels.
+  features = frame.drop(columns=[labelColumn])
+  # Read the raw labels.
+  labels = frame[labelColumn].to_numpy()
+  # Delegate the shared encode/split tail to the internal helper.
+  return _SplitEncodedFrame(features, labels, encodeLabels, testSize, seed)
+
+
+def GetEmbeddingsTrainTestData(embeddingsPath, testSize=0.2, seed=42, encodeLabels=True):
+  r'''
+  Load an embeddings LUT file, encode the labels, and split into train/test.
+
+  The loader reads an embeddings lookup-table file (the ``LoadEmbeddingsLUT``
+  CSV/parquet format with an attached ``Label`` column), label-encodes the
+  classes, and performs a stratified split. It is the direct train/test
+  companion of the embedding-extraction workflows (``ImagesToEmbeddings`` and
+  friends), returning the fitted encoder and the case identifiers alongside
+  the matrices.
+
+  Parameters:
+    embeddingsPath (str or Path): Path to the embeddings LUT file (CSV with a
+      "Label" column, or the package's LUT format).
+    testSize (float, optional): Fraction of the rows held out for testing.
+      Default is 0.2.
+    seed (int, optional): Seed of the stratified split. Default is 42.
+    encodeLabels (bool, optional): When True, string labels are mapped to
+      dense integer codes with a fitted LabelEncoder. Default is True.
+
+  Returns:
+    dict: Train/test record with the same keys as
+      :func:`GetCSVTrainTestData` ("xTrain", "xTest", "yTrain", "yTest",
+      "trainCases", "testCases", "classes", "encoder").
+
+  Raises:
+    ValueError: If the file lacks a detectable label column.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.DatasetsHelper import GetEmbeddingsTrainTestData
+
+    # Load extracted embeddings and split them stratified.
+    record = GetEmbeddingsTrainTestData("path/to/embeddings.csv", testSize=0.2)
+    print(record["xTrain"].shape, record["classes"])
+  '''
+
+  # Probe the file format by extension.
+  lowerPath = str(embeddingsPath).lower()
+  # Read the parquet frame when the extension indicates parquet.
+  if (lowerPath.endswith(".parquet") or lowerPath.endswith(".pq")):
+    # Read the parquet frame.
+    frame = pd.read_parquet(embeddingsPath)
+  else:
+    # Read the CSV frame.
+    frame = pd.read_csv(embeddingsPath)
+  # Resolve the label column among the known spellings.
+  labelColumn = None
+  # Iterate the candidate label spellings.
+  for candidate in ["Label", "label", "Labels", "labels", "Class", "class", "Target", "target"]:
+    # Select the first spelling present in the frame.
+    if (candidate in frame.columns):
+      # Record the resolved label column.
+      labelColumn = candidate
+      # Stop at the first hit.
+      break
+  # Validate the resolved label column.
+  if (labelColumn is None):
+    # Refuse LUT files without a label column.
+    raise ValueError(f"No label column found in {embeddingsPath}; expected one of Label/label/Labels/labels/Class/class/Target/target.")
+  # Drop the case-identifier-like columns from the features.
+  featureFrame = frame.drop(columns=[labelColumn])
+  # Drop the common non-feature metadata columns when present.
+  for metaColumn in ["Case", "case", "CaseID", "ImageID", "image_path", "Split", "split"]:
+    # Drop the metadata column in place.
+    if (metaColumn in featureFrame.columns):
+      # Drop it from the feature frame.
+      featureFrame = featureFrame.drop(columns=[metaColumn])
+  # Read the raw labels.
+  labels = frame[labelColumn].to_numpy()
+  # Delegate the shared encode/split tail to the internal helper.
+  return _SplitEncodedFrame(featureFrame, labels, encodeLabels, testSize, seed)
+
+
+# ======================================================================================================================
+# Sequence Windowing.
+# Sliding-window construction for windowed multivariate signals: windows are
+# cut per class (a window never straddles a class boundary), stacked into the
+# (samples, steps, features) layout consumed by the recurrent classifiers of
+# both model zoos, and shuffled deterministically.
+# ======================================================================================================================
+
+
+def CreateSequenceWindows(frame, featureColumns, labelColumn, steps, shuffle=True, seed=42):
+  r'''
+  Cut a labeled signal frame into non-overlapping per-class windows.
+
+  The rows of every class are segmented into consecutive windows of ``steps``
+  rows; a window never straddles a class boundary, and trailing rows shorter
+  than a full window are dropped. The result is the (samples, steps, features)
+  tensor consumed by the recurrent sequence classifiers, plus the aligned
+  label vector - shuffled deterministically when requested.
+
+  Parameters:
+    frame (pandas.DataFrame): The labeled signal frame in temporal order.
+    featureColumns (list): The signal columns used as window features.
+    labelColumn (str): The name of the class column.
+    steps (int): Rows per window (the temporal axis length).
+    shuffle (bool, optional): Whether to shuffle the windows.
+      Default is True.
+    seed (int, optional): Seed of the deterministic shuffle.
+      Default is 42.
+
+  Returns:
+    tuple: (X, y) where X has shape (samples, steps, len(featureColumns))
+    float32 and y has shape (samples,) with the class values.
+
+  Raises:
+    ValueError: If steps is not positive or the label column is absent.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np, pandas as pd
+    from HMB.DatasetsHelper import CreateSequenceWindows
+
+    # Two classes of 20-step sinusoids, 3 sensors, 30-step windows.
+    steps = 20
+    frame = pd.DataFrame({
+      "S0": np.sin(np.arange(120) * 0.1),
+      "S1": np.cos(np.arange(120) * 0.1),
+      "S2": np.arange(120) * 0.01,
+      "Label": (np.arange(120) < 60).astype(int),
+    })
+    X, y = CreateSequenceWindows(frame, ["S0", "S1", "S2"], "Label", steps)
+    print(X.shape, y.shape)  # (6, 20, 3) (6,) - windows never straddle classes.
+  '''
+
+  # Validate the window length.
+  if (steps <= 0):
+    # Refuse degenerate windows.
+    raise ValueError(f"steps must be a positive integer; received {steps}.")
+  # Validate the label column.
+  if (labelColumn not in frame.columns):
+    # Refuse frames without the configured label column.
+    raise ValueError(f"Label column '{labelColumn}' not found in the frame.")
+  # Extract the feature matrix as a float32 array.
+  values = frame[featureColumns].to_numpy(dtype=np.float32)
+  # Read the label vector.
+  labels = frame[labelColumn].to_numpy()
+  # Resolve the unique classes in first-appearance order.
+  uniqueClasses = pd.unique(frame[labelColumn])
+  # Initialise the window accumulators.
+  windows, windowLabels = [], []
+  # Iterate over the classes so windows never straddle a boundary.
+  for classValue in uniqueClasses:
+    # Select the class rows in temporal order.
+    classIdx = np.flatnonzero(labels == classValue)
+    # Cut consecutive windows, dropping the trailing remainder.
+    for start in range(0, len(classIdx) - steps + 1, steps):
+      # Slice the window row indices.
+      windowIdx = classIdx[start:start + steps]
+      # Stack the window tensor.
+      windows.append(values[windowIdx])
+      # Record the window label.
+      windowLabels.append(classValue)
+  # Guard against an empty result.
+  if (len(windows) == 0):
+    # Return empty arrays.
+    return (np.zeros((0, steps, len(featureColumns)), dtype=np.float32), np.zeros((0,)))
+  # Stack the windows and labels.
+  X = np.stack(windows, axis=0).astype(np.float32)
+  # Stack the labels.
+  y = np.asarray(windowLabels)
+  # Shuffle the windows deterministically when requested.
+  if (shuffle):
+    # Build the deterministic permutation.
+    indices = np.arange(len(X))
+    # Create the seeded generator.
+    rng = np.random.default_rng(seed)
+    # Shuffle the indices.
+    rng.shuffle(indices)
+    # Apply the permutation.
+    X = X[indices]
+    # Apply the permutation to the labels.
+    y = y[indices]
+  # Return the windowed dataset.
+  return (X, y)
 
 
 if __name__ == "__main__":

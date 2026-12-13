@@ -33,7 +33,7 @@ class TestImagesComparisonMetrics(unittest.TestCase):
     rng = np.random.default_rng(42)
     self.imgNoisy = np.clip(self.imgA + 0.02 * rng.standard_normal(self.imgA.shape), 0.0, 1.0).astype(np.float32)
 
-  # ========== Mutual Information family ==========
+# ========== Mutual Information family ==========
 
   def test_mutual_information_identical(self):
     mi = MutualInformation(self.imgA, self.imgB, bins=32)
@@ -52,7 +52,7 @@ class TestImagesComparisonMetrics(unittest.TestCase):
     with self.assertRaises(Exception):
       _ = MutualInformation(self.imgA, self.imgB, bins=-1)
 
-  # ========== SSIM / NCC ==========
+# ========== SSIM / NCC ==========
 
   def test_structural_similarity_high_for_identical(self):
     ssim = StructuralSimilarity(self.imgA, self.imgB, winSize=7)
@@ -79,7 +79,7 @@ class TestImagesComparisonMetrics(unittest.TestCase):
     self.assertGreaterEqual(ncc, -1.0)
     self.assertLessEqual(ncc, 1.0)
 
-  # ========== Histogram / Error metrics ==========
+# ========== Histogram / Error metrics ==========
 
   def test_histogram_comparison_identical(self):
     histScore = HistogramComparison(self.imgA, self.imgB, bins=16, eps=1e-8)
@@ -126,7 +126,7 @@ class TestImagesComparisonMetrics(unittest.TestCase):
     self.assertTrue(np.isfinite(psnr_default))
     self.assertTrue(np.isfinite(psnr_tight))
 
-  # ========== Jensen-Shannon Divergence ==========
+# ========== Jensen-Shannon Divergence ==========
 
   def test_jensen_shannon_divergence(self):
     jsd = JensenShannonDivergence(self.imgA, self.imgNoisy)
@@ -164,7 +164,7 @@ class TestImagesComparisonMetrics(unittest.TestCase):
   def test_spectral_residual_finite_and_nonnegative(self):
     val = SpectralResidual(self.imgA, self.imgNoisy)
     self.assertTrue(np.isfinite(val))
-    # similarity measure should be a finite number (may be negative or positive depending implementation)
+  # similarity measure should be a finite number (may be negative or positive depending implementation)
 
   def test_histogram_comparison_shape_mismatch_raises(self):
     with self.assertRaises(Exception):

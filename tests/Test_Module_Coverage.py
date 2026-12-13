@@ -21,7 +21,7 @@ from HMB.Initializations import (
 
 
 class TestPlotsHelper(unittest.TestCase):
-  """Tests for the PlotsHelper color palette helpers."""
+  r'''Tests for the PlotsHelper color palette helpers.'''
 
   def test_get_random_cmap_palette_curated_subset(self):
     # The curated subset must only return known colormap names.
@@ -61,7 +61,7 @@ class TestPlotsHelper(unittest.TestCase):
 
 
 class TestInitializations(unittest.TestCase):
-  """Tests for Initializations helpers (with environment restoration)."""
+  r'''Tests for Initializations helpers (with environment restoration).'''
 
   def setUp(self):
     # Snapshot the environment variables the helpers touch.
@@ -129,7 +129,7 @@ except ImportError:
 
 @unittest.skipUnless(TORCH_AVAILABLE, "torch is not installed")
 class TestPyTorchHelper(unittest.TestCase):
-  """Tests for PyTorchHelper utilities (run where torch is installed)."""
+  r'''Tests for PyTorchHelper utilities (run where torch is installed).'''
 
   def test_module_imports(self):
     # The module must import cleanly with the explicit imports.
@@ -149,7 +149,7 @@ class TestPyTorchHelper(unittest.TestCase):
 
 @unittest.skipUnless(TORCH_AVAILABLE, "torch is not installed")
 class TestWSIHelper(unittest.TestCase):
-  """Tests for WSIHelper's framework-free geometry and annotation readers."""
+  r'''Tests for WSIHelper's framework-free geometry and annotation readers.'''
 
   def setUp(self):
     # A fresh temporary directory for annotation files.

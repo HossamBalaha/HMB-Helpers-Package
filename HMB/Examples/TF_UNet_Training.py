@@ -56,7 +56,7 @@ if __name__ == "__main__":
   imagesPath = os.path.join(datasetBase, datasetName, "Images")
   masksPath = os.path.join(datasetBase, datasetName, "Lesion")
   # For Skin cancer HAM10000 Dataset.
-  # datasetName = r"HAM10000"  # Set the path to the dataset directory.
+  # datasetName = r"HAM10000" # Set the path to the dataset directory.
   # imagesPath = os.path.join(datasetBase, datasetName, "images")
   # masksPath = os.path.join(datasetBase, datasetName, "masks")
 
@@ -72,9 +72,9 @@ if __name__ == "__main__":
   ]
   # For Skin cancer HAM10000 Dataset.
   # masksList = [
-  #   os.path.join(masksPath, image.replace(".jpg", "_segmentation.png"))
-  #   for image in imagesList
-  #   if (image.endswith(tuple(IMAGE_SUFFIXES)))
+  # os.path.join(masksPath, image.replace(".jpg", "_segmentation.png"))
+  # for image in imagesList
+  # if (image.endswith(tuple(IMAGE_SUFFIXES)))
   # ]
 
   imagesList = [

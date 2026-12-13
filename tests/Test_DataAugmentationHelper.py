@@ -10,9 +10,9 @@ from HMB.DataAugmentationHelper import (
 
 
 class TestDataAugmentationHelper(unittest.TestCase):
-  """
+  r'''
   Unit tests for DataAugmentationHelper using PerformDataAugmentation and ApplyAugmentation APIs.
-  """
+  '''
 
   def setUp(self):
     # Create a temporary test image.
@@ -53,7 +53,7 @@ class TestDataAugmentationHelper(unittest.TestCase):
     config = {"rotation": {"enabled": False}}
     augmented = PerformDataAugmentation(self.testImgPath, config, numResultantImages=2)
     self.assertEqual(len(augmented), 2)
-    # Should return copies of original when no augmentation enabled.
+# Should return copies of original when no augmentation enabled.
 
 
 if (__name__ == "__main__"):

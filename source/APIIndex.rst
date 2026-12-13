@@ -3,7 +3,7 @@ API Index
 
 **Every public callable, one page per module.** This index mirrors
 ``HMB/__init__.py``: the tables below list each module's public surface —
-44 modules, 860+ documented callables and classes — so you can jump
+49 modules, 860+ documented callables and classes — so you can jump
 straight from a module to its documentation page.
 
 The tables are generated from the module files; when a new helper is added,
@@ -98,6 +98,16 @@ Deep learning — TensorFlow
      - :doc:`TFAttentionBlocks <TFAttentionBlocks>`
    * - ``HMB.TFSegmentationLosses``
      - :doc:`TFSegmentationLosses <TFSegmentationLosses>`
+   * - ``HMB.TFSequenceModelsZoo``
+     - :doc:`TFSequenceModelsZoo <TFSequenceModelsZoo>`
+   * - ``HMB.InferenceServerHelper``
+     - :doc:`InferenceServerHelper <InferenceServerHelper>`
+   * - ``HMB.LaTeXHelper``
+     - :doc:`LaTeXHelper <LaTeXHelper>`
+   * - ``HMB.SpatialAnalysisHelper``
+     - :doc:`SpatialAnalysisHelper <SpatialAnalysisHelper>`
+   * - ``HMB.StreamlitHelper``
+     - :doc:`StreamlitHelper <StreamlitHelper>`
    * - ``HMB.TFUNetHelper``
      - :doc:`TFUNetHelper <TFUNetHelper>`
 

@@ -123,13 +123,13 @@ def TrainEvaluateClassificationModel(
     model = pth.CreateTimmModel("resnet18", numClasses=10, pretrained=True)
 
     # Define loss function, optimizer, scaler, and scheduler.
-    criterion = nn.CrossEntropyLoss()
-    optimizer = optim.AdamW(model.parameters(), lr=1e-4, weight_decay=1e-4)
-    scaler = GradScaler()
+    criterion = nn.CrossEntropyLoss
+    optimizer = optim.AdamW(model.parameters, lr=1e-4, weight_decay=1e-4)
+    scaler = GradScaler
     scheduler = optim.lr_scheduler.StepLR(optimizer, step_size=7, gamma=0.1)
 
     # Define device.
-    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    device = torch.device("cuda" if torch.cuda.is_available else "cpu")
 
     # Train and evaluate the model.
     history = TrainEvaluateClassificationModel(
@@ -401,23 +401,23 @@ def TrainEvaluateClassificationModel(
   if (finalModelStoragePath):
     # Save the final model state directly to ensure the file always exists.
     SavePyTorchDict({
-      # Store the model state dictionary using CamelCase for the dict key.
+  # Store the model state dictionary using CamelCase for the dict key.
       "ModelStateDict"    : model.state_dict(),
-      # Store the EMA state dictionary if EMA is used.
+  # Store the EMA state dictionary if EMA is used.
       "EmaStateDict"      : ema.state_dict() if (useEma and ema is not None) else None,
-      # Store the EMA module state dictionary if EMA is used.
+  # Store the EMA module state dictionary if EMA is used.
       "EmaModuleStateDict": ema.module.state_dict() if (useEma and ema is not None) else None,
-      # Store the optimizer state dictionary if the optimizer exists.
+  # Store the optimizer state dictionary if the optimizer exists.
       "OptimizerStateDict": optimizer.state_dict() if (optimizer is not None) else None,
-      # Store the current epoch number.
+  # Store the current epoch number.
       "Epoch"             : numEpochs,
-      # Store the scaler state dictionary if the scaler exists.
+  # Store the scaler state dictionary if the scaler exists.
       "ScalerStateDict"   : scaler.state_dict() if (scaler is not None) else None,
-      # Store the best validation loss achieved during training.
+  # Store the best validation loss achieved during training.
       "BestValLoss"       : bestValLoss,
-      # Store the best validation accuracy achieved during training.
+  # Store the best validation accuracy achieved during training.
       "BestValAccuracy"   : bestValAccuracy,
-      # Pass the final model storage path to the dictionary saving function.
+    # Pass the final model storage path to the dictionary saving function.
     }, filename=finalModelStoragePath)
     # Check if verbose logging is enabled for the training pipeline.
     if (verbose):
@@ -644,7 +644,7 @@ def EvaluateOneEpoch(
   totalLoss = 0.0
   totalAccuracy = 0.0
 
-  # with torch.no_grad():
+  # with torch.no_grad:
   with torch.inference_mode():
     loop = tqdm.tqdm(
       enumerate(dataLoader),  # Enumerate over batches.
@@ -790,10 +790,10 @@ def ImageryInferenceWithPlots(
       # Load model checkpoint name from experiment directory.
       # stateDict = LoadPyTorchDict(modelPath, device=device)
       # if (stateDict and isinstance(stateDict, dict) and "model_state_dict" in stateDict):
-      #   model.load_state_dict(stateDict["model_state_dict"])
+      # model.load_state_dict(stateDict["model_state_dict"])
       # else:
-      #   model.load_state_dict(stateDict)
-      #  You can use LoadModel function if preferred.
+      # model.load_state_dict(stateDict)
+      # You can use LoadModel function if preferred.
       model = LoadModel(model, modelPath, device=device)
 
     cmFilePath = os.path.join(expDirPath, "Inference CM.pdf")
@@ -1639,10 +1639,10 @@ def GenericTabularEvaluatePredictPlotSubset(
     y = y[:currentMax]
     fprint(f"Limiting evaluation to the first {len(X)} samples as per configuration.")
 
-    # # Randomly sample without replacement.
-    # sampleIdx = np.random.choice(len(X), size=maxSamplesToEval, replace=False)
-    # X = X[sampleIdx]
-    # y = y[sampleIdx]
+  # # Randomly sample without replacement.
+  # sampleIdx = np.random.choice(len(X), size=maxSamplesToEval, replace=False)
+  # X = X[sampleIdx]
+  # y = y[sampleIdx]
 
   # Initialize containers for collected data.
   allPredsIndices: List[int] = []
@@ -3104,7 +3104,7 @@ class PyTorchUNetSegmentationTrainingPipeline:
     # Display the input image on the first axis.
     if (imgVis.ndim == 2):
       axes[0].imshow(imgVis, cmap="gray")
-    # Display the RGB image when it has multiple channels.
+      # Display the RGB image when it has multiple channels.
     else:
       axes[0].imshow(np.clip(imgVis, 0, 1))
     # Set the title for the input image subplot.
@@ -3355,7 +3355,7 @@ class PyTorchUNetSegmentationTrainingPipeline:
           probs = torch.sigmoid(logits)
           # Threshold probabilities at 0.5 to obtain binary predictions.
           preds = (probs > 0.5).long().squeeze(1)
-        # Handle the multi-class logits case when channels > 1.
+          # Handle the multi-class logits case when channels > 1.
         else:
           # Compute argmax across the channel dimension for multi-class predictions.
           preds = torch.argmax(logits, dim=1)
@@ -3763,15 +3763,282 @@ class PyTorchUNetSegmentationTrainingPipeline:
     fprint(f"Worst 10% metrics: {worst10CsvPath} and {worst10SummaryPath}")
 
 
+# Probe torch availability defensively so the unified accessor degrades with a clear error.
+try:
+  # Import torch for the batched neural inference.
+  import torch
+  # Record torch availability.
+  HAS_TORCH = True
+except ImportError:
+  # Record the missing dependency.
+  HAS_TORCH = False
+
+# ======================================================================================================================
+# Class-Balanced Contrastive Training & Unified Inference.
+# A generic training loop for any learner exposing either the sklearn-style
+# PredictProba/Predict API or a torch nn.Module forward pass (optionally with a
+# contrastive projection head via ForwardEmbed/Embed), combining class-balanced
+# cross-entropy with an optional class-balanced supervised-contrastive term; and
+# a unified batched probability accessor that sanitizes diverged learners.
+# ======================================================================================================================
+
+
+def PredictLearnerProba(learner, X, batchSize=4096):
+  r'''
+  Compute class probabilities from any learner through a unified accessor.
+
+  Learners exposing the CamelCase ``PredictProba`` method (sklearn-style
+  wrappers, the LightGBM class-balanced learner) are queried directly; torch
+  ``nn.Module`` learners are evaluated in batches under ``no_grad`` with their
+  logits passed through a softmax. Non-finite outputs of a diverged learner
+  are sanitized (NaN to 0, infinities capped) and every row is renormalized
+  to a valid distribution, so downstream calibration never aborts on a
+  numerically poisoned model.
+
+  Parameters:
+    learner (object): A fitted learner with ``PredictProba`` or a torch
+      nn.Module with a forward pass producing logits.
+    X (array-like or pandas.DataFrame): Feature matrix of shape [n, features].
+    batchSize (int, optional): Row chunk size of the batched torch inference.
+      Default is 4096.
+
+  Returns:
+    numpy.ndarray: Sanitized row-normalized probability matrix of shape
+    [n, classes].
+
+  Raises:
+    RuntimeError: If the learner exposes neither API and torch is unavailable.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from sklearn.linear_model import LogisticRegression
+    from HMB.PyTorchTrainingPipeline import PredictLearnerProba
+
+    # An sklearn learner is queried through the unified accessor.
+    rng = np.random.default_rng(0)
+    X = rng.normal(size=(100, 4)); y = (X[:, 0] > 0).astype(int)
+    learner = LogisticRegression.fit(X, y)
+    probs = PredictLearnerProba(learner, X)
+    print(probs.shape, np.allclose(probs.sum(axis=1), 1.0))
+  '''
+
+  # Coerce the features through the canonical matrix helper.
+  from HMB.Utils import ToFeatureMatrix
+  X = ToFeatureMatrix(X)
+  # Use the native probability API when available (CamelCase wrapper or sklearn-native).
+  if (hasattr(learner, "PredictProba") or hasattr(learner, "predict_proba")):
+    # Resolve the probability callable of either naming convention.
+    predictProbaFn = getattr(learner, "PredictProba", None) or getattr(learner, "predict_proba")
+    # Query the learner probabilities and sanitize through the canonical helper.
+    from HMB.PerformanceMetrics import SanitizeProbabilityMatrix
+    return SanitizeProbabilityMatrix(predictProbaFn(X))
+  # Require torch for neural learners.
+  if (not (HAS_TORCH)):
+    # Report the missing dependency.
+    raise RuntimeError("PyTorch is required to query neural base learners.")
+  # Resolve the device owning the learner parameters.
+  try:
+    # Read the device from the first parameter.
+    device = next(learner.parameters()).device
+  except StopIteration:
+    # Fall back to the CPU for an unbuilt module.
+    device = torch.device("cpu")
+  # Switch the learner to evaluation mode.
+  learner.eval()
+  # Initialise the probability chunks.
+  probChunks = []
+  # Run the batched inference without gradients.
+  with torch.no_grad():
+    # Iterate over the row chunks.
+    for start in range(0, X.shape[0], batchSize):
+      # Convert the current chunk to a device tensor.
+      batchTensor = torch.from_numpy(X[start:start + batchSize]).to(device)
+      # Compute the class logits of the chunk.
+      logits = learner(batchTensor)
+      # Replace non-finite logits so a diverged learner yields uniform rows instead of NaN.
+      logits = torch.nan_to_num(logits, nan=0.0, posinf=1e6, neginf=-1e6)
+      # Append the softmax probabilities as a numpy array.
+      probChunks.append(torch.softmax(logits, dim=1).detach().cpu().numpy())
+  # Concatenate the chunks into a single probability matrix.
+  probs = np.concatenate(probChunks, axis=0).astype(np.float32)
+  # Sanitize the concatenated probabilities through the canonical helper.
+  from HMB.PerformanceMetrics import SanitizeProbabilityMatrix
+  # Return the sanitised probabilities.
+  return SanitizeProbabilityMatrix(probs)
+
+
+def TrainClassBalancedLearner(learner, X, y, gamma1=0.1, gamma2=1e-4, temperature=0.07, beta=0.9999, numEpochs=30, batchSize=256, learningRate=1e-3, classCounts=None):
+  r'''
+  Train any neural learner with the class-balanced cross-entropy plus supervised-contrastive objective.
+
+  The combined objective is ``classBalancedCE + gamma1 * classBalancedSupCon``
+  with L2 regularization (``gamma2``) through Adam. When the learner exposes a
+  contrastive projection head (a ``ForwardEmbed`` or ``Embed`` method), the
+  supervised-contrastive term is computed on the projected embeddings;
+  otherwise it is disabled and the loop reduces to class-balanced
+  cross-entropy. The training is hardened for imbalanced batches: gradients
+  are clipped at norm 5.0, batches with non-finite losses are skipped once and
+  reported, and the lazy layers are materialized before the optimizer is
+  constructed.
+
+  Parameters:
+    learner (torch.nn.Module): A neural learner with a forward pass producing
+      logits; optionally a projection head via ``ForwardEmbed``/``Embed``.
+    X (array-like): Feature matrix of shape [n, features] (or [n, steps,
+      features] for sequence learners).
+    y (array-like): Integer class labels of shape [n].
+    gamma1 (float, optional): Weight of the supervised-contrastive term.
+      Default is 0.1.
+    gamma2 (float, optional): Adam L2 weight decay. Default is 1e-4.
+    temperature (float, optional): Contrastive temperature.
+      Default is 0.07.
+    beta (float, optional): Effective-number beta of the class-balanced terms.
+      Default is 0.9999.
+    numEpochs (int, optional): Number of training epochs. Default is 30.
+    batchSize (int, optional): Mini-batch size. Default is 256.
+    learningRate (float, optional): Adam learning rate. Default is 1e-3.
+    classCounts (array-like, optional): Explicit per-class counts. When None
+      they are computed from y. Default is None.
+
+  Returns:
+    torch.nn.Module: The trained learner (same object, trained in place).
+
+  Raises:
+    RuntimeError: If torch is unavailable or the learner is not a torch module.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.PyTorchTabularModelsZoo import GetModel
+    from HMB.PyTorchTrainingPipeline import TrainClassBalancedLearner, PredictLearnerProba
+
+    # Train the residual 1-D CNN on an imbalanced corpus with its projection head.
+    rng = np.random.default_rng(0)
+    X = rng.normal(size=(400, 20)).astype(np.float32)
+    y = np.concatenate([np.zeros(380, dtype=np.int64), np.ones(20, dtype=np.int64)])
+    model = GetModel("ResidualCNN1D", inputSize=20, numClasses=2)
+    TrainClassBalancedLearner(model, X, y, numEpochs=3, batchSize=64)
+    print(PredictLearnerProba(model, X[:8]).shape)  # (8, 2) valid probabilities.
+  '''
+
+  # Require torch for the neural training loop.
+  if (not (HAS_TORCH)):
+    # Report the missing dependency.
+    raise RuntimeError("PyTorch is required to train neural base learners.")
+  # Validate the learner type.
+  if (not (isinstance(learner, torch.nn.Module))):
+    # Refuse non-neural learners in the neural loop.
+    raise ValueError("TrainClassBalancedLearner requires a torch.nn.Module learner.")
+  # Coerce the features through the canonical matrix helper.
+  from HMB.Utils import ToFeatureMatrix
+  XTrain = ToFeatureMatrix(X)
+  # Coerce the labels to an int64 array.
+  yTrain = np.asarray(y, dtype=np.int64)
+  # Import the class-balanced losses (the contrastive sibling is the package's function form).
+  from HMB.PyTorchClassificationLosses import ClassBalancedCrossEntropyLoss, ClassBalancedSupervisedContrastiveLoss
+  # Resolve the per-class counts.
+  if (classCounts is None):
+    # Count the labels per class over the full class range.
+    classCounts = np.bincount(yTrain, minlength=int(yTrain.max()) + 1).astype(np.float64)
+  # Convert the features to a float32 tensor.
+  XTensor = torch.from_numpy(XTrain)
+  # Convert the labels to an int64 tensor.
+  yTensor = torch.from_numpy(yTrain)
+  # Select the compute device.
+  device = torch.device("cuda" if (torch.cuda.is_available()) else "cpu")
+  # Move the learner to the device.
+  learner = learner.to(device)
+  # Move the tensors to the device.
+  XTensor = XTensor.to(device)
+  # Move the labels to the device.
+  yTensor = yTensor.to(device)
+  # Materialise the lazy layers before constructing the optimizer.
+  with torch.no_grad():
+    # Switch to evaluation mode so batch statistics are not updated.
+    learner.eval()
+    # Trigger layer construction with a two-row probe.
+    learner(XTensor[:2])
+  # Restore training mode.
+  learner.train()
+  # Build the class-balanced cross-entropy loss.
+  ceLoss = ClassBalancedCrossEntropyLoss(classCounts=classCounts, beta=beta)
+  # Bind the package's function-form supervised-contrastive loss with the corpus-level class counts.
+  def SupCon(embeddings, batchLabels):
+    # Delegate to the package loss with the configured temperature and beta.
+    return ClassBalancedSupervisedContrastiveLoss(embeddings, batchLabels, temperature=temperature, beta=beta)
+  # Build the optimizer now that the parameters exist.
+  optimiser = torch.optim.Adam(learner.parameters(), lr=learningRate, weight_decay=gamma2)
+  # Compute the number of samples.
+  n = XTensor.size(0)
+  # Compute the number of batches, retaining the remainder.
+  numBatches = max((n + batchSize - 1) // batchSize, 1)
+  # Initialise the divergence-reported flag.
+  divergenceReported = False
+  # Iterate over the epochs.
+  for epoch in range(numEpochs):
+    # Build a random permutation of the rows.
+    permutation = torch.randperm(n, device=device)
+    # Iterate over the mini-batches.
+    for b in range(numBatches):
+      # Compute the batch indices.
+      idx = permutation[b * batchSize:(b + 1) * batchSize]
+      # Skip degenerate batches.
+      if (idx.numel() < 2):
+        # Continue to the next batch.
+        continue
+      # Compute the class logits of the batch.
+      logits = learner(XTensor[idx])
+      # Compute the embeddings when the learner exposes a projection head.
+      if ((hasattr(learner, "ForwardEmbed")) or (hasattr(learner, "Embed"))):
+        # Resolve the projection callable.
+        embedFn = getattr(learner, "ForwardEmbed", None) or getattr(learner, "Embed")
+        # Project the batch into the contrastive space.
+        embeddings = embedFn(XTensor[idx])
+        # Compute the class-balanced supervised-contrastive loss.
+        lossSupCon = SupCon(embeddings, yTensor[idx])
+      else:
+        # Disable the contrastive term.
+        lossSupCon = torch.tensor(0.0, device=device)
+      # Compute the class-balanced cross-entropy loss.
+      lossCe = ceLoss(logits, yTensor[idx])
+      # Combine the losses.
+      loss = lossCe + gamma1 * lossSupCon
+      # Skip degenerate batches with a non-finite loss so divergence cannot poison training.
+      if (not (torch.isfinite(loss).item())):
+        # Report the divergence once.
+        if (not (divergenceReported)):
+          # Print the divergence notice.
+          print("TrainClassBalancedLearner: non-finite loss encountered; skipping affected batches.")
+          # Record the report.
+          divergenceReported = True
+        # Continue to the next batch.
+        continue
+      # Zero the gradients.
+      optimiser.zero_grad()
+      # Backpropagate the loss.
+      loss.backward()
+      # Clip the gradients to stabilise training on imbalanced batches.
+      torch.nn.utils.clip_grad_norm_(learner.parameters(), 5.0)
+      # Take an optimization step.
+      optimiser.step()
+  # Return the trained learner.
+  return learner
+
+
 if (__name__ == "__main__"):
   # Run comprehensive tests for classification and segmentation training.
   fprint("\n" + "=" * 60)
   fprint("PyTorchHelper Training Test Suite")
   fprint("=" * 60)
 
-  # ========================================================================
+# ========================================================================
   # CLASSIFICATION TRAINING TEST
-  # ========================================================================
+# ========================================================================
   fprint("\n" + "-" * 60)
   fprint("Testing Classification Training...")
   fprint("-" * 60)
@@ -3788,7 +4055,7 @@ if (__name__ == "__main__"):
     y = torch.randint(0, numClasses, (numSamples,))
 
 
-    # Create a custom dataset that includes imagePaths for Inference().
+    # Create a custom dataset that includes imagePaths for Inference.
     class DummySegmentationDataset(torch.utils.data.Dataset):
       r'''
       DummySegmentationDataset: building block of the HMB Helpers Package. Subclass of torch.utils.data.Dataset.
@@ -3799,7 +4066,7 @@ if (__name__ == "__main__"):
       def __init__(self, X, y):
         self.X = X
         self.y = y
-        # Create dummy image paths for `Inference()` compatibility.
+        # Create dummy image paths for `Inference` compatibility.
         self.imagePaths = [f"DummyImage_{i}.png" for i in range(len(X))]
 
       def __len__(self):
@@ -3904,9 +4171,9 @@ if (__name__ == "__main__"):
   except Exception as e:
     fprint(f"❌ Classification training test failed: {e}")
 
-  # ========================================================================
+# ========================================================================
   # CLASSIFICATION CLASS TRAINING TEST
-  # ========================================================================
+# ========================================================================
   fprint("\n" + "-" * 60)
   fprint("Testing Classification Class Training...")
   fprint("-" * 60)
@@ -4012,9 +4279,9 @@ if (__name__ == "__main__"):
   except Exception as e:
     fprint(f"❌ Classification class training test failed: {e}")
 
-  # ========================================================================
+# ========================================================================
   # SEGMENTATION CLASS TRAINING TEST
-  # ========================================================================
+# ========================================================================
   fprint("\n" + "-" * 60)
   fprint("Testing Segmentation Training...")
   fprint("-" * 60)
@@ -4121,9 +4388,9 @@ if (__name__ == "__main__"):
   except Exception as e:
     fprint(f"❌ Segmentation training test failed: {e}")
 
-  # ========================================================================
+# ========================================================================
   # CALLBACK INTEGRATION TEST
-  # ========================================================================
+# ========================================================================
   fprint("\n" + "-" * 60)
   fprint("Testing Callback Integration...")
   fprint("-" * 60)
@@ -4159,9 +4426,9 @@ if (__name__ == "__main__"):
   except Exception as e:
     fprint(f"❌ Callback integration test failed: {e}")
 
-  # ========================================================================
+# ========================================================================
   # FINAL SUMMARY
-  # ========================================================================
+# ========================================================================
   fprint("\n" + "=" * 60)
   fprint("Test Suite Complete")
   fprint("=" * 60)

@@ -267,7 +267,7 @@ def ExtractMultipleObjectsFromROI(
   caseSeg[caseSeg > 0] = 255  # Convert any positive values to pure white.
 
   # or you can apply:
-  # caseSeg = cv2.threshold(caseSeg, 127, 255, cv2.THRESH_BINARY)[1]  # Binarize mask.
+  # caseSeg = cv2.threshold(caseSeg, 127, 255, cv2.THRESH_BINARY)[1] # Binarize mask.
 
   # Perform sanity check on the segmentation mask to ensure valid content.
   if (np.sum(caseSeg) <= 0):  # Calculate sum of all pixel values in mask.
@@ -1056,7 +1056,7 @@ def CalculateAverageCDFs(
     if (applyNormalization):
       image2D = MinMaxNormalization(image2D)
 
-      # Convert the image to grayscale if it is not already.
+    # Convert the image to grayscale if it is not already.
     if (len(image2D.shape) > 2):
       # Convert the image to grayscale.
       image2D = cv2.cvtColor(image2D, cv2.COLOR_BGR2GRAY)
@@ -2314,7 +2314,7 @@ class MultiChannelFeatureExtractor():
     outputPath = r"path/to/your/output/image.tiff"
     visualizationPath = r"path/to/your/output/image.png"
     # Instantiate the feature extractor class.
-    extractorInstance = MultiChannelFeatureExtractor()
+    extractorInstance = MultiChannelFeatureExtractor
     # Load the test image from the specified file path.
     loadedImage = extractorInstance.LoadImageFromPath(imgPath)
     # Define the optimal three-channel feature list for breast cancer histopathology.
@@ -2376,7 +2376,7 @@ class MultiChannelFeatureExtractor():
         "EntropyRadius"    : 5,  # Default radius for local entropy feature extraction.
         "DoGLowSigma"      : 1,  # Default low sigma value for Difference of Gaussians (DoG) feature extraction.
         "DoGHighSigma"     : 3,  # Default high sigma value for Difference of Gaussians (DoG) feature extraction.
-        # Default list of orientations for multi-orientation Gabor filter feature extraction.
+    # Default list of orientations for multi-orientation Gabor filter feature extraction.
         "GaborThetaList"   : [0.0, 0.785, 1.57, 2.355],
         "LocalVarianceSize": 15,  # Default size for local variance feature extraction.
       }
@@ -2469,7 +2469,7 @@ class MultiChannelFeatureExtractor():
     self.kmeansModel = KMeans(
       n_clusters=self.featureConfig["KMeansClusters"],
       random_state=42,
-      # Number of times the k-means algorithm will be run with different centroid seeds.
+    # Number of times the k-means algorithm will be run with different centroid seeds.
       n_init=25,
     )
     # Fit the model to the reference pixel array to find consistent cluster centers.
@@ -3459,7 +3459,7 @@ class MultiChannelFeatureExtractor():
       transposedArray = np.transpose(imageArray, (2, 0, 1))
       # Save the transposed array as a multi-channel TIFF file.
       tifffile.imwrite(outputFilePath, transposedArray)
-    # Execute the alternative saving method for standard channel counts.
+      # Execute the alternative saving method for standard channel counts.
     else:
       # Save the image array directly as a TIFF file.
       tifffile.imwrite(outputFilePath, imageArray)
@@ -4278,7 +4278,7 @@ def CreateImageGrid(images, cols=3, cellSize=(128, 128), padPixels=4, background
 
   from PIL import Image as _Image
 
-  # Materialize the sequence once so len() is available.
+  # Materialize the sequence once so len is available.
   images = list(images)
   if (not images):
     raise ValueError("At least one image is required.")
@@ -4609,7 +4609,7 @@ def _HasOpenCV():
     bool: True when `import cv2` succeeded at least once in this process.
 
   Examples:
-    >>> isinstance(_HasOpenCV(), bool)
+    >>> isinstance(_HasOpenCV, bool)
     True
   '''
   try:
@@ -4708,7 +4708,7 @@ def _IsGrayscaleRequest(image):
 
 
 # ---------------------------------------------------------------------------
-# v0.6.0 additions: image quality, thresholding, color analysis, and padding
+# additions: image quality, thresholding, color analysis, and padding
 # helpers. All functions accept PIL Images or numpy arrays and return plain
 # dicts/arrays; OpenCV imports stay lazy so the base install stays optional.
 # ---------------------------------------------------------------------------
@@ -4798,13 +4798,23 @@ def ColorClustering(image, k=5, seed=0):
   arr = _EnsureArrayRGB(image)
   if (k < 1):
     raise ValueError("ColorClustering requires k >= 1.")
-  h, w = arr.shape[:2]
   pixels = arr.reshape(-1, 3).astype(float)
-  km = KMeans(n_clusters=k, n_init=4, random_state=seed).fit(pixels)
-  counts = np.bincount(km.labels_, minlength=k)
+  # Cluster the DISTINCT colors, not every pixel: k-means on duplicates is
+  # identical to k-means on the unique set weighted by frequency, and fitting
+  # fewer than k distinct colors (a solid image, for example) makes sklearn
+  # emit a ConvergenceWarning. When even the unique set is smaller than k,
+  # every distinct color is its own palette entry (padded with copies to k).
+  uniqueColors, pixelCounts = np.unique(pixels, axis=0, return_counts=True)
+  effectiveK = min(k, uniqueColors.shape[0])
+  km = KMeans(n_clusters=effectiveK, n_init=4, random_state=seed).fit(uniqueColors)
+  counts = np.bincount(km.labels_, weights=pixelCounts, minlength=effectiveK)
   order = np.argsort(-counts)
   palette = [[int(round(c)) for c in km.cluster_centers_[i]] for i in order]
   proportions = [float(counts[i] / counts.sum()) for i in order]
+  # Pad degenerate palettes back to the requested k with repeats of the top color.
+  while (len(palette) < k):
+    palette.append(palette[0])
+    proportions.append(0.0)
   return {"palette": palette, "proportions": proportions}
 
 
@@ -4830,7 +4840,7 @@ def AdaptiveThreshold(image, method="otsu", blockSize=31, C=10):
     >>> from PIL import Image
     >>> import numpy as np
     >>> mask = AdaptiveThreshold(Image.new("L", (64, 64), 128))
-    >>> int(mask.mean()) in (0, 255)
+    >>> int(mask.mean) in (0, 255)
     True
   '''
   gray = _EnsureArrayGrayscale(image)

@@ -5,7 +5,7 @@
 # domain write paths. The previous per-batch split was an artifact of how the
 # work was staged; the tests themselves are unchanged.
 #
-# Run with:  pytest -q tests/Test_Improvements.py
+# Run with: pytest -q tests/Test_Improvements.py
 
 import os
 import tempfile
@@ -490,7 +490,7 @@ class TestAudioVideoPDFAdditions(unittest.TestCase):
     self.assertIn("error", helper.GetVideoMetadata("/nonexistent/v.mp4"))
 
   def test_pdf_create_compress_stamp_outline(self):
-    import fitz
+    import pymupdf as fitz
     with tempfile.TemporaryDirectory() as tmp:
       doc = os.path.join(tmp, "doc.pdf")
       CreatePDF(["First paragraph.", "Second paragraph."], doc, title="Report")
@@ -598,10 +598,10 @@ if (__name__ == "__main__"):
 
 
 # ---------------------------------------------------------------------------
-# v0.6.0 helper additions: statistics.
+# helper additions: statistics.
 # ---------------------------------------------------------------------------
 class TestStatisticalAdditions(unittest.TestCase):
-  """StatisticalAnalysisHelper: chi-square, ANOVA, normality, effect sizes."""
+  r'''StatisticalAnalysisHelper: chi-square, ANOVA, normality, effect sizes.'''
 
   def testChiSquareTest(self):
     result = ChiSquareTest([[8, 2], [1, 9]])
@@ -679,10 +679,10 @@ class TestStatisticalAdditions(unittest.TestCase):
 
 
 # ---------------------------------------------------------------------------
-# v0.6.0 helper additions: performance metrics.
+# helper additions: performance metrics.
 # ---------------------------------------------------------------------------
 class TestMetricsAdditions(unittest.TestCase):
-  """PerformanceMetrics: kappa, calibration, top-k, detection, ROC data."""
+  r'''PerformanceMetrics: kappa, calibration, top-k, detection, ROC data.'''
 
   def testCohensKappa(self):
     self.assertEqual(CohensKappa([0, 1, 1, 0], [0, 1, 1, 1])["kappa"], 0.5)
@@ -726,10 +726,10 @@ class TestMetricsAdditions(unittest.TestCase):
 
 
 # ---------------------------------------------------------------------------
-# v0.6.0 helper additions: image quality and processing.
+# helper additions: image quality and processing.
 # ---------------------------------------------------------------------------
 class TestImageQualityAdditions(unittest.TestCase):
-  """ImagesHelper: quality metrics, thresholding, padding, cropping."""
+  r'''ImagesHelper: quality metrics, thresholding, padding, cropping.'''
 
   def testComputeImageQualityMetrics(self):
     from PIL import Image
@@ -787,10 +787,10 @@ def _HasOpenCVFlag():
 
 
 # ---------------------------------------------------------------------------
-# v0.6.0 helper additions: comparison and segmentation metrics.
+# helper additions: comparison and segmentation metrics.
 # ---------------------------------------------------------------------------
 class TestComparisonAdditions(unittest.TestCase):
-  """ImagesComparisonMetrics: keypoints, histograms, FSIM, all-metrics."""
+  r'''ImagesComparisonMetrics: keypoints, histograms, FSIM, all-metrics.'''
 
   def testColorHistogramSimilarityColorAware(self):
     import numpy as np
@@ -820,7 +820,7 @@ class TestComparisonAdditions(unittest.TestCase):
 
 
 class TestSegmentationAdditions(unittest.TestCase):
-  """ImageSegmentationMetrics: boundary distances, instances, multi-class."""
+  r'''ImageSegmentationMetrics: boundary distances, instances, multi-class.'''
 
   def testBoundaryMetrics(self):
     import numpy as np
@@ -848,10 +848,10 @@ class TestSegmentationAdditions(unittest.TestCase):
 
 
 # ---------------------------------------------------------------------------
-# v0.6.0 helper additions: ML hygiene.
+# helper additions: ML hygiene.
 # ---------------------------------------------------------------------------
 class TestMLAdditions(unittest.TestCase):
-  """MachineLearningHelper: stratified split, leakage, CV, selection."""
+  r'''MachineLearningHelper: stratified split, leakage, CV, selection.'''
 
   def testStratifiedSplit(self):
     result = StratifiedSplit([[i] for i in range(8)], [0, 0, 0, 0, 1, 1, 1, 1], testSize=0.25)
@@ -886,10 +886,10 @@ class TestMLAdditions(unittest.TestCase):
 
 
 # ---------------------------------------------------------------------------
-# v0.6.0 helper additions: text and utils.
+# helper additions: text and utils.
 # ---------------------------------------------------------------------------
 class TestTextAdditions(unittest.TestCase):
-  """TextHelper: keywords, summarization, similarity, entities, stats."""
+  r'''TextHelper: keywords, summarization, similarity, entities, stats.'''
 
   def testExtractKeywords(self):
     result = ExtractKeywords("apple apple banana cherry apple", k=2)
@@ -915,8 +915,8 @@ class TestTextAdditions(unittest.TestCase):
     self.assertEqual(TextStats("Hello there. General Kenobi!")["sentences"], 2)
 
 
-class TestUtilsAdditionsV060(unittest.TestCase):
-  """Utils: duplicates, retry, timing, YAML write, flatten."""
+class TestUtilsLegacyAdditions(unittest.TestCase):
+  r'''Utils: duplicates, retry, timing, YAML write, flatten.'''
 
   def testFindDuplicates(self):
     import tempfile
@@ -976,10 +976,10 @@ class TestUtilsAdditionsV060(unittest.TestCase):
 
 
 # ---------------------------------------------------------------------------
-# v0.6.0 helper additions: plots and domain modules.
+# helper additions: plots and domain modules.
 # ---------------------------------------------------------------------------
 class TestPlotAdditions(unittest.TestCase):
-  """PlotsHelper: ROC curves, CM, learning curves, bundle saves."""
+  r'''PlotsHelper: ROC curves, CM, learning curves, bundle saves.'''
 
   def testPlotRocCurves(self):
     fig = PlotRocCurves([("A", [0, 0.5, 1], [0, 0.5, 1], 0.9)], returnFig=True)
@@ -1007,7 +1007,7 @@ class TestPlotAdditions(unittest.TestCase):
 
 
 class TestDomainAdditions(unittest.TestCase):
-  """Videos/audio/PDF/explainability additions degrade gracefully."""
+  r'''Videos/audio/PDF/explainability additions degrade gracefully.'''
 
   def testVideoHelpersRaiseCleanly(self):
     if (not _HasOpenCVFlag()):
@@ -1046,7 +1046,7 @@ class TestDomainAdditions(unittest.TestCase):
 
   def testPDFHelpersRaiseCleanly(self):
     try:
-      import fitz  # noqa: F401
+      import pymupdf  # noqa: F401
       hasFitz = True
     except ImportError:
       hasFitz = False
@@ -1056,8 +1056,8 @@ class TestDomainAdditions(unittest.TestCase):
       with self.assertRaises(ValueError):
         AddWatermark("missing.pdf", "out.pdf", "DRAFT")
 
-class TestV060CompletionAdditions(unittest.TestCase):
-  """The final v0.6.0 completion additions: utils, optimizers, stats, metrics, and write paths."""
+class TestCompletionAdditions(unittest.TestCase):
+  r'''The final completion additions: utils, optimizers, stats, metrics, and write paths.'''
 
   # ---------- Utils additions ----------
 
@@ -1085,7 +1085,8 @@ class TestV060CompletionAdditions(unittest.TestCase):
     report = GetEnvironmentReport()
     self.assertIn("pythonVersion", report)
     self.assertIn("libraries", report)
-    self.assertEqual(report["hmbVersion"], "0.6.0")
+    from HMB.version import __version__ as hmbVersion
+    self.assertEqual(report["hmbVersion"], hmbVersion)
 
   # ---------- Metaheuristics additions ----------
 
@@ -1232,5 +1233,5 @@ class TestV060CompletionAdditions(unittest.TestCase):
       with self.assertRaises(ValueError):
         helper.ExtractArchive(os.path.join(d, "nope.xyz"), os.path.join(d, "out-x"))
 
-  # ---------- DICOM series (guarded by pydicom availability) ----------
+# ---------- DICOM series (guarded by pydicom availability) ----------
 

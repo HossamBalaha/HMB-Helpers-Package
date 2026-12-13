@@ -16,6 +16,40 @@ The minimal install is enough for this tour. The deep-learning modules
 (PyTorch, TensorFlow, timm) are optional extras described in
 :doc:`Installation`.
 
+.. list-table:: What the tour uses — every stop runs on the core install.
+   :header-rows: 1
+   :widths: 22 30 48
+
+   * - Tour stop
+     - Modules
+     - What you practice
+   * - 1. Image statistics
+     - ``ImagesHelper``
+     - Loading, descriptive statistics, aspect-ratio-safe resizing
+   * - 2. Classifier scoring
+     - ``PerformanceMetrics``
+     - Confusion-matrix reports, per-class metrics, MCC
+   * - 3. Cross-validation
+     - ``MachineLearningHelper``
+     - Stratified CV, feature importances
+   * - 4. Atomic saves
+     - ``Utils``
+     - Crash-safe writers, timers, directory helpers
+   * - 5. Quiet logs
+     - ``Utils``
+     - Package-wide verbosity control via ``fprint``
+
+.. mermaid::
+
+   flowchart LR
+     A["Install core package"] --> B["SeedEverything<br/>reproducibility"]
+     B --> C["ImagesHelper<br/>statistics and resizing"]
+     C --> D["PerformanceMetrics<br/>one-call reports"]
+     D --> E["MachineLearningHelper<br/>CV and importances"]
+     E --> F["Utils<br/>atomic saves and quiet logs"]
+     F --> G["Deep-learning extras<br/>when you need them"]
+     G -.-> H["opt-in: pytorch / tensorflow<br/>timm / nlp / pdf extras"]
+
 1. Read an image and compute its statistics
 -------------------------------------------
 
@@ -127,6 +161,6 @@ a package-wide verbosity switch:
 Where to go next
 ----------------
 
-- :doc:`Examples` — the runnable demo scripts shipped under ``HMB/Examples``.
+- :doc:`EXAMPLES_GUIDE` — the runnable demo scripts shipped under ``HMB/Examples``.
 - :doc:`Utils` — the general-purpose utility functions used above.
 - :doc:`FAQ` — installation variants, optional frameworks, common pitfalls.

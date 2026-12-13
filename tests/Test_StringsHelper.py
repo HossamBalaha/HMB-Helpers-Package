@@ -3,9 +3,9 @@ from HMB.StringsHelper import StringsHelper
 
 
 class TestStringsHelper(unittest.TestCase):
-  """
+  r'''
   Unit tests for StringsHelper covering core methods.
-  """
+  '''
 
   def setUp(self):
     self.sh = StringsHelper("Hello World")
@@ -73,7 +73,7 @@ class TestStringsHelper(unittest.TestCase):
     text = "   \t\n"
     self.sh.SetString(text)
     self.assertEqual(self.sh.GetStringLength(), len(text))
-    # Non-existent character should raise ValueError for index()
+    # Non-existent character should raise ValueError for index
     with self.assertRaises(ValueError):
       _ = self.sh.GetCharIndex("x")
     self.assertEqual(self.sh.GetCharCount("x"), 0)
@@ -227,10 +227,10 @@ class TestStringsHelper(unittest.TestCase):
   # New additional tests
   def test_urlify_with_unicode_and_tabs(self):
     self.sh.SetString(" \u00A0a b\tc \u00A0")
-    # strip=True removes leading/trailing unicode NBSP? strip() will remove standard whitespace but not NBSP;
+    # strip=True removes leading/trailing unicode NBSP? strip will remove standard whitespace but not NBSP;
     # our Urlify only replaces spaces ' ' so NBSP remains; verify expected behavior
     res_strip = self.sh.Urlify(strip=True)
-    # After strip(): NBSP at ends may remain; we check replacement of spaces only
+    # After strip: NBSP at ends may remain; we check replacement of spaces only
     self.assertIn("%20", res_strip)
     res_no_strip = self.sh.Urlify(strip=False)
     self.assertTrue(res_no_strip.startswith("%20") or "\u00A0" in res_no_strip)
@@ -272,7 +272,7 @@ class TestStringsHelper(unittest.TestCase):
     text = "\u00A0 \t A B \u00A0"
     self.sh.SetString(text)
     res = self.sh.Urlify(strip=True)
-    # strip() removes only standard whitespace; NBSP may remain; ensure spaces replaced with %20 and tabs are not present
+    # strip removes only standard whitespace; NBSP may remain; ensure spaces replaced with %20 and tabs are not present
     self.assertIn("%20", res)
     self.assertNotIn("\t", res)
 

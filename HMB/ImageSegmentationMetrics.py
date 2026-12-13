@@ -1722,7 +1722,7 @@ def _ConnectedComponents(mask):
 
 
 # ---------------------------------------------------------------------------
-# v0.6.0 additions: boundary-distance and multi-class evaluation layers.
+# additions: boundary-distance and multi-class evaluation layers.
 # Pure numpy implementations — no framework imports.
 # ---------------------------------------------------------------------------
 def BoundaryMetrics(prediction, groundTruth, voxelSpacing=(1.0, 1.0)):
@@ -1919,7 +1919,7 @@ def ComputePanopticQuality(groundTruth, prediction, iouThreshold=0.5, voidLabel=
     >>> import numpy as np
     >>> gt = np.zeros((8, 8), dtype=int)
     >>> gt[2:5, 2:5] = 1
-    >>> ComputePanopticQuality(gt, gt.copy())["pq"]
+    >>> ComputePanopticQuality(gt, gt.copy)["pq"]
     1.0
   '''
   import numpy as np
@@ -1934,7 +1934,7 @@ def ComputePanopticQuality(groundTruth, prediction, iouThreshold=0.5, voidLabel=
     raise ValueError("ComputePanopticQuality requires a non-empty label map.")
 
   def ExtractSegments(labelMap):
-    """Collect per-label pixel masks of a label map, ignoring void/background."""
+    r'''Collect per-label pixel masks of a label map, ignoring void/background.'''
     # Collect the per-label pixel masks of the map, ignoring void and background.
     segments = {}
     for label in np.unique(labelMap):

@@ -6,7 +6,7 @@ provides it. Use this page when you know a function name but not its home
 module; the linked module page carries the full signature and examples.
 
 The glossary currently covers **868 public symbols** across the
-44 helper modules.
+49 helper modules.
 
 .. list-table::
    :header-rows: 1

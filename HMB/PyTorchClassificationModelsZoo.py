@@ -229,13 +229,13 @@ class NeuralODEBlock(torch.nn.Module):
     super(NeuralODEBlock, self).__init__()
     # Define the underlying neural network for the ODE dynamics.
     self.net = torch.nn.Sequential(
-      # Add the first layer normalization.
+    # Add the first layer normalization.
       torch.nn.LayerNorm(dim),
-      # Add the first linear layer.
+    # Add the first linear layer.
       torch.nn.Linear(dim, dim * 2),
-      # Add the GELU activation function.
+    # Add the GELU activation function.
       torch.nn.GELU(),
-      # Add the second linear layer.
+    # Add the second linear layer.
       torch.nn.Linear(dim * 2, dim),
     )
 
@@ -398,11 +398,11 @@ class SpikingViTBlock(torch.nn.Module):
     self.norm2 = torch.nn.LayerNorm(dim)
     # Define the feed-forward network.
     self.mlp = torch.nn.Sequential(
-      # Add the first linear layer.
+    # Add the first linear layer.
       torch.nn.Linear(dim, dim * 2),
-      # Add the LIF neuron for activation.
+    # Add the LIF neuron for activation.
       LIFNeuron(),
-      # Add the second linear layer.
+    # Add the second linear layer.
       torch.nn.Linear(dim * 2, dim),
     )
     # Define the LIF neuron for MLP output.
@@ -521,11 +521,11 @@ class HypernetworkGenerator(torch.nn.Module):
     super(HypernetworkGenerator, self).__init__()
     # Define the sequential network for weight generation.
     self.net = torch.nn.Sequential(
-      # Add the first linear layer.
+    # Add the first linear layer.
       torch.nn.Linear(inputDim, inputDim * 2),
-      # Add the ReLU activation function.
+    # Add the ReLU activation function.
       torch.nn.ReLU(),
-      # Add the second linear layer to output the target weight dimension.
+    # Add the second linear layer to output the target weight dimension.
       torch.nn.Linear(inputDim * 2, weightDim),
     )
 
@@ -831,11 +831,11 @@ class TestTimeEvolvingBlock(torch.nn.Module):
     self.norm2 = torch.nn.LayerNorm(dim)
     # Define the feed-forward network.
     self.mlp = torch.nn.Sequential(
-      # Add the first linear layer.
+    # Add the first linear layer.
       torch.nn.Linear(dim, dim * 2),
-      # Add the GELU activation function.
+    # Add the GELU activation function.
       torch.nn.GELU(),
-      # Add the second linear layer.
+    # Add the second linear layer.
       torch.nn.Linear(dim * 2, dim),
     )
     # Define the self-supervised auxiliary projection for test-time adaptation.
@@ -1021,11 +1021,11 @@ class TensorNetworkEntangledBlock(torch.nn.Module):
     self.norm2 = torch.nn.LayerNorm(dim)
     # Define the feed-forward network.
     self.mlp = torch.nn.Sequential(
-      # Add the first linear layer.
+    # Add the first linear layer.
       torch.nn.Linear(dim, dim * 2),
-      # Add the GELU activation function.
+    # Add the GELU activation function.
       torch.nn.GELU(),
-      # Add the second linear layer.
+    # Add the second linear layer.
       torch.nn.Linear(dim * 2, dim),
     )
 
@@ -1143,11 +1143,11 @@ class DiffusionPriorEnergyBlock(torch.nn.Module):
     self.norm2 = torch.nn.LayerNorm(dim)
     # Define the feed-forward network.
     self.mlp = torch.nn.Sequential(
-      # Add the first linear layer.
+    # Add the first linear layer.
       torch.nn.Linear(dim, dim * 2),
-      # Add the GELU activation function.
+    # Add the GELU activation function.
       torch.nn.GELU(),
-      # Add the second linear layer.
+    # Add the second linear layer.
       torch.nn.Linear(dim * 2, dim),
     )
     # Define the energy-based denoising score projection.
@@ -1453,11 +1453,11 @@ class TopologicalQuantumBlock(torch.nn.Module):
     self.norm2 = torch.nn.LayerNorm(dim)
     # Define the feed-forward network.
     self.mlp = torch.nn.Sequential(
-      # Add the first linear layer.
+    # Add the first linear layer.
       torch.nn.Linear(dim, dim * 2),
-      # Add the GELU activation function.
+    # Add the GELU activation function.
       torch.nn.GELU(),
-      # Add the second linear layer.
+    # Add the second linear layer.
       torch.nn.Linear(dim * 2, dim),
     )
 
@@ -1577,11 +1577,11 @@ class HolographicInterferenceBlock(torch.nn.Module):
     self.norm2 = torch.nn.LayerNorm(dim)
     # Define the feed-forward network.
     self.mlp = torch.nn.Sequential(
-      # Add the first linear layer.
+    # Add the first linear layer.
       torch.nn.Linear(dim, dim * 2),
-      # Add the GELU activation function.
+    # Add the GELU activation function.
       torch.nn.GELU(),
-      # Add the second linear layer.
+    # Add the second linear layer.
       torch.nn.Linear(dim * 2, dim),
     )
 
@@ -1936,25 +1936,25 @@ def BuildQuantumResNetModel(numClasses, device):
     param.requires_grad = False
   # Replace the final fully connected layer with a custom sequential block.
   baseModel.fc = torch.nn.Sequential(
-    # Add the first linear layer to reduce dimensions.
+  # Add the first linear layer to reduce dimensions.
     torch.nn.Linear(2048, 512),
-    # Add a ReLU activation function.
+  # Add a ReLU activation function.
     torch.nn.ReLU(inplace=True),
-    # Add the second linear layer.
+  # Add the second linear layer.
     torch.nn.Linear(512, 256),
-    # Add another ReLU activation function.
+  # Add another ReLU activation function.
     torch.nn.ReLU(inplace=True),
-    # Add the third linear layer.
+  # Add the third linear layer.
     torch.nn.Linear(256, 128),
-    # Add the fourth linear layer.
+  # Add the fourth linear layer.
     torch.nn.Linear(128, 64),
-    # Add a ReLU activation function.
+  # Add a ReLU activation function.
     torch.nn.ReLU(inplace=True),
-    # Add the fifth linear layer.
+  # Add the fifth linear layer.
     torch.nn.Linear(64, 16),
-    # Add the sixth linear layer to match quantum input size.
+  # Add the sixth linear layer to match quantum input size.
     torch.nn.Linear(16, 8),
-    # Add the dressed quantum network for quantum classification.
+  # Add the dressed quantum network for quantum classification.
     DressedQuantumNet(numClasses=numClasses, nQubits=4, qDepth=10, qDelta=0.01)
   )
   # Move the model to the specified device.
@@ -2861,7 +2861,7 @@ def ListAvailableModels():
   (ViT, ResNet, EfficientNet) additionally accept a ``variant`` argument.
 
   Examples:
-    ListAvailableModels()
+    ListAvailableModels
   '''
 
   # Enumerate the module's public builder functions by reflection.

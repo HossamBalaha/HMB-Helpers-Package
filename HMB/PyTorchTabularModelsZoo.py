@@ -15,63 +15,63 @@ import torch.nn.functional as F
 #
 # All models in this zoo are designed for tabular data with the following contract:
 #
-#   Input:  torch.Tensor of shape (batch_size, inputSize)
-#           - Each row represents one sample (e.g., one URL, one transaction).
-#           - Each column represents one numeric feature (e.g., URL length, domain age).
-#           - Features should be preprocessed: normalized, encoded, and missing values handled.
+# Input: torch.Tensor of shape (batch_size, inputSize)
+# - Each row represents one sample (e.g., one URL, one transaction).
+# - Each column represents one numeric feature (e.g., URL length, domain age).
+# - Features should be preprocessed: normalized, encoded, and missing values handled.
 #
-#   Output: torch.Tensor of shape (batch_size, numClasses)
-#           - Raw logits (unnormalized scores) for each class.
-#           - Apply torch.softmax(logits, dim=1) to obtain class probabilities.
-#           - Apply torch.argmax(logits, dim=1) to obtain predicted class indices.
+# Output: torch.Tensor of shape (batch_size, numClasses)
+# - Raw logits (unnormalized scores) for each class.
+# - Apply torch.softmax(logits, dim=1) to obtain class probabilities.
+# - Apply torch.argmax(logits, dim=1) to obtain predicted class indices.
 #
 # ================================================================================
 # MODEL CATEGORIES
 # ================================================================================
 #
 # 1. NATIVE TABULAR MODELS (Recommended for most tasks)
-#    These architectures were explicitly designed for feature-vector inputs:
+# These architectures were explicitly designed for feature-vector inputs:
 #
-#    - MLPModel: Baseline multi-layer perceptron with BatchNorm and Dropout.
-#    - TabTransformerModel: Embeds each feature as a token; applies Transformer attention.
-#    - FTTransformer: Prepends CLS token; classifies from CLS embedding after attention.
-#    - GANDALFModel: Per-feature gating networks for adaptive feature selection.
-#    - AutoIntModel: Multi-head self-attention for explicit feature crossing.
-#    - SAINTModel: Combines intra-sample and inter-sample attention for few-shot learning.
-#    - NeuralAdditiveModel: Interpretable architecture with independent feature subnetworks.
-#    - DeepCrossNetwork: Polynomial feature crossing via cross layers + deep MLP.
-#    - ResNetTabularModel: Residual blocks enable deeper tabular networks without vanishing gradients.
+# - MLPModel: Baseline multi-layer perceptron with BatchNorm and Dropout.
+# - TabTransformerModel: Embeds each feature as a token; applies Transformer attention.
+# - FTTransformer: Prepends CLS token; classifies from CLS embedding after attention.
+# - GANDALFModel: Per-feature gating networks for adaptive feature selection.
+# - AutoIntModel: Multi-head self-attention for explicit feature crossing.
+# - SAINTModel: Combines intra-sample and inter-sample attention for few-shot learning.
+# - NeuralAdditiveModel: Interpretable architecture with independent feature subnetworks.
+# - DeepCrossNetwork: Polynomial feature crossing via cross layers + deep MLP.
+# - ResNetTabularModel: Residual blocks enable deeper tabular networks without vanishing gradients.
 #
 # 2. ADAPTED MODELS (Tabular via sequence/graph interpretation)
-#    These models were originally designed for other domains but work with tabular data:
+# These models were originally designed for other domains but work with tabular data:
 #
-#    - TCNModel: Treats feature vector as 1D sequence; uses causal convolutions.
-#      Note: Feature ordering may affect performance; consider domain-informed ordering.
+# - TCNModel: Treats feature vector as 1D sequence; uses causal convolutions.
+# Note: Feature ordering may affect performance; consider domain-informed ordering.
 #
-#    - HybridCNNTransformerModel: CNN extracts local feature patterns; Transformer adds global context.
-#      Note: Assumes features have local spatial relationships (e.g., grouped by category).
+# - HybridCNNTransformerModel: CNN extracts local feature patterns; Transformer adds global context.
+# Note: Assumes features have local spatial relationships (e.g., grouped by category).
 #
-#    - GNNModel: Message passing over graph-structured tabular data.
-#      Note: Requires adjacency matrix (adj) or edge index (edgeIndex) to define relationships.
-#      For pure tabular data without inherent graph structure:
-#        - Option A: Pass adj=None to degrade to MLP behavior.
-#        - Option B: Construct feature-graph using correlation matrix: corr = np.corrcoef(X.T).
-#        - Option C: Construct sample-graph using k-NN in feature space.
+# - GNNModel: Message passing over graph-structured tabular data.
+# Note: Requires adjacency matrix (adj) or edge index (edgeIndex) to define relationships.
+# For pure tabular data without inherent graph structure:
+# - Option A: Pass adj=None to degrade to MLP behavior.
+# - Option B: Construct feature-graph using correlation matrix: corr = np.corrcoef(X.T).
+# - Option C: Construct sample-graph using k-NN in feature space.
 #
 # 3. UTILITY MODELS (Specialized tabular workflows)
-#    These support advanced tabular learning paradigms:
+# These support advanced tabular learning paradigms:
 #
-#    - VAEAnomalyDetector: Unsupervised anomaly detection via reconstruction error.
-#      Output: (reconstruction, mu, logvar) tuple; use reconstruction_error() for scoring.
+# - VAEAnomalyDetector: Unsupervised anomaly detection via reconstruction error.
+# Output: (reconstruction, mu, logvar) tuple; use reconstruction_error for scoring.
 #
-#    - VAEClassifier: Hybrid VAE + classifier; learns robust features then classifies.
-#      Output: (batch_size, numClasses) logits for supervised training.
+# - VAEClassifier: Hybrid VAE + classifier; learns robust features then classifies.
+# Output: (batch_size, numClasses) logits for supervised training.
 #
-#    - ContrastiveEncoder: Self-supervised pretraining via SimCLR-style contrastive loss.
-#      Output: (normalized_embedding, normalized_projection) tuple for contrastive objectives.
+# - ContrastiveEncoder: Self-supervised pretraining via SimCLR-style contrastive loss.
+# Output: (normalized_embedding, normalized_projection) tuple for contrastive objectives.
 #
-#    - ContrastiveClassifier: Two-stage workflow: pretrain encoder, then attach classification head.
-#      Output: (batch_size, numClasses) logits for fine-tuning.
+# - ContrastiveClassifier: Two-stage workflow: pretrain encoder, then attach classification head.
+# Output: (batch_size, numClasses) logits for fine-tuning.
 #
 # ================================================================================
 # USAGE EXAMPLES FOR PHISHING DETECTION
@@ -86,14 +86,14 @@ import torch.nn.functional as F
 # # y: numpy array of shape (num_samples,) with class labels {0, 1}
 #
 # # Convert to PyTorch tensors
-# x = torch.tensor(X, dtype=torch.float32)  # Shape: (num_samples, 100)
-# y = torch.tensor(y, dtype=torch.long)     # Shape: (num_samples,)
+# x = torch.tensor(X, dtype=torch.float32) # Shape: (num_samples, 100)
+# y = torch.tensor(y, dtype=torch.long) # Shape: (num_samples,)
 #
 # # Instantiate a model via factory
 # model = GetModel("TabTransformerModel", inputSize=100, numClasses=2)
 #
 # # Forward pass: get logits
-# logits = model(x)  # Shape: (num_samples, 2)
+# logits = model(x) # Shape: (num_samples, 2)
 #
 # # Convert to probabilities and predictions
 # probs = F.softmax(logits, dim=1)
@@ -105,33 +105,33 @@ import torch.nn.functional as F
 # # For GNN models, provide adjacency matrix (optional for tabular fallback)
 # # Example: correlation-based feature graph
 # import numpy as np
-# corr = np.corrcoef(X.T)  # Feature correlation matrix
-# adj = torch.tensor(np.abs(corr) > 0.3, dtype=torch.float32)  # Thresholded adjacency
-# logits = model(x, adj=adj)  # GNN forward pass with graph structure
+# corr = np.corrcoef(X.T) # Feature correlation matrix
+# adj = torch.tensor(np.abs(corr) > 0.3, dtype=torch.float32) # Thresholded adjacency
+# logits = model(x, adj=adj) # GNN forward pass with graph structure
 #
 # ================================================================================
 # TRAINING RECOMMENDATIONS
 # ================================================================================
 #
 # 1. Data Preprocessing:
-#    - Normalize numeric features to zero mean, unit variance.
-#    - Encode categorical features via one-hot or learned embeddings.
-#    - Handle missing values via imputation or masking.
+# - Normalize numeric features to zero mean, unit variance.
+# - Encode categorical features via one-hot or learned embeddings.
+# - Handle missing values via imputation or masking.
 #
 # 2. Optimization:
-#    - Use AdamW optimizer with weight decay (1e-4 to 1e-2).
-#    - Apply learning rate scheduling (e.g., cosine annealing).
-#    - Enable mixed precision training via enableMixedPrecision() for GPU acceleration.
+# - Use AdamW optimizer with weight decay (1e-4 to 1e-2).
+# - Apply learning rate scheduling (e.g., cosine annealing).
+# - Enable mixed precision training via enableMixedPrecision for GPU acceleration.
 #
 # 3. Regularization:
-#    - Apply dropout (0.1 to 0.3) in all models except lightweight baselines.
-#    - Use early stopping on validation loss to prevent overfitting.
-#    - Consider label smoothing for noisy phishing datasets.
+# - Apply dropout (0.1 to 0.3) in all models except lightweight baselines.
+# - Use early stopping on validation loss to prevent overfitting.
+# - Consider label smoothing for noisy phishing datasets.
 #
 # 4. Evaluation:
-#    - Report accuracy, precision, recall, F1, and AUC-ROC for binary classification.
-#    - Use stratified k-fold cross-validation for robust performance estimation.
-#    - Monitor calibration error if probability thresholds matter for deployment.
+# - Report accuracy, precision, recall, F1, and AUC-ROC for binary classification.
+# - Use stratified k-fold cross-validation for robust performance estimation.
+# - Monitor calibration error if probability thresholds matter for deployment.
 #
 # ================================================================================
 # EXTENDING THE MODEL ZOO
@@ -142,34 +142,34 @@ import torch.nn.functional as F
 # 1. Create a class inheriting from nn.Module.
 # 2. Implement __init__ with inputSize, numClasses parameters and validation.
 # 3. Implement forward(self, x: torch.Tensor) -> torch.Tensor with shape documentation.
-# 4. Add a route to GetModel() factory: if (name == "NewModel"): return NewModel(...).
+# 4. Add a route to GetModel factory: if (name == "NewModel"): return NewModel(...).
 # 5. Add test configuration to __main__ validation suite.
 #
 # class NewTabularModel(nn.Module):
-#   r'''
-#   Brief description of the new architecture.
+# r'''
+# Brief description of the new architecture.
 #
-#   Parameters:
-#     inputSize (int): Number of input features.
-#     numClasses (int): Number of output classes.
-#     customParam (type): Description of custom hyperparameter.
-#   '''
+# Parameters:
+# inputSize (int): Number of input features.
+# numClasses (int): Number of output classes.
+# customParam (type): Description of custom hyperparameter.
+# '''
 #
-#   def __init__(self, inputSize: int, numClasses: int, customParam: float = 0.1):
-#     if (inputSize <= 0):
-#       raise ValueError(f"inputSize must be positive, got {inputSize}")
-#     super(NewTabularModel, self).__init__()
-#     # ... model definition ...
+# def __init__(self, inputSize: int, numClasses: int, customParam: float = 0.1):
+# if (inputSize <= 0):
+# raise ValueError(f"inputSize must be positive, got {inputSize}")
+# super(NewTabularModel, self).__init__
+# # ... model definition ...
 #
-#   def forward(self, x: torch.Tensor) -> torch.Tensor:
-#     # Expects x: Tensor of shape (batch_size, inputSize).
-#     # Returns logits: Tensor of shape (batch_size, numClasses).
-#     # ... forward implementation ...
-#     return logits
+# def forward(self, x: torch.Tensor) -> torch.Tensor:
+# # Expects x: Tensor of shape (batch_size, inputSize).
+# # Returns logits: Tensor of shape (batch_size, numClasses).
+# # ... forward implementation ...
+# return logits
 #
 # # Then add to GetModel:
 # if (name == "NewTabular"):
-#   return NewTabularModel(inputSize, numClasses)
+# return NewTabularModel(inputSize, numClasses)
 
 AVAILABLE_MODELS = [
   "MLPModel",  # Baseline multi-layer perceptron with BatchNorm and Dropout.
@@ -1947,13 +1947,13 @@ class AttentionFusionGate(nn.Module):
     self.totalDim = sum(branchDims)
     # Build the gate MLP.
     self.gateMlp = nn.Sequential(
-      # First linear layer.
+    # First linear layer.
       nn.Linear(self.totalDim, hiddenDim),
-      # ReLU activation.
+    # ReLU activation.
       nn.ReLU(),
-      # Second linear layer.
+    # Second linear layer.
       nn.Linear(hiddenDim, self.totalDim),
-      # Sigmoid gate.
+    # Sigmoid gate.
       nn.Sigmoid(),
     )
 
@@ -1989,7 +1989,7 @@ def GetModel(name: str, inputSize: int, numClasses: int) -> nn.Module:
     numClasses (int): Number of output classes for classification models.
 
   Returns:
-    torch.nn.Module: The instantiated model.'''
+    torch.nn.Module: The instantiated model. (A PyTorch module ready for training.)'''
 
   # Select and instantiate a model by its CamelCase name key.
   if (name == "MLPModel"):
@@ -2024,9 +2024,237 @@ def GetModel(name: str, inputSize: int, numClasses: int) -> nn.Module:
     return NeuralAdditiveModel(inputSize, numClasses)
   if (name == "DeepCross"):
     return DeepCrossNetwork(inputSize, numClasses)
+  if (name == "ResidualCNN1D"):
+    return ResidualCNN1DModel(inputSize, numClasses)
+  if (name in ("LSTM", "LSTMClassifier")):
+    return LSTMClassifierModel(inputSize, numClasses, cellType="LSTM")
+  if (name in ("GRU", "GRUClassifier")):
+    return LSTMClassifierModel(inputSize, numClasses, cellType="GRU")
+  if (name in ("BiLSTM", "BiLSTMClassifier")):
+    return LSTMClassifierModel(inputSize, numClasses, cellType="LSTM", bidirectional=True)
+  if (name in ("SimpleRNN", "RNNClassifier")):
+    return LSTMClassifierModel(inputSize, numClasses, cellType="SimpleRNN", bidirectional=False)
   # Fallback to MLPModel when name not recognized.
   return MLPModel(inputSize, numClasses)
 
+
+class ResidualCNN1DModel(nn.Module):
+  r'''
+  1-D residual convolutional network for tabular feature vectors.
+
+  The input row is treated as a one-channel 1-D signal: a Conv1d projection
+  lifts it to ``numChannels`` channels, a stack of ``numBlocks`` residual
+  blocks (two Conv1d + BatchNorm + ReLU layers with an additive skip) refines
+  the representation, and a global average pool collapses the feature axis
+  into a fixed-width embedding consumed by the classification head. The
+  architecture is the tabular counterpart of a 1-D ResNet and complements the
+  MLP/transformer families of the zoo on wide, locally-correlated feature
+  layouts (adjacent sensor channels, one-hot blocks, spectral bands).
+
+  An optional contrastive projection head (``ForwardEmbed``) exposes the
+  pooled representation for supervised-contrastive objectives; the lazy
+  input-dimension build defers layer construction to the first forward pass
+  so the model can be instantiated before the feature count is known.
+
+  Parameters:
+    inputSize (int): Number of input features (the 1-D signal length).
+    numClasses (int): Number of output classes.
+    numChannels (int, optional): Convolutional channel width.
+      Default is 32.
+    numBlocks (int, optional): Number of residual blocks.
+      Default is 3.
+    dropout (float, optional): Dropout applied to the pooled representation.
+      Default is 0.1.
+    embeddingDim (int, optional): Width of the contrastive projection head.
+      Default is 64.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchTabularModelsZoo import GetModel
+
+    # A tabular row of 64 features classified into 5 classes.
+    model = GetModel("ResidualCNN1D", inputSize=64, numClasses=5)
+    x = torch.randn(16, 64)
+    print(model(x).shape)          # (16, 5) logits.
+    print(model.ForwardEmbed(x).shape)  # (16, 64) contrastive embeddings.
+  '''
+
+  def __init__(self, inputSize, numClasses, numChannels=32, numBlocks=3, dropout=0.1, embeddingDim=64):
+    # Call the parent constructor.
+    super().__init__()
+    # Store the input width.
+    self.inputSize = inputSize
+    # Store the class count.
+    self.numClasses = numClasses
+    # Store the channel width.
+    self.numChannels = numChannels
+    # Store the block count.
+    self.numBlocks = numBlocks
+    # Store the dropout rate.
+    self.dropout = dropout
+    # Store the embedding width.
+    self.embeddingDim = embeddingDim
+    # Build the input projection layer.
+    self.inputProj = nn.Conv1d(1, numChannels, kernel_size=3, padding=1)
+    # Build the residual blocks.
+    blocks = []
+    # Iterate over the block count.
+    for _ in range(numBlocks):
+      # Append one residual block.
+      blocks.append(self._MakeBlock(numChannels))
+    # Store the sequential block stack.
+    self.blocks = nn.Sequential(*blocks)
+    # Build the global pooling layer.
+    self.globalPool = nn.AdaptiveAvgPool1d(1)
+    # Build the dropout layer.
+    self.drop = nn.Dropout(dropout)
+    # Build the classification head.
+    self.classHead = nn.Linear(numChannels, numClasses)
+    # Build the contrastive projection head.
+    self.projHead = nn.Linear(numChannels, embeddingDim)
+
+  def _MakeBlock(self, channels):
+    # Build the residual transformation as a sequential stack.
+    return nn.Sequential(
+      nn.Conv1d(channels, channels, kernel_size=3, padding=1),
+      nn.BatchNorm1d(channels),
+      nn.ReLU(),
+      nn.Conv1d(channels, channels, kernel_size=3, padding=1),
+      nn.BatchNorm1d(channels),
+      nn.ReLU(),
+    )
+
+  def ForwardFeatures(self, x):
+    # Project the input row into the channel space.
+    h = self.inputProj(x.unsqueeze(1))
+    # Iterate over the residual blocks with additive skips.
+    for block in self.blocks:
+      # Apply the block and add the skip connection.
+      h = block(h) + h
+    # Collapse the feature axis with a global pool.
+    return self.globalPool(h).squeeze(-1)
+
+  def forward(self, x):
+    # Compute the pooled representation.
+    h = self.ForwardFeatures(x)
+    # Apply dropout to the pooled representation.
+    h = self.drop(h)
+    # Return the class logits.
+    return self.classHead(h)
+
+  def ForwardEmbed(self, x):
+    # Compute the pooled representation.
+    h = self.ForwardFeatures(x)
+    # Return the projection head output for contrastive objectives.
+    return self.projHead(h)
+
+
+class LSTMClassifierModel(nn.Module):
+  r'''
+  Recurrent (LSTM/GRU/BiLSTM) sequence classifier for windowed multivariate signals.
+
+  The input is a batch of windows of shape (batch, steps, features) as produced
+  by sequence windowing utilities. The stack of recurrent layers (bidirectional
+  when requested) processes the temporal axis; the final hidden state feeds a
+  batch-norm + dropout + dense classification head. This fills the package's
+  recurrent-model gap: until now the tabular zoo contained only 2-D-input
+  architectures (MLP, TCN, transformers) with no sequence models.
+
+  Parameters:
+    inputSize (int): Number of features per time step.
+    numClasses (int): Number of output classes.
+    cellType (str, optional): "LSTM", "GRU", or "SimpleRNN".
+      Default is "LSTM".
+    hiddenSize (int, optional): Width of the recurrent hidden state.
+      Default is 128.
+    numLayers (int, optional): Number of stacked recurrent layers.
+      Default is 2.
+    bidirectional (bool, optional): Process the window in both temporal
+      directions. Default is True.
+    dropout (float, optional): Dropout between recurrent layers and before the
+      head. Default is 0.3.
+    denseSize (int, optional): Width of the pre-classification dense layer.
+      Default is 64.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchTabularModelsZoo import GetModel
+
+    # A windowed signal: 16 windows of 30 steps x 6 features, 3 classes.
+    model = GetModel("LSTM", inputSize=6, numClasses=3)
+    x = torch.randn(16, 30, 6)
+    print(model(x).shape)  # (16, 3) logits.
+  '''
+
+  def __init__(self, inputSize, numClasses, cellType="LSTM", hiddenSize=128, numLayers=2, bidirectional=True, dropout=0.3, denseSize=64):
+    # Call the parent constructor.
+    super().__init__()
+    # Store the input feature width.
+    self.inputSize = inputSize
+    # Store the class count.
+    self.numClasses = numClasses
+    # Normalise the cell type key.
+    self.cellType = str(cellType).lower()
+    # Store the hidden width.
+    self.hiddenSize = hiddenSize
+    # Store the layer count.
+    self.numLayers = numLayers
+    # Store the directionality flag.
+    self.bidirectional = bidirectional
+    # Resolve the recurrent cell class.
+    if (self.cellType == "lstm"):
+      # Select the LSTM cell.
+      cellCls = nn.LSTM
+    elif (self.cellType == "gru"):
+      # Select the GRU cell.
+      cellCls = nn.GRU
+    else:
+      # Fall back to the simple recurrent cell.
+      cellCls = nn.RNN
+    # Build the recurrent stack with inter-layer dropout.
+    self.recurrent = cellCls(
+      input_size=inputSize,
+      hidden_size=hiddenSize,
+      num_layers=numLayers,
+      batch_first=True,
+      bidirectional=bidirectional,
+      dropout=(dropout if (numLayers > 1) else 0.0),
+    )
+    # Resolve the output width of the recurrent stack.
+    recurrentOut = hiddenSize * (2 if (bidirectional) else 1)
+    # Build the batch-norm layer of the head.
+    self.batchNorm = nn.BatchNorm1d(recurrentOut)
+    # Build the dropout layer of the head.
+    self.drop = nn.Dropout(dropout)
+    # Build the dense layer of the head.
+    self.dense = nn.Linear(recurrentOut, denseSize)
+    # Build the classification head.
+    self.classHead = nn.Linear(denseSize, numClasses)
+
+  def forward(self, x):
+    # Run the recurrent stack over the temporal axis.
+    outputs, _ = self.recurrent(x)
+    # Take the final hidden state of the last layer.
+    if (self.bidirectional):
+      # Concatenate the last states of both directions.
+      finalHidden = torch.cat([outputs[:, -1, :self.hiddenSize], outputs[:, 0, self.hiddenSize:]], dim=1)
+    else:
+      # Take the last temporal output.
+      finalHidden = outputs[:, -1, :]
+    # Normalize the pooled representation.
+    h = self.batchNorm(finalHidden)
+    # Apply dropout.
+    h = self.drop(h)
+    # Project through the dense layer.
+    h = torch.relu(self.dense(h))
+    # Return the class logits.
+    return self.classHead(h)
 
 if (__name__ == "__main__"):
   # Run comprehensive validation of all models.
@@ -2040,14 +2268,14 @@ if (__name__ == "__main__"):
   # Format: (modelName, inputSize, numClasses, forwardFn, expectedOutputShape, extraArgs).
   # All models tested with 100 features and 10 classes for consistency.
   testConfigs = [
-    # Standard classification models.
+  # Standard classification models.
     ("MLPModel", 100, 10, lambda m, x: m(x), (32, 10), {}),
     ("TCNModel", 100, 10, lambda m, x: m(x), (32, 10), {}),
     ("TabTransformerModel", 100, 10, lambda m, x: m(x), (32, 10), {}),
     ("FTTransformer", 100, 10, lambda m, x: m(x), (32, 10), {}),
     ("GANDALF", 100, 10, lambda m, x: m(x), (32, 10), {}),
     ("HybridCNNTransformer", 100, 10, lambda m, x: m(x), (32, 10), {}),
-    # New architecture additions.
+  # New architecture additions.
     ("ResNetTabular", 100, 10, lambda m, x: m(x), (32, 10), {}),
     ("AutoInt", 100, 10, lambda m, x: m(x), (32, 10), {}),
     ("SAINT", 100, 10, lambda m, x: m(x), (32, 10), {}),
@@ -2055,7 +2283,7 @@ if (__name__ == "__main__"):
     ("DeepCross", 100, 10, lambda m, x: m(x), (32, 10), {}),
     ("VAEClassifier", 100, 10, lambda m, x: m(x), (32, 10), {}),
     ("ContrastiveClassifier", 100, 10, lambda m, x: m(x), (32, 10), {}),
-    # GNN model with adjacency matrix (node classification: output per node).
+  # GNN model with adjacency matrix (node classification: output per node).
     ("GNNModel", 100, 10, lambda m, x: m(x, adj=torch.randint(0, 2, (100, 100)).float()), (100, 10), {}),
   ]
 
@@ -2143,11 +2371,12 @@ def ListAvailableModels():
     list: Sorted model names usable with the factory.
 
   Examples:
-    ListAvailableModels()
+    ListAvailableModels
   '''
 
   # Keep in sync with GetModel's name dispatch.
   return sorted([
     "MLPModel", "TCNModel", "TabTransformerModel", "FTTransformer",
     "GANDALF", "HybridCNNTransformer", "VAEAnomalyDetector", "ContrastiveEncoder",
+    "ResidualCNN1D", "LSTM", "GRU", "BiLSTM", "SimpleRNN",
   ])

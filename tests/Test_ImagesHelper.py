@@ -25,7 +25,7 @@ class TestImagesHelper(unittest.TestCase):
     self.rgbHalf = np.zeros((64, 64, 3), dtype=np.uint8)
     self.rgbHalf[:, :32, :] = 255  # left half white, right half black
 
-  # ========== Empty Percentage ==========
+# ========== Empty Percentage ==========
 
   def test_get_empty_percentage_white(self):
     ratio = GetEmptyPercentage(self.rgbWhite, shape=(64, 64), inverse=False)
@@ -69,7 +69,7 @@ class TestImagesHelper(unittest.TestCase):
     with self.assertRaises(Exception):
       _ = GetEmptyPercentage(np.array([1, 2, 3]), shape=(64, 64))
 
-  # ========== Largest Contour ==========
+# ========== Largest Contour ==========
 
   def test_extract_largest_contour_simple(self):
     # Create a white square on black background
@@ -108,7 +108,7 @@ class TestImagesHelper(unittest.TestCase):
     masked, contour, mask, draw = ExtractLargestContour(img)
     self.assertEqual(mask.shape, img.shape[:2])
 
-  # ========== Normalization and CDF ==========
+# ========== Normalization and CDF ==========
 
   def test_min_max_normalization_uint8(self):
     img = np.linspace(0, 255, 64 * 64, dtype=np.uint8).reshape(64, 64)
@@ -176,7 +176,7 @@ class TestImagesHelper(unittest.TestCase):
     with self.assertRaises(Exception):
       _ = CalculateCDF(np.array([1, 2, 3]))
 
-  # ========== ExtractMultipleObjectsFromROI ==========
+# ========== ExtractMultipleObjectsFromROI ==========
 
   def test_extract_multiple_objects_basic(self):
     img = np.zeros((128, 128), dtype=np.uint8)
@@ -207,7 +207,7 @@ class TestImagesHelper(unittest.TestCase):
     regions = ExtractMultipleObjectsFromROI(img, seg, cntAreaThreshold=100)
     self.assertGreaterEqual(len(regions), 1)
 
-  # ========== ReadVolume and ReadVolumeSpecificClasses (additional tests) ==========
+# ========== ReadVolume and ReadVolumeSpecificClasses (additional tests) ==========
   def test_read_volume_missing_file_raises(self):
     import tempfile
     from HMB.ImagesHelper import ReadVolume

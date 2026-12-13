@@ -258,8 +258,8 @@ def VerifyExperimentStructure(baseExpDir, predCSVFileFix, subsets, verbose=False
 
 
 def CereateModelTransforms(model):
-  # Prepare a prediction transform for the model and return the transform plus the
-  # model's expected square input size (height/width). This helper prefers the
+# Prepare a prediction transform for the model and return the transform plus the
+# model's expected square input size (height/width). This helper prefers the
   # model's own data config (via timm) so callers can adapt preprocessing to the
   # model's required input shape instead of blindly resizing to a user-specified
   # image size.
@@ -332,7 +332,7 @@ def CreatePredictCallable(model, transform, device, imageSize):
 # Execute the script when run directly.
 def Main():
   # Suppress noisy warnings early in execution.
-  # IgnoreWarnings()
+  # IgnoreWarnings
   # Set random seeds for reproducibility.
   DoRandomSeeding()
 
@@ -850,13 +850,13 @@ def Main():
 
     # Save the calculated metrics for each trial to a CSV file for comparison.
     # Example of the file structure (if you have a single system):
-    #     Precision, Recall, F1, Accuracy, Specificity, Average
-    #     Metric, Metric, Metric, Metric, Metric, Metric
-    #     0.5556, 0.5556, 0.5556, 0.6667, 0.7333, 0.6133,
-    #     0.7692, 0.5556, 0.6452, 0.7708, 0.9000, 0.7282,
-    #     0.8333, 0.2778, 0.4167, 0.7083, 0.9667, 0.6406,
-    #     0.5882, 0.5556, 0.5714, 0.6875, 0.7667, 0.6339,
-    #     0.8000, 0.6667, 0.7273, 0.8125, 0.9000, 0.7813,
+    # Precision, Recall, F1, Accuracy, Specificity, Average
+    # Metric, Metric, Metric, Metric, Metric, Metric
+    # 0.5556, 0.5556, 0.5556, 0.6667, 0.7333, 0.6133,
+    # 0.7692, 0.5556, 0.6452, 0.7708, 0.9000, 0.7282,
+    # 0.8333, 0.2778, 0.4167, 0.7083, 0.9667, 0.6406,
+    # 0.5882, 0.5556, 0.5714, 0.6875, 0.7667, 0.6339,
+    # 0.8000, 0.6667, 0.7273, 0.8125, 0.9000, 0.7813,
 
     firstRow = [
       " ".join(el.split(" ")[1:])  # Remove the "Weighted " prefix from the metric names for cleaner column headers.
@@ -976,13 +976,13 @@ def Main():
     exit(1)  # Exit with an error code if no systems are found.
 
   # Example of the file structure (if you have multiple systems):
-  #     System A, , , , , , System B, , , , ,
-  #     Precision, Recall, F1, Accuracy, Specificity, Average, Precision, Recall, F1, Accuracy, Specificity, Average
-  #     0.5556, 0.5556, 0.5556, 0.6667, 0.7333, 0.6133, 0.5556, 0.5556, 0.5556, 0.6667, 0.7333, 0.6133
-  #     0.7692, 0.5556, 0.6452, 0.7708, 0.9000, 0.7282, 0.7692, 0.5556, 0.6452, 0.7708, 0.9000, 0.7282
-  #     0.8333, 0.2778, 0.4167, 0.7083, 0.9667, 0.6406, 0.8333, 0.2778, 0.4167, 0.7083, 0.9667, 0.6406
-  #     0.5882, 0.5556, 0.5714, 0.6875, 0.7667, 0.6339, 0.5882, 0.5556, 0.5714, 0.6875, 0.7667, 0.6339
-  #     0.8000, 0.6667, 0.7273, 0.8125, 0.9000, 0.7813, 0.8000, 0.6667, 0.7273, 0.8125, 0.9000, 0.7813
+  # System A, , , , , , System B, , , , ,
+  # Precision, Recall, F1, Accuracy, Specificity, Average, Precision, Recall, F1, Accuracy, Specificity, Average
+  # 0.5556, 0.5556, 0.5556, 0.6667, 0.7333, 0.6133, 0.5556, 0.5556, 0.5556, 0.6667, 0.7333, 0.6133
+  # 0.7692, 0.5556, 0.6452, 0.7708, 0.9000, 0.7282, 0.7692, 0.5556, 0.6452, 0.7708, 0.9000, 0.7282
+  # 0.8333, 0.2778, 0.4167, 0.7083, 0.9667, 0.6406, 0.8333, 0.2778, 0.4167, 0.7083, 0.9667, 0.6406
+  # 0.5882, 0.5556, 0.5714, 0.6875, 0.7667, 0.6339, 0.5882, 0.5556, 0.5714, 0.6875, 0.7667, 0.6339
+  # 0.8000, 0.6667, 0.7273, 0.8125, 0.9000, 0.7813, 0.8000, 0.6667, 0.7273, 0.8125, 0.9000, 0.7813
 
   metricsRowNames = []
   systemsRowNames = []
@@ -1038,7 +1038,7 @@ def Main():
               f"System '{system}' has more metric rows ({noOfRows}) than previous systems ({dataOnly.shape[0]}). "
               f"Some metrics may be extra for this system."
             )
-            # Trim the extra rows to match the previous systems for consistency in comparison.
+          # Trim the extra rows to match the previous systems for consistency in comparison.
           dfMetrics = dfMetrics.head(dataOnly.shape[0])
 
       # Stack metrics side-by-side for subsequent systems.
@@ -1124,26 +1124,26 @@ def Main():
 
 
 if (__name__ == "__main__"):
-  # Structure of the experiments folder should be (if Train and Test subsets are used and you have multiple systems and trials):
-  #     Experiments/
-  #         System A/
-  #             Trial 1/
-  #                 Train_[predCSVFileFix].csv (e.g. Train_Predictions.csv)
-  #                 Test_[predCSVFileFix].csv (e.g. Test_Predictions.csv)
-  #                 ...
-  #             Trial 2/
-  #                 Train_[predCSVFileFix].csv (e.g. Train_Predictions.csv)
-  #                 Test_[predCSVFileFix].csv (e.g. Test_Predictions.csv)
-  #                 ...
-  #             ...
-  #         System B/
-  #             Trial 1/
-  #                 Train_[predCSVFileFix].csv (e.g. Train_Predictions.csv)
-  #                 Test_[predCSVFileFix].csv (e.g. Test_Predictions.csv)
-  #             Trial 2/
-  #                 Train_[predCSVFileFix].csv (e.g. Train_Predictions.csv)
-  #                 Test_[predCSVFileFix].csv (e.g. Test_Predictions.csv)
-  #             ...
-  #        ...
+# Structure of the experiments folder should be (if Train and Test subsets are used and you have multiple systems and trials):
+# Experiments/
+# System A/
+# Trial 1/
+# Train_[predCSVFileFix].csv (e.g. Train_Predictions.csv)
+# Test_[predCSVFileFix].csv (e.g. Test_Predictions.csv)
+#...
+# Trial 2/
+# Train_[predCSVFileFix].csv (e.g. Train_Predictions.csv)
+# Test_[predCSVFileFix].csv (e.g. Test_Predictions.csv)
+#...
+#...
+# System B/
+# Trial 1/
+# Train_[predCSVFileFix].csv (e.g. Train_Predictions.csv)
+# Test_[predCSVFileFix].csv (e.g. Test_Predictions.csv)
+# Trial 2/
+# Train_[predCSVFileFix].csv (e.g. Train_Predictions.csv)
+# Test_[predCSVFileFix].csv (e.g. Test_Predictions.csv)
+  #...
+  #...
 
   Main()

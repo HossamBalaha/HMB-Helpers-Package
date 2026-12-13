@@ -219,7 +219,7 @@ class VectorsHelper(object):
 
 
   def VectorStandardize(self, vector, ddof=0):
-    r"""
+    r'''
     Standardize a vector to zero mean and unit variance (z-score standardization).
 
     Unlike :meth:`NormalizeVector` (which scales to unit length), this
@@ -232,7 +232,7 @@ class VectorsHelper(object):
 
     Returns:
       numpy.ndarray: Standardized vector; a zero vector is returned unchanged (zeros).
-    """
+    '''
 
     v = np.asarray(vector, dtype=float)
     std = np.std(v, ddof=ddof)

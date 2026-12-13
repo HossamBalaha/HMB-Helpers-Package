@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""CI repository structure check for the HMB Helpers Package.
+r'''CI repository structure check for the HMB Helpers Package.
 
 Validates the repository's governance surface so a broken link, a leftover
 placeholder, or a stray bytecode file fails the build loudly instead of
@@ -22,7 +22,7 @@ Checks:
 Usage (from the repository root):
 
     python .github/scripts/check_repo.py
-"""
+'''
 
 import re
 import re
@@ -105,14 +105,14 @@ GOVERNANCE_MARKDOWN = [
 
 
 def CheckRequiredFiles(errors):
-  """Fail when any required governance file is missing."""
+  r'''Fail when any required governance file is missing.'''
   for relPath in REQUIRED_FILES:
     if (not (REPO_ROOT / relPath).is_file()):
       errors.append(f"missing required file: {relPath}")
 
 
 def CheckYamlParses(errors):
-  """Fail when any governance YAML document cannot be parsed."""
+  r'''Fail when any governance YAML document cannot be parsed.'''
   try:
     import yaml
   except ImportError:
@@ -128,14 +128,14 @@ def CheckYamlParses(errors):
 
 
 def CheckNoBytecode(errors):
-  """Fail when compiled bytecode is about to be committed.
+  r'''Fail when compiled bytecode is about to be committed.
 
   Bytecode created by the *current* run (CI checks out a fresh tree and then
   byte-compiles it) is expected and ignored: only bytecode that would be
   committed (i.e. not covered by .gitignore) is a problem. In practice we
   simply verify that __pycache__/ and *.pyc are listed in .gitignore, which
   is the actual guarantee this check protects.
-  """
+  '''
   gitignore = (REPO_ROOT / ".gitignore").read_text(encoding="utf-8")
   # Accept either the bare "*.pyc" or a "*.py[co]d" style pattern.
   checks = [
@@ -148,7 +148,7 @@ def CheckNoBytecode(errors):
 
 
 def CheckNoPlaceholders(errors):
-  """Fail when template placeholders or TODO markers leak into governance files."""
+  r'''Fail when template placeholders or TODO markers leak into governance files.'''
   for relPath in GOVERNANCE_MARKDOWN:
     if (relPath in PLACEHOLDER_EXEMPT):
       continue
@@ -162,7 +162,7 @@ def CheckNoPlaceholders(errors):
 
 
 def CheckVersionConsistency(errors):
-  """Fail when the version string diverges between its three surfaces."""
+  r'''Fail when the version string diverges between its three surfaces.'''
   versionFile = REPO_ROOT / "HMB" / "version.py"
   match = re.search(
     r"^__version__\s*=\s*[\"\']([^\"\']+)[\"\']",
@@ -185,7 +185,7 @@ def CheckVersionConsistency(errors):
 
 
 def CheckSiteVersionFreshness(errors):
-  """E6: the static site must not reference an older version than the package."""
+  r'''E6: the static site must not reference an older version than the package.'''
   versionMatch = re.search(r'__version__\s*=\s*"([^"]+)"', (REPO_ROOT / "HMB" / "version.py").read_text(encoding="utf-8"))
   if (not versionMatch):
     errors.append("version.py is missing a __version__ string")
@@ -199,7 +199,7 @@ def CheckSiteVersionFreshness(errors):
 
 
 def CheckRequirementsPinConsistency(errors):
-  """F4: opencv pins must agree within each requirements file."""
+  r'''F4: opencv pins must agree within each requirements file.'''
   for reqName in ("requirements.txt", "requirements-cuda.txt"):
     text = (REPO_ROOT / reqName).read_text(encoding="utf-8")
     pins = re.findall(r"^opencv-(?:python|contrib-python|python-headless)==([0-9.]+)", text, re.M)
@@ -210,7 +210,7 @@ def CheckRequirementsPinConsistency(errors):
 
 
 def CheckCitationDate(errors):
-  """F4: CITATION.cff date-released must match the latest CHANGELOG release date."""
+  r'''F4: CITATION.cff date-released must match the latest CHANGELOG release date.'''
   cff = (REPO_ROOT / "CITATION.cff").read_text(encoding="utf-8")
   dateMatch = re.search(r"date-released:\s*\"([^\"]+)\"", cff)
   changelog = (REPO_ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
@@ -219,12 +219,12 @@ def CheckCitationDate(errors):
     errors.append(f"CITATION date-released {dateMatch.group(1)} != CHANGELOG {latest.group(1)}")
 
 def CheckSiteFreshnessFacts(errors):
-  """E5: the static site must not carry stale test-count or module-count figures.
+  r'''E5: the static site must not carry stale test-count or module-count figures.
 
   The test count on the page must at least match the tests/ inventory (>=)
   and never regress below it; the modules figure must equal the user-facing
   module count (HMB/*.py minus version.py and __init__.py).
-  """
+  '''
   siteText = (REPO_ROOT / "docs" / "index.html").read_text(encoding="utf-8")
   import re as _re
   testCount = len(list((REPO_ROOT / "tests").glob("Test_*.py")))
@@ -256,34 +256,45 @@ def CheckSiteFreshnessFacts(errors):
 
 
 def CheckReadmeBibtexMatchesCitation(errors):
-  """B13 guard: the README BibTeX block must not drift from CITATION.cff.
+  r'''B13 guard: the README citation template and CITATION.cff must stay in sync.
 
-  The README carries a hand-maintained BibTeX block; when a release bumps
-  the version or mints a new DOI, that block is easy to forget. This check
-  fails the build when the README BibTeX version or DOI disagrees with
-  CITATION.cff, closing the divergence the v0.4.0->v0.5.0 DOI drift exposed.
-  """
+  The README carries the GENERAL citation template (every release mints its
+  own dynamic Zenodo DOI, so the BibTeX block uses <MONTH>/<YEAR>/<VERSION>/
+  <RECORD> placeholders the reader fills in). This check fails the build when
+  the template drifts (missing placeholder fields or a stale concrete DOI
+  baked in) or when CITATION.cff stops describing the current release
+  (version and concrete per-release DOI).
+  '''
   cff = (REPO_ROOT / "CITATION.cff").read_text(encoding="utf-8")
   cffVersion = re.search(r'^version:\s*"([^"]+)"', cff, re.M)
   cffDoi = re.search(r'value:\s*"(10\.[^"]+)"', cff)
   readme = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
-  bibVersion = re.search(r"version\s*=\s*\{v?([0-9][^}]*)\}", readme)
-  bibDoi = re.search(r"doi\s*=\s*\{(10\.[^}]*)\}", readme)
-  if (not (cffVersion and cffDoi and bibVersion and bibDoi)):
-    errors.append("README BibTeX block or CITATION.cff is missing version/DOI fields")
-    return
-  if (bibVersion.group(1) != cffVersion.group(1)):
+  hasPlaceholders = all(
+    (marker in readme)
+    for marker in ("month = <MONTH>", "year = <YEAR>", "version = {v<VERSION>}", "doi = {10.5281/zenodo.<RECORD>}")
+  )
+  if (not hasPlaceholders):
     errors.append(
-      f"README BibTeX version {bibVersion.group(1)!r} != CITATION.cff {cffVersion.group(1)!r}"
+      "README BibTeX template lost its general <MONTH>/<YEAR>/<VERSION>/<RECORD> placeholder fields"
     )
-  if (bibDoi.group(1) != cffDoi.group(1)):
+  # A stale concrete DOI or version baked into the template defeats the
+  # general-citation design; the concrete values must live only in CITATION.cff.
+  staleBib = re.search(r"doi\s*=\s*\{10\.5281/zenodo\.(?!<RECORD>)[^}<]+\}", readme)
+  if (staleBib):
     errors.append(
-      f"README BibTeX DOI {bibDoi.group(1)!r} != CITATION.cff {cffDoi.group(1)!r}"
+      f"README BibTeX hardcodes a concrete DOI {staleBib.group(0)!r}; use the <RECORD> placeholder instead"
+    )
+  if (not (cffVersion and cffDoi)):
+    errors.append("CITATION.cff is missing the per-release version or DOI fields")
+    return
+  if (cffVersion.group(1) != re.search(r'^__version__\s*=\s*"([^"]+)"', (REPO_ROOT / "HMB" / "version.py").read_text(encoding="utf-8"), re.M).group(1)):
+    errors.append(
+      f"CITATION.cff version {cffVersion.group(1)!r} != HMB/version.py"
     )
 
 
 def CheckHeavyTestsExcluded(errors):
-  """U2 contract: HeavyTests ships but is never collected by the main run."""
+  r'''U2 contract: HeavyTests ships but is never collected by the main run.'''
   ini = (REPO_ROOT / "pytest.ini").read_text(encoding="utf-8")
   if ("testpaths = tests" not in ini and "testpaths=tests" not in ini):
     errors.append("pytest.ini must pin testpaths = tests (HeavyTests exclusion)")

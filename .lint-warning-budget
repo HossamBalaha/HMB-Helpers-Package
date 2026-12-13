@@ -31,6 +31,9 @@
 # Remaining findings: intentional tf.keras star imports, demo __main__ locals,
 # and optional-dependency import probes — shrinking further needs case-by-case
 # review, tracked by the ratchet below.
-122
+120
 # 2026-12-08 (improvement round): 133 -> 122. Net cleanup: unused imports
 # removed (fftshift, nltk, math), pm module/dict shadowing resolved, dead locals deleted.
+# 2026-12-12 (v0.7.0 pass): 122 -> 120. Removed the unused bare matplotlib
+# import and the direct wilcoxon import (call sites use stats.wilcoxon), plus
+# three dead locals in the statistical framework class.

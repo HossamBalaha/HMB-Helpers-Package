@@ -552,7 +552,7 @@ def MainTrain():
     trainLoader=trainLoader,  # DataLoader for training data.
     valLoader=valLoader,  # DataLoader for validation data.
     resumeFromCheckpoint=args.resumeFromCheckpoint,  # Whether to resume training from a checkpoint.
-    # Path to save the final model after training.
+  # Path to save the final model after training.
     finalModelStoragePath=os.path.join(args.outputDir, "LastModel.pth"),
     verbose=args.verbose,  # Verbosity flag to control logging.
     judgeBy=args.judgeBy,  # Criterion to judge the best model (val_loss, val_accuracy, or both).
@@ -634,12 +634,12 @@ def MainTest():
 
   # isEMA = args.useEma
   # if (isEMA):
-  #   modelStateDict = stateDict.get("ema_module_state_dict", None)
-  #   if (modelStateDict is None):
-  #     raise ValueError(
-  #       "EMA state dict not found in checkpoint. Ensure that --useEma was enabled during training and "
-  #       "that the checkpoint contains the EMA state."
-  #     )
+  # modelStateDict = stateDict.get("ema_module_state_dict", None)
+  # if (modelStateDict is None):
+  # raise ValueError(
+  # "EMA state dict not found in checkpoint. Ensure that --useEma was enabled during training and "
+  # "that the checkpoint contains the EMA state."
+  # )
   # else:
 
   modelStateDict = stateDict.get("model_state_dict", None)
@@ -702,7 +702,7 @@ def MainTest():
 # Execute the script when run directly.
 if (__name__ == "__main__"):
   # Suppress noisy warnings early in execution.
-  # IgnoreWarnings()
+  # IgnoreWarnings
   # Set random seeds for reproducibility.
   DoRandomSeeding()
   # Run the main (train) entry point to perform training and validation.

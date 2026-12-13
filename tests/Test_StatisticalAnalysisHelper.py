@@ -4,15 +4,15 @@ from HMB.StatisticalAnalysisHelper import GeneralStatisticsHelper
 
 
 class TestStatisticalAnalysisHelper(unittest.TestCase):
-  """
+  r'''
   Unit tests for GeneralStatisticsHelper.
   Focus on affine transforms, area/centroid, and chi-squared.
-  """
+  '''
 
   def setUp(self):
     self.gsh = GeneralStatisticsHelper()
 
-  # ========== Affine Transforms ==========
+# ========== Affine Transforms ==========
 
   def test_affine_covariance_from_raw(self):
     # Raw data: samples along axis 0
@@ -41,7 +41,7 @@ class TestStatisticalAnalysisHelper(unittest.TestCase):
     meanT = self.gsh.AffineMean(data, A, b, isMean=False)
     self.assertEqual(meanT.shape, (2,))
 
-  # ========== Spatial Moments ==========
+# ========== Spatial Moments ==========
 
   def test_area_simple_image(self):
     img = np.ones((5, 5), dtype=np.float32)
@@ -69,7 +69,7 @@ class TestStatisticalAnalysisHelper(unittest.TestCase):
     x, y = self.gsh.Centroid(img)
     self.assertTrue(np.isfinite(x) and np.isfinite(y))
 
-  # ========== Chi-Squared ==========
+# ========== Chi-Squared ==========
 
   def test_chi_squared_no_correction(self):
     X = [0, 0, 1, 1, 1, 2, 2]
@@ -91,7 +91,7 @@ class TestStatisticalAnalysisHelper(unittest.TestCase):
     with self.assertRaises(Exception):
       _ = self.gsh.ChiSquared(X, y, withCorrection=False)
 
-  # ========== Descriptive Stats ==========
+# ========== Descriptive Stats ==========
   def test_columns_rows_mean(self):
     data = np.array([[1.0, 2.0, 3.0], [4.0, 5.0, 6.0]])
     colsMean = self.gsh.ColumnsMean(data)

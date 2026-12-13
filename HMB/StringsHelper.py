@@ -468,7 +468,7 @@ class StringsHelper(object):
 # Add a lightweight demo to exercise each method safely.
 
   def IsPalindrome(self, caseSensitive=False):
-    r"""
+    r'''
     Returns True if the string reads the same forwards and backwards.
 
     Parameters:
@@ -476,23 +476,23 @@ class StringsHelper(object):
 
     Returns:
       bool: True when the string is a palindrome, False otherwise.
-    """
+    '''
 
     text = self.__string if caseSensitive else self.__string.lower()
     return text == text[::-1]
 
   def CountVowels(self):
-    r"""
+    r'''
     Returns the number of vowels (a, e, i, o, u) in the string.
 
     Returns:
       int: Total vowel count (case-insensitive).
-    """
+    '''
 
     return sum(1 for c in self.__string.lower() if c in "aeiou")
 
   def WordFrequency(self, caseSensitive=False):
-    r"""
+    r'''
     Returns a dictionary mapping each word to its number of occurrences.
 
     Parameters:
@@ -500,7 +500,7 @@ class StringsHelper(object):
 
     Returns:
       dict: Word (str) to count (int) mapping.
-    """
+    '''
 
     words = self.__string.split()
     if (not caseSensitive):
@@ -511,17 +511,17 @@ class StringsHelper(object):
     return frequency
 
   def ToTitleCase(self):
-    r"""
+    r'''
     Returns the string in title case (the first letter of every word capitalized).
 
     Returns:
       str: The title-cased string.
-    """
+    '''
 
     return self.__string.title()
 
   def ToSnakeCase(self):
-    r"""
+    r'''
     Returns the string converted to snake_case.
 
     CamelCase and space/kebab separated words become underscore separated
@@ -529,7 +529,7 @@ class StringsHelper(object):
 
     Returns:
       str: The snake_case string.
-    """
+    '''
 
     import re
 
@@ -545,7 +545,7 @@ class StringsHelper(object):
     return text.lower()
 
   def IsAnagram(self, string):
-    r"""
+    r'''
     Returns True if the argument is an anagram of the stored string (ignoring spaces and case).
 
     Parameters:
@@ -553,13 +553,13 @@ class StringsHelper(object):
 
     Returns:
       bool: True when both strings contain the same characters with the same counts.
-    """
+    '''
 
     normalize = lambda s: sorted(c for c in s.lower() if not c.isspace())
     return normalize(self.__string) == normalize(string)
 
   def RemoveDuplicateCharacters(self, keepFirst=True):
-    r"""
+    r'''
     Returns the string with duplicate characters removed.
 
     Parameters:
@@ -567,7 +567,7 @@ class StringsHelper(object):
 
     Returns:
       str: The string with repeated characters removed.
-    """
+    '''
 
     if (keepFirst):
       seen = set()
@@ -581,7 +581,7 @@ class StringsHelper(object):
 
 
   def GetLongestCommonSubsequence(self, other):
-    r"""
+    r'''
     Return the longest common subsequence (LCS) of this string and another.
 
     Uses classic dynamic programming in O(len(a) * len(b)) time and space. The
@@ -596,7 +596,7 @@ class StringsHelper(object):
 
     Examples:
       StringsHelper("ABCBDAB").GetLongestCommonSubsequence("BDCABA")  # -> "BCBA"
-    """
+    '''
 
     # Guard against non-string inputs.
     other = str(other)
@@ -625,7 +625,7 @@ class StringsHelper(object):
     return "".join(reversed(result))
 
   def GetLevenshteinDistance(self, other):
-    r"""
+    r'''
     Return the Levenshtein (edit) distance between this string and another.
 
     The edit distance is the minimum number of single-character insertions,
@@ -641,7 +641,7 @@ class StringsHelper(object):
 
     Examples:
       StringsHelper("kitten").GetLevenshteinDistance("sitting")  # -> 3
-    """
+    '''
 
     # Guard against non-string inputs.
     other = str(other)
@@ -665,7 +665,7 @@ class StringsHelper(object):
     return previous[-1]
 
   def IsBalancedBrackets(self, pairs=None):
-    r"""
+    r'''
     Check whether the string's brackets are balanced and correctly nested.
 
     A stack-based scan verifies that every opening bracket has a matching
@@ -680,9 +680,9 @@ class StringsHelper(object):
       bool: True when all brackets are balanced and properly nested.
 
     Examples:
-      StringsHelper("a(b[c]d)e").IsBalancedBrackets()  # -> True
-      StringsHelper("([)]").IsBalancedBrackets()       # -> False
-    """
+      StringsHelper("a(b[c]d)e").IsBalancedBrackets  # -> True
+      StringsHelper("([)]").IsBalancedBrackets       # -> False
+    '''
 
     # Use the standard bracket families unless overridden.
     pairs = pairs or {"(": ")", "[": "]", "{": "}", "<": ">"}
@@ -700,7 +700,7 @@ class StringsHelper(object):
     return not stack
 
   def CountCharacters(self, ignoreWhitespace=False):
-    r"""
+    r'''
     Returns the number of characters in the string.
 
     Parameters:
@@ -708,7 +708,7 @@ class StringsHelper(object):
 
     Returns:
       int: Character count.
-    """
+    '''
 
     if (ignoreWhitespace):
       return sum(1 for c in self.__string if not c.isspace())

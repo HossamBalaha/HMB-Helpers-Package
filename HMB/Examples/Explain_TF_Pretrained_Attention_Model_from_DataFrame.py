@@ -175,7 +175,7 @@ def Explain(args):
       x, y = next(testGen)
     except StopIteration:
       break
-    # Use Keras predict() to avoid mixing symbolic KerasTensors and eager tensors.
+    # Use Keras predict to avoid mixing symbolic KerasTensors and eager tensors.
     featsBatch = featModel.predict(x, verbose=0)
     predsBatch = model.predict(x, verbose=0)
     feats.append(featsBatch)
@@ -184,8 +184,8 @@ def Explain(args):
     if (hasattr(testGen, "filenames")):
       # Filenames correspond to entire epoch; compute slice using index.
       pass
-    # Fallback: pull filepaths from testDf using generator index.
-    # We will build paths at the end using testDf.reset_index.
+  # Fallback: pull filepaths from testDf using generator index.
+  # We will build paths at the end using testDf.reset_index.
   feats = np.concatenate(feats, axis=0)
   predsAll = np.concatenate(predsAll, axis=0)
   paths = testDf.reset_index(drop=True)["image_path"].values[: feats.shape[0]]

@@ -581,7 +581,7 @@ def CreateFitPretrainedAttentionModel(
     trainGenNew,  # Training data generator.
     validation_data=validGenNew,  # Validation data generator.
     epochs=totalEpochs,  # Total number of epochs.
-    # Start from last epoch + 1. If initialEpochs was 0, this will start from epoch 1.
+  # Start from last epoch + 1. If initialEpochs was 0, this will start from epoch 1.
     initial_epoch=history.epoch[-1] + 1 if (initialEpochs > 0) else 0,
     callbacks=callbacks,  # Callbacks for training.
     verbose=verbose,  # Verbosity level.
@@ -779,14 +779,14 @@ def TrainPretrainedAttentionModelFromDataFrame(
       mode="min",  # Maximize validation accuracy.
       verbose=verbose,  # Verbose output when saving best model.
     ),
-    # Stop early on no improvement.
+  # Stop early on no improvement.
     EarlyStopping(
       monitor=monitor,  # Monitor validation accuracy.
       patience=earlyStoppingPatience,  # Number of epochs with no improvement before stopping.
       restore_best_weights=True,  # Restore best weights after stopping.
       verbose=verbose,  # Verbose output when stopping early.
     ),
-    # Reduce LR on plateau.
+  # Reduce LR on plateau.
     ReduceLROnPlateau(
       monitor=monitor,  # Monitor validation loss.
       factor=0.5,  # Reduce LR by this factor.
@@ -1755,13 +1755,13 @@ def StatisticsPretrainedAttentionModelFromDataFrame(
 
     # Save the calculated metrics for each trial to a CSV file for comparison.
     # Example of the file structure (if you have a single system):
-    #     Precision, Recall, F1, Accuracy, Specificity, Average
-    #     Metric, Metric, Metric, Metric, Metric, Metric
-    #     0.5556, 0.5556, 0.5556, 0.6667, 0.7333, 0.6133,
-    #     0.7692, 0.5556, 0.6452, 0.7708, 0.9000, 0.7282,
-    #     0.8333, 0.2778, 0.4167, 0.7083, 0.9667, 0.6406,
-    #     0.5882, 0.5556, 0.5714, 0.6875, 0.7667, 0.6339,
-    #     0.8000, 0.6667, 0.7273, 0.8125, 0.9000, 0.7813,
+    # Precision, Recall, F1, Accuracy, Specificity, Average
+    # Metric, Metric, Metric, Metric, Metric, Metric
+    # 0.5556, 0.5556, 0.5556, 0.6667, 0.7333, 0.6133,
+    # 0.7692, 0.5556, 0.6452, 0.7708, 0.9000, 0.7282,
+    # 0.8333, 0.2778, 0.4167, 0.7083, 0.9667, 0.6406,
+    # 0.5882, 0.5556, 0.5714, 0.6875, 0.7667, 0.6339,
+    # 0.8000, 0.6667, 0.7273, 0.8125, 0.9000, 0.7813,
     firstRow = [
       " ".join(el.split(" ")[1:])  # Remove the "Weighted " prefix from the metric names for cleaner column headers.
       for el in kHistory[trialFiles[0]]["metrics"].keys()
@@ -1840,7 +1840,7 @@ def StatisticsPretrainedAttentionModelFromDataFrame(
       "reportDF"                  : reportDF,
       "dfMetrics"                 : dfMetrics,
       "averageMetrics"            : {
-        # Calculate the average of the metric values across all trials, skipping the first two rows (header and "Metric" row).
+    # Calculate the average of the metric values across all trials, skipping the first two rows (header and "Metric" row).
         metric: dfMetrics[metric][1:].mean()
         for metric in firstRow
       },
@@ -1866,14 +1866,14 @@ def StatisticsPretrainedAttentionModelFromDataFrame(
     # Now we need to report the statistics summary across the different top experiments (if there are multiple)
     # for easier comparison.
     for k in allHistory.keys():
-      # Example of the file structure (if you have multiple systems):
-      #     System A, , , , , , System B, , , , ,
-      #     Precision, Recall, F1, Accuracy, Specificity, Average, Precision, Recall, F1, Accuracy, Specificity, Average
-      #     0.5556, 0.5556, 0.5556, 0.6667, 0.7333, 0.6133, 0.5556, 0.5556, 0.5556, 0.6667, 0.7333, 0.6133
-      #     0.7692, 0.5556, 0.6452, 0.7708, 0.9000, 0.7282, 0.7692, 0.5556, 0.6452, 0.7708, 0.9000, 0.7282
-      #     0.8333, 0.2778, 0.4167, 0.7083, 0.9667, 0.6406, 0.8333, 0.2778, 0.4167, 0.7083, 0.9667, 0.6406
-      #     0.5882, 0.5556, 0.5714, 0.6875, 0.7667, 0.6339, 0.5882, 0.5556, 0.5714, 0.6875, 0.7667, 0.6339
-      #     0.8000, 0.6667, 0.7273, 0.8125, 0.9000, 0.7813, 0.8000, 0.6667, 0.7273, 0.8125, 0.9000, 0.7813
+    # Example of the file structure (if you have multiple systems):
+    # System A, , , , , , System B, , , , ,
+    # Precision, Recall, F1, Accuracy, Specificity, Average, Precision, Recall, F1, Accuracy, Specificity, Average
+    # 0.5556, 0.5556, 0.5556, 0.6667, 0.7333, 0.6133, 0.5556, 0.5556, 0.5556, 0.6667, 0.7333, 0.6133
+    # 0.7692, 0.5556, 0.6452, 0.7708, 0.9000, 0.7282, 0.7692, 0.5556, 0.6452, 0.7708, 0.9000, 0.7282
+      # 0.8333, 0.2778, 0.4167, 0.7083, 0.9667, 0.6406, 0.8333, 0.2778, 0.4167, 0.7083, 0.9667, 0.6406
+      # 0.5882, 0.5556, 0.5714, 0.6875, 0.7667, 0.6339, 0.5882, 0.5556, 0.5714, 0.6875, 0.7667, 0.6339
+      # 0.8000, 0.6667, 0.7273, 0.8125, 0.9000, 0.7813, 0.8000, 0.6667, 0.7273, 0.8125, 0.9000, 0.7813
       systems = list(allHistory.keys())
       metricsNames = allHistory[systems[0]]["dfMetrics"].columns.tolist()
       fprint("Systems:", systems)
@@ -2481,9 +2481,9 @@ class SubpixelConv2D(Layer):
 
     return (
       inputShape[0],  # Batch
-      # Height
+    # Height
       inputShape[1] * self.scale if inputShape[1] else None,
-      # Width
+    # Width
       inputShape[2] * self.scale if inputShape[2] else None,
       int(inputShape[3] / (self.scale ** 2))  # Channels
     )
@@ -2600,17 +2600,17 @@ def AttentionLayer(
   '''
 
   configs = {
-    # Kernel size for the internal convolutions that project both inputs to a common feature space.
+  # Kernel size for the internal convolutions that project both inputs to a common feature space.
     "kernelSize"       : kernelSize,
-    # Padding mode for the internal convolutions (e.g., "same" to preserve spatial dimensions).
+  # Padding mode for the internal convolutions (e.g., "same" to preserve spatial dimensions).
     "padding"          : padding,
-    # Strides for the internal convolutions (e.g., (1, 1) for no spatial downsampling).
+  # Strides for the internal convolutions (e.g., (1, 1) for no spatial downsampling).
     "strides"          : strides,
-    # Kernel initializer for the internal convolutional layers (e.g., "he_normal" for good initialization in ReLU networks).
+  # Kernel initializer for the internal convolutional layers (e.g., "he_normal" for good initialization in ReLU networks).
     "kernelInitializer": kernelInitializer,
-    # Whether to apply activation after the internal convolutions (set to False here since we apply ReLU explicitly after summing).
+  # Whether to apply activation after the internal convolutions (set to False here since we apply ReLU explicitly after summing).
     "applyActivation"  : False,
-    # Whether to apply batch normalization in the internal convolutions (set to False for simplicity in this attention block).
+  # Whether to apply batch normalization in the internal convolutions (set to False for simplicity in this attention block).
     "applyBatchNorm"   : False,
   }
 
@@ -2863,7 +2863,7 @@ def BuildOptimizer(optimizerSpec):
 
   Parameters:
     optimizerSpec: Can be one of the following:
-      - An instance of a Keras optimizer (e.g., `tensorflow.keras.optimizers.Adam()`). A fresh instance will be created from its config.
+      - An instance of a Keras optimizer (e.g., `tensorflow.keras.optimizers.Adam`). A fresh instance will be created from its config.
       - A tuple of (optimizerClass, optimizerKwargs) where `optimizerClass` is a Keras optimizer class and `optimizerKwargs` is a dict of keyword arguments to instantiate it.
       - A Keras optimizer class (e.g., `tensorflow.keras.optimizers.Adam`) which will be instantiated with default parameters.
       - A callable that returns an instance of a Keras optimizer when called with no arguments.
@@ -3056,8 +3056,8 @@ def CompileTrainTFUNetModel(
     ),
     EarlyStopping(
       monitor="val_loss",
-      # Set the minimum change in the monitored quantity
-      # to be considered an improvement.
+  # Set the minimum change in the monitored quantity
+  # to be considered an improvement.
       patience=int(epochs * 0.1) + 1,
       restore_best_weights=True,
       verbose=0,
@@ -3087,7 +3087,7 @@ def CompileTrainTFUNetModel(
     model.load_weights(pretrainedWeights)
 
   # Print the model summary.
-  # model.summary()
+  # model.summary
 
   # Train the model.
   history = model.fit(
@@ -3182,7 +3182,7 @@ def GetTFDeviceName(preferGPU=True):
     dict: {"deviceName": device string, "isGPU": bool, "gpuCount": int}.
 
   Examples:
-    info = GetTFDeviceName()
+    info = GetTFDeviceName
   '''
 
   # Query TensorFlow's visible devices once.
@@ -3190,3 +3190,211 @@ def GetTFDeviceName(preferGPU=True):
   if (preferGPU and gpus):
     return {"deviceName": gpus[0].name, "isGPU": True, "gpuCount": len(gpus)}
   return {"deviceName": tf.config.list_physical_devices("CPU")[0].name, "isGPU": False, "gpuCount": len(gpus)}
+
+
+
+def CreateOptimizerByName(optimizerName, learningRate=0.001):
+  r'''
+  Build a Keras optimizer instance from a name string and a learning rate.
+
+  The factory accepts the seven common optimizer names ("adam", "sgd",
+  "rmsprop", "adagrad", "adadelta", "adamax", "nadam", case-insensitive) and
+  falls back to Adam for unknown names. It is the name-string complement of
+  :func:`BuildOptimizer`, which accepts class/instance/tuple/callable
+  specifications.
+
+  Parameters:
+    optimizerName (str): Optimizer name (case-insensitive).
+    learningRate (float, optional): Optimizer learning rate.
+      Default is 0.001.
+
+  Returns:
+    tensorflow.keras.optimizers.Optimizer: A fresh optimizer instance.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.TFHelper import CreateOptimizerByName
+
+    # Build an optimizer from a configuration string.
+    optimizer = CreateOptimizerByName("rmsprop", 0.01)
+  '''
+
+  # Normalise the optimizer name.
+  nameKey = str(optimizerName).strip().lower()
+  # Select the optimizer class by name.
+  if (nameKey == "adam"):
+    # Select Adam.
+    return tf.keras.optimizers.Adam(learning_rate=learningRate)
+  elif (nameKey == "sgd"):
+    # Select SGD.
+    return tf.keras.optimizers.SGD(learning_rate=learningRate)
+  elif (nameKey == "rmsprop"):
+    # Select RMSprop.
+    return tf.keras.optimizers.RMSprop(learning_rate=learningRate)
+  elif (nameKey == "adagrad"):
+    # Select Adagrad.
+    return tf.keras.optimizers.Adagrad(learning_rate=learningRate)
+  elif (nameKey == "adadelta"):
+    # Select Adadelta.
+    return tf.keras.optimizers.Adadelta(learning_rate=learningRate)
+  elif (nameKey == "adamax"):
+    # Select Adamax.
+    return tf.keras.optimizers.Adamax(learning_rate=learningRate)
+  elif (nameKey == "nadam"):
+    # Select Nadam.
+    return tf.keras.optimizers.Nadam(learning_rate=learningRate)
+  else:
+    # Fall back to Adam for unknown names.
+    return tf.keras.optimizers.Adam(learning_rate=learningRate)
+
+
+class PeriodicTestMetricsCallback(tf.keras.callbacks.Callback):
+  r'''
+  Keras callback that evaluates a held-out set through the package metrics every N epochs.
+
+  Every ``logsPeriod`` epochs the callback predicts on the provided test
+  tensors, builds the confusion matrix, and computes the weighted
+  P/R/F1/accuracy/specificity metrics through
+  ``PerformanceMetrics.CalculatePerformanceMetrics``, so long trainings show
+  their real held-out trajectory without waiting for the final evaluation.
+  The latest record is also stored on ``self.LatestMetrics`` for programmatic
+  consumers.
+
+  Parameters:
+    testX (numpy.ndarray): Held-out feature tensor.
+    testY (numpy.ndarray): Held-out integer labels.
+    logsPeriod (int, optional): Epochs between evaluations.
+      Default is 50.
+    verbose (bool, optional): Whether to print the evaluation block.
+      Default is True.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.TFHelper import PeriodicTestMetricsCallback
+    from HMB.TFSequenceModelsZoo import CreateSequenceModel
+
+    # Track held-out metrics every 2 epochs of a short training.
+    model = CreateSequenceModel(inputShape=(10, 3), numClasses=2)
+    rngX = np.random.default_rng(0)
+    X = rngX.normal(size=(64, 10, 3)).astype(np.float32)
+    y = rngX.integers(0, 2, size=64)
+    callback = PeriodicTestMetricsCallback(X, y, logsPeriod=2)
+    model.fit(X, y, epochs=4, batch_size=16, callbacks=[callback], verbose=0)
+    print(callback.LatestMetrics["Weighted F1"] > 0)
+  '''
+
+  def __init__(self, testX, testY, logsPeriod=50, verbose=True):
+    # Call the parent constructor.
+    super().__init__()
+    # Store the held-out features.
+    self.testX = testX
+    # Store the held-out labels.
+    self.testY = testY
+    # Store the evaluation period.
+    self.logsPeriod = int(logsPeriod)
+    # Store the print flag.
+    self.verbose = bool(verbose)
+    # Initialise the latest metrics record.
+    self.LatestMetrics = {}
+
+  def on_epoch_end(self, epoch, logs=None):
+    # Skip the epochs that are not evaluation multiples.
+    if (((epoch + 1) % self.logsPeriod) != 0):
+      # Skip this epoch.
+      return
+    # Import the confusion-matrix and metric helpers lazily (circular-import safety).
+    from sklearn.metrics import confusion_matrix
+    from HMB.PerformanceMetrics import CalculatePerformanceMetrics
+    # Predict on the held-out set silently.
+    pred = self.model.predict(self.testX, verbose=0)
+    # Reduce the predictions to class labels.
+    predicted = np.argmax(pred, axis=1)
+    # Build the confusion matrix.
+    cm = confusion_matrix(self.testY, predicted)
+    # Compute the weighted metrics through the package.
+    results = CalculatePerformanceMetrics(cm, eps=1e-10, addWeightedAverage=True, addPerClass=False)
+    # Store the latest metrics record.
+    self.LatestMetrics = results
+    # Print the evaluation block when requested.
+    if (self.verbose):
+      # Print the epoch marker.
+      print(f"Epoch {epoch + 1}: held-out Weighted Precision={results['Weighted Precision']:.4f}, "
+            f"Weighted Recall={results['Weighted Recall']:.4f}, Weighted Specificity={results['Weighted Specificity']:.4f}, "
+            f"Weighted F1={results['Weighted F1']:.4f}, Weighted Accuracy={results['Weighted Accuracy']:.4f}, "
+            f"Weighted Average={results['Weighted Average']:.4f}")
+
+def PlotPredictionDistribution(sampleIdx, predsAll, outPath, classes=None):
+  r'''
+  Plot the predictive distribution of one sample across its Monte-Carlo draws.
+
+  The utility consumes the (N, C, T) probability-draw tensor produced by
+  ``MCDropoutPredictions`` (N samples, C classes, T stochastic passes) and
+  renders a violin plot of the per-class probability draws for one sample:
+  the epistemic spread of every class is visible at a glance (a confident and
+  certain prediction is a tight violin near 1.0; an uncertain one fans out).
+  When no classes are requested, the two classes with the highest mean
+  probability are plotted.
+
+  Parameters:
+    sampleIdx (int): Sample index into ``predsAll``.
+    predsAll (numpy.ndarray): Probability draws of shape (N, C, T) as
+      produced by ``MCDropoutPredictions``.
+    outPath (str): Destination path of the plot PNG (parent directories are
+      created).
+    classes (list, optional): Class indices to plot. When None, the top-2
+      classes by mean probability are used. Default is None.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.TFHelper import PlotPredictionDistribution
+
+    # Visualize the uncertainty of sample 0 across 30 MC passes.
+    rng = np.random.default_rng(0)
+    predsAll = rng.dirichlet([2.0, 1.0, 1.0], size=(10, 30)).transpose(0, 2, 1)
+    PlotPredictionDistribution(0, predsAll, "sample0_distribution.png")
+  '''
+
+  # Import the plotting backend.
+  import matplotlib.pyplot as plt
+  # Coerce the probability draws to a 3-D array.
+  predsAll = np.asarray(predsAll)
+  # Extract the sample's draws of shape (C, T).
+  probs = predsAll[int(sampleIdx), :, :]
+  # Compute the mean probability per class.
+  meanProb = probs.mean(axis=1)
+  # Resolve the plotted classes (top-2 by mean probability by default).
+  if (classes is None):
+    # Select the two classes with the highest mean probability.
+    classes = np.argsort(-meanProb)[:2].tolist()
+  # Create the figure.
+  plt.figure(figsize=(4, 3))
+  # Plot the per-class violin of the probability draws.
+  plt.violinplot([probs[c, :] for c in classes], showmeans=True)
+  # Label the violins with the class indices.
+  plt.xticks(np.arange(1, len(classes) + 1), [str(c) for c in classes])
+  # Label the class axis.
+  plt.xlabel("Class index")
+  # Label the probability axis.
+  plt.ylabel("Probability")
+  # Title the plot with the sample index.
+  plt.title(f"Predictive distribution sample {sampleIdx}")
+  # Create the parent directory when needed.
+  import os
+  # Resolve the parent directory of the output path.
+  parentDir = os.path.dirname(outPath)
+  # Create the directory tree when a parent exists.
+  if (parentDir):
+    # Create the parent directories.
+    os.makedirs(parentDir, exist_ok=True)
+  # Save the figure to the destination path.
+  plt.savefig(outPath)
+  # Close the figure to release the memory.
+  plt.close()

@@ -98,9 +98,9 @@ def TrainMultipleYoloClassifiers(
 
   # Apply the environment variables to the current process.
   for envKey, envVal in deviceEnvVars.items():
-    # Convert CamelCase keys to the underscore-separated uppercase form that
+  # Convert CamelCase keys to the underscore-separated uppercase form that
     # the underlying libraries actually read (e.g. CudaVisibleDevices ->
-    # CUDA_VISIBLE_DEVICES). A plain .upper() produced CUDAVISIBLEDEVICES,
+    # CUDA_VISIBLE_DEVICES). A plain .upper produced CUDAVISIBLEDEVICES,
     # which silently no-ops.
     envKeySnake = "".join(
       (f"_{ch}" if (ch.isupper()) else ch) for ch in envKey
@@ -352,12 +352,12 @@ def EvaluateAndSaveYoloClassifications(
 
             # Compose history record with image path, actual class and predicted info.
             # record = {
-            #   "Image"          : imgPath,
-            #   "Actual"         : className,
-            #   "Predicted"      : model.names.get(predictedIndex, "unknown"),
-            #   "Actual Index"   : int(classKey),
-            #   "Predicted Index": int(predictedIndex),
-            #   "Predicted Prob" : float(predictedProb),
+            # "Image" : imgPath,
+            # "Actual" : className,
+            # "Predicted" : model.names.get(predictedIndex, "unknown"),
+            # "Actual Index" : int(classKey),
+            # "Predicted Index": int(predictedIndex),
+            # "Predicted Prob" : float(predictedProb),
             # }
             # Compose the history record with image path, actual class, and predicted information.
             record = {
@@ -860,7 +860,7 @@ def ExportYOLO2ONNX(
     try:
       # Create the model instance using the provided weights and task.
       yoloModel = YOLO(weightsPath, task=task, verbose=False)
-    # Catch exceptions if the model instantiation fails.
+      # Catch exceptions if the model instantiation fails.
     except Exception:
       # Return None to indicate failure.
       return None
@@ -887,7 +887,7 @@ def ExportYOLO2ONNX(
         if (len(exported) > 0):
           # Extract the first candidate path from the list.
           candidate = exported[0]
-      # Handle the case where the result is a single path string.
+        # Handle the case where the result is a single path string.
       else:
         # Assign the single exported path to the candidate variable.
         candidate = exported
@@ -908,11 +908,11 @@ def ExportYOLO2ONNX(
 
       # Return None if the candidate file does not exist.
       return None
-    # Catch exceptions if the export process fails.
+      # Catch exceptions if the export process fails.
     except Exception:
       # Return None to indicate export failure.
       return None
-  # Catch any outer exceptions that might occur.
+    # Catch any outer exceptions that might occur.
   except Exception:
     # Return None to indicate overall failure.
     return None
@@ -953,7 +953,7 @@ def ExportToOpenVino(
     try:
       # Create the model instance using the provided weights and task.
       yoloModel = YOLO(modelPath, task=task, verbose=False)
-    # Catch exceptions if the model instantiation fails.
+      # Catch exceptions if the model instantiation fails.
     except Exception:
       # Return None to indicate failure.
       return None
@@ -982,7 +982,7 @@ def ExportToOpenVino(
         if (len(exported) > 0):
           # Extract the first candidate path from the list.
           candidate = exported[0]
-      # Handle the case where the result is a single path string.
+        # Handle the case where the result is a single path string.
       else:
         # Assign the single exported path to the candidate variable.
         candidate = exported
@@ -1003,11 +1003,11 @@ def ExportToOpenVino(
 
       # Return None if the candidate file does not exist.
       return None
-    # Catch exceptions if the export process fails.
+      # Catch exceptions if the export process fails.
     except Exception:
       # Return None to indicate export failure.
       return None
-  # Catch any outer exceptions that might occur.
+    # Catch any outer exceptions that might occur.
   except Exception:
     # Return None to indicate overall failure.
     return None
@@ -1050,7 +1050,7 @@ def ExportToTensorRt(
     try:
       # Create the model instance using the provided weights and task.
       yoloModel = YOLO(modelPath, task=task, verbose=False)
-    # Catch exceptions if the model instantiation fails.
+      # Catch exceptions if the model instantiation fails.
     except Exception:
       # Return None to indicate failure.
       return None
@@ -1080,7 +1080,7 @@ def ExportToTensorRt(
         if (len(exported) > 0):
           # Extract the first candidate path from the list.
           candidate = exported[0]
-      # Handle the case where the result is a single path string.
+        # Handle the case where the result is a single path string.
       else:
         # Assign the single exported path to the candidate variable.
         candidate = exported
@@ -1101,11 +1101,11 @@ def ExportToTensorRt(
 
       # Return None if the candidate file does not exist.
       return None
-    # Catch exceptions if the export process fails.
+      # Catch exceptions if the export process fails.
     except Exception:
       # Return None to indicate export failure.
       return None
-  # Catch any outer exceptions that might occur.
+    # Catch any outer exceptions that might occur.
   except Exception:
     # Return None to indicate overall failure.
     return None
@@ -1273,7 +1273,7 @@ def TrainMultipleYoloDetectors(
   # Suppress warnings if the project helper exists.
   IgnoreWarnings()
 
-  # Resolve dataset path to data.yaml if it exists to prevent strict val() errors.
+  # Resolve dataset path to data.yaml if it exists to prevent strict val errors.
   dataPath = datasetPath
   if (os.path.isdir(datasetPath)):
     # Find all .yaml files in the dataset directory.
@@ -1401,9 +1401,9 @@ def EvaluateAndSaveYoloDetections(
 
       # Compose the expected weights path for this run.
       # weightsPath = os.path.join(
-      #   baseDir, "runs", "detect",
-      #   f"{modelKeyword}-det-{trialNum}",
-      #   "weights", "best.pt"
+      # baseDir, "runs", "detect",
+      # f"{modelKeyword}-det-{trialNum}",
+      # "weights", "best.pt"
       # )
       # Find all weights folders that start with the expected prefix to handle potential variations in naming.
       weightsDir = os.path.join(baseDir, "runs", "detect")

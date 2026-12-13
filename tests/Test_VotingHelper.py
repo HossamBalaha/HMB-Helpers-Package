@@ -4,82 +4,82 @@ from HMB.VotingHelper import VotingHelper
 
 
 class TestVotingHelper(unittest.TestCase):
-  """
+  r'''
   Unit tests for the VotingHelper class.
   Tests cover all voting and aggregation methods including edge cases.
-  """
+  '''
 
   def setUp(self):
-    """Initialize VotingHelper instance before each test."""
+    r'''Initialize VotingHelper instance before each test.'''
     self.vh = VotingHelper()
 
-  # ========== WeightedMajorityVoting Tests. ==========
+# ========== WeightedMajorityVoting Tests. ==========
 
   def testWeightedMajorityVotingBasic(self):
-    """Test weighted majority voting with basic case."""
+    r'''Test weighted majority voting with basic case.'''
     predictions = ["cat", "dog", "cat"]
     weights = [0.6, 0.2, 0.2]
     result = self.vh.WeightedMajorityVoting(predictions, weights)
     self.assertEqual(result, "cat")
 
   def testWeightedMajorityVotingTieBreaker(self):
-    """Test weighted majority voting where weight determines winner."""
+    r'''Test weighted majority voting where weight determines winner.'''
     predictions = ["A", "B"]
     weights = [1.0, 2.0]
     result = self.vh.WeightedMajorityVoting(predictions, weights)
     self.assertEqual(result, "B")
 
   def testWeightedMajorityVotingNumericLabels(self):
-    """Test weighted majority voting with numeric labels."""
+    r'''Test weighted majority voting with numeric labels.'''
     predictions = [1, 2, 1, 2]
     weights = [1.0, 1.0, 2.0, 1.0]
     result = self.vh.WeightedMajorityVoting(predictions, weights)
     self.assertEqual(result, 1)
 
   def testWeightedMajorityVotingEqualWeights(self):
-    """Test weighted majority voting with equal weights."""
+    r'''Test weighted majority voting with equal weights.'''
     predictions = ["x", "y", "x"]
     weights = [1.0, 1.0, 1.0]
     result = self.vh.WeightedMajorityVoting(predictions, weights)
     self.assertEqual(result, "x")
 
   def testWeightedMajorityVotingSinglePrediction(self):
-    """Test weighted majority voting with single prediction."""
+    r'''Test weighted majority voting with single prediction.'''
     predictions = ["single"]
     weights = [1.0]
     result = self.vh.WeightedMajorityVoting(predictions, weights)
     self.assertEqual(result, "single")
 
-  # ========== MajorityVoting Tests. ==========
+# ========== MajorityVoting Tests. ==========
 
   def testMajorityVotingBasic(self):
-    """Test simple majority voting."""
+    r'''Test simple majority voting.'''
     predictions = ["cat", "dog", "cat"]
     result = self.vh.MajorityVoting(predictions)
     self.assertEqual(result, "cat")
 
   def testMajorityVotingClearWinner(self):
-    """Test majority voting with clear winner."""
+    r'''Test majority voting with clear winner.'''
     predictions = ["A", "A", "A", "B"]
     result = self.vh.MajorityVoting(predictions)
     self.assertEqual(result, "A")
 
   def testMajorityVotingNumeric(self):
-    """Test majority voting with numeric labels."""
+    r'''Test majority voting with numeric labels.'''
     predictions = [1, 2, 1, 1, 2]
     result = self.vh.MajorityVoting(predictions)
     self.assertEqual(result, 1)
 
   def testMajorityVotingTieAdditional(self):
-    """Test majority voting with tie (additional case)."""
+    r'''Test majority voting with tie (additional case).'''
     labels = ["cat", "dog"]
     result = self.vh.MajorityVoting(labels)
     self.assertIn(result, labels)
 
-  # ========== WeightedAverageVoting Tests. ==========
+# ========== WeightedAverageVoting Tests. ==========
 
   def testWeightedAverageVotingBasic(self):
-    """Test weighted average with basic case."""
+    r'''Test weighted average with basic case.'''
     predictions = [1.0, 2.0, 3.0]
     weights = [1.0, 2.0, 1.0]
     result = self.vh.WeightedAverageVoting(predictions, weights)
@@ -87,7 +87,7 @@ class TestVotingHelper(unittest.TestCase):
     self.assertAlmostEqual(result, expected, places=10)
 
   def testWeightedAverageVotingEqualWeights(self):
-    """Test weighted average with equal weights (should equal simple average)."""
+    r'''Test weighted average with equal weights (should equal simple average).'''
     predictions = [1.0, 2.0, 3.0]
     weights = [1.0, 1.0, 1.0]
     result = self.vh.WeightedAverageVoting(predictions, weights)
@@ -95,7 +95,7 @@ class TestVotingHelper(unittest.TestCase):
     self.assertAlmostEqual(result, expected, places=10)
 
   def testWeightedAverageVotingZeroWeight(self):
-    """Test weighted average with one zero weight."""
+    r'''Test weighted average with one zero weight.'''
     predictions = [1.0, 2.0, 3.0]
     weights = [1.0, 0.0, 1.0]
     result = self.vh.WeightedAverageVoting(predictions, weights)
@@ -103,42 +103,42 @@ class TestVotingHelper(unittest.TestCase):
     self.assertAlmostEqual(result, expected, places=10)
 
   def testWeightedAverageVotingSingleValue(self):
-    """Test weighted average with single value."""
+    r'''Test weighted average with single value.'''
     predictions = [5.0]
     weights = [2.0]
     result = self.vh.WeightedAverageVoting(predictions, weights)
     self.assertAlmostEqual(result, 5.0, places=10)
 
-  # ========== AverageVoting Tests. ==========
+# ========== AverageVoting Tests. ==========
 
   def testAverageVotingBasic(self):
-    """Test simple average."""
+    r'''Test simple average.'''
     predictions = [1.0, 2.0, 3.0]
     result = self.vh.AverageVoting(predictions)
     self.assertAlmostEqual(result, 2.0, places=10)
 
   def testAverageVotingNegativeValues(self):
-    """Test average with negative values."""
+    r'''Test average with negative values.'''
     predictions = [-1.0, 0.0, 1.0]
     result = self.vh.AverageVoting(predictions)
     self.assertAlmostEqual(result, 0.0, places=10)
 
   def testAverageVotingIntegers(self):
-    """Test average with integer predictions."""
+    r'''Test average with integer predictions.'''
     predictions = [1, 2, 3, 4, 5]
     result = self.vh.AverageVoting(predictions)
     self.assertAlmostEqual(result, 3.0, places=10)
 
   def testAverageVotingSingleValue(self):
-    """Test average with single value."""
+    r'''Test average with single value.'''
     predictions = [7.5]
     result = self.vh.AverageVoting(predictions)
     self.assertAlmostEqual(result, 7.5, places=10)
 
-  # ========== WeightedMedianVoting Tests. ==========
+# ========== WeightedMedianVoting Tests. ==========
 
   def testWeightedMedianVotingBasic(self):
-    """Test weighted median with basic case."""
+    r'''Test weighted median with basic case.'''
     predictions = [1, 2, 3, 4]
     weights = [1, 1, 1, 1]
     result = self.vh.WeightedMedianVoting(predictions, weights)
@@ -146,7 +146,7 @@ class TestVotingHelper(unittest.TestCase):
     self.assertEqual(result, 2)
 
   def testWeightedMedianVotingSkewedWeights(self):
-    """Test weighted median with skewed weights."""
+    r'''Test weighted median with skewed weights.'''
     predictions = [1, 2, 3]
     weights = [1, 10, 1]
     result = self.vh.WeightedMedianVoting(predictions, weights)
@@ -154,7 +154,7 @@ class TestVotingHelper(unittest.TestCase):
     self.assertEqual(result, 2)
 
   def testWeightedMedianVotingUnsortedInput(self):
-    """Test weighted median with unsorted input."""
+    r'''Test weighted median with unsorted input.'''
     predictions = [3, 1, 2]
     weights = [1, 1, 1]
     result = self.vh.WeightedMedianVoting(predictions, weights)
@@ -162,49 +162,49 @@ class TestVotingHelper(unittest.TestCase):
     self.assertEqual(result, 2)
 
   def testWeightedMedianVotingSingleValue(self):
-    """Test weighted median with single value."""
+    r'''Test weighted median with single value.'''
     predictions = [5]
     weights = [1]
     result = self.vh.WeightedMedianVoting(predictions, weights)
     self.assertEqual(result, 5)
 
-  # ========== MedianVoting Tests. ==========
+# ========== MedianVoting Tests. ==========
 
   def testMedianVotingOddCount(self):
-    """Test median with odd number of predictions."""
+    r'''Test median with odd number of predictions.'''
     predictions = [1, 2, 3]
     result = self.vh.MedianVoting(predictions)
     self.assertEqual(result, 2)
 
   def testMedianVotingEvenCount(self):
-    """Test median with even number of predictions."""
+    r'''Test median with even number of predictions.'''
     predictions = [1, 2, 3, 4]
     result = self.vh.MedianVoting(predictions)
     expected = (2 + 3) / 2.0  # 2.5.
     self.assertAlmostEqual(result, expected, places=10)
 
   def testMedianVotingUnsorted(self):
-    """Test median with unsorted predictions."""
+    r'''Test median with unsorted predictions.'''
     predictions = [5, 1, 3, 2, 4]
     result = self.vh.MedianVoting(predictions)
     self.assertEqual(result, 3)
 
   def testMedianVotingNegativeValues(self):
-    """Test median with negative values."""
+    r'''Test median with negative values.'''
     predictions = [-3, -1, 0, 1, 3]
     result = self.vh.MedianVoting(predictions)
     self.assertEqual(result, 0)
 
   def testMedianVotingSingleValue(self):
-    """Test median with single value."""
+    r'''Test median with single value.'''
     predictions = [42]
     result = self.vh.MedianVoting(predictions)
     self.assertEqual(result, 42)
 
-  # ========== WeightedModeVoting Tests. ==========
+# ========== WeightedModeVoting Tests. ==========
 
   def testWeightedModeVotingNumeric(self):
-    """Test weighted mode with numeric values."""
+    r'''Test weighted mode with numeric values.'''
     predictions = [1, 2, 1]
     weights = [1.0, 3.0, 1.0]
     result = self.vh.WeightedModeVoting(predictions, weights)
@@ -212,7 +212,7 @@ class TestVotingHelper(unittest.TestCase):
     self.assertEqual(result, 2)
 
   def testWeightedModeVotingLabels(self):
-    """Test weighted mode with string labels."""
+    r'''Test weighted mode with string labels.'''
     predictions = ["x", "y", "x"]
     weights = [1.0, 2.0, 3.0]
     result = self.vh.WeightedModeVoting(predictions, weights)
@@ -220,36 +220,36 @@ class TestVotingHelper(unittest.TestCase):
     self.assertEqual(result, "x")
 
   def testWeightedModeVotingSingleValue(self):
-    """Test weighted mode with single value."""
+    r'''Test weighted mode with single value.'''
     predictions = [5]
     weights = [1.0]
     result = self.vh.WeightedModeVoting(predictions, weights)
     self.assertEqual(result, 5)
 
-  # ========== ModeVoting Tests. ==========
+# ========== ModeVoting Tests. ==========
 
   def testModeVotingBasic(self):
-    """Test simple mode voting."""
+    r'''Test simple mode voting.'''
     predictions = ["x", "y", "x", "x"]
     result = self.vh.ModeVoting(predictions)
     self.assertEqual(result, "x")
 
   def testModeVotingNumeric(self):
-    """Test mode with numeric values."""
+    r'''Test mode with numeric values.'''
     predictions = [1, 2, 1, 3, 1]
     result = self.vh.ModeVoting(predictions)
     self.assertEqual(result, 1)
 
   def testModeVotingSingleValue(self):
-    """Test mode with single value."""
+    r'''Test mode with single value.'''
     predictions = ["only"]
     result = self.vh.ModeVoting(predictions)
     self.assertEqual(result, "only")
 
-  # ========== WeightedGeometricMeanVoting Tests. ==========
+# ========== WeightedGeometricMeanVoting Tests. ==========
 
   def testWeightedGeometricMeanVotingBasic(self):
-    """Test weighted geometric mean with basic case."""
+    r'''Test weighted geometric mean with basic case.'''
     predictions = [1.0, 4.0]
     weights = [1.0, 1.0]
     result = self.vh.WeightedGeometricMeanVoting(predictions, weights)
@@ -257,7 +257,7 @@ class TestVotingHelper(unittest.TestCase):
     self.assertAlmostEqual(result, expected, places=10)
 
   def testWeightedGeometricMeanVotingUnequalWeights(self):
-    """Test weighted geometric mean with unequal weights."""
+    r'''Test weighted geometric mean with unequal weights.'''
     predictions = [2.0, 8.0]
     weights = [3.0, 1.0]
     result = self.vh.WeightedGeometricMeanVoting(predictions, weights)
@@ -266,38 +266,38 @@ class TestVotingHelper(unittest.TestCase):
     self.assertAlmostEqual(result, expected, places=10)
 
   def testWeightedGeometricMeanVotingEqualValues(self):
-    """Test weighted geometric mean with equal values."""
+    r'''Test weighted geometric mean with equal values.'''
     predictions = [5.0, 5.0, 5.0]
     weights = [1.0, 2.0, 3.0]
     result = self.vh.WeightedGeometricMeanVoting(predictions, weights)
     self.assertAlmostEqual(result, 5.0, places=10)
 
-  # ========== GeometricMeanVoting Tests. ==========
+# ========== GeometricMeanVoting Tests. ==========
 
   def testGeometricMeanVotingBasic(self):
-    """Test simple geometric mean."""
+    r'''Test simple geometric mean.'''
     predictions = [1.0, 4.0]
     result = self.vh.GeometricMeanVoting(predictions)
     expected = 2.0  # sqrt(1 * 4) = 2
     self.assertAlmostEqual(result, expected, places=10)
 
   def testGeometricMeanVotingThreeValues(self):
-    """Test geometric mean with three values."""
+    r'''Test geometric mean with three values.'''
     predictions = [2.0, 4.0, 8.0]
     result = self.vh.GeometricMeanVoting(predictions)
     expected = (2.0 * 4.0 * 8.0) ** (1.0 / 3.0)  # 64^(1/3) = 4
     self.assertAlmostEqual(result, expected, places=10)
 
   def testGeometricMeanVotingEqualValues(self):
-    """Test geometric mean with equal values."""
+    r'''Test geometric mean with equal values.'''
     predictions = [3.0, 3.0, 3.0]
     result = self.vh.GeometricMeanVoting(predictions)
     self.assertAlmostEqual(result, 3.0, places=10)
 
-  # ========== WeightedHarmonicMeanVoting Tests. ==========
+# ========== WeightedHarmonicMeanVoting Tests. ==========
 
   def testWeightedHarmonicMeanVotingBasic(self):
-    """Test weighted harmonic mean with basic case."""
+    r'''Test weighted harmonic mean with basic case.'''
     predictions = [1.0, 2.0, 4.0]
     weights = [1.0, 1.0, 1.0]
     result = self.vh.WeightedHarmonicMeanVoting(predictions, weights)
@@ -306,7 +306,7 @@ class TestVotingHelper(unittest.TestCase):
     self.assertAlmostEqual(result, expected, places=10)
 
   def testWeightedHarmonicMeanVotingUnequalWeights(self):
-    """Test weighted harmonic mean with unequal weights."""
+    r'''Test weighted harmonic mean with unequal weights.'''
     predictions = [2.0, 4.0]
     weights = [1.0, 3.0]
     result = self.vh.WeightedHarmonicMeanVoting(predictions, weights)
@@ -315,23 +315,23 @@ class TestVotingHelper(unittest.TestCase):
     self.assertAlmostEqual(result, expected, places=10)
 
   def testWeightedHarmonicMeanVotingEqualValues(self):
-    """Test weighted harmonic mean with equal values."""
+    r'''Test weighted harmonic mean with equal values.'''
     predictions = [5.0, 5.0, 5.0]
     weights = [1.0, 2.0, 3.0]
     result = self.vh.WeightedHarmonicMeanVoting(predictions, weights)
     self.assertAlmostEqual(result, 5.0, places=10)
 
-  # ========== HarmonicMeanVoting Tests. ==========
+# ========== HarmonicMeanVoting Tests. ==========
 
   def testHarmonicMeanVotingBasic(self):
-    """Test simple harmonic mean."""
+    r'''Test simple harmonic mean.'''
     predictions = [1.0, 2.0, 4.0]
     result = self.vh.HarmonicMeanVoting(predictions)
     expected = 3.0 / (1.0 / 1.0 + 1.0 / 2.0 + 1.0 / 4.0)
     self.assertAlmostEqual(result, expected, places=10)
 
   def testHarmonicMeanVotingTwoValues(self):
-    """Test harmonic mean with two values."""
+    r'''Test harmonic mean with two values.'''
     predictions = [2.0, 8.0]
     result = self.vh.HarmonicMeanVoting(predictions)
     # H = 2 / (1/2 + 1/8) = 2 / 0.625 = 3.2
@@ -339,15 +339,15 @@ class TestVotingHelper(unittest.TestCase):
     self.assertAlmostEqual(result, expected, places=10)
 
   def testHarmonicMeanVotingEqualValues(self):
-    """Test harmonic mean with equal values."""
+    r'''Test harmonic mean with equal values.'''
     predictions = [7.0, 7.0, 7.0]
     result = self.vh.HarmonicMeanVoting(predictions)
     self.assertAlmostEqual(result, 7.0, places=10)
 
-  # ========== WeightedQuadraticMeanVoting Tests. ==========
+# ========== WeightedQuadraticMeanVoting Tests. ==========
 
   def testWeightedQuadraticMeanVotingBasic(self):
-    """Test weighted quadratic mean (RMS) with basic case."""
+    r'''Test weighted quadratic mean (RMS) with basic case.'''
     predictions = [1.0, 2.0, 3.0]
     weights = [1.0, 2.0, 1.0]
     result = self.vh.WeightedQuadraticMeanVoting(predictions, weights)
@@ -357,7 +357,7 @@ class TestVotingHelper(unittest.TestCase):
     self.assertAlmostEqual(result, expected, places=10)
 
   def testWeightedQuadraticMeanVotingEqualWeights(self):
-    """Test weighted quadratic mean with equal weights."""
+    r'''Test weighted quadratic mean with equal weights.'''
     predictions = [3.0, 4.0]
     weights = [1.0, 1.0]
     result = self.vh.WeightedQuadraticMeanVoting(predictions, weights)
@@ -365,38 +365,38 @@ class TestVotingHelper(unittest.TestCase):
     self.assertAlmostEqual(result, expected, places=10)
 
   def testWeightedQuadraticMeanVotingEqualValues(self):
-    """Test weighted quadratic mean with equal values."""
+    r'''Test weighted quadratic mean with equal values.'''
     predictions = [5.0, 5.0, 5.0]
     weights = [1.0, 2.0, 3.0]
     result = self.vh.WeightedQuadraticMeanVoting(predictions, weights)
     self.assertAlmostEqual(result, 5.0, places=10)
 
-  # ========== QuadraticMeanVoting Tests. ==========
+# ========== QuadraticMeanVoting Tests. ==========
 
   def testQuadraticMeanVotingBasic(self):
-    """Test simple quadratic mean (RMS)."""
+    r'''Test simple quadratic mean (RMS).'''
     predictions = [1.0, 2.0, 3.0]
     result = self.vh.QuadraticMeanVoting(predictions)
     expected = math.sqrt((1.0 + 4.0 + 9.0) / 3.0)  # sqrt(14/3) = 2.160...
     self.assertAlmostEqual(result, expected, places=10)
 
   def testQuadraticMeanVoting3_4Triangle(self):
-    """Test quadratic mean with 3-4-5 triangle values."""
+    r'''Test quadratic mean with 3-4-5 triangle values.'''
     predictions = [3.0, 4.0]
     result = self.vh.QuadraticMeanVoting(predictions)
     expected = math.sqrt((9.0 + 16.0) / 2.0)  # sqrt(12.5) = 3.535...
     self.assertAlmostEqual(result, expected, places=10)
 
   def testQuadraticMeanVotingEqualValues(self):
-    """Test quadratic mean with equal values."""
+    r'''Test quadratic mean with equal values.'''
     predictions = [6.0, 6.0, 6.0]
     result = self.vh.QuadraticMeanVoting(predictions)
     self.assertAlmostEqual(result, 6.0, places=10)
 
-  # ========== WeightedCubicMeanVoting Tests. ==========
+# ========== WeightedCubicMeanVoting Tests. ==========
 
   def testWeightedCubicMeanVotingBasic(self):
-    """Test weighted cubic mean with basic case."""
+    r'''Test weighted cubic mean with basic case.'''
     predictions = [1.0, 2.0, 3.0]
     weights = [1.0, 2.0, 1.0]
     result = self.vh.WeightedCubicMeanVoting(predictions, weights)
@@ -406,7 +406,7 @@ class TestVotingHelper(unittest.TestCase):
     self.assertAlmostEqual(result, expected, places=10)
 
   def testWeightedCubicMeanVotingEqualWeights(self):
-    """Test weighted cubic mean with equal weights."""
+    r'''Test weighted cubic mean with equal weights.'''
     predictions = [2.0, 4.0]
     weights = [1.0, 1.0]
     result = self.vh.WeightedCubicMeanVoting(predictions, weights)
@@ -414,38 +414,38 @@ class TestVotingHelper(unittest.TestCase):
     self.assertAlmostEqual(result, expected, places=10)
 
   def testWeightedCubicMeanVotingEqualValues(self):
-    """Test weighted cubic mean with equal values."""
+    r'''Test weighted cubic mean with equal values.'''
     predictions = [7.0, 7.0, 7.0]
     weights = [1.0, 2.0, 3.0]
     result = self.vh.WeightedCubicMeanVoting(predictions, weights)
     self.assertAlmostEqual(result, 7.0, places=10)
 
-  # ========== CubicMeanVoting Tests. ==========
+# ========== CubicMeanVoting Tests. ==========
 
   def testCubicMeanVotingBasic(self):
-    """Test simple cubic mean."""
+    r'''Test simple cubic mean.'''
     predictions = [1.0, 2.0, 3.0]
     result = self.vh.CubicMeanVoting(predictions)
     expected = ((1.0 + 8.0 + 27.0) / 3.0) ** (1.0 / 3)  # (12)^(1/3) = 2.289...
     self.assertAlmostEqual(result, expected, places=10)
 
   def testCubicMeanVotingTwoValues(self):
-    """Test cubic mean with two values."""
+    r'''Test cubic mean with two values.'''
     predictions = [1.0, 8.0]
     result = self.vh.CubicMeanVoting(predictions)
     expected = ((1.0 + 512.0) / 2.0) ** (1.0 / 3)  # (256.5)^(1/3) = 6.353...
     self.assertAlmostEqual(result, expected, places=10)
 
   def testCubicMeanVotingEqualValues(self):
-    """Test cubic mean with equal values."""
+    r'''Test cubic mean with equal values.'''
     predictions = [4.0, 4.0, 4.0]
     result = self.vh.CubicMeanVoting(predictions)
     self.assertAlmostEqual(result, 4.0, places=10)
 
-  # ========== WeightedQuarticMeanVoting Tests. ==========
+# ========== WeightedQuarticMeanVoting Tests. ==========
 
   def testWeightedQuarticMeanVotingBasic(self):
-    """Test weighted quartic mean with basic case."""
+    r'''Test weighted quartic mean with basic case.'''
     predictions = [1.0, 2.0, 3.0]
     weights = [1.0, 2.0, 1.0]
     result = self.vh.WeightedQuarticMeanVoting(predictions, weights)
@@ -455,7 +455,7 @@ class TestVotingHelper(unittest.TestCase):
     self.assertAlmostEqual(result, expected, places=10)
 
   def testWeightedQuarticMeanVotingEqualWeights(self):
-    """Test weighted quartic mean with equal weights."""
+    r'''Test weighted quartic mean with equal weights.'''
     predictions = [1.0, 2.0]
     weights = [1.0, 1.0]
     result = self.vh.WeightedQuarticMeanVoting(predictions, weights)
@@ -463,38 +463,38 @@ class TestVotingHelper(unittest.TestCase):
     self.assertAlmostEqual(result, expected, places=10)
 
   def testWeightedQuarticMeanVotingEqualValues(self):
-    """Test weighted quartic mean with equal values."""
+    r'''Test weighted quartic mean with equal values.'''
     predictions = [3.0, 3.0, 3.0]
     weights = [1.0, 2.0, 3.0]
     result = self.vh.WeightedQuarticMeanVoting(predictions, weights)
     self.assertAlmostEqual(result, 3.0, places=10)
 
-  # ========== QuarticMeanVoting Tests. ==========
+# ========== QuarticMeanVoting Tests. ==========
 
   def testQuarticMeanVotingBasic(self):
-    """Test simple quartic mean."""
+    r'''Test simple quartic mean.'''
     predictions = [1.0, 2.0, 3.0]
     result = self.vh.QuarticMeanVoting(predictions)
     expected = ((1.0 + 16.0 + 81.0) / 3.0) ** (1.0 / 4)  # (98/3)^(1/4) = 2.379...
     self.assertAlmostEqual(result, expected, places=10)
 
   def testQuarticMeanVotingTwoValues(self):
-    """Test quartic mean with two values."""
+    r'''Test quartic mean with two values.'''
     predictions = [1.0, 3.0]
     result = self.vh.QuarticMeanVoting(predictions)
     expected = ((1.0 + 81.0) / 2.0) ** (1.0 / 4)  # (41)^(1/4) = 2.530...
     self.assertAlmostEqual(result, expected, places=10)
 
   def testQuarticMeanVotingEqualValues(self):
-    """Test quartic mean with equal values."""
+    r'''Test quartic mean with equal values.'''
     predictions = [5.0, 5.0, 5.0]
     result = self.vh.QuarticMeanVoting(predictions)
     self.assertAlmostEqual(result, 5.0, places=10)
 
-  # ========== Integration Tests. ==========
+# ========== Integration Tests. ==========
 
   def testMeanRelationships(self):
-    """Test that harmonic <= geometric <= arithmetic <= quadratic for positive numbers."""
+    r'''Test that harmonic <= geometric <= arithmetic <= quadratic for positive numbers.'''
     predictions = [1.0, 2.0, 4.0]
     weights = [1.0, 1.0, 1.0]
 
@@ -508,7 +508,7 @@ class TestVotingHelper(unittest.TestCase):
     self.assertLessEqual(arithmetic, quadratic)
 
   def testAllEqualValuesConsistency(self):
-    """Test that all mean methods return same value when all predictions are equal."""
+    r'''Test that all mean methods return same value when all predictions are equal.'''
     predictions = [5.0, 5.0, 5.0]
     weights = [1.0, 2.0, 3.0]
 

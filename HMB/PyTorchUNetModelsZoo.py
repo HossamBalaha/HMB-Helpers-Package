@@ -135,7 +135,7 @@ class ConfigConv(nn.Module):
       # Use InstanceNorm when requested.
       elif (norm == "instance"):
         return nn.InstanceNorm2d(ch)
-      # No normalization.
+        # No normalization.
       else:
         return nn.Identity()
 
@@ -725,7 +725,7 @@ class ASPP(nn.Module):
     self.imagePool = nn.Sequential(
       nn.AdaptiveAvgPool2d(1),
       nn.Conv2d(inChans, outChans, kernel_size=1, bias=False),
-      # nn.BatchNorm2d(outChans),
+    # nn.BatchNorm2d(outChans),
       nn.ReLU(inplace=True),
     )
     # Create final projection layer after concatenation.
@@ -3856,7 +3856,7 @@ def GetUNetModel(modelName: str, inputChannels: int, numClasses: int, baseChanne
     Any: The computed result (type depends on the inputs).
 '''
 
-  # Return UNet when the requested model name equals 'unet' exactly (case-sensitive); use ListAvailableUNetModels() for the accepted names.
+  # Return UNet when the requested model name equals 'unet' exactly (case-sensitive); use ListAvailableUNetModels for the accepted names.
   if (modelName == "ResidualAttentionUNet"):
     # Instantiate and return a Residual Attention UNet model.
     return ResidualAttentionUNet(inputChannels, numClasses, baseChannels)
@@ -3955,7 +3955,7 @@ def ListAvailableUNetModels():
     Any: The computed result (type depends on the inputs).
 
   Examples:
-    ListAvailableUNetModels()
+    ListAvailableUNetModels
   '''
 
   # Keep in sync with GetUNetModel's name dispatch.

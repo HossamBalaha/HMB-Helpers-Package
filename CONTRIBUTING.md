@@ -133,15 +133,14 @@ with your editor/IDE.
 Windows (cmd.exe):
 
 ```bat
-call make.bat html
-:: Output will be in build/html/
+make.bat docs
+:: Output will be in build\html\
 ```
 
-POSIX:
+POSIX (from the repository root):
 
 ```bash
-cd source
-make html
+make docs
 ```
 
 - Examples live under `HMB/Examples`. Use the platform wrapper scripts in

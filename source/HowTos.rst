@@ -143,5 +143,5 @@ More recipes
 ------------
 
 - :doc:`Tutorials` — five runnable, end-to-end walks.
-- :doc:`Examples` — the repository's example scripts, catalogued.
+- :doc:`EXAMPLES_GUIDE` — the repository's example scripts, catalogued with companion guides.
 - :doc:`APIIndex` — every public callable, grouped by module.

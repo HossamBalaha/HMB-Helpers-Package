@@ -27,7 +27,7 @@ except ImportError:
 
 @unittest.skipUnless(TORCH_AVAILABLE, "torch is not installed")
 class TestPyTorchHeavy(unittest.TestCase):
-  """Framework-loading smoke tests for the PyTorch helpers."""
+  r'''Framework-loading smoke tests for the PyTorch helpers.'''
 
   def testAutoDevice(self):
     from HMB.PyTorchHelper import GetAutoDevice
@@ -69,7 +69,7 @@ class TestPyTorchHeavy(unittest.TestCase):
 
 @unittest.skipUnless(TORCHVISION_AVAILABLE, "torchvision is not installed")
 class TestTorchvisionHeavy(unittest.TestCase):
-  """Torchvision-dependent paths (stain jitter regression)."""
+  r'''Torchvision-dependent paths (stain jitter regression).'''
 
   def testStainJitterForward(self):
     import numpy as np

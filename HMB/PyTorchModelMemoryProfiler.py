@@ -313,7 +313,7 @@ class PyTorchModelMemoryProfiler:
       else:
         stateVariablesPerParam = 1
 
-    # Default conservative fallback for unknown optimizers.
+      # Default conservative fallback for unknown optimizers.
     else:
       stateVariablesPerParam = 1
 
@@ -438,7 +438,7 @@ class PyTorchModelMemoryProfiler:
             embed = getattr(module, "embed_dim", 1)
           flops = 4 * batch * seq * seq * embed
 
-        # Default: if none of the above matched, try to use activation element count as proxy.
+          # Default: if none of the above matched, try to use activation element count as proxy.
         else:
           if (outShape is not None):
             numElems = 1

@@ -1,14 +1,17 @@
 #!/usr/bin/env python3
-"""sync_version.py — propagate HMB/version.py into every version-literal surface.
+r'''sync_version.py — propagate HMB/version.py into every version-literal surface.
 
 Targets rewritten (B14/E2):
   - source/FAQ.rst   : the "Package version" line
-  - source/index.rst : the **Version:** field
   - docs/index.html  : the version-eyebrow line and the PyPI badge value
+
+The index.rst target was removed when the landing page dropped its inline
+"**Version:**" field (the release version now surfaces through the Sphinx
+build metadata sourced from HMB/version.py by source/conf.py).
 
 Idempotent: a second run reports 0 changes. Exits non-zero when a target
 pattern cannot be found (so drift is loud, not silent).
-"""
+'''
 import re
 import sys
 from pathlib import Path
@@ -41,28 +44,21 @@ def rewrite(path, pattern, repl, label):
     CHANGES.append((label, f"updated -> v{version}"))
 
 
-# FAQ.rst: "- **Package version**: 0.6.0 (`Changelog <...>`_)."
+# FAQ.rst: "- **Package version**: 0.7.0 (`Changelog <...>`_)."
 rewrite(
     REPO / "source" / "FAQ.rst",
     r"(\*\*Package version\*\*: )[\d.]+",
     lambda m: m.group(1) + version,
     "FAQ.rst package-version line",
 )
-# index.rst: "**Version:** 0.6.0 — see the full changelog..."
-rewrite(
-    REPO / "source" / "index.rst",
-    r"(\*\*Version:\*\* )[\d.]+",
-    lambda m: m.group(1) + version,
-    "index.rst Version field",
-)
-# GH page: "✦ v0.6.0 · Released ..." eyebrow
+# GH page: "✦ · Released ..." eyebrow
 rewrite(
     REPO / "docs" / "index.html",
     r"(version-eyebrow\">✦ v)[\d.]+",
     lambda m: m.group(1) + version,
     "page version-eyebrow",
 )
-# GH page: PyPI badge value "<span class=\"badge-value blue\">v0.6.0</span>" (first occurrence after PyPI label)
+# GH page: PyPI badge value "<span class=\"badge-value blue\"></span>" (first occurrence after PyPI label)
 rewrite(
     REPO / "docs" / "index.html",
     r'(badge-label\">PyPI</span><span class=\"badge-value blue\">v)[\d.]+',

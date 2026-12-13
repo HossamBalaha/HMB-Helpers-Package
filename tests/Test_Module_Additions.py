@@ -1,4 +1,4 @@
-# Unit tests for the v0.6.0 module additions across CompressionsHelper,
+# Unit tests for the module additions across CompressionsHelper,
 # ImagesComparisonMetrics, ImagesHelper, PerformanceMetrics, and
 # StatisticalAnalysisHelper, plus regression tests for the undefined-name
 # bug fixes (GMSD via cv2.Sobel) and mutable-default fixes.
@@ -26,7 +26,7 @@ from HMB.StatisticalAnalysisHelper import GeneralStatisticsHelper
 
 
 class TestCompressionsAdditions(unittest.TestCase):
-  """Tests for the v0.6.0 CompressionsHelper additions."""
+  r'''Tests for the CompressionsHelper additions.'''
 
   def setUp(self):
     # Fresh helper instance and a temporary directory per test.
@@ -78,7 +78,7 @@ class TestCompressionsAdditions(unittest.TestCase):
 
 
 class TestImagesComparisonAdditions(unittest.TestCase):
-  """Tests for the v0.6.0 image-comparison additions and the GMSD fix."""
+  r'''Tests for the image-comparison additions and the GMSD fix.'''
 
   def testGMSDIdenticalImages(self):
     # Identical images score far below different ones (regression for the
@@ -132,7 +132,7 @@ class TestImagesComparisonAdditions(unittest.TestCase):
 
 
 class TestImagesHelperAdditions(unittest.TestCase):
-  """Tests for the v0.6.0 ImagesHelper additions."""
+  r'''Tests for the ImagesHelper additions.'''
 
   def testComputeImageStatistics(self):
     # The five descriptive statistics match NumPy on a known array.
@@ -185,7 +185,7 @@ class TestImagesHelperAdditions(unittest.TestCase):
 
 
 class TestPerformanceMetricsAdditions(unittest.TestCase):
-  """Tests for the v0.6.0 PerformanceMetrics additions."""
+  r'''Tests for the PerformanceMetrics additions.'''
 
   def testBalancedAccuracyPerfect(self):
     # Perfect predictions score one.
@@ -210,7 +210,7 @@ class TestPerformanceMetricsAdditions(unittest.TestCase):
 
 
 class TestStatisticalAdditionsAndDefaults(unittest.TestCase):
-  """Tests for the CoV addition and the mutable-default regression fixes."""
+  r'''Tests for the CoV addition and the mutable-default regression fixes.'''
 
   def testCoefficientOfVariation(self):
     # CV = std/mean on a known dataset.

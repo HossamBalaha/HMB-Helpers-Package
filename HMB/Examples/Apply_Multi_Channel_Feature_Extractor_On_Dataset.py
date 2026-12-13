@@ -174,7 +174,7 @@ def ProcessDataset(
               imageio.imwrite(str(featureOutFilePath), channelToSave)
             # Increment the processed counter.
             processedCount += 1
-          # Catch any exceptions that occur during processing.
+            # Catch any exceptions that occur during processing.
           except Exception as e:
             # Print an error message if processing fails for an image.
             tBar.set_postfix({"Status": "Error"})
@@ -204,27 +204,27 @@ if (__name__ == "__main__"):
 
   # You can pick up from the following list of features to extract.
   # [
-  #   "Hog",
-  #   "Clustering",
-  #   "Edge",
-  #   "Texture",
-  #   "Stain",
-  #   "Hematoxylin",
-  #   "Gabor",
-  #   "Canny",
-  #   "Entropy",
-  #   "DoG",
-  #   "MultiGabor",
-  #   "Eosin",
-  #   "Laplacian",
-  #   "Frangi",
-  #   "Sato",
-  #   "LocalVariance",
-  #   "Hue",
-  #   "Saturation",
-  #   "Lightness",
-  #   "AChannel",
-  #   "BChannel"
+  # "Hog",
+  # "Clustering",
+  # "Edge",
+  # "Texture",
+  # "Stain",
+  # "Hematoxylin",
+  # "Gabor",
+  # "Canny",
+  # "Entropy",
+  # "DoG",
+  # "MultiGabor",
+  # "Eosin",
+  # "Laplacian",
+  # "Frangi",
+  # "Sato",
+  # "LocalVariance",
+  # "Hue",
+  # "Saturation",
+  # "Lightness",
+  # "AChannel",
+  # "BChannel"
   # ]
 
   # Define the feature list to extract.

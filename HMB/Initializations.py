@@ -68,7 +68,7 @@ def UpdateMatplotlibSettings(
   # Preferred serif fonts (preserve original preferences, but we'll fall back to system-available serifs)
   fontSerif = [
     "Times New Roman", "Georgia", "Garamond", "Palatino", "Bookman", "New Century Schoolbook",
-    # Common Linux-friendly fallbacks (checked at runtime)
+  # Common Linux-friendly fallbacks (checked at runtime)
     "DejaVu Serif", "Liberation Serif", "Noto Serif", "FreeSerif",
   ]
 
@@ -92,10 +92,10 @@ def UpdateMatplotlibSettings(
   params = {
     "figure.dpi"                   : dpi,  # Set figure DPI for better resolution.
     "figure.facecolor"             : "white",  # Set figure background color.
-    # Enable automatic layout adjustments to avoid calling `tight_layout` repeatedly.
-    # which can trigger "The figure layout has changed to tight" warnings.
+  # Enable automatic layout adjustments to avoid calling `tight_layout` repeatedly.
+  # which can trigger "The figure layout has changed to tight" warnings.
     "figure.autolayout"            : True,
-    # Disable constrained_layout by default to avoid conflicts with `tight_layout`.
+  # Disable constrained_layout by default to avoid conflicts with `tight_layout`.
     "figure.constrained_layout.use": False,
 
     "savefig.dpi"                  : dpi,  # Set savefig DPI for better resolution.
@@ -220,7 +220,7 @@ def SetEnvironmentVariables(defaultThreads=6):
 
   Parameters:
     defaultThreads (int, Optional): Thread cap written to the environment. The historical
-    default was a hardcoded 6; pass your own value (e.g. os.cpu_count()) on machines
+    default was a hardcoded 6; pass your own value (e.g. os.cpu_count) on machines
     where 6 is not appropriate.
   
 
@@ -343,8 +343,8 @@ def SeedEverything(seed=42, deterministic=True, benchmark=True):
   # If cuDNN is available, set the random seed for cuDNN to ensure reproducibility.
   # This is useful for models that use cuDNN for optimized performance on NVIDIA GPUs.
   if (torch.backends.cudnn.is_available()):
-    # Set the random seed for cuDNN to ensure reproducibility.
-    # This is useful for models that use cuDNN for optimized performance on NVIDIA GPUs.
+  # Set the random seed for cuDNN to ensure reproducibility.
+  # This is useful for models that use cuDNN for optimized performance on NVIDIA GPUs.
     # Setting this to True ensures that the same operations will produce the same results,
     # even if the hardware or software configuration changes.
     # This is useful for debugging and testing purposes.
@@ -359,10 +359,10 @@ def SeedEverything(seed=42, deterministic=True, benchmark=True):
     # This allows cuDNN to select the best algorithms for the hardware and input sizes,
     # which can improve performance.
     torch.backends.cudnn.benchmark = benchmark
-    # However, setting this to True may lead to non-deterministic results,
-    # especially if the input sizes change frequently.
-    # If you want to ensure reproducibility, set it to False.
-    # torch.backends.cudnn.benchmark = False
+# However, setting this to True may lead to non-deterministic results,
+# especially if the input sizes change frequently.
+# If you want to ensure reproducibility, set it to False.
+# torch.backends.cudnn.benchmark = False
 
 
 def DoRandomSeeding(verbose=False):
@@ -688,20 +688,20 @@ def ClearTensorFlowSession():
 
 
 # To initialize the environment, call the functions:
-# IgnoreWarnings()  # Suppress all warnings globally.
-# DownloadNLTKPackages()  # Download necessary NLTK packages for text processing.
-# SetMaxTextChunkSize(maxChunkSize=100 * (1024 ** 2))  # Set the maximum size for text chunks in PNG images.
-# MaximizeThreads()  # Set the maximum number of threads available on the system.
-# DoRandomSeeding()  # Set the random seed for reproducibility.
-# ShowGPUUtilization()  # Show GPU utilization at the start.
+# IgnoreWarnings # Suppress all warnings globally.
+# DownloadNLTKPackages # Download necessary NLTK packages for text processing.
+# SetMaxTextChunkSize(maxChunkSize=100 * (1024 ** 2)) # Set the maximum size for text chunks in PNG images.
+# MaximizeThreads # Set the maximum number of threads available on the system.
+# DoRandomSeeding # Set the random seed for reproducibility.
+# ShowGPUUtilization # Show GPU utilization at the start.
 
 # # -------------------------------------------------- #
 # # Suppress all warnings globally.
-# IgnoreWarnings()
+# IgnoreWarnings
 # print("All warnings should be suppressed.")
 # print("Downloading NLTK packages...")
 # # Download necessary NLTK packages for text processing.
-# DownloadNLTKPackages()
+# DownloadNLTKPackages
 # # Maximum integer value for 32-bit integers.
 # maxInt = np.iinfo(np.int32).max
 # # Set the random seed for reproducibility.
@@ -713,12 +713,12 @@ def ClearTensorFlowSession():
 # print("Maximum text chunk size set to 100 MB.")
 # # Get the maximum number of threads available on the system.
 # # Leave one thread free for the OS.
-# defaultThreads = multiprocessing.cpu_count() - 1
+# defaultThreads = multiprocessing.cpu_count - 1
 # print("Setting default threads to:", defaultThreads)
 # # Set environment variables for thread control.
 # SetEnvironmentVariables(defaultThreads=defaultThreads)
 # # Show GPU utilization at the start.
-# # ShowGPUUtilization()
+# # ShowGPUUtilization
 # # -------------------------------------------------- #
 
 
@@ -738,7 +738,7 @@ def GetSystemInfo(asString=True):
     str or dict: The system snapshot.
 
   Examples:
-    print(GetSystemInfo())
+    print(GetSystemInfo)
   '''
 
   # Collect the fields lazily so the module import stays cheap.
@@ -797,7 +797,7 @@ def GetGPUInfo(asString=True):
     str or dict: The GPU snapshot ("No GPU detected." as a string when none).
 
   Examples:
-    print(GetGPUInfo())
+    print(GetGPUInfo)
   '''
 
   # Collect per-framework inventories.

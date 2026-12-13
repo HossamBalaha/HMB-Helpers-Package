@@ -27,7 +27,7 @@
 HMB Helpers Package
 ===================
 
-**44 helper modules — 96,000+ lines — one import away.**
+**49 helper modules — 96,000+ lines — one import away.**
 
 Welcome to the documentation of the HMB Helpers Package, a comprehensive,
 research-tested suite of helper modules for imaging, deep learning, and
@@ -36,7 +36,7 @@ production pipeline keeps rewriting — image preprocessing and comparison,
 segmentation metrics, whole-slide-image tiling, PyTorch and TensorFlow
 training scaffolding, hand-crafted feature extraction, statistical analysis,
 PDF handling, and text normalization — behind one consistent, fully
-documented API with **845 passing tests** (main suite + heavy lane).
+documented API with **893 passing tests** (main suite + heavy lane).
 
 .. note::
    The documentation covers all modules and utilities included in the HMB package.
@@ -79,12 +79,12 @@ Get started in seconds
    .. tab-item:: Jump to an API
 
       Open the grouped :doc:`APIIndex` or search with the box in the
-      sidebar — every public callable of all 44 modules is documented.
+      sidebar — every public callable of all 49 modules is documented.
 
 Why HMB
 -------
 
-One consistent API over 44 modules means one mental model: parameters are
+One consistent API over 49 modules means one mental model: parameters are
 keyword-first and validated, every module degrades gracefully when optional
 dependencies are missing, and heavy frameworks never leak into the core
 install.
@@ -154,7 +154,7 @@ install.
       :link: Changelog.html
       :class-title: hmb-card-title
 
-      815 tests in the main suite plus a 30-test heavy lane, 96k+ lines,
+      893 tests in the main suite plus a 30-test heavy lane, 96k+ lines,
       zero undefined names under pyflakes, branch-coverage ratchet, and a
       citable Zenodo DOI for every release.
 
@@ -176,6 +176,94 @@ install.
          :doc:`Datasets <DatasetsHelper>` ·
          :doc:`Plots <PlotsHelper>` ·
          :doc:`Utils <Utils>`
+
+The package at a glance
+-----------------------
+
+.. list-table:: Key facts of the current release.
+   :header-rows: 1
+   :widths: 30 70
+   :class: wrap
+
+   * - Fact
+     - Value
+   * - Modules
+     - 49 helper modules, grouped into 10 domains (see the map below)
+   * - Code base
+     - 96,000+ lines, fully documented with type hints (``py.typed``)
+   * - Tests
+     - 893 tests in the main suite plus a 30-test heavy lane
+   * - Frameworks
+     - PyTorch, TensorFlow/Keras, scikit-learn — all opt-in extras
+   * - Core install
+     - ``numpy``, ``pillow``, ``pyyaml``, ``pandas``, ``matplotlib``, ``tqdm``, ``scikit-learn``
+   * - License
+     - MIT (free for academic, commercial, and personal use)
+   * - Citation
+     - Versioned Zenodo DOI per release — see the :ref:`Citation` section
+
+.. figure:: _static/ModulesByDomain.png
+   :alt: Horizontal bar chart of the 49 HMB modules grouped by domain
+   :align: center
+   :width: 640px
+
+   The 49 modules of the package grouped by domain (v0.7.0).
+
+.. list-table:: The domain map — what lives where, with one flagship callable per domain.
+   :header-rows: 1
+   :widths: 24 42 34
+   :class: wrap
+
+   * - Domain
+     - Modules
+     - Flagship entry points
+   * - 🧱 Core utilities
+     - Utils, Initializations, CompressionsHelper, ResourceMonitorHelper, MetaheuristicsHelper, VotingHelper
+     - :doc:`SeedEverything <Initializations>`, ``ComputeArrayDigest``, :doc:`GreyWolfOptimizer <MetaheuristicsHelper>`
+   * - 🖼️ Image processing
+     - ImagesHelper, ImagesNormalization, ImagesComparisonMetrics, ImageSegmentationMetrics, ImagesToEmbeddings, DataAugmentationHelper, HandCraftedFeatures, AttentionMapsHelper
+     - ``ComputeImageStatistics``, :doc:`ComputeDice <ImageSegmentationMetrics>`, :doc:`CalculateGLCMFeaturesOptimized <HandCraftedFeatures>`
+   * - 🏥 Medical imaging & spatial
+     - WSIHelper, SpatialAnalysisHelper
+     - :doc:`ExtractPatchesFromWSI <WSIHelper>`, :doc:`CalculateMoransI <SpatialAnalysisHelper>`
+   * - 🔥 PyTorch stack
+     - PyTorchHelper, PyTorchTrainingPipeline, PyTorchClassificationModelsZoo, PyTorchUNetModelsZoo, PyTorchTabularModelsZoo, PyTorchClassificationLosses, PyTorchSegmentationLosses, PyTorchModelMemoryProfiler
+     - ``CreateTimmModel``, :doc:`TrainClassBalancedLearner <PyTorchTrainingPipeline>`, ``ExportModelToONNX``
+   * - ⚡ TensorFlow stack
+     - TFHelper, TFUNetHelper, TFAttentionBlocks, TFSegmentationLosses, TFSequenceModelsZoo
+     - :doc:`CreateSequenceModel <TFSequenceModelsZoo>`, ``MCDropoutPredictions``
+   * - 🎯 Detection & export
+     - YOLOHelper
+     - :doc:`TrainMultipleYoloClassifiers <YOLOHelper>`, :doc:`ExportYOLO2ONNX <YOLOHelper>`
+   * - 📊 Classical ML & statistics
+     - MachineLearningHelper, StatisticalAnalysisHelper, PerformanceMetrics, PlotsHelper, LaTeXHelper, DatasetsHelper
+     - :doc:`PrepareHardenedSplits <DatasetsHelper>`, :doc:`PairedTTest <StatisticalAnalysisHelper>`, :doc:`SaveAsLatexTable <LaTeXHelper>`
+   * - 📝 NLP, text & vectors
+     - TextHelper, ArabicTextHelper, StringsHelper, TextGenerationMetrics, EmbeddingsToTextHelper, VectorsHelper
+     - :doc:`CleanText <TextHelper>`, :doc:`TextMetrics.CalculateBLEU <TextGenerationMetrics>`
+   * - 🔊 Audio, video, PDF & documents
+     - AudioHelper, VideosHelper, PDFHelper
+     - :doc:`ComputeSpectrogram <AudioHelper>`, :doc:`ReadFullPDF <PDFHelper>`
+   * - 🤖 Agents, XAI & serving
+     - AgentsHelper, ExplainabilityHelper, InferenceServerHelper, StreamlitHelper
+     - :doc:`ComputeSHAPImportance <ExplainabilityHelper>`, :doc:`BuildInferenceApp <InferenceServerHelper>`
+
+How the layers fit together:
+
+.. mermaid::
+
+   flowchart TB
+     U["Your research pipeline"] --> H["HMB Helpers Package — 49 modules"]
+     H --> C["Core utilities<br/>Utils · Initializations · Compressions<br/>Resources · Metaheuristics · Voting"]
+     H --> I["Imaging and vision<br/>Images · metrics · WSI<br/>augmentation · features"]
+     H --> D["Deep learning extras<br/>PyTorch and TensorFlow helpers<br/>model zoos · losses · pipelines"]
+     H --> T["Text, PDF, audio, video<br/>TextHelper · Arabic · PDF<br/>Audio · Videos"]
+     H --> S["Analysis and serving<br/>Statistics · metrics · ML<br/>XAI · LaTeX · FastAPI serving"]
+     C -.-> R1["Core install only<br/>numpy · pillow · pandas<br/>matplotlib · scikit-learn"]
+     D -.-> R2["Optional extras<br/>torch · tensorflow · timm<br/>transformers · lightgbm"]
+
+Every arrow into the middle layer is a plain ``from HMB.<Module> import
+<Function>`` import — no metaclasses, no registries, no framework lock-in.
 
 Five-minute example
 -------------------
@@ -208,7 +296,7 @@ required:
 
 For deep-learning examples (device auto-detection, timm models, training
 loops with warmup schedules, ONNX export) see :doc:`GettingStarted` and the
-:doc:`Examples` gallery.
+:doc:`EXAMPLES_GUIDE <EXAMPLES_GUIDE>` gallery.
 
 Where to go next
 -----------------
@@ -227,7 +315,7 @@ Where to go next
 
    .. grid-item-card:: 📚 :doc:`APIIndex`
 
-      Every public callable of all 44 modules, grouped by domain, with one
+      Every public callable of all 49 modules, grouped by domain, with one
       documentation page per module.
 
    .. grid-item-card:: 🧭 :doc:`Architecture`
@@ -243,7 +331,7 @@ Where to go next
    GettingStarted
    Tutorials
    HowTos
-   Examples
+   EXAMPLES_GUIDE
 
 .. toctree::
    :maxdepth: 1
@@ -254,6 +342,47 @@ Where to go next
    SymbolsGlossary
    Changelog
    FAQ
+
+.. toctree::
+   :maxdepth: 1
+   :caption: Example Guides
+
+   guides/Apply_Multi_Channel_Feature_Extractor_On_Dataset
+   guides/Arabic_Corpus
+   guides/Audio_Event_Tagging_Workflow
+   guides/Audio_VAD_Segmentation
+   guides/Bilingual_Corpus_Report_Workflow
+   guides/Causal_IPW_Effects
+   guides/Document_Digest_Workflow
+   guides/Ensemble_Voting_Strategies
+   guides/Explain_TF_Pretrained_Attention_Model_from_DataFrame
+   guides/Image_Folder_Triage_Workflow
+   guides/Image_Quality_Control
+   guides/Image_Similarity
+   guides/Inference_Server_Demo
+   guides/Latex_Results_Report
+   guides/Machine_Learning_Classification_Pipeline
+   guides/Metaheuristic_Tuning
+   guides/Model_Comparison_Stats
+   guides/ModelsInferenceEfficiencyProfiling
+   guides/PDF_Forensics
+   guides/PhikonV2_Embeddings_Extraction
+   guides/Probability_Calibration
+   guides/PyTorch_Tabular_CSV_Pipeline
+   guides/PyTorch_UNet_Segmentation
+   guides/Radiomics_Feature_Study
+   guides/Radiomics_Screening_Workflow
+   guides/Segmentation_Evaluation
+   guides/Spatial_Cluster_Detection
+   guides/TF_UNet_EvalPredict
+   guides/TF_UNet_Training
+   guides/Tabular_Hardened_Splits_Stacking
+   guides/Text_Mining
+   guides/Timm_FineTune_Classification
+   guides/Timm_Statistics_Analysis_Ablations
+   guides/Train_TF_Pretrained_Attention_Model_from_DataFrame
+   guides/Video_Event_Detection_Workflow
+   guides/Video_Frame_Sampling
 
 .. toctree::
    :maxdepth: 1
@@ -275,6 +404,8 @@ Where to go next
    ImagesNormalization
    ImagesToEmbeddings
    Initializations
+   InferenceServerHelper
+   LaTeXHelper
    MachineLearningHelper
    MetaheuristicsHelper
    PDFHelper
@@ -289,10 +420,13 @@ Where to go next
    PyTorchTrainingPipeline
    PyTorchUNetModelsZoo
    ResourceMonitorHelper
+   SpatialAnalysisHelper
    StatisticalAnalysisHelper
+   StreamlitHelper
    StringsHelper
    TFAttentionBlocks
    TFHelper
+   TFSequenceModelsZoo
    TFSegmentationLosses
    TFUNetHelper
    TextGenerationMetrics
@@ -303,6 +437,88 @@ Where to go next
    VotingHelper
    WSIHelper
    YOLOHelper
+
+Citation
+--------
+
+.. _Citation:
+
+Every release of the package is archived on Zenodo and mints its **own
+dynamic DOI** — cite the release you actually used. The templates below are
+deliberately general: replace the ``<MONTH>``, ``<YEAR>``, ``<VERSION>``, and
+``<RECORD>`` fields with the values of the release you used. You find them on
+the `Zenodo record <https://doi.org/10.5281/zenodo.19860289>`_, on the
+`GitHub Releases page
+<https://github.com/HossamBalaha/HMB-Helpers-Package/releases>`_, or in the
+``CITATION.cff`` file of the repository.
+
+.. button-link:: https://github.com/HossamBalaha/HMB-Helpers-Package/releases
+   :color: primary
+   :outline:
+
+   Browse releases
+
+.. button-link:: https://doi.org/10.5281/zenodo.19860289
+   :color: secondary
+   :outline:
+   :new-tab:
+
+   Zenodo record
+
+.. button-link:: https://github.com/HossamBalaha/HMB-Helpers-Package/blob/main/CITATION.cff
+   :color: info
+   :outline:
+
+   CITATION.cff
+
+Every code block below carries a copy button (top-right corner).
+
+.. tab-set::
+   :class: hmb-cite-tab
+
+   .. tab-item:: BibTeX
+
+      .. code-block:: bibtex
+
+         @software{balaha_hmb_helpers_<YEAR>,
+           author    = {Hossam Magdy Balaha},
+           title     = {{HMB-Helpers-Package}: HMB Helpers Package},
+           publisher = {Zenodo},
+           month     = <MONTH>,
+           year      = <YEAR>,
+           version   = {v<VERSION>},
+           doi       = {10.5281/zenodo.<RECORD>},
+           url       = {https://doi.org/10.5281/zenodo.<RECORD>},
+         }
+
+   .. tab-item:: APA
+
+      .. code-block:: text
+
+         Balaha, H. M. (<YEAR>). HMB-Helpers-Package: HMB Helpers Package
+         (Version v<VERSION>) [Computer software]. Zenodo.
+         https://doi.org/10.5281/zenodo.<RECORD>
+
+   .. tab-item:: IEEE
+
+      .. code-block:: text
+
+         H. M. Balaha, "HMB-Helpers-Package: HMB Helpers Package, version
+         v<VERSION>," Zenodo, <MONTH> <YEAR>. doi: 10.5281/zenodo.<RECORD>.
+
+   .. tab-item:: MLA
+
+      .. code-block:: text
+
+         Balaha, Hossam Magdy. HMB-Helpers-Package: HMB Helpers Package.
+         Version v<VERSION>, Zenodo, <MONTH> <YEAR>,
+         doi.org/10.5281/zenodo.<RECORD>.
+
+.. note::
+   **Why the placeholders?** The DOI is dynamic: every release receives a
+   fresh Zenodo DOI, so a hardcoded example goes stale the moment the next
+   version ships. Filling in the month, year, version, and DOI of the release
+   you used keeps your citation reproducible and correct.
 
 Getting Help
 ------------
@@ -322,7 +538,7 @@ Useful Links
 - `GitHub Repository <https://github.com/HossamBalaha/HMB-Helpers-Package.git>`_
 - `API Reference <https://hmb-helpers-package.readthedocs.io/en/latest/modules.html>`_
 - `Contact & Support <mailto:h3ossam@gmail.com>`_
-- `Zenodo record <https://zenodo.org/records/22961799>`_
+- `Zenodo record <https://doi.org/10.5281/zenodo.19860289>`_
 
 License
 -------

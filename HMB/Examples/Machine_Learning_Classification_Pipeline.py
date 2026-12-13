@@ -59,7 +59,7 @@ if (__name__ == "__main__"):
   # Restricted metrics for statistics.
   RESTRICTED_METRICS_FOR_STATISTICS = [
     "Precision", "Recall", "F1", "Accuracy", "Specificity", "BAC",
-    # "MCC", "Youden", "Yule", "Average", "Average 9"
+  # "MCC", "Youden", "Yule", "Average", "Average 9"
   ]
 
   # The target column name in the CSV files; change if your target column has a different name.
@@ -68,7 +68,7 @@ if (__name__ == "__main__"):
   # You can file mapping of system names to more descriptive names if needed,
   # e.g., {"System A": "Random Forest", "System B": "XGBoost"}.
   MAPPING = {
-    # Change the keys to match the actual system names in your CSV files and the values to the desired display names.
+  # Change the keys to match the actual system names in your CSV files and the values to the desired display names.
     "Features_Fundus_Mar_25_V3_Mod"  : "All",
     "Features_GLCM_Fundus_Mar_25_V3" : "GLCM",
     "Features_LBP_Fundus_Mar_25_V3"  : "LBP",
@@ -115,7 +115,7 @@ if (__name__ == "__main__"):
         dropFirstColumn=DROP_FIRST_COLUMN,
         dropNAColumns=DROP_NA_COLUMNS,
         encodeCategorical=ENCODE_CATEGORICAL,
-        # To avoid saving a large number of figures for all trials; set to True if you want to save them.
+      # To avoid saving a large number of figures for all trials; set to True if you want to save them.
         saveFigures=False,
         eps=1e-8,
         loadStudy=False,
@@ -225,13 +225,13 @@ if (__name__ == "__main__"):
       plt.close("all")
 
     # Example of the file structure (if you have multiple systems):
-    #     System A, , , , , , System B, , , , ,
-    #     Precision, Recall, F1, Accuracy, Specificity, Average, Precision, Recall, F1, Accuracy, Specificity, Average
-    #     0.5556, 0.5556, 0.5556, 0.6667, 0.7333, 0.6133, 0.5556, 0.5556, 0.5556, 0.6667, 0.7333, 0.6133
-    #     0.7692, 0.5556, 0.6452, 0.7708, 0.9000, 0.7282, 0.7692, 0.5556, 0.6452, 0.7708, 0.9000, 0.7282
-    #     0.8333, 0.2778, 0.4167, 0.7083, 0.9667, 0.6406, 0.8333, 0.2778, 0.4167, 0.7083, 0.9667, 0.6406
-    #     0.5882, 0.5556, 0.5714, 0.6875, 0.7667, 0.6339, 0.5882, 0.5556, 0.5714, 0.6875, 0.7667, 0.6339
-    #     0.8000, 0.6667, 0.7273, 0.8125, 0.9000, 0.7813, 0.8000, 0.6667, 0.7273, 0.8125, 0.9000, 0.7813
+    # System A, , , , , , System B, , , , ,
+    # Precision, Recall, F1, Accuracy, Specificity, Average, Precision, Recall, F1, Accuracy, Specificity, Average
+    # 0.5556, 0.5556, 0.5556, 0.6667, 0.7333, 0.6133, 0.5556, 0.5556, 0.5556, 0.6667, 0.7333, 0.6133
+    # 0.7692, 0.5556, 0.6452, 0.7708, 0.9000, 0.7282, 0.7692, 0.5556, 0.6452, 0.7708, 0.9000, 0.7282
+    # 0.8333, 0.2778, 0.4167, 0.7083, 0.9667, 0.6406, 0.8333, 0.2778, 0.4167, 0.7083, 0.9667, 0.6406
+    # 0.5882, 0.5556, 0.5714, 0.6875, 0.7667, 0.6339, 0.5882, 0.5556, 0.5714, 0.6875, 0.7667, 0.6339
+    # 0.8000, 0.6667, 0.7273, 0.8125, 0.9000, 0.7813, 0.8000, 0.6667, 0.7273, 0.8125, 0.9000, 0.7813
 
     systemsRow = []
     metricsRow = []
@@ -323,7 +323,7 @@ if (__name__ == "__main__"):
     reportingFolder = os.path.join(BASE_DIR, "Reporting")
     os.makedirs(reportingFolder, exist_ok=True)
 
-    # ======================================================================================= #
+# ======================================================================================= #
     # Reporting the final table for all systems and metrics in a well-formatted manner.
     # This will use the output in the "Testing Results" folder.
     # Initialize container to collect per-system final history DataFrames.
@@ -383,9 +383,9 @@ if (__name__ == "__main__"):
       f.write(mergedDf.to_latex(index=False, float_format="%.2f"))
     fprint(f"\u2713 Merged testing results summary saved as LaTeX table to: {mergedLatexFile}")
     # fprint(f"\u2713 Merged Testing Results Summary:\n{mergedDf}")
-    # ======================================================================================= #
+# ======================================================================================= #
 
-    # ======================================================================================= #
+# ======================================================================================= #
     finalSummary = {}
     # Report the trials history for all systems in a well-formatted manner.
     # This will use the output in the "Trial Results" folder.
@@ -461,7 +461,7 @@ if (__name__ == "__main__"):
       f.write(top1Df.to_latex(float_format="%.2f"))
     fprint(f"\u2713 All systems merged trials history top-1 summary saved as LaTeX table to: {top1LatexFile}")
 
-    # ======================================================================================= #
+# ======================================================================================= #
 
     # Final message to indicate the entire reporting phase is done.
     fprint("\u2713 Reporting phase completed.")

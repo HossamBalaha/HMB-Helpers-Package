@@ -737,7 +737,7 @@ def OD2RGB(img):
 
   # Ensure the input is valid (non-negative).
   # if (np.any(img < 0)):
-  #   raise ValueError("Input OD values must be non-negative.")
+  # raise ValueError("Input OD values must be non-negative.")
 
   # Clip any small negative values to 0.0 to handle floating-point inaccuracies
   # that arise from matrix multiplications (e.g., pseudo-inverse calculations).

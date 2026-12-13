@@ -19,45 +19,45 @@ from HMB.Utils import DumpJsonFile, fprint
 # Define default hyperparameters dictionary with CamelCase keys.
 # This dictionary uses camelCase variable name to follow project conventions.
 defaultHparams = {
-  # Model name to use.
+# Model name to use.
   "ModelName"       : "ResidualAttentionUNet",
-  # Data directory containing images and masks.
+# Data directory containing images and masks.
   "DataDir"         : "Data",
-  # Output directory for logs and checkpoints.
+# Output directory for logs and checkpoints.
   "OutputDir"       : "OutputV2",
-  # Phase to run: Train or Infer.
+# Phase to run: Train or Infer.
   "Phase"           : "Train",
-  # Number of training epochs.
+# Number of training epochs.
   "NumEpochs"       : 50,
-  # Batch size for training.
+# Batch size for training.
   "BatchSize"       : 16,
-  # Image size (square) used for training and validation.
+# Image size (square) used for training and validation.
   "ImageSize"       : 128,
-  # Learning rate for optimizer.
+# Learning rate for optimizer.
   "LearningRate"    : 1e-4,
-  # Weight decay for optimizer.
+# Weight decay for optimizer.
   "WeightDecay"     : 1e-6,
-  # Optimizer name.
+# Optimizer name.
   "Optimizer"       : "adamw",
-  # Scheduler name.
+# Scheduler name.
   "Scheduler"       : "ReduceLROnPlateau",
-  # Number of data loader worker processes.
+# Number of data loader worker processes.
   "NumWorkers"      : 1,
-  # Random seed for reproducibility.
+# Random seed for reproducibility.
   "Seed"            : np.random.randint(0, 10000),
-  # Number of segmentation classes.
+# Number of segmentation classes.
   "NumClasses"      : 1,
-  # Device to run on.
+# Device to run on.
   "Device"          : "cuda",
-  # Resume from checkpoint path if any.
+# Resume from checkpoint path if any.
   "ResumeCheckpoint": "",
-  # Whether to use automatic mixed precision.
+# Whether to use automatic mixed precision.
   "UseAMP"          : False,
-  # Whether to log to Weights & Biases.
+# Whether to log to Weights & Biases.
   "UseWandB"        : False,
-  # Maximum number of checkpoints to keep.
+# Maximum number of checkpoints to keep.
   "MaxCheckpoints"  : 5,
-  # DPI for saving evaluation figures.
+# DPI for saving evaluation figures.
   "DPI"             : 720,
 }
 
@@ -185,7 +185,7 @@ def SaveHparams(hparams: dict, outputDir: str, outputFileName: str = "ExpConfig.
   filePath = os.path.join(outputDir, outputFileName)
   # Write the hparams dictionary to disk as JSON.
   # with open(filePath, "w", encoding="utf-8") as file:
-  #   json.dump(hparams, file, indent=2)
+  # json.dump(hparams, file, indent=2)
   DumpJsonFile(filePath, hparams)
 
 
@@ -224,9 +224,9 @@ def Run():
     raise RuntimeError("No samples found for inference in the specified DataDir.")
 
   # Get the min, max, and mean pixel values from the training dataset.
-  # pixelStats = trainLoader.dataset.GetPixelStats()
-  # for statName, statValue in pixelStats.items():
-  #   fprint(f"{statName}: {statValue}")
+  # pixelStats = trainLoader.dataset.GetPixelStats
+  # for statName, statValue in pixelStats.items:
+  # fprint(f"{statName}: {statValue}")
 
   # Instantiate the requested model via the factory.
   model = GetUNetModel(
@@ -328,24 +328,24 @@ if (__name__ == "__main__"):
   # Run the main entry-point.
   Run()
 
-  # Examples:
-  # python Main.py --DataDir "Data-Tooth" --ModelName "TransUNet" --OutputDir "Test-TransUNet".
-  # python Main.py --DataDir "Data-Tooth" --ModelName "ResidualAttentionUNet" --OutputDir "Test-ResidualAttentionUNet".
-  # python Main.py --DataDir "Data-Tooth" --ModelName "BoundaryAwareUNet" --OutputDir "Test-BoundaryAwareUNet".
-  # python Main.py --DataDir "Data-Pulp" --ModelName "TransUNet" --OutputDir "Pulp-TransUNet".
-  # python Main.py --DataDir "Data-Pulp" --ModelName "ResidualAttentionUNet" --OutputDir "Pulp-ResidualAttentionUNet".
-  # python Main.py --DataDir "Data-Pulp" --ModelName "BoundaryAwareUNet" --OutputDir "Pulp-BoundaryAwareUNet".
-  # python Main.py --DataDir "Data-Bone" --ModelName "TransUNet" --OutputDir "Bone-TransUNet".
-  # python Main.py --DataDir "Data-Bone" --ModelName "ResidualAttentionUNet" --OutputDir "Bone-ResidualAttentionUNet".
-  # python Main.py --DataDir "Data-Bone" --ModelName "BoundaryAwareUNet" --OutputDir "Bone-BoundaryAwareUNet".
-  # python Main.py --DataDir "Data-Tooth" --ModelName "TransUNet" --OutputDir "Test-TransUNet" --Phase "Infer" --ResumeCheckpoint "Test-TransUNet\\Checkpoints\\checkpoint_best.pth".
-  # python Main.py --DataDir "Data-Tooth" --ModelName "ResidualAttentionUNet" --OutputDir "Test-ResidualAttentionUNet" --Phase "Infer" --ResumeCheckpoint "Test-ResidualAttentionUNet\\Checkpoints\\checkpoint_best.pth".
-  # python Main.py --DataDir "Data-Pulp" --ModelName "TransUNet" --OutputDir "Pulp-TransUNet" --Phase "Infer" --ResumeCheckpoint "Pulp-TransUNet\\Checkpoints\\checkpoint_best.pth".
-  # python Main.py --DataDir "Data-Pulp" --ModelName "ResidualAttentionUNet" --OutputDir "Pulp-ResidualAttentionUNet" --Phase "Infer" --ResumeCheckpoint "Pulp-ResidualAttentionUNet\\Checkpoints\\checkpoint_best.pth".
-  # python Main.py --DataDir "Data-Bone" --ModelName "TransUNet" --OutputDir "Bone-TransUNet" --Phase "Infer" --ResumeCheckpoint "Bone-TransUNet\\Checkpoints\\checkpoint_best.pth".
-  # python Main.py --DataDir "Data-Bone" --ModelName "ResidualAttentionUNet" --OutputDir "Bone-ResidualAttentionUNet" --Phase "Infer" --ResumeCheckpoint "Bone-ResidualAttentionUNet\\Checkpoints\\checkpoint_best.pth".
-  # python Main.py --DataDir "Data-Tooth" --ModelName "BoundaryAwareUNet" --OutputDir "Test-BoundaryAwareUNet" --Phase "Infer" --ResumeCheckpoint "Test-BoundaryAwareUNet\\Checkpoints\\checkpoint_best.pth".
-  # python Main.py --DataDir "Data-Pulp" --ModelName "BoundaryAwareUNet" --OutputDir "Pulp-BoundaryAwareUNet" --Phase "Infer" --ResumeCheckpoint "Pulp-BoundaryAwareUNet\\Checkpoints\\checkpoint_best.pth".
-  # python Main.py --DataDir "Data-Bone" --ModelName "BoundaryAwareUNet" --OutputDir "Bone-BoundaryAwareUNet" --Phase "Infer" --ResumeCheckpoint "Bone-BoundaryAwareUNet\\Checkpoints\\checkpoint_best.pth".
+# Examples:
+# python Main.py --DataDir "Data-Tooth" --ModelName "TransUNet" --OutputDir "Test-TransUNet".
+# python Main.py --DataDir "Data-Tooth" --ModelName "ResidualAttentionUNet" --OutputDir "Test-ResidualAttentionUNet".
+# python Main.py --DataDir "Data-Tooth" --ModelName "BoundaryAwareUNet" --OutputDir "Test-BoundaryAwareUNet".
+# python Main.py --DataDir "Data-Pulp" --ModelName "TransUNet" --OutputDir "Pulp-TransUNet".
+# python Main.py --DataDir "Data-Pulp" --ModelName "ResidualAttentionUNet" --OutputDir "Pulp-ResidualAttentionUNet".
+# python Main.py --DataDir "Data-Pulp" --ModelName "BoundaryAwareUNet" --OutputDir "Pulp-BoundaryAwareUNet".
+# python Main.py --DataDir "Data-Bone" --ModelName "TransUNet" --OutputDir "Bone-TransUNet".
+# python Main.py --DataDir "Data-Bone" --ModelName "ResidualAttentionUNet" --OutputDir "Bone-ResidualAttentionUNet".
+# python Main.py --DataDir "Data-Bone" --ModelName "BoundaryAwareUNet" --OutputDir "Bone-BoundaryAwareUNet".
+# python Main.py --DataDir "Data-Tooth" --ModelName "TransUNet" --OutputDir "Test-TransUNet" --Phase "Infer" --ResumeCheckpoint "Test-TransUNet\\Checkpoints\\checkpoint_best.pth".
+# python Main.py --DataDir "Data-Tooth" --ModelName "ResidualAttentionUNet" --OutputDir "Test-ResidualAttentionUNet" --Phase "Infer" --ResumeCheckpoint "Test-ResidualAttentionUNet\\Checkpoints\\checkpoint_best.pth".
+# python Main.py --DataDir "Data-Pulp" --ModelName "TransUNet" --OutputDir "Pulp-TransUNet" --Phase "Infer" --ResumeCheckpoint "Pulp-TransUNet\\Checkpoints\\checkpoint_best.pth".
+# python Main.py --DataDir "Data-Pulp" --ModelName "ResidualAttentionUNet" --OutputDir "Pulp-ResidualAttentionUNet" --Phase "Infer" --ResumeCheckpoint "Pulp-ResidualAttentionUNet\\Checkpoints\\checkpoint_best.pth".
+# python Main.py --DataDir "Data-Bone" --ModelName "TransUNet" --OutputDir "Bone-TransUNet" --Phase "Infer" --ResumeCheckpoint "Bone-TransUNet\\Checkpoints\\checkpoint_best.pth".
+# python Main.py --DataDir "Data-Bone" --ModelName "ResidualAttentionUNet" --OutputDir "Bone-ResidualAttentionUNet" --Phase "Infer" --ResumeCheckpoint "Bone-ResidualAttentionUNet\\Checkpoints\\checkpoint_best.pth".
+# python Main.py --DataDir "Data-Tooth" --ModelName "BoundaryAwareUNet" --OutputDir "Test-BoundaryAwareUNet" --Phase "Infer" --ResumeCheckpoint "Test-BoundaryAwareUNet\\Checkpoints\\checkpoint_best.pth".
+# python Main.py --DataDir "Data-Pulp" --ModelName "BoundaryAwareUNet" --OutputDir "Pulp-BoundaryAwareUNet" --Phase "Infer" --ResumeCheckpoint "Pulp-BoundaryAwareUNet\\Checkpoints\\checkpoint_best.pth".
+# python Main.py --DataDir "Data-Bone" --ModelName "BoundaryAwareUNet" --OutputDir "Bone-BoundaryAwareUNet" --Phase "Infer" --ResumeCheckpoint "Bone-BoundaryAwareUNet\\Checkpoints\\checkpoint_best.pth".
 
-  # python PyTorch_UNet_Segmentation.py --DataDir "D:\Book Chapter\Second Book Chapter\Brain Tumor Segmentation" --ModelName "CBAMUNet" --OutputDir "D:\Book Chapter\Second Book Chapter\CBAMUNet_1_T1" --Phase "Infer" --ResumeCheckpoint "D:\Book Chapter\Second Book Chapter\CBAMUNet_1_T1\Checkpoints\\CheckpointBest.pth"
+# python PyTorch_UNet_Segmentation.py --DataDir "D:\Book Chapter\Second Book Chapter\Brain Tumor Segmentation" --ModelName "CBAMUNet" --OutputDir "D:\Book Chapter\Second Book Chapter\CBAMUNet_1_T1" --Phase "Infer" --ResumeCheckpoint "D:\Book Chapter\Second Book Chapter\CBAMUNet_1_T1\Checkpoints\\CheckpointBest.pth"

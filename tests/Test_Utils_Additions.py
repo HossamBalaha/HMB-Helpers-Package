@@ -1,6 +1,6 @@
-# Unit tests for the v0.6.0 Utils additions (atomic writers, string/size
+# Unit tests for the Utils additions (atomic writers, string/size
 # helpers, iteration helpers, retry, timestamps, unique paths, encoding
-# fallback, dict merge, numeric ranges) and the v0.6.0 YAML/text encoding fixes.
+# fallback, dict merge, numeric ranges) and the YAML/text encoding fixes.
 import os
 import tempfile
 import unittest
@@ -31,7 +31,7 @@ from HMB.Utils import (
 
 
 class TestUtilsAtomicWriters(unittest.TestCase):
-  """Tests for the atomic file writers added in v0.6.0."""
+  r'''Tests for the atomic file writers added.'''
 
   def setUp(self):
     # Create a fresh temporary directory for every test.
@@ -83,7 +83,7 @@ class TestUtilsAtomicWriters(unittest.TestCase):
 
 
 class TestUtilsStringHelpers(unittest.TestCase):
-  """Tests for Slugify and TruncateText."""
+  r'''Tests for Slugify and TruncateText.'''
 
   def testSlugifyBasic(self):
     # Punctuation becomes separators, letters survive.
@@ -115,7 +115,7 @@ class TestUtilsStringHelpers(unittest.TestCase):
 
 
 class TestUtilsSizeHelpers(unittest.TestCase):
-  """Tests for FormatBytes and ParseSizeString."""
+  r'''Tests for FormatBytes and ParseSizeString.'''
 
   def testFormatBytesDecimal(self):
     # Decimal convention uses 1000-based units.
@@ -149,7 +149,7 @@ class TestUtilsSizeHelpers(unittest.TestCase):
 
 
 class TestUtilsIterables(unittest.TestCase):
-  """Tests for IsIterable and ChunkIterable."""
+  r'''Tests for IsIterable and ChunkIterable.'''
 
   def testIsIterableTrue(self):
     # Lists, strings, and generators are iterable.
@@ -189,7 +189,7 @@ class TestUtilsIterables(unittest.TestCase):
 
 
 class TestUtilsRetry(unittest.TestCase):
-  """Tests for RetryCall."""
+  r'''Tests for RetryCall.'''
 
   def testRetrySucceedsImmediately(self):
     # The first success is returned without sleeping.
@@ -235,7 +235,7 @@ class TestUtilsRetry(unittest.TestCase):
 
 
 class TestUtilsTimestampAndPaths(unittest.TestCase):
-  """Tests for GetTimestamp and GetUniquePath."""
+  r'''Tests for GetTimestamp and GetUniquePath.'''
 
   def testGetTimestampFormat(self):
     # The default format is digits + underscore only.
@@ -266,7 +266,7 @@ class TestUtilsTimestampAndPaths(unittest.TestCase):
 
 
 class TestUtilsEncodingFallback(unittest.TestCase):
-  """Tests for ReadFileWithFallbackEncodings."""
+  r'''Tests for ReadFileWithFallbackEncodings.'''
 
   def testUtf8Preferred(self):
     # Clean UTF-8 is decoded by the first codec.
@@ -295,7 +295,7 @@ class TestUtilsEncodingFallback(unittest.TestCase):
 
 
 class TestUtilsDictAndNumericHelpers(unittest.TestCase):
-  """Tests for DeepMergeDicts, Clamp, Rescale, NormalizeList."""
+  r'''Tests for DeepMergeDicts, Clamp, Rescale, NormalizeList.'''
 
   def testDeepMergeNested(self):
     # Nested dictionaries merge key by key.
@@ -354,7 +354,7 @@ class TestUtilsDictAndNumericHelpers(unittest.TestCase):
 
 
 class TestUtilsEncodingFixes(unittest.TestCase):
-  """Regression tests for the v0.6.0 YAML/text encoding fixes."""
+  r'''Regression tests for the YAML/text encoding fixes.'''
 
   def testWriteReadTextUtf8RoundTrip(self):
     # Non-ASCII text round-trips through the classic text helpers.

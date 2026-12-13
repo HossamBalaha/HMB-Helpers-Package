@@ -540,9 +540,9 @@ def CosineSimilarityImages(image1, image2):
   # Return the computed cosine similarity value.
   # The `[0][0]` index extracts the scalar similarity score from the 2D array returned by the function.
   # The score ranges from -1 to 1:
-  #   - A score of 1 indicates perfect alignment (identical images).
-  #   - A score of 0 indicates orthogonality (no similarity).
-  #   - A score of -1 indicates opposite alignment (inverted images).
+  # - A score of 1 indicates perfect alignment (identical images).
+  # - A score of 0 indicates orthogonality (no similarity).
+  # - A score of -1 indicates opposite alignment (inverted images).
   return cosSim[0][0]
 
 
@@ -663,7 +663,9 @@ def FeatureBasedSimilarity(image1, image2):
   keypoints2, descriptors2 = sift.detectAndCompute(image2, None)
 
   # Handle edge cases where no keypoints are detected.
-  if (descriptors1 is None or descriptors2 is None):
+  # OpenCV returns None on some builds and empty containers on others, so
+  # both spellings must short-circuit to keep the normalization divide safe.
+  if (descriptors1 is None or descriptors2 is None or len(keypoints1) == 0 or len(keypoints2) == 0):
     # If either image has no keypoints, return a similarity score of 0.0,
     # indicating no similarity due to lack of detectable features.
     return 0.0
@@ -677,10 +679,10 @@ def FeatureBasedSimilarity(image1, image2):
   # This helps identify robust matches by comparing distances between descriptors.
   matches = bf.knnMatch(descriptors1, descriptors2, k=2)
 
-  # #  Create a FLANN-based matcher
+  # # Create a FLANN-based matcher
   # FLANN_INDEX_KDTREE = 1
   # index_params = dict(algorithm=FLANN_INDEX_KDTREE, trees=5)
-  # search_params = dict(checks=50)  # Higher checks improve accuracy at the cost of speed
+  # search_params = dict(checks=50) # Higher checks improve accuracy at the cost of speed
   # flann = cv2.FlannBasedMatcher(index_params, search_params)
   #
   # # Perform k-nearest neighbors (k=2) matching
@@ -697,8 +699,8 @@ def FeatureBasedSimilarity(image1, image2):
 
   # Return the computed similarity score.
   # The score ranges from 0 to 1, where:
-  #   - A score of 1 indicates perfect similarity (all keypoints match).
-  #   - A score of 0 indicates no similarity (no keypoints match).
+  # - A score of 1 indicates perfect similarity (all keypoints match).
+  # - A score of 0 indicates no similarity (no keypoints match).
   return similarity
 
 
@@ -1570,7 +1572,7 @@ def BRISQUE(image):
   # This ensures that the image is in a format suitable for processing by the BRISQUE algorithm.
   image = np.asarray(image)
 
-  # Calculate the BRISQUE score using the `brisque.BRISQUE().score` method.
+  # Calculate the BRISQUE score using the `brisque.BRISQUE.score` method.
   # BRISQUE evaluates the perceptual quality of an image based on its natural scene statistics.
   # Lower scores indicate better image quality, while higher scores indicate poorer quality or distortion.
   score = BRISQUE().score(image)
@@ -1613,10 +1615,10 @@ def SummaryTable(image1, image2):
   kld = KLDivergence(image1, image2, eps=1e-10)  # Updated.
   sam = SpectralAngleMapper(image1, image2)  # Updated.
 
-  # psnr = PeakSignalToNoiseRatio(image1, image2, eps=1e-10)  # Updated X.
-  # featureBasedSimilarity = FeatureBasedSimilarity(image1, image2)  # Updated X.
-  # bri = BRISQUE(image1)  # Updated X.
-  # gmsd = GradientMagnitudeSimilarityDeviation(image1, image2, eps=1e-10)  # Updated X.
+  # psnr = PeakSignalToNoiseRatio(image1, image2, eps=1e-10) # Updated X.
+  # featureBasedSimilarity = FeatureBasedSimilarity(image1, image2) # Updated X.
+  # bri = BRISQUE(image1) # Updated X.
+  # gmsd = GradientMagnitudeSimilarityDeviation(image1, image2, eps=1e-10) # Updated X.
 
   scores = {
     "MI (U)"     : mi,
@@ -1640,10 +1642,10 @@ def SummaryTable(image1, image2):
     "KLD (D)"    : kld,
     "SAM (D)"    : sam,
 
-    # "PSNR (X)"   : psnr,
-    # "FBS (X)"    : featureBasedSimilarity,
-    # "BRISQUE (D)": bri,
-    # "GMSD (D)"   : gmsd,
+  # "PSNR (X)" : psnr,
+  # "FBS (X)" : featureBasedSimilarity,
+  # "BRISQUE (D)": bri,
+  # "GMSD (D)" : gmsd,
   }
   return scores
 
@@ -1696,7 +1698,7 @@ def IsSimilarityAccepted(
       return True, s
 
   # if (mi >= 0.35 and cosSim >= 0.75 and pHash <= 20):
-  #   return True, s
+  # return True, s
   return False, s
 
 
@@ -1755,9 +1757,11 @@ def ORBFeatureMatchCount(image1, image2, maxKeypoints=500, ratioThreshold=0.75):
   # Request the two nearest neighbours per descriptor for the ratio test.
   knnMatches = matcher.knnMatch(descriptors1, descriptors2, k=2)
   # Keep matches whose best distance is clearly better than the second best.
+  # OpenCV returns a 1-tuple when a descriptor has fewer than two candidates
+  # (small images, near-duplicates), so the unpack is guarded per match.
   goodMatches = [
-    m for (m, n) in knnMatches
-    if (m.distance < ratioThreshold * n.distance)
+    knn[0] for knn in knnMatches
+    if ((len(knn) == 2) and (knn[0].distance < ratioThreshold * knn[1].distance))
   ]
   # Return the number of surviving matches.
   return len(goodMatches)
@@ -2000,7 +2004,7 @@ def _HasOpenCV():
     bool: True when `import cv2` succeeded at least once in this process.
 
   Examples:
-    >>> isinstance(_HasOpenCV(), bool)
+    >>> isinstance(_HasOpenCV, bool)
     True
   '''
   try:
@@ -2083,7 +2087,7 @@ def _ChannelHistograms(image):
   Examples:
     >>> import numpy as np
     >>> h = _ChannelHistograms(np.zeros((4, 4, 3), dtype="uint8"))
-    >>> round(float(h.sum()), 6)
+    >>> round(float(h.sum), 6)
     3.0
   '''
   import numpy as np
@@ -2132,7 +2136,7 @@ def _PSNRValue(a, b):
 
 
 # ---------------------------------------------------------------------------
-# v0.6.0 additions: keypoint and histogram-pair similarity metrics that do
+# additions: keypoint and histogram-pair similarity metrics that do
 # not need pixel alignment. OpenCV stays a lazy import (the ORB path needs
 # it; the histogram path works on numpy alone).
 # ---------------------------------------------------------------------------
@@ -2336,7 +2340,7 @@ def ComputeHaarPSI(image1, image2):
   import numpy as np
   # Convert both inputs to float luminance arrays.
   def toGray(image):
-    """Convert an image to a float luminance array."""
+    r'''Convert an image to a float luminance array.'''
     arr = np.asarray(image)
     if (arr.ndim == 3):
       # Average color channels when the image is not grayscale already.
@@ -2354,7 +2358,7 @@ def ComputeHaarPSI(image1, image2):
 
   # Define the 2-D Haar-like filters at the first scale.
   def haarFilter(reference, signal):
-    """Compute first-scale Haar responses and their local magnitude."""
+    r'''Compute first-scale Haar responses and their local magnitude.'''
     # Vertical and horizontal first-scale Haar responses (like a Sobel surrogate).
     vertical = np.zeros_like(reference)
     horizontal = np.zeros_like(reference)

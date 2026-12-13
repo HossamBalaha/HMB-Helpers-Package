@@ -14,10 +14,10 @@ from HMB.MachineLearningHelper import (
 
 
 class TestMachineLearningHelper(unittest.TestCase):
-  """
+  r'''
   Edge-case tests for MachineLearningHelper utilities focusing on input validation
   and behavior with empty/small datasets. Uses mocks where external libs are heavy.
-  """
+  '''
 
   def setUp(self):
     # Small synthetic dataset
@@ -59,7 +59,7 @@ class TestMachineLearningHelper(unittest.TestCase):
       self.skipTest("SMOTE not applicable for this small sample split")
 
 class TestMachineLearningHelperExtra(unittest.TestCase):
-  """Additional unit tests for MachineLearningHelper that mock heavy sklearn calls."""
+  r'''Additional unit tests for MachineLearningHelper that mock heavy sklearn calls.'''
 
   def test_get_scaler_object_none_and_invalid(self):
     self.assertIsNone(GetScalerObject(None))

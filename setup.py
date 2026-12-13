@@ -214,6 +214,11 @@ setup(
       "codecarbon>=3.2.6",
     ],
 
+    # Model serving & app UIs (v0.7.0).
+    "server"      : ["fastapi>=0.115.0", "uvicorn>=0.30.0", "python-multipart>=0.0.9"],
+    "apps"        : ["streamlit>=1.40.0", "kaleido>=1.3.0"],
+    "causal"      : ["causallib>=1.0"],
+
     # Development & testing.
     "dev"         : [
       "pytest>=7.0.0",
@@ -336,5 +341,7 @@ setup(
     "tensorflow", "nlp", "pdf", "utilities", "computer-vision",
     "medical-imaging", "whole-slide-images", "yolo", "transformers",
     "timm", "ultralytics", "pydicom", "nibabel", "openslide",
+    "sequence-models", "lstm", "gru", "calibration", "stacking",
+    "fastapi", "serving", "latex", "spatial-analysis",
   ],
 )

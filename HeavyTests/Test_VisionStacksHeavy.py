@@ -31,7 +31,7 @@ except ImportError:
 
 @unittest.skipUnless(TIMM_AVAILABLE, "timm is not installed")
 class TestTimmHeavy(unittest.TestCase):
-  """timm-loading tests (embedding backbones)."""
+  r'''timm-loading tests (embedding backbones).'''
 
   def testImagesToEmbeddingsModule(self):
     # The embedding helper exposes its model registry lazily; assert the module loads.
@@ -41,7 +41,7 @@ class TestTimmHeavy(unittest.TestCase):
 
 @unittest.skipUnless(TRANSFORMERS_AVAILABLE, "transformers is not installed")
 class TestTransformersHeavy(unittest.TestCase):
-  """transformers-loading tests."""
+  r'''transformers-loading tests.'''
 
   def testAttentionMapsModule(self):
     import HMB.AttentionMapsHelper as AMH
@@ -50,7 +50,7 @@ class TestTransformersHeavy(unittest.TestCase):
 
 @unittest.skipUnless(ULTRALYTICS_AVAILABLE, "ultralytics is not installed")
 class TestUltralyticsHeavy(unittest.TestCase):
-  """Ultralytics (YOLO) loading tests."""
+  r'''Ultralytics (YOLO) loading tests.'''
 
   def testYOLOHelpers(self):
     import HMB.YOLOHelper as YH

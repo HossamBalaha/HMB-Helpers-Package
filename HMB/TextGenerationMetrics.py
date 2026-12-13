@@ -21,7 +21,7 @@ class TextGenerationMetrics(object):
     from HMB.TextGenerationMetrics import TextGenerationMetrics
 
     # Initialize the metrics object.
-    metrics = TextGenerationMetrics()
+    metrics = TextGenerationMetrics
 
     # Example usage for BLEU score.
     generatedText = "The cat sat on the mat."
@@ -256,7 +256,7 @@ class TextGenerationMetrics(object):
       from HMB.TextGenerationMetrics import TextGenerationMetrics
 
       # Initialize the metrics object.
-      obj = TextGenerationMetrics()
+      obj = TextGenerationMetrics
 
       # Calculate Jaccard similarity between two texts.
       text1 = "The study was conducted on January 15, 2023, and included 150 participants."
@@ -316,7 +316,7 @@ class TextGenerationMetrics(object):
       model = SentenceTransformer("all-MiniLM-L6-v2")
 
       # Initialize the metrics object.
-      obj = TextGenerationMetrics()
+      obj = TextGenerationMetrics
 
       # Calculate semantic similarity between two texts.
       text1 = "The study was conducted on January 15, 2023, and included 150 participants."
@@ -355,7 +355,7 @@ class TextGenerationMetrics(object):
         # Return the successfully calculated semantic similarity score.
         return similarityValue
 
-      # Catch any unexpected runtime exceptions during model inference.
+        # Catch any unexpected runtime exceptions during model inference.
       except Exception as e:
         # Print a diagnostic warning containing the exception details.
         print(f"⚠️ Semantic similarity calculation failed: {e}")
@@ -427,11 +427,11 @@ class TextGenerationMetrics(object):
       from HMB.TextGenerationMetrics import TextGenerationMetrics
 
       # Example reference and generated tokens.
-      referenceTokens = "The cat sat on the mat".split()
-      generatedTokens = "The cat sat on the mat".split()
+      referenceTokens = "The cat sat on the mat".split
+      generatedTokens = "The cat sat on the mat".split
 
       # Initialize the metrics object.
-      obj = TextGenerationMetrics()
+      obj = TextGenerationMetrics
 
       # Calculate perplexity.
       perplexity = obj.CalculatePerplexity(generatedTokens, referenceTokens)
@@ -534,14 +534,14 @@ class TextGenerationMetrics(object):
 
       # Ensure the tokenizer has a pad token to avoid errors.
       if (critTokenizer.pad_token is None):
-        # Set the pad token to the end of sequence token.
+      # Set the pad token to the end of sequence token.
         critTokenizer.pad_token = critTokenizer.eos_token
 
       text ="The cat sat on the mat."
       context = "The cat sat on the mat. The cat is happy."
 
       # Execute the context-aware neural function with the current strings.
-      obj = TextGenerationMetrics()
+      obj = TextGenerationMetrics
       neuralPPL = obj.CalculateNeuralPerplexity(critTokenizer, critModel, text, context)
 
       print(f"Neural Context-Aware Perplexity: {neuralPPL:.4f}")
@@ -615,7 +615,7 @@ class TextGenerationMetrics(object):
         # Return the successfully calculated perplexity value.
         return perplexity
 
-      # Catch any unexpected runtime exceptions that occur during model execution.
+        # Catch any unexpected runtime exceptions that occur during model execution.
       except Exception as e:
         # Print a diagnostic warning message containing the exception details.
         print(f"⚠️ Error during perplexity calculation: {e}")
@@ -670,7 +670,7 @@ class TextGenerationMetrics(object):
         tokenizer.pad_token = tokenizer.eos_token
 
       # Initialize the metrics object.
-      metrics = TextGenerationMetrics()
+      metrics = TextGenerationMetrics
 
       # Calculate fluency score for a candidate text with optional context.
       candidateText = "The cat sat on the mat."
@@ -830,7 +830,7 @@ class TextGenerationMetrics(object):
       # Return the fully adjusted and clamped fluency score.
       return round(finalScore, 4)
 
-    # Catch any unexpected runtime exceptions during the fluency calculation.
+      # Catch any unexpected runtime exceptions during the fluency calculation.
     except Exception as e:
       # Print a diagnostic warning message containing the exception details.
       print(f"⚠️ Fluency scoring failed: {e}")
@@ -1191,7 +1191,7 @@ if __name__ == "__main__":
     ("Invasive ductal carcinoma grade 2", "Invasive ductal carcinoma grade 2"),  # Identical texts.
     ("Invasive ductal carcinoma grade 2", "Invasive ductal carcinoma grade 3"),  # Slightly different texts.
     ("The quick brown fox jumps over the lazy dog.", "The quick brown fox jumps over the lazy dog."),
-    # Identical texts.
+  # Identical texts.
   ]
   # Iterate over each pair and compute all metrics.
   for genText, refText in results:

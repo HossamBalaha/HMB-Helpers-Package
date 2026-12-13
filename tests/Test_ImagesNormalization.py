@@ -17,7 +17,7 @@ class TestImagesNormalization(unittest.TestCase):
     x = np.linspace(0, 255, 16, dtype=np.uint8)
     self.rgbGradient = np.stack([np.tile(x, (16, 1)), np.tile(x, (16, 1)), np.tile(x, (16, 1))], axis=2)
 
-  # ========== RGB<->LAB ==========
+# ========== RGB<->LAB ==========
 
   def test_rgb2lab_outputs_shapes(self):
     L, A, B = RGB2LAB(self.rgbSolid, isNorm=True)
@@ -82,7 +82,7 @@ class TestImagesNormalization(unittest.TestCase):
     with self.assertRaises(Exception):
       _ = RGB2LAB(np.ones((16, 16, 2), dtype=np.uint8), isNorm=True)
 
-  # ========== ReinhardColorNormalization ==========
+# ========== ReinhardColorNormalization ==========
 
   def test_reinhard_fit_sets_flags(self):
     rcn = ReinhardColorNormalization()

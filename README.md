@@ -4,7 +4,7 @@
 
 # 🧰 HMB Helpers Package
 
-**A comprehensive suite of 44 helper modules for image processing, deep learning, text/PDF utilities, and scientific computing — in PyTorch, TensorFlow, and beyond.**
+**A comprehensive suite of 49 helper modules for image processing, deep learning, text/PDF utilities, and scientific computing — in PyTorch, TensorFlow, and beyond.**
 
 [![Python](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/)
 [![PyPI](https://img.shields.io/pypi/v/hmb-helpers?label=PyPI)](https://pypi.org/project/hmb-helpers/)
@@ -13,10 +13,10 @@
 [![CI](https://github.com/HossamBalaha/HMB-Helpers-Package/actions/workflows/ci.yml/badge.svg)](https://github.com/HossamBalaha/HMB-Helpers-Package/actions/workflows/ci.yml)
 [![Docs](https://readthedocs.org/projects/hmb-helpers-package/badge/?version=latest)](https://hmb-helpers-package.readthedocs.io/en/latest/)
 [![Pages](https://img.shields.io/badge/site-GitHub%20Pages-blue.svg)](https://hossambalaha.github.io/HMB-Helpers-Package/)
-[![Modules](https://img.shields.io/badge/modules-44-orange.svg)](https://github.com/HossamBalaha/HMB-Helpers-Package/tree/main/HMB)
+[![Modules](https://img.shields.io/badge/modules-49-orange.svg)](https://github.com/HossamBalaha/HMB-Helpers-Package/tree/main/HMB)
 [![Examples](https://img.shields.io/badge/examples-ready-brightgreen.svg)](https://github.com/HossamBalaha/HMB-Helpers-Package/tree/main/HMB/Examples)
 [![Contributions](https://img.shields.io/badge/contributions-welcome-brightgreen.svg)](https://github.com/HossamBalaha/HMB-Helpers-Package/blob/main/CONTRIBUTING.md)
-[![Release](https://img.shields.io/badge/release-v0.6.0-blue.svg)](https://github.com/HossamBalaha/HMB-Helpers-Package/releases)
+[![Release](https://img.shields.io/badge/release-v0.7.0-blue.svg)](https://github.com/HossamBalaha/HMB-Helpers-Package/releases)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.19860289.svg)](https://doi.org/10.5281/zenodo.19860289)
 [![PyTorch](https://img.shields.io/badge/PyTorch-2.0%2B-EE4C2C.svg?logo=pytorch&logoColor=white)](https://pytorch.org/)
 [![TensorFlow](https://img.shields.io/badge/TensorFlow-2.0%2B-FF6F00.svg?logo=tensorflow&logoColor=white)](https://www.tensorflow.org/)
@@ -50,8 +50,8 @@ HMB Helpers Package accelerates research and development in computer vision, dee
 
 | | |
 |---|---|
-| 🧮 **44 modules** | Imaging, segmentation, deep learning, text/PDF, scientific computing |
-| 🧪 **845 tests** | Main suite (815) + extracted heavy lane (30), all green |
+| 🧮 **49 modules** | Imaging, segmentation, deep learning, text/PDF, scientific computing |
+| 🧪 **919 tests** | Main suite (889) + extracted heavy lane (30), all green |
 | 📏 **96k+ lines** | Single-sourced versioning, typed `Utils` pilot, lint ratchet |
 | 🏷 **MIT licensed** | DOI-minted releases via Zenodo for citability |
 
@@ -129,6 +129,9 @@ Or use the [official PyTorch installer](https://pytorch.org/get-started/locally/
 | 🔊 Audio | `[audio]` | librosa, spafe, praat-parselmouth |
 | 🏥 Medical imaging | `[medical]` | pydicom, nibabel, openslide-python |
 | 🌳 Classical ML | `[ml]` | xgboost, catboost, lightgbm, optuna, imbalanced-learn |
+| 🚀 Model serving | `[server]` | fastapi, uvicorn, python-multipart |
+| 🖥 App UIs | `[apps]` | streamlit, kaleido |
+| 🔍 Causal inference | `[causal]` | causallib |
 | 🎨 Visualization | `[plotting]` | seaborn, plotly, kaleido, ptitprince, squarify |
 | 🧰 Utilities | `[utils]` | albumentations, shap, trimesh, sympy, shapely, py7zr |
 
@@ -154,7 +157,7 @@ cp .env.example .env      # then edit the values you want
 
 ## 🧪 Features & Modules
 
-All 44 modules, grouped by domain. Each name links to its API documentation page.
+All 49 modules, grouped by domain. Each name links to its API documentation page.
 
 <details open>
 <summary><b>🖼 Imaging</b></summary>
@@ -196,6 +199,7 @@ All 44 modules, grouped by domain. Each name links to its API documentation page
 | `TFAttentionBlocks` | Keras attention implementations | [📖](https://hmb-helpers-package.readthedocs.io/en/latest/TFAttentionBlocks.html) |
 | `TFSegmentationLosses` | Keras segmentation losses | [📖](https://hmb-helpers-package.readthedocs.io/en/latest/TFSegmentationLosses.html) |
 | `TFUNetHelper` | Keras UNet helpers | [📖](https://hmb-helpers-package.readthedocs.io/en/latest/TFUNetHelper.html) |
+| `TFSequenceModelsZoo` | Recurrent (LSTM/GRU/BiLSTM/SimpleRNN) sequence classifiers | [📖](https://hmb-helpers-package.readthedocs.io/en/latest/TFSequenceModelsZoo.html) |
 
 </details>
 
@@ -219,12 +223,13 @@ All 44 modules, grouped by domain. Each name links to its API documentation page
 | Module | Description | Docs |
 |---|---|---|
 | `StatisticalAnalysisHelper` | Statistics, tests, descriptive tables | [📖](https://hmb-helpers-package.readthedocs.io/en/latest/StatisticalAnalysisHelper.html) |
+| `SpatialAnalysisHelper` | Spatial graphs, Moran's I, risk foci, diffusion | [📖](https://hmb-helpers-package.readthedocs.io/en/latest/SpatialAnalysisHelper.html) |
 | `PerformanceMetrics` | Classification/regression/calibration metrics | [📖](https://hmb-helpers-package.readthedocs.io/en/latest/PerformanceMetrics.html) |
 | `MachineLearningHelper` | Splits, leakage checks, CV, selection | [📖](https://hmb-helpers-package.readthedocs.io/en/latest/MachineLearningHelper.html) |
 | `ExplainabilityHelper` | SHAP, permutation, PDP | [📖](https://hmb-helpers-package.readthedocs.io/en/latest/ExplainabilityHelper.html) |
 | `MetaheuristicsHelper` | GA, PSO, SA, DE optimizers | [📖](https://hmb-helpers-package.readthedocs.io/en/latest/MetaheuristicsHelper.html) |
 | `AgentsHelper` | RL training and replay buffers | [📖](https://hmb-helpers-package.readthedocs.io/en/latest/AgentsHelper.html) |
-| `VotingHelper` | Ensemble voting | [📖](https://hmb-helpers-package.readthedocs.io/en/latest/VotingHelper.html) |
+| `VotingHelper` | Ensemble voting, trained ridge stacking | [📖](https://hmb-helpers-package.readthedocs.io/en/latest/VotingHelper.html) |
 | `EmbeddingsToTextHelper` | Embedding↔text conversion | [📖](https://hmb-helpers-package.readthedocs.io/en/latest/EmbeddingsToTextHelper.html) |
 | `ImagesToEmbeddings` | timm/transformers embeddings | [📖](https://hmb-helpers-package.readthedocs.io/en/latest/ImagesToEmbeddings.html) |
 | `AttentionMapsHelper` | Attention visualization | [📖](https://hmb-helpers-package.readthedocs.io/en/latest/AttentionMapsHelper.html) |
@@ -241,7 +246,10 @@ All 44 modules, grouped by domain. Each name links to its API documentation page
 
 | Module | Description | Docs |
 |---|---|---|
-| `Utils` | Safe I/O, hashing, retry, timing, YAML, verbosity | [📖](https://hmb-helpers-package.readthedocs.io/en/latest/Utils.html) |
+| `Utils` | Safe I/O, hashing, retry, timing, YAML, verbosity, content cache | [📖](https://hmb-helpers-package.readthedocs.io/en/latest/Utils.html) |
+| `LaTeXHelper` | Publication-ready LaTeX tables and macro files | [📖](https://hmb-helpers-package.readthedocs.io/en/latest/LaTeXHelper.html) |
+| `InferenceServerHelper` | FastAPI inference apps, image validation, ONNX export | [📖](https://hmb-helpers-package.readthedocs.io/en/latest/InferenceServerHelper.html) |
+| `StreamlitHelper` | Streamlit figure export widgets | [📖](https://hmb-helpers-package.readthedocs.io/en/latest/StreamlitHelper.html) |
 | `StringsHelper` | String manipulation, distances, brackets | [📖](https://hmb-helpers-package.readthedocs.io/en/latest/StringsHelper.html) |
 | `Initializations` | Environment/seeding configuration | [📖](https://hmb-helpers-package.readthedocs.io/en/latest/Initializations.html) |
 
@@ -292,6 +300,8 @@ sphinx-build -n -b html source ../build/html
 
 All example scripts, per-script descriptions, CLI tables, and troubleshooting live in the examples README: **`HMB/Examples/README.md`** (the recommended starting point).
 
+For the **thirty-six examples with full companion guides** — each with the real-world problem, theory, a pipeline diagram, an exact API table, annotated output, and pitfalls — start from **`source/EXAMPLES_GUIDE.md`** (the complete catalog with difficulty ratings and study paths; one guide per script lives in `source/guides/`, named after the example it documents — both ship in the Sphinx documentation and render at Read the Docs).
+
 - Examples and helper scripts: `HMB/Examples/`
 - Windows wrappers: `HMB/Examples/BAT Files/` (run with `call` from the repo root)
 - POSIX wrappers: `HMB/Examples/SH Files/` (run with `bash`)
@@ -313,7 +323,7 @@ pytest -q HeavyTests/Test_Framework_Improvements.py HeavyTests/Test_Migration_He
 python tests/run_tests.py      # bundled runner writing TestResults.local.txt
 ```
 
-Coverage includes unit tests for all core modules, edge-case validation, integration workflows, and regression tests. Current status: **815 tests passing** in the main suite plus the 30-test extracted heavy lane (`Test_Framework_Improvements.py`, `Test_Migration_Heavy.py`) and 102 heavy tests across the framework-specific files when the frameworks are installed.
+Coverage includes unit tests for all core modules, edge-case validation, integration workflows, and regression tests. Current status: **893 tests passing** in the main suite plus the 30-test extracted heavy lane (`Test_Framework_Improvements.py`, `Test_Migration_Heavy.py`) and 102 heavy tests across the framework-specific files when the frameworks are installed.
 
 ---
 
@@ -329,20 +339,22 @@ Quick summary: fork → `git checkout -b feature/amazing-feature` → commit →
 
 This project is licensed under the **MIT License** — see [LICENSE](https://github.com/HossamBalaha/HMB-Helpers-Package/blob/main/LICENSE).
 
-If you use this package in your research, please cite it:
+If you use this package in your research, please cite it. **Every release mints its own dynamic Zenodo DOI**, so the citation templates below are deliberately general: replace the `<MONTH>`, `<YEAR>`, `<VERSION>`, and `<RECORD>` placeholder fields with the values of **the release you actually used** (find them on the [Zenodo record](https://doi.org/10.5281/zenodo.19860289), the [GitHub Releases page](https://github.com/HossamBalaha/HMB-Helpers-Package/releases), or in `CITATION.cff`, which GitHub renders natively on the repo sidebar).
 
 ```bibtex
-@software{hossam_magdy_balaha_2026_24689040,
+@software{balaha_hmb_helpers_<YEAR>,
     author = {Hossam Magdy Balaha},
-    title = {HossamBalaha/HMB-Helpers-Package: HMB-Helpers-Package v0.6.0},
-    month = dec,
-    year = 2026,
+    title = {{HMB-Helpers-Package}: HMB Helpers Package},
+    month = <MONTH>,
+    year = <YEAR>,
     publisher = {Zenodo},
-    version = {v0.6.0},
-    doi = {10.5281/zenodo.19860289},
-    url = {https://doi.org/10.5281/zenodo.19860289},
+    version = {v<VERSION>},
+    doi = {10.5281/zenodo.<RECORD>},
+    url = {https://doi.org/10.5281/zenodo.<RECORD>},
 }
 ```
+
+> **Note:** the DOI is dynamic — each release receives a fresh Zenodo DOI, so a hardcoded example goes stale the moment the next version ships. Filling in the month, year, version, and DOI of the release you used keeps your citation reproducible and correct. The documentation landing page also provides copy-ready templates in BibTeX, APA, IEEE, and MLA formats.
 
 ### Attribution requirement
 

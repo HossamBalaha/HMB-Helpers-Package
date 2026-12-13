@@ -32,7 +32,7 @@ class CBAMBlock(Layer):
       CBAMBlock(ratio=8, kernelSize=7),
       Conv2D(256, (3, 3), padding="same", activation="relu")
     ])
-    model.summary()
+    model.summary
   '''
 
   # Store initialization args for later serialization.
@@ -99,7 +99,7 @@ class CBAMBlock(Layer):
     # Finish build.
     super(CBAMBlock, self).build(inputShape)
 
-    # Forward pass applying channel and spatial attention.
+  # Forward pass applying channel and spatial attention.
 
   def call(self, inputs):
     r'''
@@ -175,7 +175,7 @@ class SEBlock(Layer):
       SEBlock(ratio=16),
       Conv2D(256, (3, 3), padding="same", activation="relu")
     ])
-    model.summary()
+    model.summary
   '''
 
   # Store initialization args for later serialization.

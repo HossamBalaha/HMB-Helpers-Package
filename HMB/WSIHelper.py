@@ -529,38 +529,38 @@ def TileExtractionAlignmentHandler(
 
         # # Optionally plot the HE and MT regions and their processed versions if doPlotting is True.
         # if (doPlotting):
-        #   plt.figure()
-        #   plt.subplot(2, 3, 1)
-        #   plt.imshow(heRegion)
-        #   plt.tight_layout()
-        #   plt.axis("off")
-        #   plt.subplot(2, 3, 2)
-        #   plt.imshow(mtRegion)
-        #   plt.tight_layout()
-        #   plt.axis("off")
-        #   plt.subplot(2, 3, 3)
-        #   plt.imshow(weighted, cmap="gray")
-        #   plt.tight_layout()
-        #   plt.axis("off")
-        #   plt.subplot(2, 3, 4)
-        #   plt.imshow(heRegionBW, cmap="gray")
-        #   plt.tight_layout()
-        #   plt.axis("off")
-        #   plt.subplot(2, 3, 5)
-        #   plt.imshow(mtRegionBW, cmap="gray")
-        #   plt.tight_layout()
-        #   plt.axis("off")
-        #   plt.subplot(2, 3, 6)
-        #   plt.imshow(diff, cmap="gray")
-        #   plt.tight_layout()
-        #   plt.axis("off")
-        #   # Save the plot as PNG.
-        #   plt.savefig(
-        #     os.path.join(mtTilesStoragePath, f"Tile_{topLeftPoint}.png"),
-        #     dpi=dpi,
-        #     bbox_inches="tight",
-        #   )
-        #   plt.close()
+        # plt.figure
+        # plt.subplot(2, 3, 1)
+        # plt.imshow(heRegion)
+        # plt.tight_layout
+        # plt.axis("off")
+        # plt.subplot(2, 3, 2)
+        # plt.imshow(mtRegion)
+        # plt.tight_layout
+        # plt.axis("off")
+        # plt.subplot(2, 3, 3)
+        # plt.imshow(weighted, cmap="gray")
+        # plt.tight_layout
+        # plt.axis("off")
+        # plt.subplot(2, 3, 4)
+        # plt.imshow(heRegionBW, cmap="gray")
+        # plt.tight_layout
+        # plt.axis("off")
+        # plt.subplot(2, 3, 5)
+        # plt.imshow(mtRegionBW, cmap="gray")
+        # plt.tight_layout
+        # plt.axis("off")
+        # plt.subplot(2, 3, 6)
+        # plt.imshow(diff, cmap="gray")
+        # plt.tight_layout
+        # plt.axis("off")
+        # # Save the plot as PNG.
+        # plt.savefig(
+        # os.path.join(mtTilesStoragePath, f"Tile_{topLeftPoint}.png"),
+        # dpi=dpi,
+        # bbox_inches="tight",
+        # )
+        # plt.close
 
       except Exception as e:
         # Handle any exceptions that occur during patch extraction or processing.
@@ -1356,16 +1356,16 @@ def ExtractPyramidalWSITiles(
     outFigure.savefig(figurePath)
 
     # Optionally, display the output figure.
-    outFigure.show()
-    plt.show()
+    outFigure.show
+    plt.show
 
     # Store the extracted tiles in a directory.
     if (not os.path.exists(storagePath)):
       os.makedirs(storagePath)
 
     # Iterate through the extracted tiles and save them to the specified directory.
-    for i in range(len(tilesDict.keys())):
-      key = list(sorted(tilesDict.keys()))[i]
+    for i in range(len(tilesDict.keys)):
+      key = list(sorted(tilesDict.keys))[i]
       tile = tilesDict[key]
       magLevel = magLevels[i]
       tilePath = os.path.join(storagePath, f"{caseNum}_L{key}_M{magLevel}.png")
@@ -1603,7 +1603,7 @@ def ExtractWSITissueContour(
 
   # Read the entire region at the selected level.
   # Note: For very large slides, reading the entire level might be memory intensive.
-  # In such cases, consider using `get_thumbnail()` instead.
+  # In such cases, consider using `get_thumbnail` instead.
   try:
     # Attempt to read the region.
     regionImage = slide.read_region((0, 0), extractLevel, (levelWidth, levelHeight))
@@ -2445,9 +2445,9 @@ def ExtractRegionTilesFromBoundingBox(
 def IsBackgroundTile(
   imagePath,  # Path to the tile image to analyze for background detection.
   image=None,  # Optional pre-loaded image as a NumPy array (H,W,3) uint8. If provided, imagePath will be ignored.
-  # Threshold for Shannon entropy to detect uniformity. Adjust based on the expected variability in tissue tiles.
+# Threshold for Shannon entropy to detect uniformity. Adjust based on the expected variability in tissue tiles.
   entropyThreshold=5.5,
-  # Threshold for color variance to detect lack of color diversity. Adjust based on the expected variability in tissue tiles.
+# Threshold for color variance to detect lack of color diversity. Adjust based on the expected variability in tissue tiles.
   colorVarianceThreshold=1500,
   tissueAreaThreshold=0.20,  # Minimum ratio of tissue area to total area to consider the tile as non-background.
   convertBlackToWhite=True,  # Convert black pixels to white before analysis to avoid skewing the metrics.
@@ -2797,7 +2797,7 @@ def NormalizeHistopathologyDatasetSplits(
       if (referenceImage.max() <= 1.0):
         # Scale the float image to the zero-to-255 range and convert to uint8.
         referenceImage = (referenceImage * 255).astype(np.uint8)
-      # Execute the fallback for other numeric types.
+        # Execute the fallback for other numeric types.
       else:
         # Directly cast the image to uint8.
         referenceImage = referenceImage.astype(np.uint8)
@@ -2881,7 +2881,7 @@ def NormalizeHistopathologyDatasetSplits(
               if (loadedImage.max() <= 1.0):
                 # Scale the float image to the zero-to-255 range and convert to uint8.
                 loadedImage = (loadedImage * 255).astype(np.uint8)
-              # Execute the fallback for other numeric types.
+                # Execute the fallback for other numeric types.
               else:
                 # Directly cast the image to uint8.
                 loadedImage = loadedImage.astype(np.uint8)
@@ -2890,7 +2890,7 @@ def NormalizeHistopathologyDatasetSplits(
             if (normalizer is not None):
               # Normalize the loaded image using the fitted HMB normalizer.
               normalizedImage = normalizer.Normalize(loadedImage)
-            # Execute the fallback if normalization is disabled.
+              # Execute the fallback if normalization is disabled.
             else:
               # Assign the original image as the normalized image.
               normalizedImage = loadedImage
@@ -2898,7 +2898,7 @@ def NormalizeHistopathologyDatasetSplits(
             # Save the normalized image to the output path in PNG format.
             imageio.imwrite(str(outFilePath), normalizedImage)
 
-          # Catch any exceptions that occur during processing.
+            # Catch any exceptions that occur during processing.
           except Exception as e:
             # Print an error message if processing fails for an image.
             fprint(f"    Error processing {imgPath.name}: {e}")
@@ -3231,7 +3231,7 @@ class StainJitter(torch.nn.Module):
     )(img)
 
     # Return the augmented PIL Image.
-    # Do NOT convert back to Tensor here; let the final ToTensor() in the pipeline do it.
+    # Do NOT convert back to Tensor here; let the final ToTensor in the pipeline do it.
     return img
 
 
@@ -3424,3 +3424,95 @@ def ReadDicomSeries(directoryPath, sortSlicesBy="InstanceNumber", pixelValueOnly
     "patientID"        : str(getattr(first, "PatientID", "")),
     "seriesDescription": str(getattr(first, "SeriesDescription", "")),
   }
+
+
+
+def ParseTileCoordinatesFromFilenames(tileDir, outputCsvPath=None, imageSuffixes=None):
+  r'''
+  Parse spatial coordinates from extracted tile filenames into a metadata frame.
+
+  The tile extractors of this module write tiles in the ID_X_Y_Index naming
+  convention; this companion reads a directory tree of such tiles back into
+  a metadata table with the resolved image paths and CoordX/CoordY grid
+  positions - closing the extraction-to-analysis round trip. Files that do
+  not match the convention are kept with (0, 0) coordinates and a warning,
+  so a partially renamed directory never silently loses tiles.
+
+  Parameters:
+    tileDir (str or Path): Directory tree of extracted tiles.
+    outputCsvPath (str or Path, optional): When provided the metadata frame
+      is also written to this CSV (parent directories created).
+      Default is None.
+    imageSuffixes (iterable, optional): Image extensions to collect
+      (lowercase, with dot). Default is None (the module's standard set).
+
+  Returns:
+    pandas.DataFrame: Metadata with columns "ImagePath", "CoordX", "CoordY",
+    and "TileName", one row per collected tile.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import os, tempfile
+    from HMB.WSIHelper import ParseTileCoordinatesFromFilenames
+
+    # Read back the grid positions of extracted tiles.
+    tmp = tempfile.mkdtemp
+    for name in ["CaseA_0_0_0.png", "CaseA_0_1_1.png", "CaseA_1_0_2.png"]:
+      open(os.path.join(tmp, name), "wb").write(b"")
+    metadata = ParseTileCoordinatesFromFilenames(tmp)
+    print(metadata[["CoordX", "CoordY"]].values.tolist)  # [[0, 0], [0, 1], [1, 0]].
+  '''
+
+  # Import the pathlib helper.
+  from pathlib import Path
+  # Import pandas for the metadata frame.
+  import pandas as pd
+  # Resolve the suffix allow-list.
+  suffixes = set(s.lower() if (s.startswith(".")) else f".{s.lower()}" for s in (imageSuffixes if (imageSuffixes is not None) else {".png", ".jpg", ".jpeg", ".tif", ".tiff", ".bmp", ".webp"}))
+  # Convert the source directory to a Path object.
+  sourcePath = Path(tileDir)
+  # Initialise the metadata rows.
+  metadataRows = []
+  # Recursively iterate through the files in the directory tree.
+  for filePath in sourcePath.rglob("*"):
+    # Skip non-image files.
+    if (not (filePath.is_file() and (filePath.suffix.lower() in suffixes))):
+      # Continue to the next file.
+      continue
+    # Split the filename without extension by underscores.
+    fileNameParts = filePath.stem.split("_")
+    # Resolve the grid coordinates of the ID_X_Y_Index convention.
+    if (len(fileNameParts) >= 4):
+      # Parse the coordinate parts defensively.
+      try:
+        # Extract the X coordinate from the second part.
+        coordX = int(fileNameParts[1])
+        # Extract the Y coordinate from the third part.
+        coordY = int(fileNameParts[2])
+      except ValueError:
+        # Default the unparseable coordinates to the origin.
+        coordX, coordY = 0, 0
+    else:
+      # Default the off-convention coordinates to the origin.
+      coordX, coordY = 0, 0
+    # Append the metadata row.
+    metadataRows.append({
+      "ImagePath": str(filePath.resolve()),
+      "CoordX"   : coordX,
+      "CoordY"   : coordY,
+      "TileName" : filePath.name,
+    })
+  # Assemble the metadata frame.
+  metadataFrame = pd.DataFrame(metadataRows, columns=["ImagePath", "CoordX", "CoordY", "TileName"])
+  # Write the CSV when an output path is configured.
+  if (outputCsvPath is not None):
+    # Convert the output path to a Path object.
+    outputPath = Path(outputCsvPath)
+    # Create the parent directory when needed.
+    outputPath.parent.mkdir(parents=True, exist_ok=True)
+    # Write the metadata CSV.
+    metadataFrame.to_csv(outputPath, index=False)
+  # Return the metadata frame.
+  return metadataFrame

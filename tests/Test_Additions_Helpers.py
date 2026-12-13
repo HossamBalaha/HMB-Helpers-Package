@@ -56,7 +56,7 @@ from HMB.VectorsHelper import VectorsHelper
 
 
 class TestUtilsFileHelpers(unittest.TestCase):
-  """Tests for the file-system and hashing helpers."""
+  r'''Tests for the file-system and hashing helpers.'''
 
   def setUp(self):
     # Create a fresh temporary directory for every test.
@@ -145,7 +145,7 @@ class TestUtilsFileHelpers(unittest.TestCase):
 
 
 class TestUtilsIdentifiersAndMath(unittest.TestCase):
-  """Tests for identifier generators and numeric helpers."""
+  r'''Tests for identifier generators and numeric helpers.'''
 
   def test_generate_random_string_alphabet_and_length(self):
     # Length and alphabet restrictions must be honored.
@@ -219,7 +219,7 @@ class TestUtilsIdentifiersAndMath(unittest.TestCase):
 
 
 class TestStringsHelperAdditions(unittest.TestCase):
-  """Tests for the eight StringsHelper methods."""
+  r'''Tests for the eight StringsHelper methods.'''
 
   def test_is_palindrome(self):
     # Palindromes are detected ignoring case by default.
@@ -264,7 +264,7 @@ class TestStringsHelperAdditions(unittest.TestCase):
 
 
 class TestImagesHelperAdditions(unittest.TestCase):
-  """Tests for the six ImagesHelper functions."""
+  r'''Tests for the six ImagesHelper functions.'''
 
   def setUp(self):
     # A deterministic 100x50 RGB test image.
@@ -320,7 +320,7 @@ class TestImagesHelperAdditions(unittest.TestCase):
 
 
 class TestPerformanceMetricsAdditions(unittest.TestCase):
-  """Tests for the five scikit-learn metric wrappers."""
+  r'''Tests for the five scikit-learn metric wrappers.'''
 
   def test_matthews_correlation_coefficient(self):
     # Perfect predictions score +1.
@@ -346,7 +346,7 @@ class TestPerformanceMetricsAdditions(unittest.TestCase):
 
 
 class TestStatisticalAnalysisAdditions(unittest.TestCase):
-  """Tests for the five GeneralStatisticsHelper methods."""
+  r'''Tests for the five GeneralStatisticsHelper methods.'''
 
   def setUp(self):
     # A helper instance and a fixed sample with a planted outlier.
@@ -392,7 +392,7 @@ class TestStatisticalAnalysisAdditions(unittest.TestCase):
 
 
 class TestMetaheuristicsAdditions(unittest.TestCase):
-  """Tests for the three new optimizers."""
+  r'''Tests for the three new optimizers.'''
 
   def setUp(self):
     # A fixed sphere objective and reproducible bounds.
@@ -428,7 +428,7 @@ class TestMetaheuristicsAdditions(unittest.TestCase):
 
 
 class TestMachineLearningAdditions(unittest.TestCase):
-  """Tests for the cross-validation and feature-importance helpers."""
+  r'''Tests for the cross-validation and feature-importance helpers.'''
 
   def setUp(self):
     # A small deterministic regression/classification dataset.
@@ -471,7 +471,7 @@ class TestMachineLearningAdditions(unittest.TestCase):
 
 
 class TestTextHelperAdditions(unittest.TestCase):
-  """Tests for the four TextHelper methods."""
+  r'''Tests for the four TextHelper methods.'''
 
   def setUp(self):
     # One helper instance shared by the text tests.
@@ -505,7 +505,7 @@ class TestTextHelperAdditions(unittest.TestCase):
 
 
 class TestAgentsHelperAdditions(unittest.TestCase):
-  """Tests for ReplayBuffer and EpsilonDecaySchedule."""
+  r'''Tests for ReplayBuffer and EpsilonDecaySchedule.'''
 
   def test_replay_buffer_ring_behavior(self):
     # The buffer keeps the newest `capacity` transitions.
@@ -558,7 +558,7 @@ class TestAgentsHelperAdditions(unittest.TestCase):
 
 
 class TestCompressionsAndVectorsAdditions(unittest.TestCase):
-  """Tests for GetArchiveFormat and VectorStandardize."""
+  r'''Tests for GetArchiveFormat and VectorStandardize.'''
 
   def test_get_archive_format_detection(self):
     # Compound TAR suffixes are checked before plain extensions.

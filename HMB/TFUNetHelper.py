@@ -18,14 +18,14 @@ AVAILABLE_UNETS = [
   "BoundaryAware",  # Two parallel branches for segmentation and boundary detection.
   "ASPPUNet",  # Incorporates Atrous Spatial Pyramid Pooling (ASPP) in the bottleneck to capture multi-scale context.
   "DenseUNet",  # Dense connectivity pattern where each layer receives inputs from all previous layers.
-  # V-Net style residual encoder-decoder commonly used for volumetric/medical segmentation (adapted here to 2D),
+# V-Net style residual encoder-decoder commonly used for volumetric/medical segmentation (adapted here to 2D),
   "VNet",
   "SegNet",  # SegNet architecture with encoder-decoder and max-pooling indices for upsampling.
 ]
 
 
 # ---------------------------------------------------- #
-# Basic utilities for handling model outputs           #
+# Basic utilities for handling model outputs #
 # ---------------------------------------------------- #
 
 
@@ -81,8 +81,8 @@ def PreparePredTensorToNumpy(predTensor: tf.Tensor, doScale2Image: bool = False)
 
 
 # ---------------------------------------------------- #
-# Basic building blocks for UNet architectures.        #
-# Implemented using tf.keras.layers and tf.keras.Model  #
+# Basic building blocks for UNet architectures. #
+# Implemented using tf.keras.layers and tf.keras.Model #
 # ---------------------------------------------------- #
 
 
@@ -2884,7 +2884,7 @@ class SegNet(tf.keras.Model):
       # Mark that a fixed shape functional model should be built.
       self._is_fixed_shape = True
 
-    # === Build Model Components: encoder, decoder and head. ===
+# === Build Model Components: encoder, decoder and head. ===
     # Initialize encoder layers based on selected backbone.
     self.BuildEncoderLayers()
 
@@ -3654,7 +3654,7 @@ def ListAvailableUNetModels():
     Any: The computed result (type depends on the inputs).
   List the UNet variant names accepted by :func:`GetUNetModel`.
   Examples:
-    ListAvailableUNetModels()
+    ListAvailableUNetModels
   '''
 
   # Keep in sync with GetUNetModel's name dispatch.

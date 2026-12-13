@@ -215,7 +215,7 @@ def TrainModel(
   numEpochs=10,  # Number of epochs to train the model (default: 10).
   learningRate=1e-4,  # Learning rate for the optimizer (default: 1e-4).
   optimizerType="adamw",  # Type of optimizer to use (default: "adamw" for AdamW).
-  # Path to save the best model state (default: outputPath or "BestModel.pth" in the current directory).
+# Path to save the best model state (default: outputPath or "BestModel.pth" in the current directory).
   modelStoragePath="BestModel.pth",  # Path to save the best model state.
   verbose=False  # Whether to print verbose output during training (default: False).
 ):

@@ -41,9 +41,9 @@ class CompressionsHelper(object):
 
     # Open and extract with the data filter.
     with tarfile.open(archivePath, mode) as tar:
-      # The data filter strips/refuses the dangerous member types and paths.
-      # It is the default from Python 3.12 and backported to 3.9.4+/3.8.4+;
-      # where the parameter is unavailable, extract member-by-member through
+    # The data filter strips/refuses the dangerous member types and paths.
+    # It is the default from Python 3.12 and backported to 3.9.4+/3.8.4+;
+    # where the parameter is unavailable, extract member-by-member through
       # a validated absolute path so no branch ever calls unfiltered
       # extractall (CodeQL py/tarslip: the safety must not depend on the
       # interpreter version).
@@ -285,7 +285,7 @@ class CompressionsHelper(object):
       dict: {"isValid": bool, "backend": backend name, "memberCount": int, "error": error message or None}.
 
     Examples:
-      report = CompressionsHelper().TestArchiveIntegrity("backup.zip")
+      report = CompressionsHelper.TestArchiveIntegrity("backup.zip")
     '''
 
     # Normalize the path once.
@@ -474,11 +474,11 @@ class CompressionsHelper(object):
 
     Examples:
     >>> import tempfile, zipfile, os
-    >>> with tempfile.TemporaryDirectory() as tmp:
+    >>> with tempfile.TemporaryDirectory as tmp:
     ...   archive = os.path.join(tmp, "demo.zip")
     ...   with zipfile.ZipFile(archive, "w") as zf:
     ...     zf.writestr("hello.txt", "hi")
-    ...   result = CompressionsHelper().ExtractArchive(archive, os.path.join(tmp, "out"))
+    ...   result = CompressionsHelper.ExtractArchive(archive, os.path.join(tmp, "out"))
     ...   result["format"]
     'zip'
     '''

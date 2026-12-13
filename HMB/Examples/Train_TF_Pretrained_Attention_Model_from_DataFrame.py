@@ -46,7 +46,7 @@ if (__name__ == "__main__"):
 
   categories = os.listdir(basePaths["train"])  # Get categories from the training directory structure.
   # Or define the class categories explicitly as a list if you want to ensure a specific order or subset.
-  # categories = ["grade0", "grade1", "grade2", "grade3", "grade4"]  # Define the class categories as a list.
+  # categories = ["grade0", "grade1", "grade2", "grade3", "grade4"] # Define the class categories as a list.
 
   # Base directory for storing experiment results.
   baseStorageDir = r"/path/to/the/project/Experiments"

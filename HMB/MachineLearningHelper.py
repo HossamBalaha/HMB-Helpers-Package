@@ -2,7 +2,7 @@ import os, pickle, matplotlib
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
-from HMB.Utils import fprint
+from HMB.Utils import fprint, ComputeEffectiveNumberOfSamples, ToFeatureMatrix
 
 # Force matplotlib to use the non-interactive Agg backend.
 os.environ["MPLBACKEND"] = "Agg"
@@ -23,6 +23,7 @@ def GetScalerObject(scalerName):
     - "MinMax": Min-Max Scaler (Normalization)
     - "Robust": Robust Scaler (Robust to outliers)
     - "MaxAbs": Max Absolute Scaler (Scales each feature by its maximum absolute value)
+    - "Power": Power Transformer (Yeo-Johnson transformation to Gaussian-like data)
     - "QT": Quantile Transformer (Transforms features to follow a uniform or normal distribution)
     - "Normalizer": Max normalizer (Scales samples individually to unit norm)
     - "L1": L1 Normalizer (Scales samples to have L1 norm equal to 1)
@@ -49,7 +50,7 @@ def GetScalerObject(scalerName):
     from sklearn.metrics import accuracy_score
 
     # Load the Iris dataset.
-    data = load_iris()
+    data = load_iris
     X = data.data
     y = data.target
 
@@ -90,6 +91,9 @@ def GetScalerObject(scalerName):
   elif (scalerName in ["MaxAbs", "MaxAbsScaler"]):
     from sklearn.preprocessing import MaxAbsScaler
     return MaxAbsScaler()
+  elif (scalerName in ["Power", "PowerTransformer", "YeoJohnson"]):
+    from sklearn.preprocessing import PowerTransformer
+    return PowerTransformer()
   elif (scalerName in ["QT", "QuantileTransformer"]):
     from sklearn.preprocessing import QuantileTransformer
     return QuantileTransformer()
@@ -102,7 +106,7 @@ def GetScalerObject(scalerName):
   elif (scalerName == "L2"):
     from sklearn.preprocessing import Normalizer
     return Normalizer(norm="l2", copy=True)
-  # You can add more scalers as needed.
+    # You can add more scalers as needed.
   else:
     raise ValueError(f"Invalid scaler name: {scalerName}.")
 
@@ -123,8 +127,8 @@ def ListScikitMachineLearningClassifiers():
   .. code-block:: python
 
     import HMB.MachineLearningHelper as mlh
-    classifiers = mlh.ListScikitMachineLearningClassifiers()
-    for name, info in classifiers.items():
+    classifiers = mlh.ListScikitMachineLearningClassifiers
+    for name, info in classifiers.items:
       fprint(f"Classifier Name: {name}")
       fprint(f"Class Object: {info['class']}")
       fprint(f"Module: {info['module']}")
@@ -177,9 +181,9 @@ def ListScikitMachineLearningRegressors():
 
     import HMB.MachineLearningHelper as mlh
     
-    regressors = mlh.ListScikitMachineLearningRegressors()
+    regressors = mlh.ListScikitMachineLearningRegressors
     
-    for name, info in regressors.items():
+    for name, info in regressors.items:
       fprint(f"Regressor Name: {name}")
       fprint(f"Class Object: {info['class']}")
       fprint(f"Module: {info['module']}")
@@ -225,10 +229,10 @@ def GetFilteredClassifiers(clsList=None):
 
     import HMB.MachineLearningHelper as mlh
     # Get all filtered classifiers.
-    classifiers = mlh.GetFilteredClassifiers()
+    classifiers = mlh.GetFilteredClassifiers
     for name, cls in classifiers:
       fprint(f"Classifier Name: {name}, Class: {cls}")
-    # Get only specific classifiers.
+      # Get only specific classifiers.
     classifiers = mlh.GetFilteredClassifiers(["RandomForestClassifier", "LogisticRegression"])
     for name, cls in classifiers:
       fprint(f"Classifier Name: {name}, Class: {cls}")
@@ -248,17 +252,17 @@ def GetFilteredClassifiers(clsList=None):
 
     # Classifier: CategoricalNB failed with error: Negative values in data passed to CategoricalNB (input X)
     # Classifier: ComplementNB failed with error: Negative values in data passed to ComplementNB (input X)
-    # Classifier: MultiOutputClassifier failed with error: __init__() missing 1 required positional argument: 'estimator'
+    # Classifier: MultiOutputClassifier failed with error: __init__ missing 1 required positional argument: 'estimator'
     # Classifier: MultinomialNB failed with error: Negative values in data passed to MultinomialNB (input X)
     # Classifier: NuSVC failed with error: specified nu is infeasible
-    # Classifier: OneVsOneClassifier failed with error: __init__() missing 1 required positional argument: 'estimator'
-    # Classifier: OneVsRestClassifier failed with error: __init__() missing 1 required positional argument: 'estimator'
-    # Classifier: OutputCodeClassifier failed with error: __init__() missing 1 required positional argument: 'estimator'
+    # Classifier: OneVsOneClassifier failed with error: __init__ missing 1 required positional argument: 'estimator'
+    # Classifier: OneVsRestClassifier failed with error: __init__ missing 1 required positional argument: 'estimator'
+    # Classifier: OutputCodeClassifier failed with error: __init__ missing 1 required positional argument: 'estimator'
     # Classifier: RadiusNeighborsClassifier failed with error: No neighbors found for test samples array(...),
-    #   you can try using larger radius, giving a label for outliers, or considering removing them from your dataset.
-    # Classifier: StackingClassifier failed with error: __init__() missing 1 required positional argument: 'estimators'
-    # Classifier: VotingClassifier failed with error: __init__() missing 1 required positional argument: 'estimators
-    # Classifier: ClassifierChain failed with error: __init__() missing 1 required positional argument: 'base_estimator'
+    # you can try using larger radius, giving a label for outliers, or considering removing them from your dataset.
+    # Classifier: StackingClassifier failed with error: __init__ missing 1 required positional argument: 'estimators'
+    # Classifier: VotingClassifier failed with error: __init__ missing 1 required positional argument: 'estimators
+    # Classifier: ClassifierChain failed with error: __init__ missing 1 required positional argument: 'base_estimator'
 
     toIgnore = [
       est
@@ -332,10 +336,10 @@ def GetFilteredRegressors(regList=None):
     import HMB.MachineLearningHelper as mlh
     
     # Get all filtered regressors.
-    regressors = mlh.GetFilteredRegressors()
+    regressors = mlh.GetFilteredRegressors
     for name, reg in regressors:
       fprint(f"Regressor Name: {name}, Class: {reg}")
-    # Get only specific regressors.
+      # Get only specific regressors.
     regressors = mlh.GetFilteredRegressors(["RandomForestRegressor", "LinearRegression"])
     for name, reg in regressors:
       fprint(f"Regressor Name: {name}, Class: {reg}")
@@ -525,7 +529,7 @@ def GetMLClassificationModelObject(modelName, hyperparameters=None):
     from sklearn.metrics import accuracy_score
 
     # Load the Iris dataset.
-    data = load_iris()
+    data = load_iris
     X = data.data
     y = data.target
 
@@ -620,7 +624,7 @@ def GetMLClassificationModelObject(modelName, hyperparameters=None):
   elif (modelName == "HGB"):
     from sklearn.ensemble import HistGradientBoostingClassifier
     return HistGradientBoostingClassifier(**hyperparameters)
-  # You can add more models as needed.
+    # You can add more models as needed.
   else:
     raise ValueError("Invalid model name.")
 
@@ -787,7 +791,7 @@ def GetClassifierModelSpace(classifierName, noOfFeatures=None, noOfSamples=None)
       "criterion"   : ["gini", "entropy", "log_loss"],
       "max_features": ["sqrt", "log2", None],
     }
-  # Handle the case where the classifier name is invalid.
+    # Handle the case where the classifier name is invalid.
   else:
     # Raise an error if the classifier name does not match any known option.
     raise ValueError("Invalid classifier name.")
@@ -948,7 +952,7 @@ def PerformFeatureSelection(tech, fsRatio, xTrain, yTrain, xTest, yTest, returnF
     from sklearn.metrics import accuracy_score
 
     # Load the Iris dataset.
-    data = load_iris()
+    data = load_iris
     X = data.data
     y = data.target
 
@@ -1218,7 +1222,7 @@ def PerformFeatureRanking(trainDF, testDF, columns, rankTechStr, noOfFeatures):
       from skfeature.function.information_theoretical_based import DISR
       # Compute ordering using DISR and ignore other returned values.
       ordering, _, _ = DISR.disr(xTrain.values, yTrain.values)
-    # Raise error for unsupported ranking technique.
+      # Raise error for unsupported ranking technique.
     else:
       raise ValueError("Invalid ranking technique specified.")
     # Print which ranking technique was applied.
@@ -1226,7 +1230,7 @@ def PerformFeatureRanking(trainDF, testDF, columns, rankTechStr, noOfFeatures):
     # Convert noOfFeatures from percent to absolute count if it looks like a percentage.
     if (noOfFeatures <= 100):
       noOfFeaturesCount = int(np.round(noOfFeatures / 100.0 * xTrain.shape[1]))
-    # Otherwise treat noOfFeatures as absolute count.
+      # Otherwise treat noOfFeatures as absolute count.
     else:
       noOfFeaturesCount = int(noOfFeatures)
     # Ensure at least one feature is selected and not more than available.
@@ -1239,7 +1243,7 @@ def PerformFeatureRanking(trainDF, testDF, columns, rankTechStr, noOfFeatures):
     xTrain = xTrain[selectedColumns]
     # Reduce the test feature set to the selected columns.
     xTest = xTest[selectedColumns]
-  # If no ranking technique was provided, keep all columns.
+    # If no ranking technique was provided, keep all columns.
   else:
     # Preserve original columns as selectedColumns.
     selectedColumns = xTrain.columns
@@ -1635,7 +1639,7 @@ def MachineLearningClassification(
     from sklearn.metrics import accuracy_score
 
     # Load the Iris dataset.
-    data = load_iris()
+    data = load_iris
     X = data.data
     y = data.target
 
@@ -2195,9 +2199,9 @@ class OptunaTuningClassification(object):
       loadStudy=False,
       verbose=True,
     )
-    tuner.Tune()
-    fprint(tuner.GetBestParams())
-    fprint(tuner.GetBestValue())
+    tuner.Tune
+    fprint(tuner.GetBestParams)
+    fprint(tuner.GetBestValue)
   '''
 
   def __init__(
@@ -2429,8 +2433,8 @@ class OptunaTuningClassification(object):
             dpi=720,  # Set the DPI for the saved image.
           )
 
-          # pltObject.figure.show()  # Display the confusion matrix plot.
-          # pltObject.figure.clf()  # Clear the figure to free up memory.
+          # pltObject.figure.show # Display the confusion matrix plot.
+          # pltObject.figure.clf # Clear the figure to free up memory.
           plt.close(pltObject.figure)  # Close the plot to free up memory.
           # Close all remaining matplotlib figures to avoid GUI resource leaks.
           plt.close("all")
@@ -2450,7 +2454,7 @@ class OptunaTuningClassification(object):
           "Model"                      : modelName,  # Name of the machine learning model.
           "Scaler"                     : scalerName,  # Name of the scaler used for preprocessing.
           "Feature Selection Technique": fsTech,  # Feature selection technique used.
-          # Ratio of features selected, or "N/A" if no feature selection was applied.
+      # Ratio of features selected, or "N/A" if no feature selection was applied.
           "Feature Selection Ratio"    : fsRatio if (fsTech is not None) else None,
           "Data Balancing Technique"   : dataBalanceTech,  # Data balancing technique used.
           "Outlier Detection Technique": outliersTech if (outliersTech is not None) else None,
@@ -2499,7 +2503,7 @@ class OptunaTuningClassification(object):
       study_name=f"{self.prefix}_Study",  # The study name.
       storage=f"sqlite:///{storagePath}",  # The database file.
       load_if_exists=self.loadStudy,  # To load the study if it exists.
-      # https://optuna.readthedocs.io/en/stable/tutorial/10_key_features/003_efficient_optimization_algorithms.html
+    # https://optuna.readthedocs.io/en/stable/tutorial/10_key_features/003_efficient_optimization_algorithms.html
       sampler=self.sampler,  # Setting the sampler.
     )
 
@@ -2902,8 +2906,8 @@ def OptunaTuningClassificationTesting(
       # convert it to a string for better display in the CSV file.
       if (
         isinstance(pm[k], list) or
-        # isinstance(pm[k], np.ndarray) or
-        # isinstance(pm[k], pd.Series) or
+    # isinstance(pm[k], np.ndarray) or
+    # isinstance(pm[k], pd.Series) or
         isinstance(pm[k], dict) or
         isinstance(pm[k], tuple)
       ):
@@ -3453,8 +3457,8 @@ def OptunaTuningClassificationTrials(
           dpi=dpi,  # Set the DPI for the saved image.
         )
 
-        # pltObject.figure.show()  # Display the confusion matrix plot.
-        # pltObject.figure.clf()  # Clear the figure to free up memory.
+        # pltObject.figure.show # Display the confusion matrix plot.
+        # pltObject.figure.clf # Clear the figure to free up memory.
         plt.close(pltObject.figure)  # Close the plot to free up memory.
 
       # Added to check if the objects are not None before saving.
@@ -3470,7 +3474,7 @@ def OptunaTuningClassificationTrials(
         "Model"                      : modelName,  # Name of the machine learning model.
         "Scaler"                     : scalerName,  # Name of the scaler used for preprocessing.
         "Feature Selection Technique": fsTechName,  # Feature selection technique used.
-        # Ratio of features selected, or "N/A" if no feature selection was applied.
+      # Ratio of features selected, or "N/A" if no feature selection was applied.
         "Feature Selection Ratio"    : fsRatioName if (fsTechName is not None) else None,
         "Data Balancing Technique"   : dbTechName,  # Data balancing technique used.
         "Outlier Detection Technique": outliersTechName if (outliersTechName is not None) else None,
@@ -3753,7 +3757,7 @@ def OptunaTuningClassificationTrialsStatistics(
       elif (not os.path.isfile(csvPath) and os.path.isfile(csvPathAlt)):
         csvPath = csvPathAlt
 
-      # yTrue	yPred	yPredProb	yPredConfidences	yTrueLabels	yPredLabels.
+      # yTrue   yPred   yPredProb       yPredConfidences        yTrueLabels     yPredLabels.
       df = pd.read_csv(csvPath)
       yTrue = df["yTrue"].values
       yPred = df["yPred"].values
@@ -3839,13 +3843,13 @@ def OptunaTuningClassificationTrialsStatistics(
 
     # Save the calculated metrics for each trial to a CSV file for comparison.
     # Example of the file structure (if you have a single system):
-    #     Precision, Recall, F1, Accuracy, Specificity, Average
-    #     Metric, Metric, Metric, Metric, Metric, Metric
-    #     0.5556, 0.5556, 0.5556, 0.6667, 0.7333, 0.6133,
-    #     0.7692, 0.5556, 0.6452, 0.7708, 0.9000, 0.7282,
-    #     0.8333, 0.2778, 0.4167, 0.7083, 0.9667, 0.6406,
-    #     0.5882, 0.5556, 0.5714, 0.6875, 0.7667, 0.6339,
-    #     0.8000, 0.6667, 0.7273, 0.8125, 0.9000, 0.7813,
+    # Precision, Recall, F1, Accuracy, Specificity, Average
+    # Metric, Metric, Metric, Metric, Metric, Metric
+    # 0.5556, 0.5556, 0.5556, 0.6667, 0.7333, 0.6133,
+    # 0.7692, 0.5556, 0.6452, 0.7708, 0.9000, 0.7282,
+    # 0.8333, 0.2778, 0.4167, 0.7083, 0.9667, 0.6406,
+    # 0.5882, 0.5556, 0.5714, 0.6875, 0.7667, 0.6339,
+    # 0.8000, 0.6667, 0.7273, 0.8125, 0.9000, 0.7813,
     firstRow = [
       " ".join(el.split(" ")[1:])  # Remove the "Weighted " prefix from the metric names for cleaner column headers.
       for el in kHistory[trialFiles[0]]["metrics"].keys()
@@ -3924,7 +3928,7 @@ def OptunaTuningClassificationTrialsStatistics(
       "reportDF"                  : reportDF,
       "dfMetrics"                 : dfMetrics,
       "averageMetrics"            : {
-        # Calculate the average of the metric values across all trials, skipping the first two rows (header and "Metric" row).
+    # Calculate the average of the metric values across all trials, skipping the first two rows (header and "Metric" row).
         metric: dfMetrics[metric][1:].mean()
         for metric in firstRow
       },
@@ -3950,14 +3954,14 @@ def OptunaTuningClassificationTrialsStatistics(
     # Now we need to report the statistics summary across the different top experiments (if there are multiple)
     # for easier comparison.
     for k in allHistory.keys():
-      # Example of the file structure (if you have multiple systems):
-      #     System A, , , , , , System B, , , , ,
-      #     Precision, Recall, F1, Accuracy, Specificity, Average, Precision, Recall, F1, Accuracy, Specificity, Average
-      #     0.5556, 0.5556, 0.5556, 0.6667, 0.7333, 0.6133, 0.5556, 0.5556, 0.5556, 0.6667, 0.7333, 0.6133
-      #     0.7692, 0.5556, 0.6452, 0.7708, 0.9000, 0.7282, 0.7692, 0.5556, 0.6452, 0.7708, 0.9000, 0.7282
-      #     0.8333, 0.2778, 0.4167, 0.7083, 0.9667, 0.6406, 0.8333, 0.2778, 0.4167, 0.7083, 0.9667, 0.6406
-      #     0.5882, 0.5556, 0.5714, 0.6875, 0.7667, 0.6339, 0.5882, 0.5556, 0.5714, 0.6875, 0.7667, 0.6339
-      #     0.8000, 0.6667, 0.7273, 0.8125, 0.9000, 0.7813, 0.8000, 0.6667, 0.7273, 0.8125, 0.9000, 0.7813
+    # Example of the file structure (if you have multiple systems):
+    # System A, , , , , , System B, , , , ,
+    # Precision, Recall, F1, Accuracy, Specificity, Average, Precision, Recall, F1, Accuracy, Specificity, Average
+    # 0.5556, 0.5556, 0.5556, 0.6667, 0.7333, 0.6133, 0.5556, 0.5556, 0.5556, 0.6667, 0.7333, 0.6133
+    # 0.7692, 0.5556, 0.6452, 0.7708, 0.9000, 0.7282, 0.7692, 0.5556, 0.6452, 0.7708, 0.9000, 0.7282
+      # 0.8333, 0.2778, 0.4167, 0.7083, 0.9667, 0.6406, 0.8333, 0.2778, 0.4167, 0.7083, 0.9667, 0.6406
+      # 0.5882, 0.5556, 0.5714, 0.6875, 0.7667, 0.6339, 0.5882, 0.5556, 0.5714, 0.6875, 0.7667, 0.6339
+      # 0.8000, 0.6667, 0.7273, 0.8125, 0.9000, 0.7813, 0.8000, 0.6667, 0.7273, 0.8125, 0.9000, 0.7813
       systems = list(allHistory.keys())
       metricsNames = allHistory[systems[0]]["dfMetrics"].columns.tolist()
       fprint("Systems:", systems)
@@ -4121,7 +4125,7 @@ def ThreeStageFeatureEliminationCascade(
     from HMB.MachineLearningHelper import ThreeStageFeatureEliminationCascade
 
     # Load the Iris dataset.
-    iris = load_iris()
+    iris = load_iris
     X = pd.DataFrame(iris.data, columns=iris.feature_names)
     y = iris.target
 
@@ -4141,7 +4145,7 @@ def ThreeStageFeatureEliminationCascade(
     print("Selected feature indices:", selectedFeatures)
 
     # Extract the final selected features.
-    finalSelectedFeatures = X.columns[selectedFeatures].tolist()
+    finalSelectedFeatures = X.columns[selectedFeatures].tolist
     fprint(f"Final selected features: {finalSelectedFeatures}")
   '''
 
@@ -4300,7 +4304,7 @@ if __name__ == "__main__":
   fprint(f"yTrain distribution after outlier detection: {np.bincount(yTrain)}")
 
 def CrossValidateClassifier(modelName, xData, yData, folds=5, scoring="accuracy", hyperparameters=None, randomState=42):
-  r"""
+  r'''
   Cross-validate a scikit-learn classifier by name and return per-fold scores and a summary.
 
   Parameters:
@@ -4314,7 +4318,7 @@ def CrossValidateClassifier(modelName, xData, yData, folds=5, scoring="accuracy"
 
   Returns:
     dict: {"scores", "mean", "std", "folds", "scoring", "modelName"}.
-  """
+  '''
 
   # Import cross-validation utilities lazily.
   from sklearn.model_selection import StratifiedKFold, cross_val_score
@@ -4337,7 +4341,7 @@ def CrossValidateClassifier(modelName, xData, yData, folds=5, scoring="accuracy"
 
 
 def CrossValidateRegressor(modelName, xData, yData, folds=5, scoring="r2", hyperparameters=None, randomState=42):
-  r"""
+  r'''
   Cross-validate a scikit-learn regressor by name and return per-fold scores and a summary.
 
   Parameters:
@@ -4351,7 +4355,7 @@ def CrossValidateRegressor(modelName, xData, yData, folds=5, scoring="r2", hyper
 
   Returns:
     dict: {"scores", "mean", "std", "folds", "scoring", "modelName"}.
-  """
+  '''
 
   # Import cross-validation utilities lazily.
   from sklearn.model_selection import KFold, cross_val_score
@@ -4374,7 +4378,7 @@ def CrossValidateRegressor(modelName, xData, yData, folds=5, scoring="r2", hyper
 
 
 def GetFeatureImportances(model, featureNames=None, top=None):
-  r"""
+  r'''
   Extract feature importances from a fitted model (tree-based ``feature_importances_`` or linear ``coef_``).
 
   Parameters:
@@ -4387,7 +4391,7 @@ def GetFeatureImportances(model, featureNames=None, top=None):
 
   Raises:
     ValueError: If the model exposes neither ``feature_importances_`` nor ``coef_``.
-  """
+  '''
 
   # Resolve feature importance from either attribute.
   if (hasattr(model, "feature_importances_")):
@@ -4596,18 +4600,22 @@ def PlotLearningCurve(trainSizes, trainScores, validationScores, outputDirectory
   plt.close()
 
 
-def ComputeClassWeights(labels, method="balanced"):
+def ComputeClassWeights(labels, method="balanced", **kwargs):
   r'''
   Compute per-class weights for imbalanced classification training.
 
   "balanced" reproduces scikit-learn's ``class_weight="balanced"`` formula
   (N / (C * count)), "sqrt" takes the square root of the balanced weights for
-  a softer correction, and "frequency" returns the inverse class frequency
-  normalized to sum to the number of classes.
+  a softer correction, "frequency" returns the inverse class frequency
+  normalized to sum to the number of classes, and "effectiveNumber" applies
+  the effective-number weighting of Cui et al. (2019) with the max-to-min
+  weight ratio capped at 50:1 (its ``beta`` is passed through ``kwargs``,
+  default 0.9999).
 
   Parameters:
     labels (sequence): Per-sample class labels.
-    method (str, Optional): "balanced", "sqrt", or "frequency". Default is "balanced".
+    method (str, Optional): "balanced", "sqrt", "frequency", or "effectiveNumber". Default is "balanced".
+    kwargs (dict, Optional): Method-specific parameters; "effectiveNumber" accepts ``beta`` (default 0.9999).
 
   Returns:
     dict: Mapping from class label to its weight.
@@ -4621,8 +4629,8 @@ def ComputeClassWeights(labels, method="balanced"):
 
   # Validate the method name first.
   method = str(method).lower()
-  if (method not in ("balanced", "sqrt", "frequency")):
-    raise ValueError(f"method must be 'balanced', 'sqrt' or 'frequency', got {method!r}")
+  if (method not in ("balanced", "sqrt", "frequency", "effectivenumber")):
+    raise ValueError(f"method must be 'balanced', 'sqrt', 'frequency' or 'effectiveNumber', got {method!r}")
   # Count the labels once.
   labelsArray = np.asarray(labels).reshape(-1)
   classes, counts = np.unique(labelsArray, return_counts=True)
@@ -4634,6 +4642,17 @@ def ComputeClassWeights(labels, method="balanced"):
     weights = total / (len(classes) * counts.astype(float))
   elif (method == "sqrt"):
     weights = np.sqrt(total / (len(classes) * counts.astype(float)))
+  elif (method == "effectivenumber"):
+    # Effective-number weighting of Cui et al. (2019): the per-class weight is
+    # the inverse effective number of samples (1 - beta^n) / (1 - beta). The
+    # max-to-min weight ratio is capped at 50:1 so extreme outliers cannot
+    # produce pathological weights on corpora with tiny classes.
+    beta = float(kwargs.get("beta", 0.9999)) if (isinstance(kwargs, dict)) else 0.9999
+    effective = ComputeEffectiveNumberOfSamples(counts, beta=beta)
+    weights = 1.0 / (effective + 1e-12)
+    maxWeight = float(np.max(weights))
+    weights = np.clip(weights, maxWeight / 50.0, maxWeight)
+    weights = weights / np.sum(weights) * len(classes)
   else:
     weights = (total / counts.astype(float))
     weights = weights / weights.sum() * len(classes)
@@ -4641,7 +4660,7 @@ def ComputeClassWeights(labels, method="balanced"):
 
 
 # ---------------------------------------------------------------------------
-# v0.6.0 additions: leakage checks, stratified splitting, validation, and
+# additions: leakage checks, stratified splitting, validation, and
 # feature selection helpers. scikit-learn imports stay lazy.
 # ---------------------------------------------------------------------------
 def StratifiedSplit(X, y, testSize=0.2, seed=0):
@@ -4871,3 +4890,291 @@ def PlotConfusionMatrixGrid(matrices, titles=None, normalize=False, suptitle=Non
     fig.suptitle(suptitle)
   fig.tight_layout()
   return {"figure": fig}
+
+
+# ======================================================================================================================
+# Class-Balanced LightGBM Wrapper & Causal IPW Scan.
+# A LightGBM learner fitted with effective-number sample weights (the gradient
+# boosting analogue of the class-balanced losses), and a per-feature causal
+# effect scan via inverse-propensity weighting (causallib) with median
+# binarization of continuous treatments.
+# ======================================================================================================================
+
+
+class LightGBMClassBalancedLearner:
+  r'''
+  LightGBM classifier fitted with effective-number class-balanced sample weights.
+
+  The learner wraps ``lightgbm.LGBMClassifier`` and multiplies every sample's
+  gradient weight by its class's effective-number weight (Cui et al., 2019,
+  with the max-to-min ratio capped at 50:1), which re-weights the boosting
+  against the class prior without dropping or duplicating rows. The objective
+  and class count are derived from the training labels; any further LightGBM
+  parameters pass through ``params`` unchanged.
+
+  Parameters:
+    numClasses (int): Total number of classes C.
+    params (dict, optional): Extra LGBMClassifier keyword parameters (the
+      defaults set n_estimators=200, verbose=-1, random_state=42, n_jobs=1,
+      and the objective derived from numClasses). Default is None.
+    classCounts (array-like, optional): Explicit per-class counts. When None
+      they are computed from the training labels of the first Fit.
+      Default is None.
+    beta (float, optional): Effective-number beta. Default is 0.9999.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.MachineLearningHelper import LightGBMClassBalancedLearner
+
+    # A 19:1 imbalance, separable by feature 0.
+    rng = np.random.default_rng(0)
+    X = rng.normal(size=(300, 5)); y = (X[:, 0] > 0.5).astype(int)
+    learner = LightGBMClassBalancedLearner(numClasses=2)
+    learner.Fit(X, y)
+    print(learner.Predict(X[:10]))
+  '''
+
+  def __init__(self, numClasses, params=None, classCounts=None, beta=0.9999):
+    # Store the total class count.
+    self.numClasses = numClasses
+    # Resolve the objective from the class count.
+    defaultObjective = "binary" if (numClasses == 2) else "multiclass"
+    # Build the default parameter dictionary.
+    defaultParams = {"n_estimators": 200, "verbose": -1, "objective": defaultObjective, "random_state": 42, "n_jobs": 1}
+    # Register the class count for the multiclass objective.
+    if (numClasses > 2):
+      # Store the multiclass class count.
+      defaultParams["num_class"] = numClasses
+    # Store the merged parameters.
+    self.params = dict(defaultParams, **(params or {}))
+    # Store the explicit class counts.
+    self.classCounts = classCounts
+    # Store the beta.
+    self.beta = beta
+    # Initialise the fitted class weights.
+    self.classWeights = None
+    # Initialise the fitted model.
+    self.model = None
+    # Initialise the synthetic fit-time feature names.
+    self.featureNames = None
+
+  def Fit(self, X, y, Xval=None, yVal=None):
+    r'''
+    Fit the LightGBM classifier with effective-number sample weights.
+
+    Parameters:
+      X (array-like): Training features of shape [n, features].
+      y (array-like): Integer training labels of shape [n].
+      Xval (array-like, optional): Unused validation partition retained for
+        API compatibility. Default is None.
+      yVal (array-like, optional): Unused validation labels. Default is None.
+
+    Returns:
+      LightGBMClassBalancedLearner: self, for chaining.
+    '''
+
+    # Coerce the training features to a nameless contiguous float32 matrix.
+    X = ToFeatureMatrix(X)
+    # Coerce the training labels to an int64 array.
+    y = np.asarray(y, dtype=np.int64)
+    # Build stable synthetic feature names for the fit so LightGBM never
+    # auto-generates "Column_i" names behind scikit-learn's back: fitting and
+    # predicting through identically named frames keeps the feature-name
+    # consistency check silent on every LightGBM/scikit-learn pairing.
+    import pandas as pd
+    self.featureNames = [f"F{i}" for i in range(X.shape[1])]
+    # Wrap the training matrix in the named frame used at fit time.
+    XFrame = pd.DataFrame(X, columns=self.featureNames)
+    # Compute the class counts when not provided.
+    if (self.classCounts is None):
+      # Extract the unique classes and counts.
+      classes, counts = np.unique(y, return_counts=True)
+      # Build the full counts vector.
+      fullCounts = np.zeros(self.numClasses, dtype=np.int64)
+      # Iterate over the observed classes.
+      for c, n in zip(classes, counts):
+        # Store the class count.
+        fullCounts[int(c)] = n
+      # Store the full counts.
+      self.classCounts = fullCounts
+    # Compute the effective-number class weights through the shared helper (Cui et al. 2019, ratio capped at 50:1).
+    effective = ComputeEffectiveNumberOfSamples(self.classCounts, beta=self.beta)
+    self.classWeights = 1.0 / (effective + 1e-12)
+    maxWeight = float(np.max(self.classWeights))
+    self.classWeights = np.clip(self.classWeights, maxWeight / 50.0, maxWeight)
+    self.classWeights = self.classWeights / np.sum(self.classWeights)
+    # Map the class weights onto the training rows.
+    weightByClass = np.zeros(int(np.max(y)) + 2, dtype=np.float64)
+    # Fill the per-class weight lookup.
+    for cls in range(self.numClasses):
+      # Guard against labels outside the declared range.
+      if (cls < weightByClass.shape[0]):
+        # Store the class weight.
+        weightByClass[cls] = self.classWeights[cls] if (cls < len(self.classWeights)) else 1.0
+    # Build the per-sample weight vector.
+    sampleWeights = np.array([weightByClass[int(c)] for c in y], dtype=np.float32)
+    # Import the LightGBM classifier.
+    import lightgbm as lgb
+    # Build the classifier with the stored parameters.
+    self.model = lgb.LGBMClassifier(**self.params)
+    # Fit the classifier with the sample weights.
+    self.model.fit(XFrame, y, sample_weight=sampleWeights)
+    # Return self for chaining.
+    return self
+
+  def PredictProba(self, X):
+    r'''
+    Predict the class probabilities.
+
+    Parameters:
+      X (array-like): Feature matrix of shape [n, features].
+
+    Returns:
+      numpy.ndarray: Probability matrix of shape [n, numClasses].
+    '''
+
+    # Coerce the inference features to the fit-time layout.
+    X = ToFeatureMatrix(X)
+    # Wrap the inference matrix in the fit-time named frame so the
+    # feature-name consistency check sees identical names on both sides.
+    import pandas as pd
+    XFrame = pd.DataFrame(X, columns=self.featureNames)
+    # Return the predicted probabilities.
+    return self.model.predict_proba(XFrame)
+
+  def Predict(self, X):
+    r'''
+    Predict the class labels.
+
+    Parameters:
+      X (array-like): Feature matrix of shape [n, features].
+
+    Returns:
+      numpy.ndarray: Predicted labels of shape [n].
+    '''
+
+    # Coerce the inference features to the fit-time layout.
+    X = ToFeatureMatrix(X)
+    # Wrap the inference matrix in the fit-time named frame so the
+    # feature-name consistency check sees identical names on both sides.
+    import pandas as pd
+    XFrame = pd.DataFrame(X, columns=self.featureNames)
+    # Return the predicted labels.
+    return self.model.predict(XFrame)
+
+
+def EstimatePerFeatureIPWEffects(X, treatment, outcome, propensityModel=None):
+  r'''
+  Estimate the causal effect of every feature on the outcome via inverse-propensity weighting.
+
+  Every column of ``X`` is scanned as a candidate binary treatment: columns
+  with more than two distinct values are binarized at their median (the
+  high-vs-low contrast), and a propensity model (default LogisticRegression)
+  is fitted per column to estimate the treatment assignment. The average
+  treatment effect of the binarized column is then estimated with causallib's
+  IPW estimator: the outcome is re-weighted by the inverse propensity of the
+  observed assignment, and the effect is the weighted contrast between the
+  treatment groups. The result is a screening diagnostic - columns whose
+  binarized high-vs-low contrast moves the outcome the most - not a
+  substitute for a designed causal analysis.
+
+  Parameters:
+    X (array-like or pandas.DataFrame): Feature matrix of shape [n, features].
+    treatment (ignored): Retained for signature clarity; the treatments are
+      the columns of X themselves.
+    outcome (array-like): Continuous or binary outcome of shape [n].
+    propensityModel (object, optional): Sklearn-style classifier used to
+      estimate the propensity scores. Default is None (LogisticRegression).
+
+  Returns:
+    dict: Mapping from column name (or positional index for arrays) to the
+    estimated average treatment effect (float; NaN when a column's IPW fit
+    degenerates).
+
+  Raises:
+    ImportError: If causallib is not installed.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.MachineLearningHelper import EstimatePerFeatureIPWEffects
+
+    # A synthetic outcome driven by feature 0 and feature 2.
+    rng = np.random.default_rng(0)
+    X = rng.normal(size=(300, 4))
+    y = 2.0 * (X[:, 0] > 0) + 1.0 * (X[:, 2] > 0) + rng.normal(0, 0.1, 300)
+    effects = EstimatePerFeatureIPWEffects(X, None, y)
+    print(effects[0], effects[2])  # The two causal features dominate.
+  '''
+
+  # Import the causallib IPW estimator.
+  try:
+    # Import the estimator class.
+    from causallib.estimation import IPW
+  except ImportError as exc:
+    # Report the missing optional dependency.
+    raise ImportError("EstimatePerFeatureIPWEffects requires the optional 'causallib' package (pip install causallib).") from exc
+  # Import the default propensity model.
+  from sklearn.linear_model import LogisticRegression
+  # Import pandas (causallib's IPW requires indexed DataFrame inputs).
+  import pandas as pd
+  # Resolve the feature frame.
+  if (hasattr(X, "columns")):
+    # Read the column names from the frame.
+    columnNames = list(X.columns)
+    # Reuse the frame values as the covariate matrix.
+    Xvalues = X
+  else:
+    # Coerce the array to a float matrix.
+    Xvalues = np.asarray(X, dtype=np.float64)
+    # Use positional names for plain arrays.
+    columnNames = [f"Feature_{j}" for j in range(Xvalues.shape[1])]
+    # Wrap the plain array into the indexed frame causallib requires.
+    Xvalues = pd.DataFrame(Xvalues, columns=columnNames)
+  # Coerce the outcome to a float series aligned with the frame index.
+  outcome = pd.Series(np.asarray(outcome, dtype=np.float64).ravel(), index=Xvalues.index)
+  # Initialise the effect record.
+  effects = {}
+  # Iterate over the candidate treatment columns.
+  for j, columnName in enumerate(columnNames):
+    # Extract the treatment column positionally (Xvalues is a DataFrame).
+    a = Xvalues.iloc[:, j].to_numpy().copy()
+    # Skip degenerate constant columns.
+    if (np.unique(a).size < 2):
+      # Record an undefined effect.
+      effects[columnName] = float("nan")
+      # Continue to the next column.
+      continue
+    # Binarize multi-valued columns at their median.
+    if (np.unique(a).size > 2):
+      # Resolve the median threshold.
+      medianVal = np.median(a)
+      # Apply the high-vs-low binarization as an indexed series.
+      a = pd.Series((a > medianVal).astype(int), index=Xvalues.index)
+    else:
+      # Align the binary column as an indexed series.
+      a = pd.Series(a.astype(int), index=Xvalues.index)
+    # Build the fresh propensity model for the column.
+    model = propensityModel if (propensityModel is not None) else LogisticRegression(max_iter=1000)
+    # Guard the IPW fit of the column.
+    try:
+      # Build the IPW estimator.
+      ipw = IPW(model)
+      # Fit the propensity model on the covariates.
+      ipw.fit(Xvalues, a)
+      # Estimate the potential outcomes of both groups.
+      potentialOutcomes = ipw.estimate_population_outcome(Xvalues, a, outcome)
+      # Estimate the average treatment effect (a Series indexed by effect type).
+      effect = ipw.estimate_effect(potentialOutcomes[1], potentialOutcomes[0])
+      # Record the scalar effect (first element of the diff/rr tuple).
+      effects[columnName] = float(np.ravel(effect)[0])
+    except Exception:
+      # Record an undefined effect on degenerate fits.
+      effects[columnName] = float("nan")
+  # Return the per-column effect record.
+  return effects

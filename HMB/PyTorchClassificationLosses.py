@@ -1,6 +1,8 @@
+import numpy as np
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
+import torch.nn.functional as nnFunctional
 
 
 class CrossEntropyLossWrapper(nn.Module):
@@ -275,7 +277,7 @@ class FocalLossAlt(nn.Module):
 
     # Expects inputs: Logits tensor of shape (batch_size, numClasses).
     # Expects targets: Class indices tensor of shape (batch_size,).
-    # Returns: Loss tensor of shape () or (batch_size,) depending on reduction.
+    # Returns: Loss tensor of shape or (batch_size,) depending on reduction.
     # Compute log-probabilities with numerical stability.
     logProb = F.log_softmax(inputs, dim=1)
     # Gather log-probabilities for target classes.
@@ -341,7 +343,7 @@ class FocalLossRobust(torch.nn.Module):
         alpha = torch.tensor(alpha, dtype=torch.float32)
       # Register alpha as a buffer.
       self.register_buffer("alpha", alpha)
-    # Handle the case where no alpha is provided or calculated.
+      # Handle the case where no alpha is provided or calculated.
     else:
       # Set alpha to None.
       self.alpha = None
@@ -374,7 +376,7 @@ class FocalLossRobust(torch.nn.Module):
       probs = torch.softmax(inputs, dim=1)
       # Gather the probabilities of the true classes using soft labels.
       pt = torch.sum(targets * probs, dim=1)
-    # Handle standard hard labels.
+      # Handle standard hard labels.
     else:
       # Compute cross entropy loss for hard labels.
       ceLoss = torch.nn.functional.cross_entropy(inputs, targets, reduction="none")
@@ -392,7 +394,7 @@ class FocalLossRobust(torch.nn.Module):
       if (targets.dim() > 1):
         # Use dot product for soft labels.
         alphaFactor = torch.sum(targets * self.alpha, dim=1)
-      # Handle hard labels.
+        # Handle hard labels.
       else:
         # Index alpha for hard labels.
         alphaFactor = self.alpha[targets]
@@ -546,7 +548,7 @@ class WassersteinTopologicalLoss(torch.nn.Module):
     if (len(lossList) > 0):
       # Calculate the mean of the stacked losses.
       normalizedContrastiveLoss = torch.stack(lossList).mean()
-    # Handle the case where the loss list is empty.
+      # Handle the case where the loss list is empty.
     else:
       # Create a zero tensor with gradient tracking enabled.
       normalizedContrastiveLoss = torch.tensor(0.0, device=featureMaps.device, requires_grad=True)
@@ -640,7 +642,7 @@ if __name__ == "__main__":
   ls = LabelSmoothingCrossEntropy(labelSmoothing=0.1)
   focal = FocalLoss(gamma=2.0, alpha=None)
 
-  # Call .forward() explicitly to satisfy static analyzers and be explicit.
+  # Call .forward explicitly to satisfy static analyzers and be explicit.
   print(f"CrossEntropy: {ce.forward(logits, targets).item():.6f}")
   print(f"LabelSmoothed CE: {ls.forward(logits, targets).item():.6f}")
   print(f"Focal (multiclass): {focal.forward(logits, targets).item():.6f}")
@@ -785,7 +787,7 @@ def OrthogonalityRegularizer(weightMatrices: list[torch.Tensor], reduction: str 
     import torch
     from HMB.PyTorchClassificationLosses import OrthogonalityRegularizer
 
-    # Create two random weight matrices.'''
+  # Create two random weight matrices.'''
 
   # Initialize the penalty.
   totalPenalty = torch.zeros(1, device=weightMatrices[0].device)
@@ -847,6 +849,7 @@ def GetLossByName(lossName, **kwargs):
     "focalrobust": FocalLossRobust,
     "wassertopological": WassersteinTopologicalLoss,
     "wassereinertopological": WassersteinTopologicalLoss,
+    "classbalancedcrossentropy": ClassBalancedCrossEntropyLoss,
   }
   # Also accept the exact class name.
   for cls in registry.values():
@@ -864,11 +867,155 @@ def ListAvailableLosses():
     Any: The computed result (type depends on the inputs).
   List the names accepted by :func:`GetLossByName`.
   Examples:
-    ListAvailableLosses()
+    ListAvailableLosses
   '''
 
   # Keep in sync with GetLossByName's registry.
   return sorted([
     "crossentropy", "labelsmoothing", "binaryfocal", "focal",
-    "focalalt", "focalrobust", "wassertopological",
+    "focalalt", "focalrobust", "wassertopological", "classbalancedcrossentropy",
   ])
+
+
+# ======================================================================================================================
+# Class-Balanced Cross-Entropy.
+# The effective-number weighting of Cui et al. (2019): the per-class weight is
+# the inverse effective number of samples (1 - beta^n) / (1 - beta), which
+# re-weights the loss against the class prior without the overshoot of plain
+# inverse-frequency weighting on extreme imbalances. The supervised-contrastive
+# sibling already lives in this module; this fills the cross-entropy slot.
+# ======================================================================================================================
+
+
+def ComputeEffectiveNumberOfSamples(classCounts, beta=0.9999):
+  r'''
+  Compute the effective number of samples per class (Cui et al., 2019).
+
+  The effective number grows sub-linearly with the raw class count:
+  (1 - beta^n) / (1 - beta). As more samples arrive, the marginal benefit of
+  an additional sample shrinks, which is why the inverse effective number -
+  not the inverse raw count - is the right class-balanced loss weight.
+
+  Parameters:
+    classCounts (array-like): Per-class sample counts of shape [classes].
+    beta (float, optional): Effective-number hyper-parameter in [0, 1).
+      Default is 0.9999.
+
+  Returns:
+    numpy.ndarray: Effective sample count per class of shape [classes].
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.PyTorchClassificationLosses import ComputeEffectiveNumberOfSamples
+
+    # The effective number of a huge class saturates far below its raw count.
+    eff = ComputeEffectiveNumberOfSamples(np.array([100000.0, 10.0]))
+    print(eff)  # ~[9999.5, 9.99]: the raw 10000:1 imbalance is compressed.
+  '''
+
+  # Delegate to the canonical Utils implementation (single source of the formula).
+  from HMB.Utils import ComputeEffectiveNumberOfSamples as _ComputeEffectiveNumberOfSamples
+  # Return the effective counts computed by the shared helper.
+  return _ComputeEffectiveNumberOfSamples(classCounts, beta=beta)
+
+
+class ClassBalancedCrossEntropyLoss(nn.Module):
+  r'''
+  Class-balanced cross-entropy loss using effective-number weighting (Cui et al., 2019).
+
+  The per-class weights are the inverse effective number of samples
+  (1 - beta^n) / (1 - beta), normalized to sum to one. Raw class counts are
+  accepted directly, so the loss is drop-in for any imbalanced training loop.
+  A numpy fallback keeps the loss usable without torch tensors.
+
+  Parameters:
+    classCounts (array-like): Per-class sample counts of shape [classes].
+    beta (float, optional): Effective-number hyper-parameter in [0, 1).
+      Default is 0.9999.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchClassificationLosses import ClassBalancedCrossEntropyLoss
+
+    # A 1000:1 imbalance between two classes.
+    criterion = ClassBalancedCrossEntropyLoss(classCounts=[1000, 1])
+    logits = torch.randn(8, 2)
+    labels = torch.randint(0, 2, (8,))
+    print(criterion(logits, labels))
+  '''
+
+  def __init__(self, classCounts, beta=0.9999):
+    # Call the parent constructor.
+    super().__init__()
+    # Store the class counts.
+    self.classCounts = np.asarray(classCounts, dtype=np.float64)
+    # Store the beta hyper-parameter.
+    self.beta = beta
+    # Compute the effective number of samples per class.
+    self.effective = ComputeEffectiveNumberOfSamples(self.classCounts, beta=beta)
+    # Compute the inverse effective counts.
+    self.weights = 1.0 / (self.effective + 1e-12)
+    # Normalise the weights to sum to one.
+    self.weights = (self.weights / (np.sum(self.weights) + 1e-12)).astype(np.float32)
+
+  def forward(self, logits, labels):
+    r'''
+    Compute the class-balanced cross-entropy loss.
+
+    Parameters:
+      logits (torch.Tensor or numpy.ndarray): Raw class logits of shape
+        (batch, classes).
+      labels (torch.Tensor or numpy.ndarray): Integer class labels of shape
+        (batch,).
+
+    Returns:
+      torch.Tensor or float: The weighted mean cross-entropy loss.
+    '''
+
+    # Build the weight tensor on the logits device.
+    weightTensor = torch.from_numpy(self.weights).to(logits.device)
+    # Return the weighted torch cross-entropy.
+    return nnFunctional.cross_entropy(logits, labels.long(), weight=weightTensor)
+
+  def ForwardNumpy(self, logits, labels):
+    r'''
+    Compute the class-balanced cross-entropy loss in pure NumPy (no torch required).
+
+    Parameters:
+      logits (numpy.ndarray): Raw class logits of shape (batch, classes).
+      labels (numpy.ndarray): Integer class labels of shape (batch,).
+
+    Returns:
+      float: The weighted mean cross-entropy loss.
+    '''
+
+    # Coerce the inputs to numpy arrays.
+    logits = np.asarray(logits, dtype=np.float64)
+    # Coerce the labels to an integer array.
+    labels = np.asarray(labels, dtype=np.int64)
+    # Compute the numerically stable softmax.
+    softmax = np.exp(logits - logits.max(axis=1, keepdims=True))
+    # Normalise the softmax rows.
+    softmax /= softmax.sum(axis=1, keepdims=True)
+    # Read the batch size.
+    n = labels.shape[0]
+    # Initialise the weighted loss and weight sums (torch cross-entropy semantics).
+    batchLoss = 0.0
+    # Initialise the weight sum normalizer.
+    weightSum = 0.0
+    # Iterate over the batch rows.
+    for i in range(n):
+      # Read the class of the row.
+      cls = int(labels[i])
+      # Accumulate the weighted negative log-likelihood.
+      batchLoss += -self.weights[cls] * np.log(softmax[i, cls] + 1e-12)
+      # Accumulate the sample weight.
+      weightSum += float(self.weights[cls])
+    # Return the weighted-mean loss (identical to torch's weighted cross_entropy).
+    return float(batchLoss / max(weightSum, 1e-12))

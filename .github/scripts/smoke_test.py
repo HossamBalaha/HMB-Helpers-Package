@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""CI smoke test for the HMB Helpers Package.
+r'''CI smoke test for the HMB Helpers Package.
 
 Imports every HMB module in a controlled order, treating ImportError caused
 by missing optional frameworks (torch, tensorflow, ...) as SKIPs rather than
@@ -10,7 +10,7 @@ byte-compilation alone would not surface.
 Usage (from the repository root):
 
     python .github/scripts/smoke_test.py
-"""
+'''
 
 import importlib
 import re

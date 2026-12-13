@@ -8,13 +8,13 @@ from HMB.Utils import DumpJsonFile
 
 
 class ResourceMonitor:
-  r"""
+  r'''
   Background sampler recording wall time, power, energy, and CO2 estimates.
 
   The sampler integrates instantaneous power readings over time into energy
   and keeps per-phase timing records. All readings land in a CSV log while
   the integrated summary is exported as one JSON profile.
-  """
+  '''
 
   def __init__(
     self,
@@ -459,9 +459,9 @@ class ResourceMonitor:
 
 
 class PhaseTimer:
-  r"""
+  r'''
   Context manager recording one named phase inside a ResourceMonitor.
-  """
+  '''
 
   def __init__(self, monitor: ResourceMonitor, phaseName: str) -> None:
     # Bind the phase timer to one monitor and phase name.

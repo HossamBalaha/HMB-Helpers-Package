@@ -17,9 +17,9 @@ copyright = "2026, Hossam Magdy Balaha"
 author = "Hossam Magdy Balaha"
 
 # Define the default version string for fallback purposes.
-version = "0.6"
+version = "0.7"
 # Define the default release string for fallback purposes.
-release = "0.6.0"
+release = "0.7.0"
 # Construct the absolute path to the external version source file.
 versionFile = os.path.join(os.path.dirname(__file__), "..", "HMB", "version.py")
 # Check if the external version source file exists in the filesystem.
@@ -56,6 +56,7 @@ extensions = [
   "sphinx_copybutton",  # Add copy buttons to code blocks.
   "sphinx_design",  # Enhanced design elements.
   "sphinx_autodoc_typehints",  # Better handling of type hints.
+  "sphinxcontrib.mermaid",  # Render the ```mermaid pipeline diagrams in the guides.
 ]
 
 # Specify the directory containing custom template files.
@@ -114,8 +115,9 @@ todo_include_todos = True
 # Enable nitpicky mode so cross-reference typos fail the docs build (the
 # workflow passes -n); pseudo-types below are deliberate, documented exemptions.
 nitpicky = True
-# Pseudo-types that appear in prose docstrings but are not importable classes;
-# each is a deliberate exemption so real typos still fail the build.
+# Pseudo-types that appear in prose docstrings but are not importable classes,
+# plus framework base classes published without an intersphinx inventory; each
+# is a deliberate exemption so real typos still fail the build.
 nitpick_ignore = [
   ("py:class", "optional"),
   ("py:class", "array-like"),
@@ -244,6 +246,16 @@ nitpick_ignore = [
   ("py:class", 'coverage'),
   ("py:class", 'conv1'),
   ("py:class", 'bn1'),
+  # Framework classes autodoc inherits from but intersphinx cannot resolve
+  # (fastapi and plotly publish no intersphinx inventory; the keras callback
+  # path is an internal Keras 3 module path that has no public target;
+  # 'Module' is the short-form torch base rendered in some inherited
+  # docstring signatures).
+  ("py:class", "fastapi.FastAPI"),
+  ("py:class", "plotly.graph_objects.Figure"),
+  ("py:class", "keras.src.callbacks.callback.Callback"),
+  ("py:class", "Module"),
+  ("py:class", "ignored"),
   ("py:class", 'background. Default is'),
   ("py:class", 'appended per'),
   ("py:class", 'any'),
@@ -268,6 +280,24 @@ nitpick_ignore = [
   ("py:class", '"bhattacharyya" or'),
   ("py:class", '"adaptiveGaussian". Default is'),
   ("py:class", ''),
+  # Keras base-class paths rendered by autodoc when an OLDER TensorFlow
+  # release (2.10-2.15 era, e.g. the anaconda "tf" environments) provides
+  # the keras symbols: the class objects exist there, but keras publishes no
+  # intersphinx inventory, so the references can never resolve. Newer Keras 3
+  # renders the keras.src.* spellings already exempted above.
+  ("py:class", "keras.engine.base_layer.Layer"),
+  ("py:class", "keras.engine.training.Model"),
+  ("py:class", "keras.utils.data_utils.Sequence"),
+  ("py:class", "keras.losses.Loss"),
+  ("py:class", "keras.callbacks.Callback"),
+  # Short-form Pillow type spellings used inside docstring parameter tables
+  # (the canonical PIL.Image.Image entry is already exempted above).
+  ("py:class", "Image.Image"),
+  # Prose pseudo-type used by the colormap helpers for any matplotlib color.
+  ("py:class", "color spec"),
+  # json.JSONEncoder rendered through its internal module path by autodoc on
+  # the class-base line of NumpyEncoder (the public target differs).
+  ("py:class", "json.encoder.JSONEncoder"),
 ]
 
 # ---------------------------------------------------------------------------
@@ -339,6 +369,14 @@ intersphinx_mapping = {
   "spacy"                : ("https://spacy.readthedocs.io/en/latest/", None),
   "opencv-python"        : ("https://opencv24-python-tutorials.readthedocs.io/en/latest/", None),
 }
+
+# -- MyST / mermaid bridge ----------------------------------------------------
+# The example guides (source/guides/) embed ```mermaid fences. sphinxcontrib-
+# mermaid renders the mermaid directive, and MyST maps fenced code with a
+# directive-compatible name to that directive when listed here; the alias also
+# stops Pygments from failing to highlight an unknown 'mermaid' lexer.
+myst_fence_as_directive = ["mermaid"]
+suppress_warnings = []  # keep every other warning visible
 
 # -- Options for HTML output -------------------------------------------------
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#options-for-html-output
@@ -468,7 +506,7 @@ latex_documents = [
 
 # Create a validation function for the compilation settings.
 def ValidateLatexConfiguration():
-  """Verify that the LaTeX configuration is properly structured."""
+  r'''Verify that the LaTeX configuration is properly structured.'''
   # Retrieve the currently selected compilation engine.
   selectedEngine = latex_engine
   # Determine if the Unicode capable engine is active.
@@ -487,7 +525,7 @@ def ValidateLatexConfiguration():
 
 # Create a summary output function for debugging purposes.
 def PrintBuildSummary():
-  """Output configuration summary for debugging purposes."""
+  r'''Output configuration summary for debugging purposes.'''
   # Print the project name and version information.
   print(f"Building docs for {project} v{release} by {author}")
   # Print the active LaTeX compilation engine.
@@ -507,6 +545,57 @@ if (__name__ == "__main__"):
 
 # Print configuration summary for debugging during Sphinx build.
 PrintBuildSummary()
+
+# -- Fallback card-footer directive (sphinx-design < 0.8) ---------------------
+# sphinx-design 0.8 ships the card-header/card-footer sub-directives natively;
+# older local build environments (docs-requirements pins >= 0.5) do not. The
+# landing page uses card-footer inside every grid-item-card, so a compatible
+# fallback is registered whenever the active sphinx-design lacks the native
+# directive. This keeps `make docs` working on both toolchains.
+
+def _RegisterCardFooterFallback(app):
+  r'''Register a compatible card-footer directive only when needed.'''
+  # Probe the native implementation first.
+  try:
+    # Import the native directive class of sphinx-design >= 0.8.
+    from sphinx_design.cards import CardFooterDirective
+    # Signal that no fallback registration is required.
+    return
+  except ImportError:
+    # Continue with the fallback implementation below.
+    pass
+  # Import the docutils node factory.
+  from docutils import nodes
+  # Import the Sphinx-aware directive base class.
+  from sphinx.util.docutils import SphinxDirective
+
+  # Define the fallback directive compatible with the native rendering.
+  class CardFooterFallback(SphinxDirective):
+    r'''Render a muted footer row at the bottom of a grid-item card.'''
+
+    # The directive body carries the footer content.
+    has_content = True
+
+    def run(self):
+      # Build the container node carrying the footer classes.
+      node = nodes.container()
+      # Apply the sphinx-design footer classes used by the native directive.
+      node["classes"] += ["sd-card-footer"]
+      # Parse the directive body into the container node.
+      self.state.nested_parse(self.content, self.content_offset, node)
+      # Return the parsed footer node.
+      return [node]
+
+  # Register the fallback directive under the same name.
+  app.add_directive("card-footer", CardFooterFallback)
+
+
+def setup(app):
+  r'''Register the conf-level customizations with the Sphinx application.'''
+  # Register the card-footer fallback when sphinx-design is too old.
+  _RegisterCardFooterFallback(app)
+  # Declare safe parallel reading.
+  return {"parallel_read_safe": True}
 
 # -- Build instructions ------------------------------------------------------
 # Install required dependencies including the Furo theme:

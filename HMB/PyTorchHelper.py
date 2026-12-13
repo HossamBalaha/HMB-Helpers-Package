@@ -83,7 +83,7 @@ def GetPyTorchDeviceName(device):
       devIdx = torch.cuda.current_device()
       # Get the name of the current CUDA device.
       devName = torch.cuda.get_device_name(devIdx)
-    # Catch any exception during CUDA device retrieval.
+      # Catch any exception during CUDA device retrieval.
     except Exception:
       # Set a default device name if retrieval fails.
       devName = "CUDA"
@@ -97,7 +97,7 @@ def GetPyTorchDeviceName(device):
 def SaveModel(model, filename="model.pth"):
   r'''
   Save the model state to a file for later use. You can load it later
-  using LoadModel() function from this module.
+  using LoadModel function from this module.
 
   Parameters:
     model (torch.nn.Module): The model to save.
@@ -942,7 +942,7 @@ class ExponentialMovingAverage(object):
 
   def update_from(self, model: torch.nn.Module) -> None:
     r'''
-    Alias for update() method.
+    Alias for update method.
 
     Parameters:
       model (torch.nn.Module): Model with current parameters to update EMA from.
@@ -1873,10 +1873,10 @@ def EvaluateModelOnPerturbations(
         # if (perpm.get("MeanECE") is not None):
         lines.append(f"  - mean ECE across levels: {perpm['MeanEce']:.4f}")
         # Append mean confidence when present.
-        #             if (perpm["MeanConfidence"] is not None):
+        # if (perpm["MeanConfidence"] is not None):
         lines.append(f"  - mean confidence: {perpm['MeanConfidence']:.4f}")
         # Append mean latency when present.
-        #             if (perpm.get("MeanDurationSeconds") is not None):
+        # if (perpm.get("MeanDurationSeconds") is not None):
         latencyMs = perpm["MeanDurationSeconds"] * 1000
         lines.append(f"  - mean latency: {latencyMs:.2f} ms")
       except Exception:
@@ -1987,7 +1987,7 @@ def EvaluateModelOnPerturbations(
 
   # Notes and cautions to help interpret the results.
   lines.extend([
-    # Notes and cautions to help interpret the results.
+  # Notes and cautions to help interpret the results.
     "",
     "Notes and cautions:",
     "- ECE (expected calibration error) values, when present, "
@@ -1996,7 +1996,7 @@ def EvaluateModelOnPerturbations(
     "aim for >=30 samples per level when possible.",
     "- If making deployment decisions, always re-evaluate accuracy on ",
     "your target environment and downstream tasks.",
-    # Add an explanatory section describing the step and benefits.
+  # Add an explanatory section describing the step and benefits.
     "",
     "Interpretation Help:",
     "- What this step does: Evaluates how model accuracy and calibration change under controlled data ",
@@ -2009,7 +2009,7 @@ def EvaluateModelOnPerturbations(
     "temperature scaling. Validate any mitigation on a held-out test set before deployment.",
     "- How to use results: Use the per-perturbation and per-level breakdown to prioritize which corruptions ",
     "to simulate during training and which to collect more real-world data for.",
-    # Additional decision-oriented guidance and ranking.
+  # Additional decision-oriented guidance and ranking.
     "",
     "Decision guide and ranking:",
     "- Quick decision thresholds (example): <5% worst-drop=OK for deployment, "
@@ -2108,7 +2108,7 @@ def MeasureLatency(model, device, inputsList, runs=100, warmup=10, useCudaEvents
         torch.cuda.synchronize()
         # Calculate the elapsed time in milliseconds and append to the list.
         timings.append(startEvent.elapsed_time(endEvent))
-    # Otherwise use the CPU high-resolution timer for measurement.
+      # Otherwise use the CPU high-resolution timer for measurement.
     else:
       # Iterate through the specified number of timed runs.
       for _ in range(runs):
@@ -2162,7 +2162,7 @@ def ComputeProfileFLOPs(model, inputsList, doCPU=True, formatGigas=True):
   try:
     # Import the profile module locally to avoid errors if missing.
     from thop import profile
-  # Catch any exception during the import process.
+    # Catch any exception during the import process.
   except Exception:
     # Return None if thop is unavailable.
     return None
@@ -2183,7 +2183,7 @@ def ComputeProfileFLOPs(model, inputsList, doCPU=True, formatGigas=True):
       flops = flops / float(1e9)
     # Return the calculated flops value.
     return flops
-  # Catch any exception during the profiling process.
+    # Catch any exception during the profiling process.
   except Exception:
     # Return None if profiling fails for any reason.
     return None
@@ -2449,7 +2449,7 @@ class PyTorchVideoTransforms:
     # Determine the target spatial dimensions from the configuration object.
     self.targetSize = targetSize or (224, 224)  # Default target size (height, width).
 
-    # Execute the transformation pipeline on the provided video array.
+  # Execute the transformation pipeline on the provided video array.
 
   def __call__(self, inputVideo: np.ndarray) -> torch.Tensor:
     r'''
@@ -2472,7 +2472,7 @@ class PyTorchVideoTransforms:
     videoTensor = torch.from_numpy(inputVideo).permute(0, 3, 1, 2).float() / 255.0
     # Resize each frame in the video sequence to the target dimensions.
     videoTensor = torch.stack([
-      # Apply resizing operation to each individual frame.
+    # Apply resizing operation to each individual frame.
       Fv.resize(frame, self.targetSize, antialias=True)
       for frame in videoTensor
     ])
@@ -2482,7 +2482,7 @@ class PyTorchVideoTransforms:
       if (torch.rand(1) > 0.5):
         # Apply horizontal flipping consistently across all video frames.
         videoTensor = torch.stack([
-          # Flip each frame horizontally along the vertical axis.
+    # Flip each frame horizontally along the vertical axis.
           Fv.hflip(frame)
           for frame in videoTensor
         ])
@@ -2494,7 +2494,7 @@ class PyTorchVideoTransforms:
       )
       # Apply the identical crop to every frame in the sequence.
       videoTensor = torch.stack([
-        # Crop each frame using the generated coordinates.
+      # Crop each frame using the generated coordinates.
         Fv.crop(frame, cropI, cropJ, cropH, cropW)
         for frame in videoTensor
       ])
@@ -2561,7 +2561,7 @@ class PyTorchVideoTransforms:
 
     # Stack the pixel value tensors from each sample in the batch.
     pixelValues = torch.stack([
-      # Extract pixel values from the current sample dictionary.
+    # Extract pixel values from the current sample dictionary.
       currentSample["PixelValues"]
       for currentSample in sampleBatch
     ])
@@ -2571,15 +2571,15 @@ class PyTorchVideoTransforms:
       pixelValues = pixelValues.permute(0, 2, 1, 3, 4)
     # Stack the label tensors from each sample in the batch.
     labelValues = torch.stack([
-      # Extract labels from the current sample dictionary.
+    # Extract labels from the current sample dictionary.
       currentSample["Labels"]
       for currentSample in sampleBatch
     ])
     # Return the batched dictionary containing pixel values and labels.
     return {
-      # Batched tensor of shape (B, C, T, H, W) or (B, T, C, H, W) depending on the input format.
+    # Batched tensor of shape (B, C, T, H, W) or (B, T, C, H, W) depending on the input format.
       "PixelValues": pixelValues,
-      # Batched tensor of shape (B, num_classes) containing the labels for each sample in the batch.
+    # Batched tensor of shape (B, num_classes) containing the labels for each sample in the batch.
       "Labels"     : labelValues,
     }
 
@@ -2679,20 +2679,20 @@ class GradientReversalFunction(torch.autograd.Function):
     # Define a simple model that uses the gradient reversal function.
     class SimpleModel(nn.Module):
       def __init__(self):
-        super(SimpleModel, self).__init__()
-        self.reversal = GradientReversalFunction()
+        super(SimpleModel, self).__init__
+        self.reversal = GradientReversalFunction
 
       def forward(self, x):
         return self.reversal(x, 1.0)
 
     # Create an instance of the model and a sample input tensor.
-    model = SimpleModel()
+    model = SimpleModel
     inputTensor = torch.randn(5, 10, requires_grad=True)
     # Perform a forward pass through the model.
     output = model(inputTensor)
     # Compute a simple loss and perform backpropagation.
-    loss = output.sum()
-    loss.backward()
+    loss = output.sum
+    loss.backward
   '''
 
   @staticmethod
@@ -2751,20 +2751,20 @@ class GradientReversalLayer(nn.Module):
     # Define a simple model that uses the gradient reversal layer.
     class SimpleModel(nn.Module):
       def __init__(self):
-        super(SimpleModel, self).__init__()
+        super(SimpleModel, self).__init__
         self.reversalLayer = GradientReversalLayer(lambdaSchedule=lambda step: 1.0 / (1.0 + step * 0.01))
 
       def forward(self, x):
         return self.reversalLayer(x)
 
     # Create an instance of the model and a sample input tensor.
-    model = SimpleModel()
+    model = SimpleModel
     inputTensor = torch.randn(5, 10, requires_grad=True)
     # Perform a forward pass through the model.
     output = model(inputTensor)
     # Compute a simple loss and perform backpropagation.
-    loss = output.sum()
-    loss.backward()
+    loss = output.sum
+    loss.backward
   '''
 
   def __init__(self, lambdaSchedule=lambda stepIndex: 1.0):
@@ -2844,15 +2844,15 @@ def LoadPretrainedViTWeights(
   modelDict = model.state_dict()
   # Define the mapping from pretrained ViT keys to custom model keys.
   keyMapping = {
-    # Map the patch embedding projection weights.
+  # Map the patch embedding projection weights.
     "patch_embed.proj.weight": "patchEmbed.weight",
-    # Map the patch embedding projection bias.
+  # Map the patch embedding projection bias.
     "patch_embed.proj.bias"  : "patchEmbed.bias",
-    # Map the class token parameter.
+  # Map the class token parameter.
     "cls_token"              : "clsToken",
-    # Map the final layer normalization weights.
+  # Map the final layer normalization weights.
     "norm.weight"            : "norm.weight",
-    # Map the final layer normalization bias.
+  # Map the final layer normalization bias.
     "norm.bias"              : "norm.bias",
   }
   # Iterate through the key mapping to transfer compatible weights.
@@ -3086,7 +3086,7 @@ def ListAvailableSchedulers():
     list: Sorted friendly names usable with the factory.
 
   Examples:
-    ListAvailableSchedulers()
+    ListAvailableSchedulers
   '''
 
   # Keep in sync with GetScheduler's registry.
@@ -3114,9 +3114,9 @@ class WarmupScheduler:
     wrappedScheduler (torch.optim.lr_scheduler.LRScheduler, optional): Scheduler activated after warmup; ``None`` keeps the base LR constant. Default is None.
 
   Examples:
-    >>> optimizer = torch.optim.SGD(model.parameters(), lr=0.1)
+    >>> optimizer = torch.optim.SGD(model.parameters, lr=0.1)
     >>> scheduler = WarmupScheduler(optimizer, warmupSteps=100, warmupFactor=0.01)
-    >>> scheduler.step()
+    >>> scheduler.step
     1
   '''
 
@@ -3176,7 +3176,7 @@ def GradientAccumulationSupport(accumulateSteps=1, divideBySteps=True):
   ``accumulateSteps`` micro-batches and the optimizer steps only on the
   last micro-batch, optionally scaling the loss by 1/accumulateSteps so
   the accumulated gradient matches a true large batch. The helper is
-  returned as an object with ``shouldStep()`` and ``scale(loss)`` methods
+  returned as an object with ``shouldStep`` and ``scale(loss)`` methods
   that the loop calls once per micro-batch.
 
   Parameters:
@@ -3188,7 +3188,7 @@ def GradientAccumulationSupport(accumulateSteps=1, divideBySteps=True):
 
   Examples:
     >>> accumulator = GradientAccumulationSupport(accumulateSteps=4)
-    >>> [accumulator.shouldStep() for _ in range(8)]
+    >>> [accumulator.shouldStep for _ in range(8)]
     [False, False, False, True, False, False, False, True]
   '''
 
@@ -3370,7 +3370,7 @@ def TestTimeAugmentation(image, model, transform=None, augmentations=8, aggregat
       ("transposeFlipHV", "transposeFlipHV"),
     ]
     def applyVariant(tensor, name):
-      """Apply one named dihedral operation to a CHW tensor."""
+      r'''Apply one named dihedral operation to a CHW tensor.'''
       # Apply one named dihedral operation to a CHW tensor.
       if (name == "identity"):
         return tensor

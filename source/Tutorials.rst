@@ -199,4 +199,4 @@ Where to go next
 - :doc:`GettingStarted` — the five-minute core tour.
 - :doc:`HowTos` — short answers to specific questions.
 - :doc:`APIIndex` — every public callable, grouped by module.
-- :doc:`Examples` — runnable end-to-end scripts from the repository.
+- :doc:`EXAMPLES_GUIDE` — runnable end-to-end scripts from the repository.

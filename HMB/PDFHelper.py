@@ -655,7 +655,7 @@ def GetPDFMetadataSummary(filePath):
   '''
 
   # Open the document through the existing helper so reading stays consistent.
-  import fitz
+  import pymupdf as fitz
   document = fitz.open(filePath)
   try:
     # Read the metadata mapping once.
@@ -755,7 +755,7 @@ def CompressPDF(inputPath, outputPath=None, garbage=4, deflate=True):
   '''
 
   # Import PyMuPDF lazily (already used by ExtractPDFTables).
-  import fitz
+  import pymupdf as fitz
 
   # Validate the input.
   inputPath = str(inputPath)
@@ -813,7 +813,7 @@ def AddImageToPDF(pdfPath, imagePath, outputPath=None, position=(50, 50), size=N
   '''
 
   # Import PyMuPDF and PIL lazily.
-  import fitz
+  import pymupdf as fitz
   from PIL import Image as _Image
 
   # Validate both inputs.
@@ -869,7 +869,7 @@ def ExtractPDFOutline(pdfPath):
   '''
 
   # Import PyMuPDF lazily.
-  import fitz
+  import pymupdf as fitz
 
   # Validate the input.
   pdfPath = str(pdfPath)
@@ -889,7 +889,7 @@ def ExtractPDFOutline(pdfPath):
 
 
 # ---------------------------------------------------------------------------
-# v0.6.0 additions: text extraction and watermarking on top of the existing
+# additions: text extraction and watermarking on top of the existing
 # merge/split/outline helpers. PyMuPDF stays the engine; imports stay lazy.
 # ---------------------------------------------------------------------------
 def ExtractText(pdfPath, pages=None, separator="\n"):
@@ -912,7 +912,7 @@ def ExtractText(pdfPath, pages=None, separator="\n"):
   Examples:
     >>> ExtractText("missing.pdf")  # doctest: +SKIP
   '''
-  import fitz
+  import pymupdf as fitz
   if (not pdfPath or not os.path.isfile(pdfPath)):
     raise ValueError(f"ExtractText could not open {pdfPath!r}.")
   wanted = set(int(p) for p in pages) if (pages is not None) else None
@@ -936,7 +936,9 @@ def AddWatermark(pdfPath, outputPath, watermarkText, fontSize=36, opacity=0.15, 
     watermarkText (str): The watermark string.
     fontSize (float, optional): Font size. Default is 36.
     opacity (float, optional): Text opacity in [0, 1]. Default is 0.15.
-    rotation (float, optional): Rotation in degrees. Default is 45.
+    rotation (float, optional): Requested rotation in degrees; snapped to the
+      nearest axis multiple (0/90/180/270) that the PDF engine supports.
+      Default is 45.
     color (tuple, optional): RGB tuple in [0, 1]. Default is grey.
 
   Returns:
@@ -948,11 +950,16 @@ def AddWatermark(pdfPath, outputPath, watermarkText, fontSize=36, opacity=0.15, 
   Examples:
     >>> AddWatermark("missing.pdf", "out.pdf", "DRAFT")  # doctest: +SKIP
   '''
-  import fitz
+  import pymupdf as fitz
   if (not watermarkText):
     raise ValueError("AddWatermark needs non-empty watermark text.")
   if (not pdfPath or not os.path.isfile(pdfPath)):
     raise ValueError(f"AddWatermark could not open {pdfPath!r}.")
+  # PyMuPDF's insert_text only accepts axis rotations (multiples of 90 degrees);
+  # snap the requested angle to the nearest supported value so the documented
+  # 45-degree diagonal default does not raise "bad rotate value".
+  supported = (0, 90, 180, 270)
+  rotation = min(supported, key=lambda axis: abs((rotation - axis + 180) % 360 - 180))
   with fitz.open(str(pdfPath)) as doc:
     pageCount = doc.page_count
     for page in doc:
@@ -993,7 +1000,7 @@ def RedactPDF(sourcePath, targetPath, regions, pages=None, fillColor=(0, 0, 0)):
   Examples:
     >>> import tempfile, os
     >>> from HMB.PDFHelper import CreatePDF, RedactPDF
-    >>> with tempfile.TemporaryDirectory() as tmp:
+    >>> with tempfile.TemporaryDirectory as tmp:
     ...   src = os.path.join(tmp, "src.pdf")
     ...   CreatePDF(["Top Secret: agent name hidden"], src)
     ...   out = RedactPDF(src, os.path.join(tmp, "out.pdf"), [{"page": 1, "x0": 0, "y0": 700, "x1": 300, "y1": 800}])
@@ -1058,7 +1065,7 @@ def ConvertPDFToImages(pdfPath, outputDirectory, dpi=150, format="png", pages=No
   Examples:
     >>> import tempfile, os
     >>> from HMB.PDFHelper import CreatePDF, ConvertPDFToImages
-    >>> with tempfile.TemporaryDirectory() as tmp:
+    >>> with tempfile.TemporaryDirectory as tmp:
     ...   src = os.path.join(tmp, "src.pdf")
     ...   CreatePDF(["Page one content."], src)
     ...   paths = ConvertPDFToImages(src, tmp, dpi=72)

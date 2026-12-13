@@ -107,3 +107,23 @@ main h3 {
 .sidebar-search-container, input.sidebar-search-input {
   border-radius: 8px;
 }
+
+/* ── Card footers on the landing page ────────────────────────────────
+   Used by the card-footer rows inside the grid-item cards (native
+   sphinx-design >= 0.8 directive, or the conf.py fallback on older
+   releases). Muted, compact, separated from the card body. */
+.sd-card-footer, .hmb-card-footer {
+  margin-top: auto;
+  padding-top: 0.6em;
+  border-top: 1px solid var(--color-api-background, #e8e8e8);
+  font-size: 0.85em;
+  opacity: 0.85;
+}
+.sd-card-footer p, .hmb-card-footer p {
+  margin: 0;
+}
+
+/* Landing-page citation tabs: keep the copyable blocks compact. */
+.hmb-cite-tab .sd-tab-content {
+  padding: 0.4em 0.8em 0.8em 0.8em;
+}

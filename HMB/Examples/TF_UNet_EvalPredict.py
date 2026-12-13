@@ -231,7 +231,7 @@ def EvaluateModel(config):
   try:
     if (not getattr(model, "built", False)):
       fprint("Model is not built. Attempting to build the model before loading weights.")
-      # Try build() first — works for models that implement build().
+      # Try build first — works for models that implement build.
       try:
         model.build((None, inputSize[0], inputSize[1], inputSize[2]))
         fprint("Model built via build(input_shape) with value:", inputSize)
@@ -267,13 +267,13 @@ def EvaluateModel(config):
 
     # Binarize predictions if numClasses <= 2 (assuming sigmoid output).
     if (numClasses <= 2):
-      # Normalize first using min-max scaling to ensure values are in [0, 1] before thresholding.
-      # minVal = np.min(pred2d)
-      # maxVal = np.max(pred2d)
-      # if (maxVal > minVal):
-      #   pred2d = (pred2d - minVal) / (maxVal - minVal)
+    # Normalize first using min-max scaling to ensure values are in [0, 1] before thresholding.
+    # minVal = np.min(pred2d)
+    # maxVal = np.max(pred2d)
+    # if (maxVal > minVal):
+      # pred2d = (pred2d - minVal) / (maxVal - minVal)
       # else:
-      #   fprint("Warning: Predictions have zero variance (max == min). Skipping normalization.")
+      # fprint("Warning: Predictions have zero variance (max == min). Skipping normalization.")
       pred2d = (pred2d > 0.5).astype("float32")
 
     gt = masksArray[idx]  # Retrieve the corresponding ground truth mask.
@@ -328,13 +328,13 @@ def EvaluateModel(config):
 
       # Binarize predictions if numClasses <= 2 (assuming sigmoid output).
       if (numClasses <= 2):
-        # Normalize first using min-max scaling to ensure values are in [0, 1] before thresholding.
-        # minVal = np.min(pred2d)
-        # maxVal = np.max(pred2d)
-        # if (maxVal > minVal):
-        #   pred2d = (pred2d - minVal) / (maxVal - minVal)
+      # Normalize first using min-max scaling to ensure values are in [0, 1] before thresholding.
+      # minVal = np.min(pred2d)
+      # maxVal = np.max(pred2d)
+      # if (maxVal > minVal):
+        # pred2d = (pred2d - minVal) / (maxVal - minVal)
         # else:
-        #   fprint("Warning: Predictions have zero variance (max == min). Skipping normalization.")
+        # fprint("Warning: Predictions have zero variance (max == min). Skipping normalization.")
         pred2d = (pred2d > 0.5).astype("float32")
 
       plt.figure(figsize=(12, 4))

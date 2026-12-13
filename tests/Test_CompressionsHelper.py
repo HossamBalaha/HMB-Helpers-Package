@@ -68,7 +68,7 @@ class TestCompressionsHelper(unittest.TestCase):
       shutil.rmtree(self.extractDir)
     os.makedirs(self.extractDir, exist_ok=True)
 
-  # ========== ZIP ==========
+# ========== ZIP ==========
 
   def test_extract_zipfile_basic(self):
     '''Extract ZIP and verify files exist.'''
@@ -100,7 +100,7 @@ class TestCompressionsHelper(unittest.TestCase):
     self.ch.ExtractFileUsingZipfile(self.zipPath, self.extractDir)
     self.assertTrue(os.path.exists(p))
 
-  # ========== TAR ==========
+# ========== TAR ==========
 
   def test_extract_tarfile_basic(self):
     '''Extract TAR and verify files exist.'''
@@ -129,7 +129,7 @@ class TestCompressionsHelper(unittest.TestCase):
     for rel in self.sampleFiles.keys():
       self.assertTrue(os.path.exists(os.path.join(self.extractDir, rel)))
 
-  # ========== Tar-slip security (CodeQL py/tarslip regression tests) ==========
+# ========== Tar-slip security (CodeQL py/tarslip regression tests) ==========
 
   def test_extract_tarfile_blocks_path_traversal(self):
     '''A member named ../evil.txt must not escape the destination.'''
@@ -189,7 +189,7 @@ class TestCompressionsHelper(unittest.TestCase):
     for rel in self.sampleFiles.keys():
       self.assertTrue(os.path.exists(os.path.join(dest, rel)))
 
-  # ========== Unsupported unless libs installed ==========
+# ========== Unsupported unless libs installed ==========
 
   def test_extract_7zfile_import_error_when_missing(self):
     '''Expect an exception for 7z when py7zr is missing or file is invalid.'''

@@ -23,12 +23,17 @@ CUDA) wheels from the framework vendor. The full table lives in the README's
 How do I cite the software in a paper?
 --------------------------------------
 
-Use the BibTeX block in the repository README (it mirrors ``CITATION.cff``,
-which GitHub also renders natively on the repo sidebar). If you prefer a
-plain citation, cite the Zenodo DOI of the release you used, e.g.
-``10.5281/zenodo.22961799`` from https://doi.org/10.5281/zenodo.22961799.
-Every release mints a new DOI; the README badge always points at the latest
-concept DOI, which resolves to the newest version.
+Use the general citation templates on the documentation landing page (the
+:ref:`Citation` section of the index) — they are provided in BibTeX, APA,
+IEEE, and MLA formats, each with a copy button. The templates carry
+``<MONTH>``, ``<YEAR>``, ``<VERSION>``, and ``<RECORD>`` placeholder fields
+you fill in with the values of the release you used: every release mints its
+own dynamic Zenodo DOI, so a hardcoded example goes stale with the next
+release. You find the values on the `Zenodo record
+<https://doi.org/10.5281/zenodo.19860289>`_, on the `GitHub Releases page
+<https://github.com/HossamBalaha/HMB-Helpers-Package/releases>`_, or in the
+``CITATION.cff`` file of the repository (which GitHub also renders natively
+on the repo sidebar).
 
 --------------
 
@@ -36,7 +41,7 @@ concept DOI, which resolves to the newest version.
 - **Example scripts**: ``HMB/Examples``.
 - **Documentation source**: ``source/`` (build with Sphinx into ``build/html``).
 - **Tests**: Run via ``tests/run_tests.py`` (see README for examples).
-- **Package version**: 0.6.0 (`Changelog <https://github.com/HossamBalaha/HMB-Helpers-Package/releases>`_).
+- **Package version**: 0.7.0 (`Changelog <https://github.com/HossamBalaha/HMB-Helpers-Package/releases>`_).
 
 General
 -------

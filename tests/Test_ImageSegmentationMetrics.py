@@ -41,7 +41,7 @@ class TestImageSegmentationMetrics(unittest.TestCase):
     ], dtype=np.float32)
     self.predsSoft = self.predsSoft[np.newaxis, np.newaxis, ...]
 
-  # ========== IoU ==========
+# ========== IoU ==========
 
   def test_iou_binary(self):
     iou = ComputeIoU(self.predsBinary, self.targetsBinary, iouType="binary")
@@ -93,7 +93,7 @@ class TestImageSegmentationMetrics(unittest.TestCase):
     self.assertGreaterEqual(val, 0.0)
     self.assertLessEqual(val, 1.0)
 
-  # ========== Dice ==========
+# ========== Dice ==========
 
   def test_dice_basic(self):
     dice = ComputeDice(self.predsBinary, self.targetsBinary)
@@ -110,7 +110,7 @@ class TestImageSegmentationMetrics(unittest.TestCase):
     dice = ComputeDice(preds, targets)
     self.assertGreaterEqual(dice, 0.0)
 
-  # ========== Pixel Accuracy ==========
+# ========== Pixel Accuracy ==========
 
   def test_pixel_accuracy_basic(self):
     acc = ComputePixelAccuracy(self.predsBinary, self.targetsBinary)
@@ -125,7 +125,7 @@ class TestImageSegmentationMetrics(unittest.TestCase):
     with self.assertRaises(Exception):
       _ = ComputePixelAccuracy(self.predsBinary[..., :-1], self.targetsBinary)
 
-  # ========== Precision/Recall/Specificity/FPR ==========
+# ========== Precision/Recall/Specificity/FPR ==========
 
   def test_precision_basic(self):
     prec = ComputePrecision(self.predsBinary, self.targetsBinary)

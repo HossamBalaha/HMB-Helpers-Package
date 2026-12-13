@@ -233,7 +233,7 @@ def ConvertToJsonSerializable(obj: Iterable) -> Any:
 
 
   Returns:
-    A JSON-serializable representation of the input object. The return type can vary depending on the input:
+    Any: A JSON-serializable representation of the input object. The return type can vary depending on the input:
       - For NumPy arrays, it returns a dictionary containing the data as a list, shape, and data type.
       - For PyTorch tensors, it returns a dictionary with similar structure to preserve tensor information.
       - For TensorFlow tensors, it also returns a structured dictionary with data, shape, and data type.
@@ -407,7 +407,7 @@ def SimpleSerializeForJson(obj: dict) -> Any:
   Serialize an object into JSON-serializable primitives.
 
   This function attempts to convert a variety of Python objects into structures
-  that can be safely passed to json.dumps(). It performs a best-effort,
+  that can be safely passed to json.dumps. It performs a best-effort,
   recursive conversion for common types encountered in scientific and
   machine-learning workflows:
   - NumPy ndarrays -> nested lists
@@ -415,10 +415,10 @@ def SimpleSerializeForJson(obj: dict) -> Any:
   - dict -> keys converted to strings and values serialized recursively
   - list/tuple -> serialized element-wise to a list
   - numeric types -> returned as-is
-  - objects exposing a `tolist()` method -> converted via tolist() and serialized recursively
+  - objects exposing a `tolist` method -> converted via tolist and serialized recursively
 
   If an object cannot be converted via the above rules, the function falls
-  back to using str(obj) for objects that expose `tolist()` but fail, or
+  back to using str(obj) for objects that expose `tolist` but fail, or
   returns the object unchanged as a last resort.
 
   Parameters:
@@ -997,7 +997,7 @@ def SafeCall(name: Any, fn: Callable, *args, **kwargs) -> Any:
     print("-" * 40)
     # Return the computed result to the caller.
     return res
-  # Catch any runtime exceptions during function execution.
+    # Catch any runtime exceptions during function execution.
   except Exception as e:
     # Print the function name and exception details.
     print(f"{name} raised {type(e).__name__}:", e)
@@ -1011,9 +1011,10 @@ def SafeTrapz(y: Any, x: Any=None) -> Any:
   r'''
   Robust trapezoidal integration wrapper.
 
-  Tries to use numpy.trapz when available. If NumPy is missing or the attribute
-  is unavailable (some unusual environments), falls back to a pure-Python
-  implementation that computes the trapezoidal rule over the provided samples.
+  Tries to use numpy.trapezoid first (NumPy >= 2.0 renamed trapz to trapezoid),
+  then numpy.trapz (NumPy < 2.0), and finally a pure-Python implementation that
+  computes the trapezoidal rule over the provided samples, so the same call
+  works on every NumPy generation.
 
   Parameters:
     y (Sequence): y values (list/tuple/ndarray)
@@ -1026,7 +1027,10 @@ def SafeTrapz(y: Any, x: Any=None) -> Any:
 
   try:
     import numpy as np
-    # Prefer numpy.trapz when available.
+    # Prefer numpy.trapezoid (NumPy >= 2.0) when available.
+    if (hasattr(np, "trapezoid")):
+      return float(np.trapezoid(y, x=x))
+    # Fall back to numpy.trapz (NumPy < 2.0) when available.
     if (hasattr(np, "trapz")):
       return float(np.trapz(y, x=x))
   except Exception:
@@ -1103,7 +1107,7 @@ def SafeParseProbabilities(inputVar: str) -> Any:
     try:
       # Wrap the converted float in a list and return it immediately.
       return [float(inputVar)]
-    # Catch any unexpected errors during the type conversion process.
+      # Catch any unexpected errors during the type conversion process.
     except Exception:
       # Provide an empty list when the numeric conversion fails.
       return []
@@ -1114,7 +1118,7 @@ def SafeParseProbabilities(inputVar: str) -> Any:
     try:
       # Convert each array element to a float and return the new list.
       return [float(arrayElement) for arrayElement in inputVar.tolist()]
-    # Handle any failures that occur during the array conversion.
+      # Handle any failures that occur during the array conversion.
     except Exception:
       # Provide an empty list when the array processing fails.
       return []
@@ -1131,7 +1135,7 @@ def SafeParseProbabilities(inputVar: str) -> Any:
         convertedValue = float(listElement)
         # Add the converted value to the accumulation container.
         convertedList.append(convertedValue)
-      # Capture any errors that arise from invalid element types.
+        # Capture any errors that arise from invalid element types.
       except Exception:
         # Skip the problematic element and continue processing the sequence.
         continue
@@ -1152,7 +1156,7 @@ def SafeParseProbabilities(inputVar: str) -> Any:
         return [float(sequenceItem) for sequenceItem in parsedObject]
       # Wrap the single decoded value in a list after float conversion.
       return [float(parsedObject)]
-    # Proceed past this block when json decoding raises an exception.
+      # Proceed past this block when json decoding raises an exception.
     except Exception:
       # Continue execution to the next parsing strategy.
       pass
@@ -1166,7 +1170,7 @@ def SafeParseProbabilities(inputVar: str) -> Any:
         return [float(sequenceItem) for sequenceItem in parsedObject]
       # Convert the singular evaluated result to a float and return it.
       return [float(parsedObject)]
-    # Proceed past this block when literal evaluation raises an exception.
+      # Proceed past this block when literal evaluation raises an exception.
     except Exception:
       # Continue execution to the next parsing strategy.
       pass
@@ -1182,7 +1186,7 @@ def SafeParseProbabilities(inputVar: str) -> Any:
         return [float(itemValue) if (itemValue is not None) else float("nan") for itemValue in evaluatedResult]
       # Convert the single evaluation result to a float and return it.
       return [float(evaluatedResult)]
-    # Catch any remaining errors from the evaluation process.
+      # Catch any remaining errors from the evaluation process.
     except Exception:
       # Provide an empty list when all parsing strategies have failed.
       return []
@@ -1609,7 +1613,7 @@ class Logger():
     elif (level == "question"):
       # Call the question method.
       self.question(msg)
-    # Handle any unrecognized logging level.
+      # Handle any unrecognized logging level.
     else:
       # Log the message at the default info level.
       self.logger.info(msg)
@@ -2026,7 +2030,7 @@ def GetTimestamp(timeFormat: str="%Y%m%d_%H%M%S", utc: bool=False) -> Any:
     str: The formatted timestamp.
 
   Examples:
-    GetTimestamp() -> "20260101_120000"
+    GetTimestamp -> "20260101_120000"
   '''
 
   # Import the datetime helpers locally to keep the module import surface stable.
@@ -2479,7 +2483,7 @@ def GetUUID(version: int=4, namespace: Any=None, name: Any=None) -> str:
     ValueError: If the version is unsupported or required arguments are missing.
 
   Examples:
-    GetUUID()       # -> "0b8f0d3e-..."
+    GetUUID       # -> "0b8f0d3e-..."
     GetUUID(5, name="run-001")
   '''
 
@@ -2896,7 +2900,7 @@ def GetEnvVariable(name, default=None, cast=None, required=False):
 
 
 # ---------------------------------------------------------------------------
-# v0.6.0 additions: general-purpose helpers that round out the existing
+# additions: general-purpose helpers that round out the existing
 # utility surface. All imports stay local; nothing here adds a dependency.
 # ---------------------------------------------------------------------------
 def FindDuplicates(paths, hashAlgorithm="sha256", followLinks=True):
@@ -2918,7 +2922,7 @@ def FindDuplicates(paths, hashAlgorithm="sha256", followLinks=True):
   Examples:
     >>> import tempfile, os
     >>> from pathlib import Path
-    >>> with tempfile.TemporaryDirectory() as d:
+    >>> with tempfile.TemporaryDirectory as d:
     ...     _ = Path(d, "a.txt").write_text("same")
     ...     _ = Path(d, "b.txt").write_text("same")
     ...     result = FindDuplicates([d])
@@ -2965,12 +2969,12 @@ def Retry(attempts=3, backoff=0.5, exceptions=(Exception,)):
   Examples:
     >>> calls = {"n": 0}
     >>> @Retry(attempts=3, backoff=0.01)
-    ... def flaky():
+    ... def flaky:
     ...     calls["n"] += 1
     ...     if (calls["n"] < 3):
     ...         raise IOError("boom")
     ...     return "ok"
-    >>> flaky()
+    >>> flaky
     'ok'
   '''
   import time
@@ -3083,7 +3087,7 @@ def WriteYamlFile(path, data, atomic=True):
 
   Examples:
     >>> import tempfile, os
-    >>> with tempfile.TemporaryDirectory() as d:
+    >>> with tempfile.TemporaryDirectory as d:
     ...     p = os.path.join(d, "x.yaml")
     ...     _ = WriteYamlFile(p, {"a": 1})
     ...     LoadYaml(p)
@@ -3237,13 +3241,13 @@ def GetGitInfo(repositoryPath="."):
 
   Examples:
     >>> info = GetGitInfo(".")  # doctest: +SKIP
-    >>> sorted(info.keys()) == ["branch", "commit", "dirty", "gitVersion", "tag"]
+    >>> sorted(info.keys) == ["branch", "commit", "dirty", "gitVersion", "tag"]
     True
   '''
   import subprocess
   # Helper that runs one git query and returns stripped output or None.
   def runGit(*args):
-    """Run one git query and return its stripped stdout, or None on failure."""
+    r'''Run one git query and return its stripped stdout, or None on failure.'''
     try:
       result = subprocess.run(
         ["git", *args],
@@ -3292,7 +3296,7 @@ def GetEnvironmentReport():
     importable in the current interpreter.
 
   Examples:
-    >>> report = GetEnvironmentReport()
+    >>> report = GetEnvironmentReport
     >>> "pythonVersion" in report and "libraries" in report
     True
   '''
@@ -3331,3 +3335,437 @@ def GetEnvironmentReport():
     "hmbVersion"     : HmbVersion,
     "libraries"      : libraries,
   }
+
+
+# ======================================================================================================================
+# Content-Addressed Cache & Experiment Run-Directory Atoms.
+# A small disk cache keyed by content digests (arrays, canonical-JSON keys)
+# with atomic pid-unique writes and corrupt-entry-as-miss semantics, plus the
+# LATEST pointer convention and the run-root path resolver used by long-lived
+# experiment directories.
+# ======================================================================================================================
+
+
+def ComputeArrayDigest(array, chunkRows=4096):
+  r'''
+  Compute a stable content digest of an array without copying it in full.
+
+  The digest covers the array's shape, dtype, and raw bytes, hashed with
+  BLAKE2b over bounded row blocks so multi-gigabyte matrices never duplicate
+  in memory. Two arrays digest identically only when their shapes, dtypes,
+  and contents agree, which makes the digest the natural cache key for any
+  derived artifact (importance vectors, embeddings, splits).
+
+  Parameters:
+    array (numpy.ndarray): The array to digest (coerced to a contiguous
+      layout).
+    chunkRows (int, optional): Rows hashed per block, bounding peak memory.
+      Default is 4096.
+
+  Returns:
+    str: 32-character hexadecimal digest of the array content.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.Utils import ComputeArrayDigest
+
+    # Content-addressed cache keys for two matrices.
+    a = np.zeros((1000, 10), dtype=np.float32)
+    b = np.zeros((1000, 10), dtype=np.float32)
+    c = np.ones((1000, 10), dtype=np.float32)
+    print(ComputeArrayDigest(a) == ComputeArrayDigest(b))  # True: equal content.
+    print(ComputeArrayDigest(a) == ComputeArrayDigest(c))  # False: content differs.
+  '''
+
+  # Import the hashing module.
+  import hashlib
+  # Alias the module-level numpy import for the digest path.
+  np = numpy
+  # Force a contiguous layout so memory views are valid.
+  arr = np.ascontiguousarray(array)
+  # Initialise the hash state.
+  digest = hashlib.blake2b(digest_size=16)
+  # Mix the shape into the digest.
+  digest.update(str(arr.shape).encode("utf-8"))
+  # Mix the dtype into the digest.
+  digest.update(str(arr.dtype).encode("utf-8"))
+  # Iterate over row blocks to bound memory usage.
+  for start in range(0, arr.shape[0], chunkRows):
+    # Slice the current block.
+    block = arr[start:start + chunkRows]
+    # Feed the block bytes into the hash state.
+    digest.update(memoryview(block))
+  # Return the hexadecimal digest.
+  return digest.hexdigest()
+
+
+def BuildCacheKey(keyParts):
+  r'''
+  Build a deterministic content-addressed cache key from arbitrary key parts.
+
+  The parts are serialized canonically (sorted keys, compact separators,
+  string fallback for exotic values) and hashed with BLAKE2b, so the same
+  logical inputs always produce the same key regardless of dictionary
+  insertion order.
+
+  Parameters:
+    keyParts (dict): The components of the cache key (any JSON-serializable
+      values; unknown types fall back to str).
+
+  Returns:
+    str: 32-character hexadecimal cache key.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.Utils import BuildCacheKey
+
+    # Insertion order must not change the key.
+    k1 = BuildCacheKey({"Model": "LGBM", "Seed": 42, "Dataset": "A"})
+    k2 = BuildCacheKey({"Dataset": "A", "Model": "LGBM", "Seed": 42})
+    print(k1 == k2)  # True.
+  '''
+
+  # Import the hashing module.
+  import hashlib
+  # Serialise the key parts canonically.
+  payload = json.dumps(keyParts, sort_keys=True, separators=(",", ":"), default=str)
+  # Hash the canonical payload.
+  return hashlib.blake2b(payload.encode("utf-8"), digest_size=16).hexdigest()
+
+
+def SaveCachedArray(cacheDir, cacheKey, array, metadata=None, prefix="CachedArray"):
+  r'''
+  Atomically persist an array and its metadata under a content-addressed cache key.
+
+  The array and its metadata are written to process-unique temporary paths
+  and promoted atomically (os.replace), so a concurrent reader never observes
+  a half-written entry and two racing writers never corrupt each other.
+
+  Parameters:
+    cacheDir (str): Cache directory (created when absent).
+    cacheKey (str): Content-addressed key (see :func:`BuildCacheKey`).
+    array (numpy.ndarray): The array to persist.
+    metadata (dict, optional): JSON-serializable sidecar metadata (for
+      example library versions). Default is None.
+    prefix (str, optional): File-name prefix of the cache entries.
+      Default is "CachedArray".
+
+  Returns:
+    tuple: (arrayPath, metadataPath) of the persisted entries.
+  '''
+
+  # Alias the module-level numpy import for the save path.
+  np = numpy
+  # Create the cache directory if needed.
+  os.makedirs(cacheDir, exist_ok=True)
+  # Build the array path.
+  arrayPath = os.path.join(cacheDir, f"{prefix}_{cacheKey}.npy")
+  # Build the metadata path.
+  metaPath = os.path.join(cacheDir, f"{prefix}_{cacheKey}.json")
+  # Build a process-unique temporary array path.
+  tempArrayPath = f"{arrayPath}.{os.getpid()}.tmp"
+  # Write the array to the temporary path.
+  with open(tempArrayPath, "wb") as handle:
+    # Serialise the array without pickling.
+    np.save(handle, np.asarray(array), allow_pickle=False)
+  # Atomically promote the temporary array.
+  os.replace(tempArrayPath, arrayPath)
+  # Build a process-unique temporary metadata path.
+  tempMetaPath = f"{metaPath}.{os.getpid()}.tmp"
+  # Write the metadata to the temporary path.
+  with open(tempMetaPath, "w", encoding="utf-8") as handle:
+    # Serialise the metadata with indentation.
+    json.dump((metadata or {}), handle, indent=2, default=str)
+  # Atomically promote the temporary metadata.
+  os.replace(tempMetaPath, metaPath)
+  # Return the persisted entry paths.
+  return (arrayPath, metaPath)
+
+
+def LoadCachedArray(cacheDir, cacheKey, prefix="CachedArray"):
+  r'''
+  Load a cached array and its metadata, or (None, None) on a miss.
+
+  A missing entry, a corrupt array file, or a metadata read failure are all
+  treated as cache misses, so a damaged cache directory degrades to a
+  recomputation instead of an exception.
+
+  Parameters:
+    cacheDir (str): Cache directory.
+    cacheKey (str): Content-addressed key (see :func:`BuildCacheKey`).
+    prefix (str, optional): File-name prefix used at save time.
+      Default is "CachedArray".
+
+  Returns:
+    tuple: (array, metadata) of the cached entry, or (None, None) on a miss.
+  '''
+
+  # Alias the module-level numpy import for the load path.
+  np = numpy
+  # Build the array path.
+  arrayPath = os.path.join(cacheDir, f"{prefix}_{cacheKey}.npy")
+  # Build the metadata path.
+  metaPath = os.path.join(cacheDir, f"{prefix}_{cacheKey}.json")
+  # Report a miss when either file is absent.
+  if (not (os.path.isfile(arrayPath) and os.path.isfile(metaPath))):
+    # Signal a cache miss.
+    return (None, None)
+  # Attempt to read the cached array.
+  try:
+    # Load the cached array.
+    array = np.load(arrayPath, allow_pickle=False)
+  except Exception:
+    # Treat a corrupt entry as a miss.
+    return (None, None)
+  # Attempt to read the cached metadata.
+  try:
+    # Read the metadata file.
+    with open(metaPath, "r", encoding="utf-8") as handle:
+      # Parse the metadata.
+      metadata = json.load(handle)
+  except Exception:
+    # Treat a corrupt entry as a miss.
+    return (None, None)
+  # Return the cached entry.
+  return (array, metadata)
+
+
+def WriteLatestPointer(resultsDir, tag):
+  r'''
+  Write a LATEST pointer file marking the most recent completed experiment.
+
+  The pointer is a single text file whose content is the newest experiment
+  tag, written only AFTER the experiment directory has been fully populated:
+  writing it before the run completes leaves LATEST pointing at a crashed,
+  empty directory when a job hits the wall-clock limit. Readers resolve the
+  newest experiment with a single file read instead of a directory scan.
+
+  Parameters:
+    resultsDir (str): The experiment results root.
+    tag (str): The tag of the fully populated experiment directory.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.Utils import WriteLatestPointer, ReadLatestPointer
+    import os, tempfile
+
+    # Mark a completed run as the latest.
+    root = tempfile.mkdtemp
+    os.makedirs(os.path.join(root, "Exp-001"), exist_ok=True)
+    WriteLatestPointer(root, "Exp-001")
+    print(ReadLatestPointer(root))  # "Exp-001".
+  '''
+
+  # Build the pointer path.
+  pointerPath = os.path.join(resultsDir, "LATEST")
+  # Write the tag as the sole content.
+  with open(pointerPath, "w", encoding="utf-8") as handle:
+    # Write the tag with a trailing newline.
+    handle.write(tag + "\n")
+
+
+def ReadLatestPointer(resultsDir):
+  r'''
+  Read the LATEST pointer file of an experiment results root.
+
+  Parameters:
+    resultsDir (str): The experiment results root.
+
+  Returns:
+    str or None: The tag of the most recent completed experiment, or None
+    when no pointer exists.
+  '''
+
+  # Build the pointer path.
+  pointerPath = os.path.join(resultsDir, "LATEST")
+  # Report the absence of any pointer.
+  if (not (os.path.isfile(pointerPath))):
+    # Signal the absence.
+    return None
+  # Read and strip the pointer content.
+  with open(pointerPath, "r", encoding="utf-8") as handle:
+    # Return the stripped tag.
+    return handle.read().strip()
+
+
+def ResolvePath(pathValue, rootPath=None):
+  r'''
+  Resolve a configured path against a project root.
+
+  Absolute paths are returned unchanged; relative paths are joined to the
+  given root (or the current working directory when no root is supplied), so
+  configuration files can use portable relative paths while callers keep
+  absolute semantics.
+
+  Parameters:
+    pathValue (str): The configured path (absolute or relative).
+    rootPath (str, optional): The root to resolve against. When None the
+      current working directory is used. Default is None.
+
+  Returns:
+    str: The resolved absolute path.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.Utils import ResolvePath
+
+    # Relative paths anchor to the supplied root; absolute paths pass through.
+    print(ResolvePath("results/run1", rootPath="/home/user/project"))
+    print(ResolvePath("/etc/hostname", rootPath="/home/user/project"))
+  '''
+
+  # Return absolute paths unchanged.
+  if (os.path.isabs(pathValue)):
+    # Pass the absolute path through.
+    return pathValue
+  # Resolve the fallback root.
+  root = rootPath if (rootPath is not None) else os.getcwd()
+  # Join relative paths with the root.
+  return os.path.join(root, pathValue)
+
+
+def FindLatestDirWith(resultsRoot, prefix, requiredFile):
+  r'''
+  Return the newest experiment directory (by name order) that holds a required artifact.
+
+  Directories are scanned in reverse lexical order (timestamped tags sort
+  chronologically), skipping entries that do not match the prefix or do not
+  contain the required file, so crashed or partial runs are passed over in
+  favour of the newest complete experiment.
+
+  Parameters:
+    resultsRoot (str): The experiment results root.
+    prefix (str): The experiment directory name prefix.
+    requiredFile (str): The file name that a complete experiment must hold.
+
+  Returns:
+    str or None: The path of the newest complete experiment directory, or
+    None when the root is absent or nothing matches.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.Utils import FindLatestDirWith
+    import os, tempfile
+
+    # Find the newest run that finished writing its summary.
+    root = tempfile.mkdtemp
+    for tag in ["Exp-001", "Exp-002"]:
+    # Exp-001 is complete; Exp-002 crashed before its summary.
+      os.makedirs(os.path.join(root, tag), exist_ok=True)
+    open(os.path.join(root, "Exp-001", "summary.json"), "w").write("{}")
+    print(FindLatestDirWith(root, "Exp-", "summary.json"))  # Exp-001.
+  '''
+
+  # Guard against a missing results root.
+  if (not (os.path.isdir(resultsRoot))):
+    # Report the absence.
+    return None
+  # Iterate over the entries sorted from newest to oldest.
+  for entry in sorted(os.listdir(resultsRoot), reverse=True):
+    # Build the entry path.
+    entryPath = os.path.join(resultsRoot, entry)
+    # Skip files and non-matching directories.
+    if (not (os.path.isdir(entryPath) and entry.startswith(prefix))):
+      # Continue to the next entry.
+      continue
+    # Check for the required artifact.
+    if (os.path.isfile(os.path.join(entryPath, requiredFile))):
+      # Return the matching directory.
+      return entryPath
+  # Report that nothing matched.
+  return None
+
+
+def ComputeEffectiveNumberOfSamples(classCounts, beta=0.9999):
+  r'''
+  Compute the effective number of samples per class of Cui et al. (2019).
+
+  The effective number grows sub-linearly with the raw class count:
+  (1 - beta^n) / (1 - beta). As more samples arrive, the marginal benefit of
+  an additional sample shrinks, which is why the inverse effective number -
+  not the inverse raw count - is the right class-balanced weight for losses
+  and for gradient-boosting sample weights. This is the single canonical
+  implementation; the class-balanced losses, the class-weight calculator,
+  and the class-balanced LightGBM learner all delegate here.
+
+  Parameters:
+    classCounts (array-like): Per-class sample counts of shape [classes].
+    beta (float, optional): Effective-number hyper-parameter in [0, 1).
+      Default is 0.9999.
+
+  Returns:
+    numpy.ndarray: Effective sample count per class of shape [classes].
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.Utils import ComputeEffectiveNumberOfSamples
+
+    # The effective number of a huge class saturates far below its raw count.
+    effective = ComputeEffectiveNumberOfSamples(np.array([100000.0, 10.0]))
+    print(effective)  # ~[9999.5, 9.99]: the raw 10000:1 imbalance is compressed.
+  '''
+
+  # Coerce the class counts to a float64 array.
+  countsArray = numpy.asarray(classCounts, dtype=numpy.float64)
+  # Guard the beta range (the formula degenerates at beta == 1).
+  if ((beta <= 0.0) or (beta >= 1.0)):
+    # Refuse the degenerate hyper-parameter.
+    raise ValueError(f"beta must lie in (0, 1); received {beta}.")
+  # Compute the effective number per class.
+  effective = (1.0 - numpy.power(beta, countsArray)) / (1.0 - beta)
+  # Return the effective counts.
+  return effective
+
+
+def ToFeatureMatrix(X):
+  r'''
+  Coerce an input feature matrix to a nameless, contiguous float32 array.
+
+  Pandas frames lose their column labels (the underlying values are
+  extracted), lists and arrays become C-contiguous float32 matrices, and the
+  dtype is normalized so downstream learners and explainers always receive
+  the same layout. This is the single canonical matrix coercion; the
+  training pipeline, the LightGBM learner, and the SHAP importance utilities
+  all delegate here instead of re-deriving it.
+
+  Parameters:
+    X (array-like or pandas.DataFrame): The input matrix of shape
+      [samples, features].
+
+  Returns:
+    numpy.ndarray: A contiguous float32 matrix of the same shape.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    import pandas as pd
+    from HMB.Utils import ToFeatureMatrix
+
+    # A labeled frame and a plain list coerce to the same layout.
+    frame = pd.DataFrame({"A": [1.0, 2.0], "B": [3.0, 4.0]})
+    print(ToFeatureMatrix(frame).dtype)    # float32.
+    print(ToFeatureMatrix([[1, 2], [3, 4]]).dtype)  # float32.
+  '''
+
+  # Drop pandas column labels by extracting the underlying values.
+  if (hasattr(X, "to_numpy")):
+    # Convert the frame to its value matrix.
+    X = X.to_numpy()
+  # Cast to a contiguous float32 matrix.
+  return numpy.ascontiguousarray(X, dtype=numpy.float32)

@@ -29,7 +29,7 @@ class TransformersEmbeddingModel(object):
 
     # Example 1: Phikon-v2 (Standard CLS token extraction).
     modelName = "owkin/phikon-v2"
-    targetDevice = "cuda" if torch.cuda.is_available() else "cpu"
+    targetDevice = "cuda" if torch.cuda.is_available else "cpu"
     embeddingModel = TransformersEmbeddingModel(modelName, targetDevice)
     embedding = embeddingModel.GetEmbedding("path/to/image.jpg", normalizeEmbedding=True)
     print(embedding.shape)
@@ -212,7 +212,7 @@ def ExtractEmbeddingsTimm(
     outputPickle = "Hoptimus0LUT.pkl"
     customTransformPipeline = transforms.Compose([
       transforms.Resize((224, 224)),
-      transforms.ToTensor(),
+      transforms.ToTensor,
       transforms.Normalize(mean=(0.707223, 0.578729, 0.703617), std=(0.211883, 0.230117, 0.177517)),
     ])
     ExtractEmbeddingsTimm(
@@ -334,7 +334,7 @@ def ExtractEmbeddingsTimm(
             embedding = F.normalize(embedding, p=2, dim=-1)
           # Convert the final embedding tensor to a numpy array.
           embedding = embedding.numpy()
-        # Catch any exceptions that occur during the inference process.
+          # Catch any exceptions that occur during the inference process.
         except Exception:
           # Perform inference without gradient computation for the fallback mechanism.
           with torch.inference_mode():
@@ -426,7 +426,7 @@ def ExtractEmbeddingsTransformers(
           normalizeEmbedding=normalizeEmbedding,
           usePatchTokens=usePatchTokens,
         )
-      # Catch any exceptions that occur during the inference process.
+        # Catch any exceptions that occur during the inference process.
       except Exception:
         # Create a numpy array with a zero value as a fallback embedding.
         embedding = np.array([0.0], dtype=np.float16)
@@ -463,60 +463,60 @@ if __name__ == "__main__":
     normalizeEmbedding=True,
     patchTokenStartIndex=5
   )
-  # Example 2: Maira2 using Transformers.
-  # Set the output pickle file path variable with the timestamp.
-  # outputPicklePath = f"Data/Maira2_LUT_{timeStamp}.p"
-  # Run the embedding extraction function for Maira2.
-  # ExtractEmbeddingsTransformers(
-  #   datasetFolder,
-  #   outputPicklePath,
-  #   modelName="microsoft/rad-dino-maira-2",
-  #   device=None,
-  #   normalizeEmbedding=False,
-  #   usePatchTokens=True
-  # )
-  # Example 3: Phikon-v2 using Transformers.
-  # Set the output pickle file path variable with the timestamp.
-  # outputPicklePath = f"Data/PhikonV2_LUT_{timeStamp}.p"
-  # Run the embedding extraction function for Phikon-v2.
-  # ExtractEmbeddingsTransformers(
-  #   datasetFolder,
-  #   outputPicklePath,
-  #   modelName="owkin/phikon-v2",
-  #   device=None,
-  #   normalizeEmbedding=True,
-  #   usePatchTokens=False
-  # )
-  # Example 4: Nomic using Transformers.
-  # Set the output pickle file path variable with the timestamp.
-  # outputPicklePath = f"Data/Nomic_LUT_{timeStamp}.p"
-  # Run the embedding extraction function for Nomic.
-  # ExtractEmbeddingsTransformers(
-  #   datasetFolder,
-  #   outputPicklePath,
-  #   modelName="nomic-ai/nomic-embed-vision-v1.5",
-  #   device=None,
-  #   normalizeEmbedding=True,
-  #   usePatchTokens=False
-  # )
-  # Example 5: H-optimus-0 using Timm.
-  # Set the output pickle file path variable with the timestamp.
-  # outputPicklePath = f"Data/Hoptimus0_LUT_{timeStamp}.p"
-  # Import the transforms module from torchvision.
-  # from torchvision import transforms
-  # Define the custom transform pipeline for H-optimus-0.
-  # customTransformPipeline = transforms.Compose([
-  #   transforms.Resize((224, 224)),
-  #   transforms.ToTensor(),
-  #   transforms.Normalize(mean=(0.707223, 0.578729, 0.703617), std=(0.211883, 0.230117, 0.177517)),
-  # ])
-  # Run the embedding extraction function for H-optimus-0.
-  # ExtractEmbeddingsTimm(
-  #   datasetFolder,
-  #   outputPicklePath,
-  #   modelName="hf-hub:bioptimus/H-optimus-0",
-  #   device=None,
-  #   modelKwargs={"init_values": 1e-5, "dynamic_img_size": False},
-  #   customTransform=customTransformPipeline,
-  #   isPooledOutput=True
-  # )
+# Example 2: Maira2 using Transformers.
+# Set the output pickle file path variable with the timestamp.
+# outputPicklePath = f"Data/Maira2_LUT_{timeStamp}.p"
+# Run the embedding extraction function for Maira2.
+# ExtractEmbeddingsTransformers(
+# datasetFolder,
+# outputPicklePath,
+# modelName="microsoft/rad-dino-maira-2",
+# device=None,
+# normalizeEmbedding=False,
+# usePatchTokens=True
+# )
+# Example 3: Phikon-v2 using Transformers.
+# Set the output pickle file path variable with the timestamp.
+# outputPicklePath = f"Data/PhikonV2_LUT_{timeStamp}.p"
+# Run the embedding extraction function for Phikon-v2.
+# ExtractEmbeddingsTransformers(
+# datasetFolder,
+# outputPicklePath,
+# modelName="owkin/phikon-v2",
+# device=None,
+# normalizeEmbedding=True,
+# usePatchTokens=False
+# )
+# Example 4: Nomic using Transformers.
+# Set the output pickle file path variable with the timestamp.
+# outputPicklePath = f"Data/Nomic_LUT_{timeStamp}.p"
+# Run the embedding extraction function for Nomic.
+# ExtractEmbeddingsTransformers(
+# datasetFolder,
+# outputPicklePath,
+# modelName="nomic-ai/nomic-embed-vision-v1.5",
+# device=None,
+# normalizeEmbedding=True,
+# usePatchTokens=False
+# )
+# Example 5: H-optimus-0 using Timm.
+# Set the output pickle file path variable with the timestamp.
+# outputPicklePath = f"Data/Hoptimus0_LUT_{timeStamp}.p"
+# Import the transforms module from torchvision.
+# from torchvision import transforms
+# Define the custom transform pipeline for H-optimus-0.
+# customTransformPipeline = transforms.Compose([
+# transforms.Resize((224, 224)),
+# transforms.ToTensor,
+# transforms.Normalize(mean=(0.707223, 0.578729, 0.703617), std=(0.211883, 0.230117, 0.177517)),
+# ])
+# Run the embedding extraction function for H-optimus-0.
+# ExtractEmbeddingsTimm(
+# datasetFolder,
+# outputPicklePath,
+# modelName="hf-hub:bioptimus/H-optimus-0",
+# device=None,
+# modelKwargs={"init_values": 1e-5, "dynamic_img_size": False},
+# customTransform=customTransformPipeline,
+# isPooledOutput=True
+# )

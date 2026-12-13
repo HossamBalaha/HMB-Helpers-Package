@@ -197,7 +197,7 @@ def PlotHeatmap(
       the function will still save to this path (legacy behavior).
     fileName (str or None): Alternative filename to save the figure when `save` is True.
     dpi (int): DPI for saving the figure. Default is 300.
-    display (bool): Whether to display the plot using plt.show(). Default is True.
+    display (bool): Whether to display the plot using plt.show. Default is True.
     colorbar (bool): Whether to show a colorbar. Default is True.
     returnFig (bool): Whether to return the matplotlib Figure object. Default is False.
 
@@ -420,7 +420,7 @@ def PlotBarChart(
     colors (list or None): Per-bar color list. When provided it overrides `color`.
     alpha (float): Alpha (opacity) applied to bars. Default is 0.85.
     dpi (int): DPI for saving the figure. Default is 300.
-    display (bool): Whether to display the plot using plt.show(). Default is True.
+    display (bool): Whether to display the plot using plt.show. Default is True.
     annotate (bool): Whether to annotate each bar with its numeric value. Default is False.
     annotateFormat (str): Format string used for bar annotations (default: "{:.2f}").
     annotateFontSize (int or None): Font size for annotations. If None a size is derived from `fontSize`.
@@ -670,7 +670,7 @@ def PlotHorizontalBarChart(
     colors (list[str]|None): Per-bar color list that overrides `color` when provided.
     alpha (float): Opacity applied to bars. Default is 0.85.
     dpi (int): DPI for saved figures. Default is 300.
-    display (bool): Whether to call `plt.show()` after drawing. Default is True.
+    display (bool): Whether to call `plt.show` after drawing. Default is True.
     annotate (bool): Whether to annotate each bar with its numeric value. Default is False.
     annotateFormat (str): Format string used for annotations. Default is "{:.2f}".
     annotateFontSize (int|None): Font size for bar annotations. If None a sensible size is derived.
@@ -854,7 +854,7 @@ def PlotPieChart(
     explode (list[float]|None): Per-slice offset fractions for emphasizing slices.
     colors (list[str]|None): Per-slice colors.
     dpi (int): DPI for saved figures. Default is 300.
-    display (bool): Whether to display the figure with `plt.show()`. Default is True.
+    display (bool): Whether to display the figure with `plt.show`. Default is True.
     fontSize (int): Font size used in the legend and title. Default is 10.
     figSize (tuple|None): Figure size in inches. Default is a square figure.
     returnFig (bool): Whether to return the created matplotlib Figure object. Default is False.
@@ -1007,7 +1007,7 @@ def PlotLineChart(
     savePath (str|Path|None): Backwards-compatible save path used when provided.
     fileName (str|None): Alternative file path used when `save` is True.
     dpi (int): DPI for saved figures. Default is 300.
-    display (bool): Whether to display the figure with `plt.show()`. Default is True.
+    display (bool): Whether to display the figure with `plt.show`. Default is True.
     annotate (bool): Whether to annotate each point with its value. Default is False.
     annotateFormat (str): Format string used for annotations. Default is "{:.2f}".
     fontSize (int): Font size used for labels and annotations. Default is 10.
@@ -1173,7 +1173,7 @@ def PlotHistogram(
     savePath (str|Path|None): Backwards-compatible save path used when provided.
     fileName (str|None): Alternative file path used when `save` is True.
     dpi (int): DPI for saved figures. Default is 300.
-    display (bool): Whether to display the figure with `plt.show()`. Default is True.
+    display (bool): Whether to display the figure with `plt.show`. Default is True.
     fontSize (int): Font size used for axis labels. Default is 10.
     figSize (tuple|None): Figure size in inches. Default is a standard wide figure.
     returnFig (bool): Whether to return the created matplotlib Figure object. Default is False.
@@ -1497,7 +1497,7 @@ def PlotApproachesComplexityComparison(
         sign = "+" if (delta >= 0) else ""
         # Format the annotation string with value and delta percentage.
         ann = f"{flopsValues[i]:.2f}\n({sign}{delta:.1f}%)"
-      # Otherwise use only the FLOPs value for the annotation.
+        # Otherwise use only the FLOPs value for the annotation.
       else:
         # Format the annotation string with only the value.
         ann = f"{flopsValues[i]:.2f}"
@@ -1513,7 +1513,7 @@ def PlotApproachesComplexityComparison(
         sign2 = "+" if (delta2 >= 0) else ""
         # Format the annotation string with value and delta percentage.
         ann2 = f"{paramsValues[i]:.1f}\n({sign2}{delta2:.1f}%)"
-      # Otherwise use only the Parameters value for the annotation.
+        # Otherwise use only the Parameters value for the annotation.
       else:
         # Format the annotation string with only the value.
         ann2 = f"{paramsValues[i]:.1f}"
@@ -1581,7 +1581,7 @@ def PlotClassDistribution(
     figureSize (tuple, optional): Optional figure size override as (width, height) in inches. Default is None (automatic sizing).
     paretoThreshold (float, optional): Percent threshold to mark on cumulative curve (e.g., 80.0). Default is 80.0.
     save (bool, optional): Whether to save the generated figure to outPath. Default is True for backward compatibility.
-    display (bool, optional): Whether to display the figure using plt.show(). Default is False to avoid blocking scripts.
+    display (bool, optional): Whether to display the figure using plt.show. Default is False to avoid blocking scripts.
   
 
   Returns:
@@ -1686,7 +1686,7 @@ def PlotClassDistribution(
     if (title):
       ax.set_title(f"{title} (Total: {totalSamples})")
 
-  # Create plots for horizontal orientation.
+    # Create plots for horizontal orientation.
   else:
     # Create the main figure and axis for the horizontal bar chart.
     fig, ax = plt.subplots(figsize=effectiveFigSize)
@@ -1776,7 +1776,7 @@ def PlotClassDistribution(
     try:
       plt.show()
     except Exception:
-      # Non-interactive environments may not support plt.show(); ignore.
+      # Non-interactive environments may not support plt.show; ignore.
       pass
 
   # Close the figure to free memory.
@@ -3118,7 +3118,7 @@ def PlotViolinPlot(
 
 
 # ---------------------------------------------------------------------------
-# v0.6.0 additions: metric and distribution plots that keep raw matplotlib
+# additions: metric and distribution plots that keep raw matplotlib
 # styling so they render identically with or without seaborn.
 # ---------------------------------------------------------------------------
 def PlotRocCurves(curves, title="ROC Curves", figsize=(7, 7), returnFig=False):
@@ -3275,9 +3275,9 @@ def SaveFigureBundle(figure, basePath, formats=("png", "pdf", "svg"), dpi=300):
   Examples:
     >>> import matplotlib.pyplot as plt
     >>> import tempfile, os
-    >>> fig, ax = plt.subplots()
+    >>> fig, ax = plt.subplots
     >>> _ = ax.plot([1, 2], [3, 4])
-    >>> with tempfile.TemporaryDirectory() as d:
+    >>> with tempfile.TemporaryDirectory as d:
     ...     out = SaveFigureBundle(fig, os.path.join(d, "plot"))
     >>> len(out["files"])
     3

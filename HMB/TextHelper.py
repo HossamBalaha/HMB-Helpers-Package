@@ -106,7 +106,7 @@ class HuggingFaceTextSummarizer(object):
     --------
     .. code-block:: python
 
-        summarizer = HuggingFaceTextSummarizer()
+        summarizer = HuggingFaceTextSummarizer
         summary = summarizer.Summarize("Very long text ...")
         print(summary)
 
@@ -890,7 +890,7 @@ class TextSemanticShield:
     Initialize the SemanticShield with a spaCy language model for entity extraction and masking.
 
     Parameters:
-      - nlpModelName (str): The name of the spaCy language model to load. Defaults to "en_core_web_sm".
+      nlpModelName (str): The name of the spaCy language model to load. Defaults to "en_core_web_sm".
     '''
 
     import spacy
@@ -923,10 +923,10 @@ class TextSemanticShield:
     from altering critical terminology. It returns the masked text along with a mapping of tokens to original entities for restoration.
 
     Parameters:
-      - text (str): The input text to be processed and masked.
+      text (str): The input text to be processed and masked.
 
     Returns:
-      - Tuple[str, Dict[str, str]]: A tuple containing the masked text and a dictionary mapping cryptographic tokens to their corresponding original entities.
+      Tuple[str, Dict[str, str]]: A tuple containing the masked text and a dictionary mapping cryptographic tokens to their corresponding original entities.
     '''
 
     import re
@@ -990,11 +990,11 @@ class TextSemanticShield:
     This method uses the mapping of cryptographic tokens to original entities to reconstruct the original text from the masked version.
 
     Parameters:
-      - text (str): The masked text containing cryptographic placeholders.
-      - entityMap (Dict[str, str]): A dictionary mapping cryptographic tokens to their corresponding original entity texts.
+      text (str): The masked text containing cryptographic placeholders.
+      entityMap (Dict[str, str]): A dictionary mapping cryptographic tokens to their corresponding original entity texts.
 
     Returns:
-      - str: The fully restored text with all original entities intact.
+      str: The fully restored text with all original entities intact.
     '''
 
     # Initialize the restored text variable with the masked text input.
@@ -1145,7 +1145,7 @@ def CleanText(
     # Keep only English words.
     cleanedText = " ".join([word for word in cleanedText.split() if word.lower() in englishWords])
 
-    # Return the cleaned text.
+  # Return the cleaned text.
   return cleanedText
 
 
@@ -1471,7 +1471,7 @@ def CalculateDynamicTemperature(nlpModel, text, baseTemp=1.0):
     category = "Mixed"
     # Calculate the adjusted temperature for balanced generation.
     adjustedTemp = baseTemp * 0.8
-  # Default to descriptive content for low factual scores.
+    # Default to descriptive content for low factual scores.
   else:
     # Set the category to Descriptive for low factual scores.
     category = "Descriptive"
@@ -1581,8 +1581,8 @@ def CalculateContextualSimilarity(
       originalContext = f"The {originalToken} is relevant here."
       # Construct a neutral fallback sentence for the synonym.
       synonymContext = f"The {synonym} is relevant here."
-      # Print a warning message for debugging purposes.
-      # print("⚠️ No placeholder '_____' found in context. Using fallback construction.")
+    # Print a warning message for debugging purposes.
+    # print("⚠️ No placeholder '_____' found in context. Using fallback construction.")
 
     # Encode the original context into a tensor embedding.
     originalEmbedding = semanticModel.encode(originalContext, convert_to_tensor=True)
@@ -1607,7 +1607,7 @@ def CalculateContextualSimilarity(
     # Return the successfully calculated contextual similarity score.
     return similarityValue
 
-  # Catch any unexpected runtime exceptions during model inference.
+    # Catch any unexpected runtime exceptions during model inference.
   except Exception as e:
     # Print a diagnostic warning message containing the exception details.
     print(f"⚠️ Contextual similarity calculation failed: {e}")
@@ -1649,7 +1649,7 @@ def GetContextualSynonym(nlpModel, maskPipeline, stemmer, word: str, context: st
     # Initialize a masked language model pipeline (e.g., RoBERTa).
     maskPipeline = pipeline("fill-mask", model="roberta-base")
     # Initialize a Porter stemmer.
-    stemmer = PorterStemmer()
+    stemmer = PorterStemmer
 
     # Define the target word and context.
     targetWord = "happy"
@@ -1784,7 +1784,7 @@ def GetContextualSynonym(nlpModel, maskPipeline, stemmer, word: str, context: st
             # Continue to the next prediction to exclude morphological variants.
             continue
 
-      # Handle any exceptions that occur during spaCy processing of the candidate.
+        # Handle any exceptions that occur during spaCy processing of the candidate.
       except Exception:
         # Fallback to stem check if spaCy processing fails.
         if (stemmer.stem(candidateLower) == originalStem):
@@ -1809,7 +1809,7 @@ def GetContextualSynonym(nlpModel, maskPipeline, stemmer, word: str, context: st
       # Return the first valid contextual synonym found.
       return candidate
 
-  # Handle any unexpected exceptions during masked language model inference.
+    # Handle any unexpected exceptions during masked language model inference.
   except Exception:
     # Proceed to the lexical fallback if inference fails.
     pass
@@ -1831,7 +1831,7 @@ def GetContextualSynonym(nlpModel, maskPipeline, stemmer, word: str, context: st
           # Return the first valid WordNet synonym found.
           return synonym
 
-  # Handle any exceptions that occur during WordNet lookup.
+    # Handle any exceptions that occur during WordNet lookup.
   except Exception:
     # Proceed to the final fallback if WordNet lookup fails.
     pass
@@ -1982,7 +1982,7 @@ def BackTranslateDeepRestructure(
     # Return the successfully back-translated text.
     return finalText
 
-  # Catch any unexpected runtime exceptions during the translation process.
+    # Catch any unexpected runtime exceptions during the translation process.
   except Exception as e:
     # Print a diagnostic warning message containing the exception details.
     print(f"⚠️ Back-translation failed with error: {e}")
@@ -2278,7 +2278,7 @@ def CalculateEnglishCorrectnessScore(match, currentText, maskPipeline):
       )
       # Add the likelihood delta to the score (scaled to match the base weights).
       score += (likelihoodDelta * 500.0)
-    # Handle any exceptions during the MLM calculation.
+      # Handle any exceptions during the MLM calculation.
     except Exception:
       # Ignore MLM errors and rely on metadata scoring.
       pass
@@ -2724,7 +2724,7 @@ def ExtractDates(text, dayFirst=False):
   seen = set()
 
   def AddDate(dateStr):
-    """Normalize an ISO date string for readability scoring."""
+    r'''Normalize an ISO date string for readability scoring.'''
     # Deduplicate while preserving order of appearance.
     if (dateStr and dateStr not in seen):
       seen.add(dateStr)
@@ -2802,7 +2802,7 @@ def GetNGrams(tokens, n, joinSeparator=" "):
   # Split raw strings on whitespace.
   if (isinstance(tokens, str)):
     tokens = tokens.split()
-  # Materialize once so len() is reliable.
+  # Materialize once so len is reliable.
   tokens = list(tokens)
   # Not enough tokens for a single n-gram.
   if (len(tokens) < n):
@@ -2835,7 +2835,7 @@ def CalculateReadability(text):
   text = str(text)
 
   def CountSyllables(word):
-    """Count vowel groups as a syllable proxy for English words."""
+    r'''Count vowel groups as a syllable proxy for English words.'''
     # Vowel-group heuristic with a silent-e adjustment.
     word = word.lower().strip("!.,;:?\"'()")
     groups = re.findall(r"[aeiouy]+", word)
@@ -2921,7 +2921,7 @@ def DetectLanguageScript(text):
 
 
 # ---------------------------------------------------------------------------
-# v0.6.0 additions: keyword extraction, summarization, similarity, entity
+# additions: keyword extraction, summarization, similarity, entity
 # extraction, and text statistics — all regex/numpy based, framework-free.
 # ---------------------------------------------------------------------------
 def ExtractKeywords(text, k=10, method="frequency"):

@@ -48,7 +48,7 @@ def CalculatePerformanceMetrics(
 
     confMatrix = [[50, 2, 1], [5, 45, 0], [0, 3, 47]]
     metrics = pm.CalculatePerformanceMetrics(confMatrix, addWeightedAverage=True)
-    for key, value in metrics.items():
+    for key, value in metrics.items:
       fprint(f"{key}: {np.round(value, 4)}")
 
   Another example (using sklearn's confusion_matrix):
@@ -63,7 +63,7 @@ def CalculatePerformanceMetrics(
     yPred = [0, 2, 1, 0, 0, 1]
     confMatrix = confusion_matrix(yTrue, yPred)
     metrics = pm.CalculatePerformanceMetrics(confMatrix, addWeightedAverage=True)
-    for key, value in metrics.items():
+    for key, value in metrics.items:
       fprint(f"{key}: {np.round(value, 4)}")
   '''
 
@@ -1111,19 +1111,19 @@ def PlotMultiTrialROCAUC(
 
     # Initialize the results dictionary entry for the current class.
     resultsDict[className] = {
-      # Store the mean area under the curve metric.
+    # Store the mean area under the curve metric.
       "MeanAuc"   : meanAuc,
-      # Store the standard deviation of the area under the curve metric.
+    # Store the standard deviation of the area under the curve metric.
       "StdAuc"    : stdAuc,
-      # Store the lower bound of the confidence interval.
+    # Store the lower bound of the confidence interval.
       "AucCiLower": aucLower,
-      # Store the upper bound of the confidence interval.
+    # Store the upper bound of the confidence interval.
       "AucCiUpper": aucUpper,
-      # Store the mean true positive rate array.
+    # Store the mean true positive rate array.
       "MeanTpr"   : meanTpr,
-      # Store the lower bound of the true positive rate interval.
+    # Store the lower bound of the true positive rate interval.
       "TprCiLower": tprLower,
-      # Store the upper bound of the true positive rate interval.
+    # Store the upper bound of the true positive rate interval.
       "TprCiUpper": tprUpper,
     }
 
@@ -2438,11 +2438,11 @@ def PlotCalibrationCurveFromModel(
 
   # # Get color map for plotting.
   # if (cmap is None):
-  #   cmapObj = plt.cm.get_cmap("tab10", nClasses)
+  # cmapObj = plt.cm.get_cmap("tab10", nClasses)
   # elif (isinstance(cmap, str)):
-  #   cmapObj = plt.cm.get_cmap(cmap, nClasses)
+  # cmapObj = plt.cm.get_cmap(cmap, nClasses)
   # else:
-  #   cmapObj = cmap
+  # cmapObj = cmap
   #
   # # Pick random colors from the colormap for each class.
   # colorIndices = random.sample(range(cmapObj.N), nClasses) if cmapObj.N >= nClasses else list(range(nClasses))
@@ -2941,7 +2941,7 @@ def PlotTrainingHistory(
         try:
           # Save the figure to the specified path.
           plt.savefig(savePath, dpi=dpi, bbox_inches="tight")
-        # Catch any exceptions that occur during saving.
+          # Catch any exceptions that occur during saving.
         except Exception as e:
           # Print the error message.
           fprint(f"Error saving plot: {e}")
@@ -3062,7 +3062,7 @@ def PlotTrainingLossLog(
       try:
         # Save the figure to the specified path.
         plt.savefig(savePath, dpi=dpi, bbox_inches="tight")
-      # Catch any exceptions that occur during saving.
+        # Catch any exceptions that occur during saving.
       except Exception as e:
         # Print the error message.
         fprint(f"Error saving plot: {e}")
@@ -3492,7 +3492,7 @@ def PlotErrorAnalysis(
 
       # Add rectangle border around each block.
       rect = Rectangle(
-        # (x, y) position of the rectangle in axes coordinates (0 to 1).
+      # (x, y) position of the rectangle in axes coordinates (0 to 1).
         (0.02, 0.02), 0.98, 0.98,
         fill=False,
         edgecolor=borderColors[i],
@@ -4184,12 +4184,12 @@ def PlotFeatureImportance(
     import numpy as np
     from sklearn.datasets import load_iris
 
-    data = load_iris()
+    data = load_iris
     X = data.data
     y = data.target
     featureNames = data.feature_names
 
-    model = RandomForestClassifier()
+    model = RandomForestClassifier
     model.fit(X, y)
     pm.PlotFeatureImportance(
       model, featureNames,
@@ -4750,7 +4750,7 @@ def RiskCoverageCurve(
 
     # Sample data for demonstration:
     # confidences = np.array([0.9, 0.8, 0.7, 0.6, 0.5])
-    # correctness = np.array([1, 0, 1, 1, 0])  # 1=correct, 0=incorrect.
+    # correctness = np.array([1, 0, 1, 1, 0]) # 1=correct, 0=incorrect.
 
     coverage, accuracy, aucVal, fig = pm.RiskCoverageCurve(
       confidences,
@@ -4966,7 +4966,7 @@ def PlotMetricRadar(
       try:
         # Save the figure to the specified path with the given dpi.
         figure.savefig(fileName, dpi=dpi, bbox_inches="tight")
-      # Catch any exceptions that occur during the saving process.
+        # Catch any exceptions that occur during the saving process.
       except Exception as e:
         # Print the error message to the console.
         fprint(f"Error saving plot: {e}")
@@ -4986,6 +4986,700 @@ def PlotMetricRadar(
   return None
 
 
+# ======================================================================================================================
+# Multiclass Calibration Diagnostics.
+# The utilities below extend the calibration tooling beyond the top-confidence
+# reliability curve: per-class (one-vs-all) reliability, argmax-simplex
+# region-wise ECE, a multiclass (one-hot) Brier score, and a standalone
+# macro one-vs-rest AUC-PR in pure NumPy with proper score-tie handling.
+# ======================================================================================================================
+
+
+def ComputeEqualWidthEce(confidences, correctness, numBins=15):
+  r'''
+  Compute the bin-fraction-weighted expected calibration error (equal-width bins).
+
+  The confidence axis is split into equal-width bins over the unit interval;
+  within every populated bin the gap between the mean confidence and the
+  observed correctness is weighted by the bin's row fraction. This is the
+  scalar building block behind the reliability curves.
+
+  Parameters:
+    confidences (array-like): Predicted confidences in [0, 1] of shape [n].
+    correctness (array-like): Binary correctness indicators (1 when the
+      argmax prediction matches the label) of shape [n].
+    numBins (int, optional): Number of equal-width bins. Default is 15.
+
+  Returns:
+    float: The mass-weighted expected calibration error in [0, 1].
+  '''
+
+  # Coerce the confidences and correctness to float arrays.
+  confidences = np.asarray(confidences, dtype=np.float64)
+  # Coerce the correctness indicators.
+  correctness = np.asarray(correctness, dtype=np.float64)
+  # Compute the equal-width bin edges over the unit interval.
+  edges = np.linspace(0.0, 1.0, numBins + 1)
+  # Digitise the confidence values into the bins.
+  binIdx = np.clip(np.digitize(confidences, edges) - 1, 0, numBins - 1)
+  # Accumulate the bin populations with a single bincount pass.
+  counts = np.bincount(binIdx, minlength=numBins).astype(float)
+  # Accumulate the confidence totals per bin.
+  confSums = np.bincount(binIdx, weights=confidences, minlength=numBins)
+  # Accumulate the correctness totals per bin.
+  corrSums = np.bincount(binIdx, weights=correctness, minlength=numBins)
+  # Resolve the per-bin mass.
+  masses = counts / max(float(counts.sum()), 1.0)
+  # Resolve the per-bin mean confidence.
+  binConf = np.divide(confSums, np.maximum(counts, 1.0))
+  # Resolve the per-bin accuracy.
+  binAcc = np.divide(corrSums, np.maximum(counts, 1.0))
+  # Return the weighted absolute gap.
+  return float(np.sum(masses * np.abs(binConf - binAcc)))
+
+
+def ComputePerClassReliability(probas, labels, classIndex, numBins=15):
+  r'''
+  Compute the one-vs-all reliability summary of a single class.
+
+  The class-conditional probability column is binned over [0, 1]; within
+  every populated bin the mean predicted probability is compared against the
+  observed class frequency, and the mass-weighted absolute gap aggregates
+  into a class-level ECE. This exposes per-class miscalibration that the
+  global top-confidence reliability curve averages away (a model can be
+  perfectly calibrated on the head classes while saturating on a tail
+  class).
+
+  Parameters:
+    probas (array-like): Predicted probability matrix of shape [n, classes].
+    labels (array-like): Integer ground-truth labels of shape [n].
+    classIndex (int): The class to summarize.
+    numBins (int, optional): Number of equal-width bins. Default is 15.
+
+  Returns:
+    dict: Reliability record with keys:
+      - "BinConfidence" (list): Mean predicted probability per populated bin.
+      - "BinObserved" (list): Observed class frequency per populated bin.
+      - "BinMass" (list): Row fraction of every populated bin.
+      - "ClassEce" (float): Mass-weighted class-level ECE.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.PerformanceMetrics import ComputePerClassReliability
+
+    # A perfectly calibrated binary predictor.
+    probas = np.array([[0.8, 0.2]] * 10 + [[0.2, 0.8]] * 10)
+    labels = np.array([0] * 8 + [1] * 2 + [0] * 2 + [1] * 8)
+    record = ComputePerClassReliability(probas, labels, classIndex=0)
+    print(record["ClassEce"])  # Near zero for the calibrated head class.
+  '''
+
+  # Coerce the probability matrix to a float array.
+  probas = np.asarray(probas, dtype=np.float64)
+  # Coerce the labels to an integer array.
+  labels = np.asarray(labels, dtype=np.int64)
+  # Extract the class-conditional probability column.
+  classProb = probas[:, classIndex]
+  # Build the binary indicator of the class membership.
+  isClass = (labels == classIndex).astype(float)
+  # Build the bin edges over the observed probability support.
+  edges = np.linspace(0.0, 1.0, numBins + 1)
+  # Digitise the class probabilities into the bins.
+  binIdx = np.clip(np.digitize(classProb, edges) - 1, 0, numBins - 1)
+  # Count the rows per bin.
+  counts = np.bincount(binIdx, minlength=numBins).astype(float)
+  # Sum the predicted probabilities per bin.
+  confSums = np.bincount(binIdx, weights=classProb, minlength=numBins)
+  # Sum the observed class indicators per bin.
+  obsSums = np.bincount(binIdx, weights=isClass, minlength=numBins)
+  # Keep only the populated bins.
+  populated = counts > 0
+  # Resolve the mean predicted probability per populated bin.
+  binConf = np.divide(confSums[populated], counts[populated])
+  # Resolve the observed class frequency per populated bin.
+  binObs = np.divide(obsSums[populated], counts[populated])
+  # Compute the per-bin row masses of the populated bins.
+  masses = counts[populated] / float(len(classProb))
+  # Compute the mass-weighted absolute gap of the class.
+  classEce = float(np.sum(masses * np.abs(binConf - binObs)))
+  # Return the reliability curve and the class-level ECE.
+  return {"BinConfidence": binConf.tolist(), "BinObserved": binObs.tolist(), "BinMass": masses.tolist(), "ClassEce": classEce}
+
+
+def ComputeRegionWiseEce(probas, labels, numBins=15):
+  r'''
+  Compute the ECE of the top confidence within each argmax simplex region.
+
+  Every row is assigned to the simplex region of its argmax class, and the
+  expected calibration error of the top confidence is computed within each
+  region separately. Region-wise ECE localizes miscalibration to the class
+  regions where it lives (a model can be well calibrated in the dominant
+  region while saturating in a rare-class region), which the pooled global
+  ECE hides.
+
+  Parameters:
+    probas (array-like): Predicted probability matrix of shape [n, classes].
+    labels (array-like): Integer ground-truth labels of shape [n].
+    numBins (int, optional): Number of equal-width bins per region.
+      Default is 15.
+
+  Returns:
+    dict: Per-region record keyed "Region_<classIndex>" with keys "NumRows",
+      "Ece", "MeanConfidence", and "RegionAccuracy" per region.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.PerformanceMetrics import ComputeRegionWiseEce
+
+    # A confident 3-class predictor.
+    rng = np.random.default_rng(0)
+    probas = rng.dirichlet([2.0, 1.0, 1.0], size=500)
+    labels = rng.integers(0, 3, size=500)
+    report = ComputeRegionWiseEce(probas, labels)
+    print(report["Region_0"]["NumRows"], report["Region_0"]["Ece"])
+  '''
+
+  # Coerce the probability matrix to a float array.
+  probas = np.asarray(probas, dtype=np.float64)
+  # Coerce the labels to an integer array.
+  labels = np.asarray(labels, dtype=np.int64)
+  # Resolve the argmax prediction of every row.
+  predictions = np.argmax(probas, axis=1)
+  # Resolve the top confidence of every row.
+  topConf = probas[np.arange(len(predictions)), predictions]
+  # Resolve the correctness indicator of every row.
+  correctness = (predictions == labels).astype(float)
+  # Initialise the per-region record.
+  regionReport = {}
+  # Iterate over every class index as a simplex region.
+  for classIndex in range(probas.shape[1]):
+    # Select the rows predicted into the current region.
+    mask = (predictions == classIndex)
+    # Record empty regions without scoring.
+    if (int(mask.sum()) == 0):
+      # Record the empty region.
+      regionReport[f"Region_{classIndex}"] = {"NumRows": 0, "Ece": 0.0, "MeanConfidence": 0.0, "RegionAccuracy": 0.0}
+      # Continue to the next region.
+      continue
+    # Compute the region-level ECE over the region rows.
+    regionEce = ComputeEqualWidthEce(topConf[mask], correctness[mask], numBins)
+    # Compute the region-level mean confidence.
+    meanConf = float(np.mean(topConf[mask]))
+    # Compute the region-level accuracy.
+    regionAcc = float(np.mean(predictions[mask] == labels[mask]))
+    # Record the region summary.
+    regionReport[f"Region_{classIndex}"] = {"NumRows": int(mask.sum()), "Ece": regionEce, "MeanConfidence": meanConf, "RegionAccuracy": regionAcc}
+  # Return the per-region record.
+  return regionReport
+
+
+def ComputeMulticlassBrierScore(yTrue, yProb, numClasses=None):
+  r'''
+  Compute the multiclass Brier score from a full probability matrix.
+
+  The score is the mean squared difference between the predicted probability
+  vector and the one-hot ground-truth vector, summed over classes: a score of
+  0.0 is a perfect deterministic prediction and the naive baseline of the
+  class prior sits at (1 - sum(prior^2)). This is the matrix form of
+  :func:`ComputeBrierScore`, which consumes (confidence, correctness) pairs.
+
+  Parameters:
+    yTrue (array-like): Integer ground-truth labels of shape [n].
+    yProb (array-like): Predicted probability matrix of shape [n, classes].
+    numClasses (int, optional): Explicit class count. When None it is read
+      from the probability matrix width. Default is None.
+
+  Returns:
+    float: The multiclass Brier score (lower is better).
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.PerformanceMetrics import ComputeMulticlassBrierScore
+
+    # A perfect confident prediction and a hedged prediction.
+    yTrue = np.array([0, 1])
+    yProb = np.array([[0.9, 0.1], [0.5, 0.5]])
+    print(ComputeMulticlassBrierScore(yTrue, yProb))  # 0.01 + 0.5 averaged.
+  '''
+
+  # Coerce the labels to an int64 array.
+  yTrue = np.asarray(yTrue, dtype=np.int64)
+  # Coerce the probability matrix to a float32 array.
+  yProb = np.asarray(yProb, dtype=np.float32)
+  # Infer the number of classes when not provided.
+  if (numClasses is None):
+    # Read the class count from the probability matrix.
+    numClasses = yProb.shape[1]
+  # Build the one-hot ground truth.
+  oneHot = np.zeros_like(yProb)
+  # Set the one-hot entries of the true classes.
+  oneHot[np.arange(yTrue.shape[0]), yTrue] = 1.0
+  # Compute the mean squared error summed over classes.
+  brier = np.mean(np.sum((yProb - oneHot) ** 2, axis=1))
+  # Return the Brier score.
+  return float(brier)
+
+
+def ComputeAUCPR(yTrue, yScore, numClasses=None):
+  r'''
+  Compute the macro-averaged one-vs-rest AUC-PR in pure NumPy.
+
+  Every class is scored one-vs-rest; the precision-recall curve is built by
+  sorting the scores descending with ties handled at the tie boundary (the
+  whole tie group enters the curve at its final index, so tied scores never
+  produce the sawtooth artifacts of row-wise stepping), and the area is the
+  trapezoidal integral. Classes without positives are skipped; the result is
+  the macro mean over the scorable classes.
+
+  Parameters:
+    yTrue (array-like): Integer ground-truth labels of shape [n].
+    yScore (array-like): Score matrix of shape [n, classes] (or a score
+      vector for binary problems).
+    numClasses (int, optional): Explicit class count. When None it is read
+      from the score matrix width (binary when the vector is 1-D).
+      Default is None.
+
+  Returns:
+    float: The macro one-vs-rest AUC-PR in [0, 1]; 0.0 when no class is
+      scorable.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.PerformanceMetrics import ComputeAUCPR
+
+    # A well-separated 3-class problem.
+    yTrue = np.array([0, 0, 1, 1, 2, 2])
+    yScore = np.array([
+      [0.8, 0.1, 0.1], [0.7, 0.2, 0.1],
+      [0.1, 0.8, 0.1], [0.2, 0.7, 0.1],
+      [0.1, 0.2, 0.7], [0.1, 0.1, 0.8],
+    ])
+    print(ComputeAUCPR(yTrue, yScore))  # 1.0 for the separable case.
+  '''
+
+  # Coerce the labels to an array.
+  yTrue = np.asarray(yTrue)
+  # Coerce the scores to a float64 array.
+  yScore = np.asarray(yScore, dtype=np.float64)
+  # Infer the number of classes when not provided.
+  if (numClasses is None):
+    # Read the class count from the score matrix width (binary when 1-D).
+    numClasses = yScore.shape[1] if (yScore.ndim == 2) else 2
+  # Initialise the per-class accumulator.
+  aucs = []
+  # Iterate over each class.
+  for c in range(numClasses):
+    # Build the binary label vector.
+    binaryLabel = (yTrue == c).astype(np.int32)
+    # Skip classes with no positives.
+    if (binaryLabel.sum() == 0):
+      # Skip this class.
+      continue
+    # Build the binary score vector.
+    binaryScore = yScore[:, c] if (yScore.ndim == 2) else yScore
+    # Sort the scores in descending order (mergesort keeps ties deterministic).
+    order = np.argsort(-binaryScore, kind="mergesort")
+    # Reorder the scores.
+    sortedScore = binaryScore[order]
+    # Reorder the labels.
+    sortedLabel = binaryLabel[order]
+    # Accumulate the true positives down the sorted rows.
+    tps = np.cumsum(sortedLabel)
+    # Accumulate the false positives down the sorted rows.
+    fps = np.cumsum(1 - sortedLabel)
+    # Locate the final index of each tie group.
+    endIdx = np.concatenate([np.flatnonzero(np.diff(sortedScore)), [sortedScore.size - 1]])
+    # Compute precision at the tie boundaries (with a leading sentinel of 1.0).
+    precision = np.concatenate([[1.0], tps[endIdx] / (tps[endIdx] + fps[endIdx] + 1e-12)])
+    # Compute recall at the tie boundaries (with a leading sentinel of 0.0).
+    recall = np.concatenate([[0.0], tps[endIdx] / max(tps[-1], 1)])
+    # Append the trapezoidal area of the tie-aware curve (SafeTrapz works on
+    # every NumPy generation: trapezoid on >= 2.0, trapz on older releases).
+    aucs.append(float(SafeTrapz(precision, recall)))
+  # Return zero when no class was scorable.
+  if (len(aucs) == 0):
+    # Report an uninformative score.
+    return 0.0
+  # Return the macro-averaged AUC.
+  return float(np.mean(aucs))
+
+
+# ======================================================================================================================
+# Fitted Calibrator Classes.
+# The module-level TemperatureScaling function fits a temperature by gradient
+# descent; the classes below are the hardened research-grade versions with
+# Fit/Transform APIs: Platt scaling for the raw-score regime and a
+# deterministic grid+LBFGS temperature scaler with a sharpening floor,
+# degenerate-fit resets, and provenance reporting.
+# ======================================================================================================================
+
+
+class PlattCalibrator:
+  r'''
+  Platt-style calibrator mapping raw scores to calibrated probabilities.
+
+  A multinomial logistic regression is fitted on (sanitized) raw logits
+  against the integer labels, learning per-class affine corrections that
+  map over/under-confident score scales onto calibrated probabilities. The
+  calibrator is hardened for research pipelines: non-finite logits are
+  sanitized before the fit (diverged neural learners emit NaN/inf logits
+  that would otherwise abort LogisticRegression), degenerate single-class
+  calibration sets degrade to a one-hot mapping, and a failed logistic fit
+  degrades to an identity row-normalization instead of raising.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.PerformanceMetrics import PlattCalibrator
+
+    # Over-confident logits of a 3-class model.
+    rng = np.random.default_rng(0)
+    y = rng.integers(0, 3, size=300)
+    logits = rng.normal(0, 3, size=(300, 3)) * 4  # Wildly scaled scores.
+    calibrator = PlattCalibrator.Fit(logits, y)
+    print(calibrator.Transform(logits)[:3])
+  '''
+
+  def __init__(self):
+    # Initialise the underlying logistic model.
+    self.model = None
+    # Initialise the degenerate single-class holder.
+    self.singleClass = None
+    # Initialise the class count.
+    self.numClasses = None
+    # Initialise the identity-fallback flag used when the logistic fit fails.
+    self.identityFallback = False
+
+  @staticmethod
+  def SanitizeScores(scores):
+    r'''
+    Replace non-finite score entries with safe finite values.
+
+    Diverged neural learners can emit NaN or infinite logits; feeding those
+    into LogisticRegression aborts the whole run. Every entry is mapped to a
+    finite, numerically safe range first.
+
+    Parameters:
+      scores (array-like): Raw score matrix of shape [n, classes].
+
+    Returns:
+      numpy.ndarray: Sanitized float32 scores clipped to [-1e6, 1e6].
+    '''
+
+    # Coerce the scores to a float32 array.
+    scores = np.asarray(scores, dtype=np.float32)
+    # Replace NaN with zero and infinities with large finite caps.
+    scores = np.nan_to_num(scores, nan=0.0, posinf=1e6, neginf=-1e6)
+    # Clip to the numerically safe range.
+    return np.clip(scores, -1e6, 1e6).astype(np.float32)
+
+  def Fit(self, logits, labels):
+    r'''
+    Fit the calibrator on validation scores.
+
+    Parameters:
+      logits (array-like): Raw score matrix of shape [n, classes].
+      labels (array-like): Integer labels of shape [n].
+
+    Returns:
+      PlattCalibrator: self, for chaining.
+    '''
+
+    # Sanitise the incoming scores so non-finite entries cannot abort the fit.
+    logits = self.SanitizeScores(logits)
+    # Coerce the labels to an int64 array.
+    labels = np.asarray(labels, dtype=np.int64)
+    # Store the number of classes.
+    self.numClasses = int(logits.shape[1])
+    # Keep only the rows whose labels fall inside the score-matrix width.
+    validMask = (labels >= 0) & (labels < self.numClasses)
+    # Resolve the distinct valid labels.
+    uniqueLabels = np.unique(labels[validMask])
+    # Handle a degenerate single-class calibration set.
+    if (uniqueLabels.size < 2):
+      # Record the only observed class (or the neutral default).
+      self.singleClass = int(uniqueLabels[0]) if (uniqueLabels.size == 1) else 0
+      # Return without fitting a model.
+      return self
+    # Import the logistic regression calibrator.
+    from sklearn.linear_model import LogisticRegression
+    # Build the calibrator without the deprecated multi_class argument.
+    calibrator = LogisticRegression(max_iter=1000)
+    # Attempt the fit on the sanitised, label-valid rows.
+    try:
+      # Fit the calibrator.
+      calibrator.fit(logits[validMask], labels[validMask])
+      # Adopt the fitted calibrator.
+      self.model = calibrator
+    except Exception as exc:
+      # Report the failure and fall back to identity calibration.
+      print(f"PlattCalibrator: calibration fit failed ({exc}); falling back to identity calibration.")
+      # Enable the identity fallback so Transform never raises.
+      self.identityFallback = True
+    # Return self for chaining.
+    return self
+
+  def Transform(self, logits):
+    r'''
+    Calibrate raw scores to probabilities.
+
+    Parameters:
+      logits (array-like): Raw score matrix of shape [n, classes].
+
+    Returns:
+      numpy.ndarray: Calibrated row-normalized probabilities of shape
+      [n, classes].
+    '''
+
+    # Sanitise the incoming scores so non-finite entries cannot poison the output.
+    logits = self.SanitizeScores(logits)
+    # Branch on the identity fallback adopted when the logistic fit failed.
+    if (self.identityFallback):
+      # Row-normalize the clamped scores through the canonical sanitizer.
+      return SanitizeProbabilityMatrix(np.clip(logits, 0.0, None))
+    # Return a one-hot distribution for the degenerate single-class case.
+    if (self.model is None):
+      # Build a zero probability matrix.
+      probs = np.zeros((logits.shape[0], self.numClasses), dtype=np.float32)
+      # Assign unit mass to the only observed class.
+      probs[:, min(self.singleClass, self.numClasses - 1)] = 1.0
+      # Return the degenerate distribution.
+      return probs
+    # Query the fitted logistic model.
+    probs = np.asarray(self.model.predict_proba(logits), dtype=np.float32)
+    # Sanitize through the canonical probability helper.
+    return SanitizeProbabilityMatrix(probs)
+
+
+class TemperatureScaler:
+  r'''
+  Post-fusion temperature scaler with a deterministic grid search and LBFGS refinement.
+
+  The temperature is fitted on validation logits by a deterministic 161-point
+  grid search over the log-temperature space, followed (when torch is
+  available) by an LBFGS refinement initialized at the grid optimum; the
+  refinement is adopted only when it verifiably reduces the validation
+  negative log-likelihood. Guards keep the fit valid on real corpora: a
+  sharpening floor of 0.05 bounds the logit amplification at twenty-fold
+  (informative boundary fits are clamped to the floor, signal-free flat
+  landscapes reset to the neutral temperature), over-flattening fits above
+  1e4 reset to neutral, and the fitted value and its provenance are printed
+  so regressions are visible in run logs.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.PerformanceMetrics import TemperatureScaler
+
+    # Over-confident logits: the fitted temperature exceeds 1 (flattening).
+    rng = np.random.default_rng(0)
+    y = rng.integers(0, 3, size=300)
+    correct = (rng.random(300) < 0.6).astype(int)
+    logits = np.full((300, 3), -8.0)
+    logits[np.arange(300), y] = 8.0 * correct + rng.normal(0, 1, 300) * 2
+    scaler = TemperatureScaler.Fit(logits, y)
+    print(scaler.temperature, scaler.Transform(logits)[:2])
+  '''
+
+  def __init__(self):
+    # Initialise the temperature parameter at the neutral value.
+    self.temperature = 1.0
+
+  def Fit(self, logits, labels):
+    r'''
+    Fit the temperature parameter on validation logits.
+
+    Parameters:
+      logits (array-like): Raw logits of shape [n, classes].
+      labels (array-like): Integer labels of shape [n].
+
+    Returns:
+      TemperatureScaler: self, for chaining.
+    '''
+
+    # Coerce the logits to a float32 array and replace non-finite entries.
+    logits = np.nan_to_num(np.asarray(logits, dtype=np.float32), nan=0.0, posinf=1e6, neginf=-1e6)
+    # Coerce the labels to an int64 array.
+    labels = np.asarray(labels, dtype=np.int64)
+    # Keep only the rows whose labels fall inside the logit-matrix width.
+    validMask = (labels >= 0) & (labels < logits.shape[1])
+    # Filter the logits to the valid rows.
+    logits = logits[validMask]
+    # Filter the labels to the valid rows.
+    labels = labels[validMask]
+    # Fall back to the neutral temperature when no valid rows remain.
+    if (logits.shape[0] == 0):
+      # Store the neutral temperature.
+      self.temperature = 1.0
+      # Return self for chaining.
+      return self
+
+    # Define the deterministic NLL evaluator shared by the grid and the refinement check.
+    def ComputeNll(temperature):
+      # Scale the logits by the candidate temperature.
+      scaled = logits / float(temperature)
+      # Shift by the row-wise maximum for numerical stability.
+      shifted = scaled - scaled.max(axis=1, keepdims=True)
+      # Compute the log-sum-exp of every row.
+      logSumExp = np.log(np.exp(shifted).sum(axis=1) + 1e-12)
+      # Gather the shifted logit of the true class per row.
+      pickedShifted = shifted[np.arange(labels.shape[0]), labels]
+      # Return the mean cross-entropy against the integer labels.
+      return float(np.mean(logSumExp - pickedShifted))
+
+    # Build the log-spaced candidate grid spanning sharpening to flattening temperatures.
+    grid = np.exp(np.linspace(np.log(1e-3), np.log(1e3), 161)).astype(np.float32)
+    # Initialise the best NLL.
+    bestNll = None
+    # Initialise the best temperature at the neutral value.
+    fittedTemperature = 1.0
+    # Iterate over the candidate temperatures.
+    for candidate in grid:
+      # Evaluate the candidate NLL.
+      loss = ComputeNll(float(candidate))
+      # Track the best candidate.
+      if ((bestNll is None) or (loss < bestNll)):
+        # Store the best loss.
+        bestNll = loss
+        # Store the best temperature.
+        fittedTemperature = float(candidate)
+    # Record the source of the fitted temperature.
+    temperatureSource = "grid"
+
+    # Refine with LBFGS only when torch is available and the grid found a finite optimum.
+    try:
+      # Probe torch availability.
+      import torch
+      # Import the torch functional namespace.
+      import torch.nn.functional as nnFunctional
+      # Refine only on a finite grid optimum.
+      if ((bestNll is not None) and (np.isfinite(bestNll))):
+        # Convert the logits to a torch tensor.
+        logitsTensor = torch.from_numpy(logits)
+        # Convert the labels to a torch tensor.
+        labelsTensor = torch.from_numpy(labels)
+        # Parameterise the temperature through its logarithm so it stays strictly positive.
+        logTemperatureParam = torch.nn.Parameter(torch.log(torch.ones(1) * fittedTemperature))
+        # Build the optimiser on the log-temperature parameter.
+        optimiser = torch.optim.LBFGS([logTemperatureParam], lr=0.05, max_iter=50)
+
+        # Define the LBFGS closure.
+        def closure():
+          # Zero the gradients.
+          optimiser.zero_grad()
+          # Recover the strictly positive temperature.
+          temperature = torch.exp(logTemperatureParam)
+          # Scale the logits.
+          scaled = logitsTensor / temperature
+          # Compute the cross-entropy loss.
+          loss = nnFunctional.cross_entropy(scaled, labelsTensor)
+          # Backpropagate.
+          loss.backward()
+          # Return the loss.
+          return loss
+
+        # Run the optimization.
+        optimiser.step(closure)
+        # Read the refined temperature from the exponentiated parameter.
+        refinedTemperature = float(torch.exp(logTemperatureParam).item())
+        # Adopt the refinement only when it is finite, positive, and verifiably reduces the NLL.
+        if (np.isfinite(refinedTemperature) and (refinedTemperature > 0.0) and (ComputeNll(refinedTemperature) <= bestNll)):
+          # Adopt the refined temperature.
+          fittedTemperature = refinedTemperature
+          # Record the refined source.
+          temperatureSource = "grid+lbfgs"
+        else:
+          # Report the rejected refinement instead of silently keeping a stale value.
+          print(f"TemperatureScaler: LBFGS refinement rejected (T={refinedTemperature:.6g}); keeping the grid optimum {fittedTemperature:.6g}.")
+    except ImportError:
+      # Skip the refinement when torch is unavailable.
+      pass
+    except Exception as exc:
+      # Report the failure without aborting the fit.
+      print(f"TemperatureScaler: LBFGS refinement failed ({exc}); keeping the grid optimum {fittedTemperature:.6g}.")
+
+    # Define the sharpening floor that bounds the accepted logit amplification at twenty-fold.
+    sharpeningFloor = 0.05
+    # Guard against a non-finite fit.
+    if (not (np.isfinite(fittedTemperature))):
+      # Report the degenerate fit.
+      print(f"TemperatureScaler: degenerate fit ({fittedTemperature}); resetting to 1.0.")
+      # Reset to the neutral temperature.
+      fittedTemperature = 1.0
+    # Guard against an over-flattening fit.
+    elif (fittedTemperature > 1e4):
+      # Report the degenerate fit.
+      print(f"TemperatureScaler: degenerate fit ({fittedTemperature}); resetting to 1.0.")
+      # Reset to the neutral temperature.
+      fittedTemperature = 1.0
+    # Handle a sharpening fit that wants more amplification than the floor allows.
+    elif (fittedTemperature < sharpeningFloor):
+      # Measure the validation NLL at the safety floor.
+      nllAtFloor = ComputeNll(sharpeningFloor)
+      # Measure the validation NLL at the neutral temperature.
+      nllAtNeutral = ComputeNll(1.0)
+      # Distinguish an informative boundary fit from a flat, signal-free landscape.
+      if ((nllAtNeutral - nllAtFloor) > 1e-3):
+        # Clamp the informative fit to the safety floor instead of neutralising it.
+        print(f"TemperatureScaler: boundary fit (T={fittedTemperature:.6g}) clamped to the {sharpeningFloor:g} sharpening floor (validation NLL {nllAtNeutral:.6g} -> {nllAtFloor:.6g}).")
+        # Adopt the floored temperature.
+        fittedTemperature = sharpeningFloor
+        # Record the clamped provenance.
+        temperatureSource = f"{temperatureSource}+floor"
+      else:
+        # Report the degenerate fit on the flat landscape.
+        print(f"TemperatureScaler: degenerate fit ({fittedTemperature}); resetting to 1.0.")
+        # Reset to the neutral temperature.
+        fittedTemperature = 1.0
+    # Store the fitted temperature.
+    self.temperature = fittedTemperature
+    # Report the fitted provenance so silent regressions are visible in the run logs.
+    print(f"TemperatureScaler: fitted T = {fittedTemperature:.6g} (source: {temperatureSource}, validation NLL = {ComputeNll(fittedTemperature):.6g}).")
+    # Return self for chaining.
+    return self
+
+  def Transform(self, logits):
+    r'''
+    Apply the fitted temperature scaling to logits.
+
+    Parameters:
+      logits (array-like): Raw logits of shape [n, classes].
+
+    Returns:
+      numpy.ndarray: Temperature-scaled softmax probabilities of shape
+      [n, classes].
+    '''
+
+    # Coerce the logits to a float32 array and replace non-finite entries.
+    logits = np.nan_to_num(np.asarray(logits, dtype=np.float32), nan=0.0, posinf=1e6, neginf=-1e6)
+    # Resolve the effective temperature with a positivity guard.
+    temperature = self.temperature if ((np.isfinite(self.temperature)) and (self.temperature > 0.0)) else 1.0
+    # Scale the logits by the fitted temperature.
+    scaledLogits = logits / temperature
+    # Compute the row-wise maximum.
+    maxLogits = np.max(scaledLogits, axis=1, keepdims=True)
+    # Compute the shifted exponentials.
+    expLogits = np.exp(scaledLogits - maxLogits)
+    # Return the normalised probabilities.
+    return expLogits / np.sum(expLogits, axis=1, keepdims=True)
+
+
 if __name__ == "__main__":
   # Example confusion matrix for a 3-class classification problem.
   confMatrix = [
@@ -5003,111 +5697,111 @@ if __name__ == "__main__":
 
   # Define class labels for the confusion matrix.
   classLabels = ["Class 0", "Class 1", "Class 2"]
-  # Plot and display the confusion matrix with annotations.
-  # To save the figure, set save=True and provide a fileName.
-  # To get the figure object, set returnFig=True.
-  # PlotConfusionMatrix(
-  #   confMatrix,  # Confusion matrix to plot.
-  #   classes=classLabels,  # Class labels for the axes.
-  #   normalize=False,  # Set to True to normalize the matrix.
-  #   title="Confusion Matrix",  # Title of the plot.
-  #   annotate=True,  # Annotate cells with values.
-  #   fontSize=12,  # Font size for labels and annotations.
-  #   figSize=(6, 6),  # Size of the figure.
-  #   colorbar=True,  # Show colorbar.
-  #   display=True,  # Display the figure.
-  #   save=False,  # Set to True to save the figure.
-  # )
+# Plot and display the confusion matrix with annotations.
+# To save the figure, set save=True and provide a fileName.
+# To get the figure object, set returnFig=True.
+# PlotConfusionMatrix(
+# confMatrix, # Confusion matrix to plot.
+# classes=classLabels, # Class labels for the axes.
+# normalize=False, # Set to True to normalize the matrix.
+# title="Confusion Matrix", # Title of the plot.
+# annotate=True, # Annotate cells with values.
+# fontSize=12, # Font size for labels and annotations.
+# figSize=(6, 6), # Size of the figure.
+# colorbar=True, # Show colorbar.
+# display=True, # Display the figure.
+# save=False, # Set to True to save the figure.
+# )
 
-  # Test the PlotCumulativeGainLiftChart.
-  # yTrue = [0, 1, 1, 0, 1, 0, 1, 0, 1, 0]
-  # yScores = [0.1, 0.8, 0.7, 0.2, 0.9, 0.3, 0.6, 0.4, 0.5, 0.05]
-  # PlotCumulativeGainLiftChart(
-  #   yTrue, yScores,
-  #   title="Cumulative Gain & Lift Chart Example",
-  #   display=True,
-  #   save=False,
-  # )
+# Test the PlotCumulativeGainLiftChart.
+# yTrue = [0, 1, 1, 0, 1, 0, 1, 0, 1, 0]
+# yScores = [0.1, 0.8, 0.7, 0.2, 0.9, 0.3, 0.6, 0.4, 0.5, 0.05]
+# PlotCumulativeGainLiftChart(
+# yTrue, yScores,
+# title="Cumulative Gain & Lift Chart Example",
+# display=True,
+# save=False,
+# )
 
-  # # Test the PlotErrorAnalysis.
-  # yTrue = [0, 1, 1, 0, 1, 0, 1, 0, 1, 0]
-  # yPred = [0, 1, 0, 0, 1, 1, 1, 0, 0, 0]
-  # PlotErrorAnalysis(
-  #   yTrue, yPred,
-  #   maxExamples=5,
-  #   display=True,
-  #   save=False
-  # )
+# # Test the PlotErrorAnalysis.
+# yTrue = [0, 1, 1, 0, 1, 0, 1, 0, 1, 0]
+# yPred = [0, 1, 0, 0, 1, 1, 1, 0, 0, 0]
+# PlotErrorAnalysis(
+# yTrue, yPred,
+# maxExamples=5,
+# display=True,
+# save=False
+# )
 
-  # # Test the PlotClasswisePRFBar.
-  # cm = [
-  #   [50, 2, 1],
-  #   [10, 45, 5],
-  #   [0, 3, 47]
-  # ]
-  # classNames = ["Class A", "Class B", "Class C"]
-  # PlotClasswisePRFBar(
-  #   cm, classNames=classNames,
-  #   fontSize=12,
-  #   figsize=(9, 6),
-  #   display=True,
-  #   save=False,
-  #   fileName="ClasswisePRFBar.pdf",
-  #   dpi=300,
-  #   returnFig=False
-  # )
+# # Test the PlotClasswisePRFBar.
+# cm = [
+# [50, 2, 1],
+# [10, 45, 5],
+# [0, 3, 47]
+# ]
+# classNames = ["Class A", "Class B", "Class C"]
+# PlotClasswisePRFBar(
+# cm, classNames=classNames,
+# fontSize=12,
+# figsize=(9, 6),
+# display=True,
+# save=False,
+# fileName="ClasswisePRFBar.pdf",
+# dpi=300,
+# returnFig=False
+# )
 
-  # # Test the PlotErrorMatrix.
-  # PlotErrorMatrix(
-  #   cm, classNames=classNames,
-  #   fontSize=12,
-  #   figsize=(7, 6),
-  #   display=True,
-  #   save=False,
-  #   fileName="ErrorMatrix.pdf",
-  #   dpi=300,
-  #   returnFig=False
-  # )
+# # Test the PlotErrorMatrix.
+# PlotErrorMatrix(
+# cm, classNames=classNames,
+# fontSize=12,
+# figsize=(7, 6),
+# display=True,
+# save=False,
+# fileName="ErrorMatrix.pdf",
+# dpi=300,
+# returnFig=False
+# )
 
-  # # Test the PlotMisclassificationExamples.
-  # yTrue = [0, 1, 1, 0, 1, 0, 1]
-  # yPred = [0, 1, 0, 0, 1, 1, 1]
-  # PlotMisclassificationExamples(
-  #   yTrue, yPred,
-  #   maxExamples=3,
-  #   display=True,
-  #   save=False
-  # )
+# # Test the PlotMisclassificationExamples.
+# yTrue = [0, 1, 1, 0, 1, 0, 1]
+# yPred = [0, 1, 0, 0, 1, 1, 1]
+# PlotMisclassificationExamples(
+# yTrue, yPred,
+# maxExamples=3,
+# display=True,
+# save=False
+# )
 
-  # # Test the PlotPredictionConfidenceHistogram.
-  # yPredProba = [
-  #   [0.9, 0.1],
-  #   [0.2, 0.8],
-  #   [0.6, 0.4],
-  #   [0.3, 0.7],
-  #   [0.95, 0.05],
-  #   [0.4, 0.6],
-  #   [0.1, 0.9]
-  # ]
-  # PlotPredictionConfidenceHistogram(
-  #   yPredProba,
-  #   fontSize=12,
-  #   figsize=(8, 5),
-  #   bins=10,
-  #   display=True,
-  #   save=False
-  # )
+# # Test the PlotPredictionConfidenceHistogram.
+# yPredProba = [
+# [0.9, 0.1],
+# [0.2, 0.8],
+# [0.6, 0.4],
+# [0.3, 0.7],
+# [0.95, 0.05],
+# [0.4, 0.6],
+# [0.1, 0.9]
+# ]
+# PlotPredictionConfidenceHistogram(
+# yPredProba,
+# fontSize=12,
+# figsize=(8, 5),
+# bins=10,
+# display=True,
+# save=False
+# )
 
-  # # Test the PlotClassificationResiduals.
-  # yTrue = [0, 1, 1, 0, 1, 0, 1]
-  # yPred = [0, 1, 0, 0, 1, 1, 1]
-  # PlotClassificationResiduals(
-  #   yTrue, yPred,
-  #   fontSize=12,
-  #   figsize=(8, 5),
-  #   display=True,
-  #   save=False
-  # )
+# # Test the PlotClassificationResiduals.
+# yTrue = [0, 1, 1, 0, 1, 0, 1]
+# yPred = [0, 1, 0, 0, 1, 1, 1]
+# PlotClassificationResiduals(
+# yTrue, yPred,
+# fontSize=12,
+# figsize=(8, 5),
+# display=True,
+# save=False
+# )
 
 
 def BalancedAccuracyScore(yTrue, yPred):
@@ -5484,7 +6178,7 @@ def PlotPrecisionRecallMultiClass(yTrue, yScores, outputDirectory, fileName="Pre
 
 
 # ---------------------------------------------------------------------------
-# v0.6.0 additions: agreement, calibration, and threshold-free metrics that
+# additions: agreement, calibration, and threshold-free metrics that
 # complement the confusion-matrix report. All inputs accept lists or numpy
 # arrays; all outputs are plain dicts (JSON-ready).
 # ---------------------------------------------------------------------------
@@ -5670,7 +6364,7 @@ def ComputeDetectionMetrics(predBoxes, gtBoxes, iouThresholds=(0.5,), labels=Non
     raise ValueError("labels must align with the box lists.")
 
   def iou(a, b):
-    """Intersection-over-union of two boxes; 0.0 when the union is empty."""
+    r'''Intersection-over-union of two boxes; 0.0 when the union is empty.'''
     x1, y1 = max(a[0], b[0]), max(a[1], b[1])
     x2, y2 = min(a[2], b[2]), min(a[3], b[3])
     inter = max(0.0, x2 - x1) * max(0.0, y2 - y1)
@@ -5885,3 +6579,47 @@ def ComputeYoudensJ(yTrue, yScores, stepCount=100):
     "specificity" : round(float(specificity), 6),
     "accuracy"    : round(float(accuracy), 6),
   }
+
+
+def SanitizeProbabilityMatrix(probas):
+  r'''
+  Sanitize a probability matrix into finite, clipped, row-normalized form.
+
+  Non-finite entries are mapped to safe values (NaN to 0, +inf to 1, -inf to
+  0), the result is clipped to the valid probability range, and every row is
+  renormalized to sum to one, so a numerically diverged learner can never
+  poison downstream calibration or stacking. This is the canonical
+  probability sanitizer; the calibrators, the unified probability accessor,
+  and the ridge-stacking meta learner all delegate here instead of
+  re-deriving the idiom.
+
+  Parameters:
+    probas (array-like): Probability matrix of shape [rows, classes].
+
+  Returns:
+    numpy.ndarray: A sanitized float32 probability matrix whose rows each
+    sum to 1.0.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.PerformanceMetrics import SanitizeProbabilityMatrix
+
+    # A diverged learner's output still becomes a valid distribution.
+    poisoned = np.array([[np.nan, np.inf], [-np.inf, 2.0]])
+    clean = SanitizeProbabilityMatrix(poisoned)
+    print(clean.sum(axis=1))  # [1. 1.].
+  '''
+
+  # Coerce the input to a float32 array.
+  probs = np.asarray(probas, dtype=np.float32)
+  # Replace non-finite entries with safe values.
+  probs = np.nan_to_num(probs, nan=0.0, posinf=1.0, neginf=0.0)
+  # Clip to the valid probability range.
+  probs = np.clip(probs, 0.0, 1.0)
+  # Renormalize every row with a floor on the row sum.
+  rowSums = probs.sum(axis=1, keepdims=True) + 1e-12
+  # Return the sanitized matrix.
+  return (probs / rowSums).astype(np.float32)

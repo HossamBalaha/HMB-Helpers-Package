@@ -5,6 +5,331 @@ All notable changes to the **HMB Helpers Package** will be documented in this fi
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.7.0] - 2026-12-12
+
+### Added
+
+- `HMB/DatasetsHelper.py`: Added the leakage-safe "split-then-fit" tabular preparation layer, ported from the research
+  hardened-split protocol. `FitColumnScreen`/`ApplyColumnScreen` drop constant and infinity-polluted columns using
+  train-only statistics; `FitMedianImputer`/`ApplyMedianImputer` and `FitNormalizer`/`ApplyNormalizer` fit per-column
+  medians and z-score/min-max scales on the training rows only and apply them unchanged to held-out partitions;
+  `SplitIndices` partitions raw row indices with a label-stratified mode and a group-aware mode (whole groups never
+  span partitions, closing the patient/incident/session leakage gap); `PrepareHardenedSplits` composes the full
+  protocol into one call returning the partitions, the fitted preprocessors, and the post-screen feature names;
+  `ChronologicalSplit` slices an ordered corpus into temporal partitions with no shuffling; `CountDuplicateRows`
+  audits exact-duplicate rows with per-class composition and a deduplicated keep-index; `ValidateSchemaCompatibility`
+  refuses cross-dataset transfers on feature/label-space mismatch; `SubsampleMinority` thins the minority class
+  deterministically to build rare-class stress regimes; `GetCSVTrainTestData` and `GetEmbeddingsTrainTestData`
+  load labeled CSV/embedding-LUT corpora, encode the labels, and split them stratified with the fitted encoder and
+  case identifiers returned; `CreateSequenceWindows` cuts a labeled signal frame into non-overlapping per-class
+  windows (never straddling a class boundary) in the (samples, steps, features) layout consumed by the sequence models.
+- `HMB/StatisticalAnalysisHelper.py`: Added post-hoc power analysis and standalone paired tests. `ComputeAchievedPowerT`
+  computes the achieved two-sided power of a paired t-test from its observed statistic via the noncentral t
+  distribution; `ComputeAchievedPowerMcNemar` does the same for the McNemar test via the noncentral chi-square;
+  `ComputeMinimumDetectableEffect` recovers the paired-difference sd from the t statistic and reports the minimum
+  detectable mean difference at a target power; `PairedTTest`, `WilcoxonSignedRankTest`, and `McnemarTest` expose the
+  three canonical paired comparisons as standalone dict-returning functions (identical samples short-circuit to a
+  neutral result; small discordant counts use the exact binomial test).
+- `HMB/PerformanceMetrics.py`: Added multiclass calibration diagnostics and fitted calibrator classes.
+  `ComputeEqualWidthEce` is the scalar mass-weighted expected calibration error building block;
+  `ComputePerClassReliability` produces one-vs-all reliability curves and a class-level ECE that the global
+  top-confidence curve averages away; `ComputeRegionWiseEce` decomposes the ECE within each argmax simplex region;
+  `ComputeMulticlassBrierScore` computes the matrix-form (one-hot) Brier score; `ComputeAUCPR` computes the macro
+  one-vs-rest AUC-PR in pure NumPy with score-tie handling at tie boundaries; `PlattCalibrator` fits a hardened
+  multinomial logistic recalibration (NaN/inf sanitization, degenerate single-class and failed-fit fallbacks);
+  `TemperatureScaler` fits a temperature by deterministic 161-point log-grid search with optional LBFGS refinement
+  adopted only when it verifiably lowers the validation NLL, a 0.05 sharpening floor, and degenerate-fit resets.
+- `HMB/MachineLearningHelper.py`: `ComputeClassWeights` gained the `effectiveNumber` method (Cui et al. 2019 effective-
+  number weighting with the max-to-min ratio capped at 50:1, `beta` passed through kwargs); `GetScalerObject` gained
+  the `Power`/`PowerTransformer` entry; added `LightGBMClassBalancedLearner`, a LightGBM wrapper fitted with
+  effective-number sample weights; added `EstimatePerFeatureIPWEffects`, a per-feature causal-effect scan via
+  causallib IPW with median binarization of continuous treatments (optional dependency).
+- `HMB/PyTorchClassificationLosses.py`: Added `ComputeEffectiveNumberOfSamples` and `ClassBalancedCrossEntropyLoss`
+  (effective-number weighted cross-entropy with a torch forward and a NumPy fallback sharing the same weighted-mean
+  semantics), registered as "classbalancedcrossentropy" in `GetLossByName`/`ListAvailableLosses`.
+- `HMB/PyTorchTabularModelsZoo.py`: Added `ResidualCNN1DModel` (a 1-D residual CNN for tabular feature vectors with a
+  contrastive projection head via `ForwardEmbed`) and `LSTMClassifierModel` (a recurrent LSTM/GRU/SimpleRNN classifier
+  for windowed signals, bidirectional by default) - the first recurrent models in the PyTorch zoo - both wired into
+  the `GetModel` factory ("ResidualCNN1D", "LSTM", "GRU", "BiLSTM", "SimpleRNN") and `ListAvailableModels`.
+- `HMB/PyTorchTrainingPipeline.py`: Added `PredictLearnerProba`, a unified batched probability accessor for
+  sklearn-style and torch learners that sanitizes diverged models (NaN/inf logits become valid uniform rows); and
+  `TrainClassBalancedLearner`, a generic class-balanced cross-entropy + supervised-contrastive training loop for any
+  torch learner (optional projection head, gradient clipping, non-finite-batch skipping, lazy-layer materialization).
+- `HMB/VotingHelper.py`: Added `RidgeStackingMetaLearner`, a trained stacking fusion over concatenated base-learner
+  probability blocks: per-column standardization before the ridge solve, eta selected by a deterministic log-grid
+  (or optional Bayesian) search maximizing 3-fold CV macro F1 with a full search trace, un-standardized weights, an
+  optional post-fusion `FitCalibrator` temperature stage, and sanitized `Predict`/`PredictProba` inference.
+- `HMB/ExplainabilityHelper.py`: Added `ComputeBinnedMutualInformation` (deterministic histogram tabular MI with
+  equal-width or quantile-fitted bins); `ReduceShapToImportance` (layout-agnostic SHAP reduction: list-of-classes,
+  3-D, 2-D, and Explanation objects); `ComputeSHAPImportance` (bounded, seeded SHAP importance with a TreeExplainer
+  fast-path, bounded permutation explainer, and a deterministic permutation-importance fallback);
+  `ComputeRedundantShap` (redundancy-aware residual importance for greedy subset selection); `AuditGroup` (pairwise
+  Spearman/Kendall/top-k Jaccard stability with consensus and coverage sets); and the `SHAPExplainer` alias so the
+  shipped example imports resolve.
+- `HMB/Utils.py`: Added the content-addressed cache and run-directory atoms: `ComputeArrayDigest` (chunked BLAKE2b of
+  an in-memory array including shape/dtype), `BuildCacheKey` (canonical-JSON key), `SaveCachedArray`/
+  `LoadCachedArray` (atomic pid-unique writes, corrupt-entry-as-miss), `WriteLatestPointer`/`ReadLatestPointer`
+  (the LATEST pointer convention, written only after a run directory is fully populated), `ResolvePath`
+  (root-relative path resolution), and `FindLatestDirWith` (newest complete experiment directory by prefix and
+  required artifact).
+- `HMB/LaTeXHelper.py` (new module): publication-ready LaTeX export with `FormatLatexNumber` (scientific notation
+  under 1e-4), `FlattenLatexRows` (nested metric flattening), `SaveAsLatexTable` (metric dict to booktabs table with
+  a 95% CI column), `SaveMultiMetricLatexTable` (multi-column comparison with resizebox), and `WriteGeneratedMacros`
+  (newcommand macro file for manuscript numbers).
+- `HMB/TFSequenceModelsZoo.py` (new module): TensorFlow-side recurrent sequence models: `CreateSequenceModel`
+  (stacked LSTM/GRU/BiLSTM/SimpleRNN classifier with dropout, batch normalization, and a dense softmax head),
+  `CreateOptimizerByName` (name-string optimizer factory for adam/sgd/rmsprop/adagrad/adadelta/adamax/nadam), and
+  `ListAvailableSequenceCells`.
+- `HMB/TFHelper.py`: Added `CreateOptimizerByName` (the name-string optimizer factory) and
+  `PeriodicTestMetricsCallback`, a Keras callback that evaluates a held-out set through
+  `CalculatePerformanceMetrics` every N epochs and stores the latest record on `LatestMetrics`; and
+  `PlotPredictionDistribution`, a violin plot of the per-class probability draws of one sample from
+  the (N, C, T) tensor produced by `MCDropoutPredictions` (top-2 classes by mean probability by default).
+- `HMB/HandCraftedFeatures.py`: Added `ComputeSignalWindowFeatures`, the signal-domain counterpart of the image
+  texture features: 19 rolling feature families per signal column (distribution statistics, zero-crossings, peaks,
+  lag-1 autocorrelation, time-to-peak, spectral energy, dominant frequency, spectral entropy), with optional
+  timestamp sorting and per-group rolling.
+- `HMB/InferenceServerHelper.py` (new module): model-serving atoms and a FastAPI app factory:
+  `ValidateAndLoadImage` (typed validation + cv2 load + RGB + resize), `PreprocessImageToTensor` (HWC uint8 to
+  normalized NCHW), `PredictImage` (tuple-tolerant softmax reduction), `ExtractImageFeatures`
+  (forward_features pooling for ViT/CNN backbones), and `BuildInferenceApp` (health, single/batch prediction, upload
+  prediction, feature extraction, and ONNX export wrapping `HMB.PyTorchHelper.ExportModelToONNX`).
+- `HMB/StreamlitHelper.py` (new module): `RenderMatplotlibExport` and `RenderPlotlyExport`, format-dropdown +
+  download-button widgets for any Matplotlib/Plotly figure (kaleido fallback to interactive HTML).
+- `HMB/SpatialAnalysisHelper.py` (new module): spatial graph analysis over tile grids: `BuildSpatialGraph` (cKDTree
+  radius or k-nearest-neighbor graph), `CalculateMoransI` (spatial autocorrelation), `IdentifyHighRiskFoci`
+  (connected supra-threshold clusters with centroids), and `SimulateTemporalEvolution` (reaction-diffusion growth
+  over the tile graph).
+- `HMB/WSIHelper.py`: Added `ParseTileCoordinatesFromFilenames`, the round-trip companion of the tile extractors:
+  it reads a directory tree of ID_X_Y_Index tiles back into an ImagePath/CoordX/CoordY metadata frame (with an
+  optional CSV export), defaulting off-convention files to (0, 0).
+- `HMB/Examples/`: Added `Tabular_Hardened_Splits_Stacking.py` (the full split-then-fit + two-learner stacking
+  walkthrough on a synthetic imbalanced corpus) and `Inference_Server_Demo.py` (the FastAPI inference app probed
+  through the test client).
+- `tests/Test_V070_Additions.py` (new): 74 tests covering every addition above, including the leakage invariants
+  (group-aware splits never span partitions, train-only fit statistics), the calibration guards (NaN survival,
+  sharpening floor, flat-landscape boundedness), reference-verified statistics (achieved power vs the statsmodels
+  solver, Moran's I vs a manual computation), determinism (SHAP importance, subsampling, windowing), and the
+  serving/spatial/LaTeX utilities end-to-end.
+- `setup.py`: Added the `server` (fastapi/uvicorn/python-multipart), `apps` (streamlit/kaleido), and `causal`
+  (causallib) optional extras; extended the keyword list.
+
+### Added
+
+- Sixteen new deep-dive example scripts under `HMB/Examples/` covering real-problem
+  workflows beyond model training: audio VAD segmentation, image quality control,
+  segmentation evaluation beyond Dice, perceptual image similarity, text mining,
+  Arabic corpus normalization, PDF forensic triage, video frame sampling, spatial
+  cluster detection, metaheuristic benchmarking, statistical model comparison,
+  probability calibration, causal IPW screening, ensemble voting strategies, a
+  radiomics feature study, and LaTeX results reporting. Every example is
+  self-contained (synthetic seeded inputs, CPU-only), prints a stage-by-stage
+  narrative, and ends with a self-audit line asserting a planted ground truth,
+  so each doubles as a workflow regression smoke test.
+- A full documentation suite for the examples: `HMB/Examples/EXAMPLES_GUIDE.md`
+  (complete 30-example catalog, difficulty ratings, a mermaid curriculum map, and
+  per-audience study paths) plus 16 companion guides in `HMB/Examples/guides/`,
+  each covering the real-world problem, the underlying theory, a mermaid pipeline
+  diagram, an API table with exact signatures and return shapes, annotated reading
+  of the expected output, and the pitfalls the example's code deliberately encodes.
+- `HMB/Examples/README.md` gained the full entries (purpose, inputs/outputs,
+  run commands, guide links) for all twenty-two new examples alongside the existing
+  training-pipeline entries.
+- Six additional multi-helper workflow examples, each chaining three to five helper
+  modules on a common beginner task: image-folder triage (quality scoring, defect
+  triage, KMeans style clustering), audio event tagging (silence segmentation,
+  spectral descriptors, Mann-Whitney separation, nearest-mean tagging), document
+  digest (PDF text extraction, pattern and NLP mining, digest re-emission with a
+  round-trip audit), radiomics screening (per-feature tests, redundancy detection,
+  phenotype clustering), video event detection (temporal-median background reference,
+  bimodal SSIM event window), and a bilingual corpus report (script routing plus
+  English/Arabic branch-specific pipelines). All six follow the self-audit
+  convention.
+- The documentation suite moved to the documentation folder and now covers every
+  example: the master catalog lives at `docs/EXAMPLES_GUIDE.md` and each of the 36
+  scripts has a companion guide in `docs/guides/` named after the script it
+  documents (the sixteen original guides were renamed from `Guide_XX_*` to the
+  script-name convention; fourteen new guides cover the established
+  training/deployment scripts; six new guides cover the workflows).
+- The static site's citation facts were refreshed to the new Zenodo DOI
+  (10.5281/zenodo.19860289) and the current test figure (893+).
+
+### Changed
+
+- Repository-wide style pass over the code: every module docstring now uses the package's `r'''`
+  convention (392 docstrings converted from the triple-double-quote style; the single
+  `re.VERBOSE` pattern constant in `ArabicTextHelper` keeps its original quotes as string data),
+  all section-banner comments and test names were scrubbed of release-version markers so the
+  code reads as a continuous library rather than accreted release layers, and comment
+  indentation was normalized against the AST statement structure.
+- Redundancy consolidation so HMB functions help each other: the effective-number weighting of
+  Cui et al. (2019) now has a single canonical implementation in
+  `HMB/Utils.py:ComputeEffectiveNumberOfSamples`, with `ComputeClassWeights`,
+  `ClassBalancedCrossEntropyLoss`, and the LightGBM class-balanced learner delegating to it;
+  `HMB/Utils.py:ToFeatureMatrix` is the single nameless-float32 matrix coercion shared by the
+  training pipeline, the LightGBM learner, and `ComputeSHAPImportance`;
+  `HMB/PerformanceMetrics.py:SanitizeProbabilityMatrix` is the single probability-matrix
+  sanitizer shared by both fitted calibrators, the unified probability accessor, and the
+  ridge-stacking meta learner; `TFSequenceModelsZoo.CreateOptimizerByName` re-exports
+  `TFHelper.CreateOptimizerByName` instead of duplicating the dispatch; and the
+  `GetCSVTrainTestData`/`GetEmbeddingsTrainTestData` loaders share the encode/split tail
+  through `_SplitEncodedFrame`, as do `PairedTTest`/`WilcoxonSignedRankTest` through
+  `_CheckPairedSamples`. All delegated values were verified identical to the previous inline
+  computations.
+- `tests/Test_V070_Additions.py` renamed to `tests/Test_Package_Additions.py` with
+  version-neutral class names (the legacy `Test*V060` classes renamed likewise), keeping the
+  suite discoverable without referencing any release.
+
+### Fixed
+
+- `HMB/ImagesComparisonMetrics.py`: `ORBFeatureMatchCount` crashed with a ValueError on
+  near-duplicate images because OpenCV's `knnMatch` returns a 1-tuple for descriptors
+  with fewer than two candidates; the ratio-test unpack is now guarded per match.
+- `HMB/PDFHelper.py`: `AddWatermark` raised `bad rotate value` for its own documented
+  45-degree default because the PDF text engine only accepts axis rotations; the
+  requested angle is now snapped to the nearest supported multiple of 90 degrees.
+- `HMB/ExplainabilityHelper.py`: The shipped example `Explain_TF_Pretrained_Attention_Model_from_DataFrame.py`
+  imports `SHAPExplainer`, a name that did not exist in the module; the new alias maps it to
+  `OptunaMLPipelineSHAPExplainer` so the example resolves without modification.
+- `HMB/PerformanceMetrics.py`: `ComputeAUCPR` called `np.trapezoid`, which only exists on
+  NumPy 2.0+, so the tie-aware AUC-PR crashed with AttributeError on the pinned NumPy
+  1.26.4 environments; the integration now goes through `Utils.SafeTrapz`, which prefers
+  `np.trapezoid` on NumPy 2.0+ and falls back to `np.trapz` (plus the pure-Python rule)
+  on older generations.
+- `HMB/StatisticalAnalysisHelper.py`: The `ComputeMinimumDetectableEffect` docstring used
+  `|meanDiff|` and `|t|` prose, which reST parses as undefined substitution references
+  (two build ERRORs in the Sphinx documentation); the formula is now spelled without
+  the pipe characters.
+- `HMB/MachineLearningHelper.py` and `HMB/PyTorchTabularModelsZoo.py`: three docstring
+  phrasings (`treatment (unused)`, a bare `Module` return type) surfaced as unresolved
+  cross-reference targets in the nitpicky documentation build; they are rephrased, and
+  the framework base classes autodoc inherits but intersphinx cannot resolve
+  (`fastapi.FastAPI`, `plotly.graph_objects.Figure`,
+  `keras.src.callbacks.callback.Callback`, short-form `Module`) joined the documented
+  `nitpick_ignore` exemptions.
+- `make.bat`: Rewrote the target dispatch from parenthesized `IF (...)` command blocks to
+  single-line `IF ... GOTO label` dispatch and removed every `...` token from `ECHO`
+  banners; cmd.exe parses those blocks up front and aborted `make docs` with "was
+  unexpected at this time" before any target could run. The pyflakes file-list loop also
+  no longer embeds quotes inside the delayed-expansion list (the quotes reached pyflakes
+  as literal path characters).
+- `HMB/StatisticalAnalysisHelper.py`: Both Anderson-Darling call sites
+  (`GeneralStatisticsHelper.AndersonDarlingTest` and `NormalityTests`) now pass
+  `method="interpolate"` on SciPy 1.17+ (which deprecated the method-less call with a
+  FutureWarning) and keep the classic critical-value path on older SciPy; the results
+  now also carry a real `pValue` on every SciPy generation instead of `None`.
+- `HMB/PDFHelper.py`: Replaced all six lazy `import fitz` statements with the
+  modern `import pymupdf as fitz` alias so PyMuPDF's own deprecation FutureWarning
+  ("The `fitz` API is deprecated and will be removed in future") no longer fires on
+  PDF metadata, compression, stamping, outline, redaction, or rasterization calls;
+  the two direct `fitz` imports in the test suite were updated the same way.
+- `HMB/ImagesHelper.py`: `ColorClustering` now clusters the DISTINCT colors
+  (weighted by frequency) instead of every pixel, and pads degenerate palettes back
+  to the requested k; fitting fewer distinct colors than k (a solid test image, for
+  example) no longer raises sklearn's ConvergenceWarning, and unique-color clustering
+  returns the same palettes with exact proportions.
+- `pytest.ini`: Registered four families of benign third-party warnings as ignored
+  (shap's internal colormap PendingDeprecationWarnings, scipy's by-design precision-loss
+  RuntimeWarning from the paired-t identity test, matplotlib's pyparsing bridge, and
+  sklearn->scipy L-BFGS-B internals) so the suite runs warning-clean at zero.
+- `make.bat` + `Makefile`: The lint gate now mirrors the CI job exactly: the
+  undefined-name check greps "undefined name" only after filtering the "unable to
+  detect" star-import lines (the old phrasing false-failed `make lint` on the
+  intentional tf.keras/sklearn star imports), and a budget-ratchet step compares the
+  live finding count against `.lint-warning-budget`. The ratchet itself moved
+  122 -> 120: the unused bare `matplotlib` import and the direct `wilcoxon` import
+  were removed from `HMB/StatisticalAnalysisHelper.py` along with three dead locals.
+- Documentation site (`docs/index.html`): The "What's new" release section, the
+  JSON-LD `softwareVersion`, the tests badge, and every module-count claim were
+  refreshed to v0.7.0 figures (893 passing, 49 modules); the six module-group cards
+  now list all 49 modules (24 chips were missing, including every v0.7.0 addition);
+  and the sitemap lastmod was refreshed.
+- Documentation: The redundant `source/Examples.rst` page was folded into
+  `source/EXAMPLES_GUIDE.md` (which already catalogued every script) so the examples
+  material lives in one place; its unique how-to-run and platform-wrapper notes moved
+  into the guide, and all cross-references (`index.rst`, `HowTos`, `GettingStarted`,
+  `Tutorials`) now point at `EXAMPLES_GUIDE`.
+- Documentation: The example guides and the master catalog now live inside the Sphinx
+  tree (`source/guides/` and `source/EXAMPLES_GUIDE.md`) instead of the GitHub Pages
+  folder, are listed in the index toctrees so they render at Read the Docs, render their
+  mermaid pipeline diagrams via the new `sphinxcontrib-mermaid` dependency, and link to
+  companion scripts through absolute GitHub URLs. Stale figures on the Sphinx landing
+  pages were refreshed (49 modules, 893 tests, the v0.7.0 version line, and the current
+  Zenodo DOI in the FAQ and index).
+- `make.bat`: Fixed the inverted pyflakes gate exit-code handling that made `make lint`
+  print "FAIL: undefined names found (latent runtime crashes)" on a clean tree: `findstr`
+  returns 0 when a line MATCHES and 1 when nothing matches, so the undefined-name gate
+  must fail on exit 0 and fall through to the budget on exit 1 (the previous check did
+  the opposite). The budget step likewise captured `find /C /V ""`'s exit code, which is
+  1 exactly when the finding count is zero, so a zero-finding tree failed the ratchet;
+  the printed count is now captured into a variable and compared with label-based
+  dispatch (no parenthesized `IF` block, matching the file-header contract), and the
+  failing gate prints the offending pyflakes lines like the CI job does.
+- `.github/scripts/sync_version.py`: Dropped the stale `source/index.rst` `**Version:**`
+  rewrite target (the landing page no longer carries that field), which made
+  `make sync-version` exit 1 on every run; the FAQ, version-eyebrow, and PyPI badge
+  targets are unchanged.
+- Documentation: The leftover `source/Examples.rst` orphan (its content was already
+  folded into `source/EXAMPLES_GUIDE.md` but the file deletion never happened) is now
+  removed, clearing the "document isn't included in any toctree" build warning.
+- `source/conf.py`: The six `.. card-footer::` directives on the landing page are now
+  backed by a version-safe fallback registered at setup time when the installed
+  sphinx-design predates the native card-header/card-footer sub-directives (older local
+  build environments printed six "Unknown directive type" ERRORS); `docs-requirements.txt`
+  pins `sphinx-design>=0.8` so fresh environments use the native implementation, and
+  `custom.css` styles the footer rows for both paths.
+- `source/conf.py`: The nitpicky-build exemptions gained the reference targets that only
+  older framework generations render: the TF 2.10-2.15-era keras base-class paths
+  (`keras.engine.base_layer.Layer`, `keras.engine.training.Model`,
+  `keras.utils.data_utils.Sequence`, `keras.losses.Loss`, `keras.callbacks.Callback`),
+  the short-form `Image.Image` Pillow spelling, the `color spec` colormap pseudo-type,
+  and `json.encoder.JSONEncoder` (the internal module path autodoc renders for
+  `NumpyEncoder`'s base class), so `make docs` runs warning-clean on both toolchains.
+- `HMB/TextHelper.py`: Removed the five stray leading dashes inside the Google-style
+  `Parameters:`/`Returns:` fields of the `TextSemanticShield` methods; Napoleon parsed
+  the dash as the field TYPE and emitted five unresolved `py:class -` cross-reference
+  targets in the docs build.
+- `HMB/Utils.py`: `ConvertToJsonSerializable`'s `Returns:` field now declares its
+  `Any:` type prefix explicitly; Napoleon previously consumed the first sentence of the
+  return description as a type annotation and emitted two unresolved cross-reference
+  targets.
+- `HMB/MachineLearningHelper.py`: `LightGBMClassBalancedLearner` now fits and predicts
+  through identically named synthetic feature frames; LightGBM auto-generates
+  "Column_i" feature names for nameless numpy inputs behind scikit-learn's back, and
+  the resulting feature-name consistency mismatch warned on every `PredictProba` call
+  ("X does not have valid feature names, but LGBMClassifier was fitted with feature
+  names").
+- `HMB/ImagesComparisonMetrics.py`: `FeatureBasedSimilarity`'s no-keypoints guard now also
+  treats empty descriptor/keypoint containers as the no-features case; some OpenCV builds
+  return empty tuples instead of None for keypoint-free images, which previously fell through
+  to a ZeroDivisionError at the match-count normalization.
+- `HMB/DataAugmentationHelper.py` and `HMB/VotingHelper.py`: Every `random.randint`
+  call site now coerces its arguments with `int()`; float arguments (accepted with a
+  DeprecationWarning on Python 3.10/3.11) raise TypeError outright on Python 3.12+.
+- `pytest.ini`: Registered five further families of third-party deprecation noise as
+  ignored (TensorFlow <= 2.15's `np.bool8` dtype-table reference, shap's astroid import
+  chain, FastAPI's httpx/starlette test-client notice, the Python 3.10/3.11
+  non-integer `randrange` deprecation raised from inside older scientific stacks, and
+  LightGBM 4.5's internal call to scikit-learn's renamed `force_all_finite` helper), so
+  the suite stays warning-clean across dependency generations.
+- Citation: The README BibTeX block, the Sphinx landing page, and the GitHub Pages site
+  now carry the GENERAL citation template with `<MONTH>`, `<YEAR>`, `<VERSION>`, and
+  `<RECORD>` placeholder fields plus a note directing readers to fill in the values of
+  the release they used (every release mints its own dynamic Zenodo DOI, so the previous
+  hardcoded example went stale with each release). The Sphinx landing page gained a
+  Citation section with copy-button code blocks in BibTeX, APA, IEEE, and MLA formats
+  behind tabs, plus link buttons to the releases page, the Zenodo record, and
+  `CITATION.cff`; `check_repo.py`'s BibTeX drift guard now validates the template's
+  placeholder fields and that `CITATION.cff` still describes the current release.
+- Documentation: The Sphinx landing page gained an "at a glance" facts table, a
+  modules-by-domain figure, a ten-row domain map table with flagship entry points, and
+  a mermaid layering diagram; `GettingStarted.rst` gained a tour-stop table and a
+  mermaid tour flow; `ARCHITECTURE.md`'s module map now lists all 49 modules (seven
+  v0.7.0 additions were missing) and embeds the same layering diagram.
+- Version sweep: `source/conf.py`'s fallback version literals, the bug-report template
+  placeholder, and the DISCLAIMER version-coverage line were bumped from 0.6.0 to
+  0.7.0 (the release-dated surfaces were already current).
+
 ## [0.6.0] - 2026-12-08
 
 ### Added
@@ -40,8 +365,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   OpenSlide with a pyvips fallback and returns an RGB array at the requested size.
 - `HMB/TextHelper.py`: Added `StripAccents` (Unicode NFD accent removal) and `IsBlankString`
   (whitespace-aware blank check).
-- `HMB/PDFHelper.py` (`GetPDFMetadataSummary`): Added a compact, JSON-ready metadata summary
-  (page count, title, author, dates, producer) for PDF documents.
+- `HMB/PDFHelper.py` (`GetPDFMetadataSummary`): Added a compact, JSON-ready metadata summary (page count, title, author,
+  dates, producer) for PDF documents.
 - `HMB/PyTorchHelper.py`: Added `GetAutoDevice` (cuda/mps/cpu preference order) and `ModelSummary`
   (per-tensor parameter report with trainable/non-trainable totals).
 - `HMB/ImagesHelper.py`: Added illumination and resolution conditioning plus spatial descriptors migrated from
@@ -187,8 +512,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `HMB/version.py`, `setup.py`, `README.md`, `CITATION.cff`, and `source/index.rst` all now carry
   version `0.6.0`, single-sourced from `HMB/version.py`.
 - `MANIFEST.in` now ships the governance documents (CITATION.cff, SECURITY.md,
-  CODE_OF_CONDUCT.md, DISCLAIMER.md, ARCHITECTURE.md, ATTRIBUTION.md), the configuration files
-  (`.env.example`, `.readthedocs.yaml`, `.lint-warning-budget`), and the `.github` CI surface in
+  CODE_OF_CONDUCT.md, DISCLAIMER.md, ARCHITECTURE.md, ATTRIBUTION.md), the configuration files (`.env.example`,
+  `.readthedocs.yaml`, `.lint-warning-budget`), and the `.github` CI surface in
   source distributions.
 - `docs-requirements.txt` no longer installs the unused `sphinx-rtd-theme`; the documentation
   builds with `furo` (the theme `source/conf.py` actually selects).
@@ -232,8 +557,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `HMB/AudioHelper.py`: Fixed two latent `NameError` crashes — `SplitAudio` and
   `ComputeSpectrogram` referenced a module-level `os` that was only imported as a
-  function-local `_os` alias elsewhere in the file. `os` is now imported at module scope
-  (and the `_os` alias removed).
+  function-local `_os` alias elsewhere in the file. `os` is now imported at module scope (and the `_os` alias removed).
 - `CITATION.cff`: Fixed the stale DOI — the identifiers block still pointed at the v0.4.0
   Zenodo record (10.5281/zenodo.22961799) while every other surface carries the current
   concept DOI (10.5281/zenodo.19860289).
@@ -250,8 +574,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `ModuleNotFoundError` in environments without it. The helper now falls back to the legacy
   TorchScript exporter (`dynamo=False`) automatically and only raises a clear, actionable error
   when even that path is unavailable; `onnxscript` was also added to the `pytorch` extra.
-- Sphinx build errors (6 errors, 14 warnings — now 0/0): the `heading_offset` include option
-  (myst-parser v5.2 supports it only in the hyphenated `heading-offset` form, and only inside
+- Sphinx build errors (6 errors, 14 warnings — now 0/0): the `heading_offset` include option (myst-parser v5.2 supports
+  it only in the hyphenated `heading-offset` form, and only inside
   Markdown) was replaced by converting `Architecture.rst`/`Changelog.rst` into myst `.md` wrappers
   — this also fixes the empty `Architecture.html`/`Changelog.html` pages; the SymbolsGlossary
   header row declared 3 columns while body rows have 4 (added the missing `Page` header);
@@ -266,8 +590,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `HMB/PyTorchHelper.py` (`ExportModelToONNX`): The export now preflights the ONNX exporter
   packages before calling torch, so an environment missing them raises one actionable
-  `ModuleNotFoundError` naming the missing packages and the install command
-  (`pip install onnxscript onnx`) instead of a deep traceback from torch internals — the legacy
+  `ModuleNotFoundError` naming the missing packages and the install command (`pip install onnxscript onnx`) instead of a
+  deep traceback from torch internals — the legacy
   TorchScript exporter also requires `onnx` to serialize the graph, not just `onnxscript`.
   `onnx>=1.16.0` was added to the `pytorch` extra alongside `onnxscript`, and the export round-trip
   test now skips its load assertions when the optional ONNX stack is absent while still asserting
@@ -289,13 +613,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   emitted 44 "document is referenced in multiple toctrees" consistency warnings on
   every `make docs` run; the canonical navigation stays in `index.rst`.
 - `source/index.rst`: Landing-page redesign in the numpy/scikit-learn style: badge
-  row extended with the Read the Docs and Zenodo DOI badges, tabbed quick-start
-  (install / first five minutes / jump to API), six `sphinx-design` capability cards
+  row extended with the Read the Docs and Zenodo DOI badges, tabbed quick-start (install / first five minutes / jump to
+  API), six `sphinx-design` capability cards
   with per-domain deep links, a five-minute runnable example, and a card-based
   "where to go next" grid; the navigation reorganized into Getting Started /
   Reference / API Reference toctree captions.
-- `docs/index.html` (GitHub Pages landing page): Added valid JSON-LD structured data
-  (`SoftwareApplication` + `Person` with the author's verified ORCID, Google Scholar,
+- `docs/index.html` (GitHub Pages landing page): Added valid JSON-LD structured data (`SoftwareApplication` + `Person`
+  with the author's verified ORCID, Google Scholar,
   and ResearchGate profiles), `og:site_name` / `og:logo`, and an `author` link to the
   portfolio; `README.md` gained the Buy Me A Coffee sponsor badge aligning with
   `.github/FUNDING.yml` and the site's support section.
@@ -307,8 +631,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `test_save_attention_maps` methods, and the `DatasetsHelper` classes of
   `Test_Migration_Additions`) moved to two new heavy-lane files
   `HeavyTests/Test_Framework_Improvements.py` and `HeavyTests/Test_Migration_Heavy.py`.
-  `ci.yml` installs the light-optional dependencies the core subset exercises
-  (reportlab, pymupdf, openpyxl, soundfile, librosa, seaborn); `setup.py` gained
+  `ci.yml` installs the light-optional dependencies the core subset exercises (reportlab, pymupdf, openpyxl, soundfile,
+  librosa, seaborn); `setup.py` gained
   `reportlab` in the `pdf` extra, `soundfile` in `audio`, and
   `reportlab`/`openpyxl`/`soundfile` in `all`.
 - `make.bat` (lint target): the file list is now built with a `for` loop over
@@ -343,8 +667,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Docs linkcheck: all links now resolve (0 broken; 124 working). Fixes: the 22
   librosa docstring URLs moved to the new `/api/generated/` path; the intersphinx
   torch inventory pinned to the 2.15 docs (the `stable` URL is a JS redirect stub,
-  so all anchor links failed); the index cards' `:class-title:` option realigned
-  (it was parsed as part of the `:link:` value) and links `.html`-suffixed; the
+  so all anchor links failed); the index cards' `:class-title:` option realigned (it was parsed as part of the `:link:`
+  value) and links `.html`-suffixed; the
   CHANGELOG release links now use the real tag names (`v.0.2.0`/`v.0.3.0`/`v.0.4.0`)
   and point unpublished ranges at the releases/compare pages; the FAQ Zenodo
   placeholder and the `DownloadFile` `example.com` example replaced with real,
@@ -356,22 +680,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   write paths & I/O, optimization & quality) instead of dense prose, and "Docs by
   module group" is a six-card grid consistent with the site's card design
   language — replacing nine unstyled default-blue links. Both sections follow the
-  site's tokens (cards, hover states, dark theme) and stay responsive
-  (375px/768px/1280px verified, no horizontal overflow).
+  site's tokens (cards, hover states, dark theme) and stay responsive (375px/768px/1280px verified, no horizontal
+  overflow).
 
 - Security (CodeQL py/tarslip, high, follow-up): the pre-filter fallback branch
   no longer calls `tar.extractall` at all — it extracts member-by-member through a
-  validated destination path and now also refuses symlink and hardlink members
-  (a link can point outside the destination even after path validation). The
+  validated destination path and now also refuses symlink and hardlink members (a link can point outside the destination
+  even after path validation). The
   four malicious-tar regression tests cover both branches, plus four dedicated
   fallback-branch tests (simulated `filter`-less interpreter).
-- Dependencies (Dependabot #8-#14, all applied): `actions/setup-python` v5 -> v7
-  (7 sites), `actions/stale` v9 -> v11, `softprops/action-gh-release` v2 -> v3;
+- Dependencies (Dependabot #8-#14, all applied): `actions/setup-python` v5 -> v7 (7 sites), `actions/stale` v9 -> v11,
+  `softprops/action-gh-release` v2 -> v3;
   pip: `tensorflow>=2.22.0`, `tensorboard>=2.22.0`, `trimesh==5.2.2`,
   `jpype1==1.8.1`, `ultralytics==8.4.228`, `tf-keras==2.22.0`, `onnx==1.23.2`,
   `onnxscript==0.7.2`, `keras>=2.22.0` (cuda reqs).
-- Documentation (top-tier overhaul): new Tutorials page — five runnable tutorials
-  (image preprocessing & similarity, segmentation scoring, statistical testing,
+- Documentation (top-tier overhaul): new Tutorials page — five runnable tutorials (image preprocessing & similarity,
+  segmentation scoring, statistical testing,
   end-to-end PyTorch training, text/PDF utilities), every snippet verified against
   the real APIs; new How-Tos page — nine focused recipes (reproducibility, SSIM/
   PSNR, IoU/Dice, confusion-matrix metrics, test selection, safe archive
@@ -381,8 +705,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - GitHub Pages (top-tier polish): the module filter now actually works — chips
   and group cards filter live with an aria-live count badge (the old filter had
   zero filterable targets); a GitHub star button with live count fetch and
-  graceful fallback; anchored sections clear the sticky header
-  (`scroll-margin-top`); filter input is theme-aware instead of hardcoded inline
+  graceful fallback; anchored sections clear the sticky header (`scroll-margin-top`); filter input is theme-aware
+  instead of hardcoded inline
   colors; all verified at 375/768/1280px, in dark mode, and through the Pages
   workflow's own link/asset validation.
 
@@ -402,8 +726,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `tests/Test_Improvements_Round2.py`) were deleted: every one of their 63 tests was
   already merged into `tests/Test_Improvements.py`, so the suite ran them twice. The
   "one consolidated improvements suite" claim now matches the tree.
-- `check_repo.py` gained a README-BibTeX <-> CITATION.cff version/DOI guard
-  (`CheckReadmeBibtexMatchesCitation`) so the DOI drift class of bug fails CI loudly.
+- `check_repo.py` gained a README-BibTeX <-> CITATION.cff version/DOI guard (`CheckReadmeBibtexMatchesCitation`) so the
+  DOI drift class of bug fails CI loudly.
 - The CI pinned test list in `ci.yml` now carries the sync note pointing at `make
   fast-test` and the suite inventory, so a new `Test_*.py` file cannot silently not run.
 - `MANIFEST.in`, `check_repo.py`, `source/Deployment.rst`, and the Makefile no longer

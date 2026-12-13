@@ -302,7 +302,7 @@ class VideosHelper(object):
       Unreadable files return a dict with "error" set instead of raising.
 
     Examples:
-      meta = VideosHelper().GetVideoMetadata("clip.mp4")
+      meta = VideosHelper.GetVideoMetadata("clip.mp4")
     '''
 
     # Open the capture and validate it.
@@ -567,7 +567,7 @@ def _HasOpenCV():
     bool: True when `import cv2` succeeded at least once in this process.
 
   Examples:
-    >>> isinstance(_HasOpenCV(), bool)
+    >>> isinstance(_HasOpenCV, bool)
     True
   '''
   try:
@@ -578,7 +578,7 @@ def _HasOpenCV():
 
 
 # ---------------------------------------------------------------------------
-# v0.6.0 additions: frame sampling and synthesis helpers. OpenCV stays a
+# additions: frame sampling and synthesis helpers. OpenCV stays a
 # lazy import — every function raises a clear error when it is missing.
 # ---------------------------------------------------------------------------
 def ExtractFrames(videoPath, everyNFrames=1, maxFrames=None, indices=None):

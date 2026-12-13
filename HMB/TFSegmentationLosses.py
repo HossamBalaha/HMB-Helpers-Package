@@ -552,7 +552,7 @@ def ListAvailableLosses():
     list: Sorted friendly names usable with the factory.
 
   Examples:
-    ListAvailableLosses()
+    ListAvailableLosses
   '''
 
   # Keep in sync with GetLossByName's registry.

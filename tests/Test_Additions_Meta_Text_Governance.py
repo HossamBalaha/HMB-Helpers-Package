@@ -1,4 +1,4 @@
-# Unit tests for the v0.6.0 Metaheuristics, TextHelper, and governance-script
+# Unit tests for the Metaheuristics, TextHelper, and governance-script
 # additions, plus integration tests for the CI scripts shipped in .github/.
 import os
 import subprocess
@@ -20,7 +20,7 @@ def Sphere(x):
 
 
 class TestMetaheuristicsAdditions(unittest.TestCase):
-  """Tests for the v0.6.0 GA and PSO optimizers."""
+  r'''Tests for the GA and PSO optimizers.'''
 
   def testGAFindsGoodSolution(self):
     # Within a generous budget the GA should get near the optimum.
@@ -77,7 +77,7 @@ class TestMetaheuristicsAdditions(unittest.TestCase):
 
 
 class TestTextHelperAdditions(unittest.TestCase):
-  """Tests for the v0.6.0 TextHelper additions."""
+  r'''Tests for the TextHelper additions.'''
 
   def testStripAccentsLatin(self):
     # Latin-1 accents decompose to ASCII bases.
@@ -101,7 +101,7 @@ class TestTextHelperAdditions(unittest.TestCase):
 
 
 class TestGovernanceScripts(unittest.TestCase):
-  """Integration tests for the CI scripts shipped in .github/scripts/."""
+  r'''Integration tests for the CI scripts shipped in .github/scripts/.'''
 
   def testCheckRepoPasses(self):
     # The repository structure check must pass on a clean checkout.

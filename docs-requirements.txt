@@ -11,8 +11,10 @@ sphinx>=7.0
 furo>=2024.1.29
 myst-parser>=2.0
 sphinx-copybutton>=0.5.2
-sphinx-design>=0.5
+sphinx-design>=0.8  # card-header/card-footer directives used by the index page
 sphinx-autodoc-typehints>=2.0
+# Renders the mermaid pipeline diagrams in the example guides (source/guides/).
+sphinxcontrib-mermaid>=1.0
 # Lint tool shared with the CI lint job so documentation environments can run
 # the same budget gate locally (the make.bat lint target).
 pyflakes>=3.2

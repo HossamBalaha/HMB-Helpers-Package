@@ -15,9 +15,20 @@ fast-test:  ## Run the CI core subset (the same pinned list .github/workflows/ci
 heavy-test:  ## Run the heavy lane (needs torch/tensorflow): the framework suites under HeavyTests/.
 	python -m pytest -q HeavyTests/
 
-lint:  ## Count pyflakes findings against the budget in .lint-warning-budget.
-	python -m pyflakes HMB/*.py | grep -v "unable to detect" | grep -v "undefined name" | wc -l
-	python -m pyflakes HMB/*.py | grep "undefined name" && (echo "FAIL: undefined names found" && exit 1) || echo "OK: no undefined names"
+lint:  ## Enforce the pyflakes gates: no undefined names; findings within the budget.
+	@if python -m pyflakes HMB/*.py 2>/dev/null | grep -v "unable to detect" | grep -q "undefined name"; then \
+		echo "FAIL: undefined names found (latent runtime crashes)"; \
+		python -m pyflakes HMB/*.py 2>/dev/null | grep "undefined name"; \
+		exit 1; \
+	fi
+	@BUDGET=$$(grep -vE '^\s*#|^\s*$$' .lint-warning-budget | tail -n 1 | tr -d '[:space:]'); \
+	COUNT=$$(python -m pyflakes HMB/*.py 2>/dev/null | grep -v "unable to detect" | grep -v "undefined name" | wc -l); \
+	echo "Budget: $$BUDGET, current findings: $$COUNT"; \
+	if [ "$$COUNT" -gt "$$BUDGET" ]; then \
+		echo "FAIL: lint findings ($$COUNT) exceed the budget ($$BUDGET)."; \
+		exit 1; \
+	fi
+	@echo "OK: no undefined names and findings within budget"
 
 type:  ## Run the mypy typing pilot on the fully-annotated module.
 	python -m mypy HMB/Utils.py

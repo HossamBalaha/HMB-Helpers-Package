@@ -281,9 +281,9 @@ def ApplyAugmentation(
   elif (augmentationType == "translation"):
     minShift, maxShift = augmentationParams["range"]
     # Generating random horizontal translation within the specified range.
-    shiftX = random.randint(minShift, maxShift)
+    shiftX = random.randint(int(minShift), int(maxShift))
     # Generating random vertical translation within the specified range.
-    shiftY = random.randint(minShift, maxShift)
+    shiftY = random.randint(int(minShift), int(maxShift))
     # Translating the image by the selected offsets.
     augmentedImage = augmentedImage.transform(
       augmentedImage.size,
@@ -318,7 +318,7 @@ def ApplyAugmentation(
     # Converting image to numpy array for manipulation.
     imageArray = np.array(augmentedImage)
     # Generating random number of holes.
-    numHoles = random.randint(minHoles, maxHoles)
+    numHoles = random.randint(int(minHoles), int(maxHoles))
     # Creating holes in the image.
     for _ in range(numHoles):
       # Calculating hole size as fraction of image dimensions.
@@ -326,8 +326,8 @@ def ApplyAugmentation(
       holeWidth = int(width * holeSizeFraction)
       holeHeight = int(height * holeSizeFraction)
       # Generating random position for the hole.
-      x = random.randint(0, max(0, width - holeWidth))
-      y = random.randint(0, max(0, height - holeHeight))
+      x = random.randint(0, int(max(0, width - holeWidth)))
+      y = random.randint(0, int(max(0, height - holeHeight)))
       # Filling the hole with zeros (black).
       imageArray[y:y + holeHeight, x:x + holeWidth, :] = 0
     # Converting the numpy array back to PIL Image.
@@ -387,7 +387,7 @@ def ApplyAugmentation(
     minGrid, maxGrid = augmentationParams["gridSize"]
     hideProb = augmentationParams["hideProb"]
     # Generating random grid size.
-    gridSize = random.randint(minGrid, maxGrid)
+    gridSize = random.randint(int(minGrid), int(maxGrid))
     # Getting image dimensions.
     width, height = augmentedImage.size
     # Calculating cell dimensions.
@@ -426,8 +426,8 @@ def ApplyAugmentation(
     # Converting image to numpy array.
     imageArray = np.array(augmentedImage)
     # Generating random offset.
-    offsetX = random.randint(0, gridSize)
-    offsetY = random.randint(0, gridSize)
+    offsetX = random.randint(0, int(gridSize))
+    offsetY = random.randint(0, int(gridSize))
     # Creating grid mask.
     for y in range(-gridSize, height, gridSize):
       for x in range(-gridSize, width, gridSize):
@@ -467,8 +467,8 @@ def ApplyAugmentation(
       # Checking if dimensions are valid.
       if ((erasingWidth < width) and (erasingHeight < height)):
         # Generating random position.
-        x = random.randint(0, width - erasingWidth)
-        y = random.randint(0, height - erasingHeight)
+        x = random.randint(0, int(width - erasingWidth))
+        y = random.randint(0, int(height - erasingHeight))
         # Converting image to numpy array.
         imageArray = np.array(augmentedImage)
         # Generating random color for erasing.
@@ -497,8 +497,8 @@ def ApplyAugmentation(
       cutWidth = int(width * np.sqrt(1 - cutmixLambda))
       cutHeight = int(height * np.sqrt(1 - cutmixLambda))
       # Generating random center position.
-      cx = random.randint(0, width)
-      cy = random.randint(0, height)
+      cx = random.randint(0, int(width))
+      cy = random.randint(0, int(height))
       # Calculating bounding box coordinates.
       x1 = np.clip(cx - cutWidth // 2, 0, width)
       y1 = np.clip(cy - cutHeight // 2, 0, height)
@@ -536,8 +536,8 @@ def ApplyAugmentation(
           cutWidth = int(width * np.sqrt(1 - cutmixLambda))
           cutHeight = int(height * np.sqrt(1 - cutmixLambda))
           # Generating random center position.
-          cx = random.randint(0, width)
-          cy = random.randint(0, height)
+          cx = random.randint(0, int(width))
+          cy = random.randint(0, int(height))
           # Calculating bounding box coordinates.
           x1 = np.clip(cx - cutWidth // 2, 0, width)
           y1 = np.clip(cy - cutHeight // 2, 0, height)
@@ -813,7 +813,7 @@ def ApplyAugmentation(
     minKernel, maxKernel = augmentationParams["kernelSize"]
     minAngle, maxAngle = augmentationParams["angle"]
     # Generating random kernel size (must be odd).
-    kernelSize = random.randint(minKernel, maxKernel)
+    kernelSize = random.randint(int(minKernel), int(maxKernel))
     if (kernelSize % 2 == 0):
       kernelSize += 1
     # Generating random angle.
@@ -839,7 +839,7 @@ def ApplyAugmentation(
   elif (augmentationType == "medianBlur"):
     minKernel, maxKernel = augmentationParams["kernelSize"]
     # Generating random kernel size (must be odd).
-    kernelSize = random.randint(minKernel, maxKernel)
+    kernelSize = random.randint(int(minKernel), int(maxKernel))
     if (kernelSize % 2 == 0):
       kernelSize += 1
     # Converting image to numpy array.
@@ -855,7 +855,7 @@ def ApplyAugmentation(
     minSigmaColor, maxSigmaColor = augmentationParams["sigmaColor"]
     minSigmaSpace, maxSigmaSpace = augmentationParams["sigmaSpace"]
     # Generating random parameters.
-    d = random.randint(minD, maxD)
+    d = random.randint(int(minD), int(maxD))
     sigmaColor = random.uniform(minSigmaColor, maxSigmaColor)
     sigmaSpace = random.uniform(minSigmaSpace, maxSigmaSpace)
     # Converting image to numpy array.
@@ -887,7 +887,7 @@ def ApplyAugmentation(
   elif (augmentationType == "solarize"):
     minThreshold, maxThreshold = augmentationParams["threshold"]
     # Generating random threshold.
-    threshold = random.randint(minThreshold, maxThreshold)
+    threshold = random.randint(int(minThreshold), int(maxThreshold))
     # Applying solarization.
     augmentedImage = ImageOps.solarize(augmentedImage, threshold)
 
@@ -895,7 +895,7 @@ def ApplyAugmentation(
   elif (augmentationType == "posterize"):
     minBits, maxBits = augmentationParams["bits"]
     # Generating random bit depth.
-    bits = random.randint(minBits, maxBits)
+    bits = random.randint(int(minBits), int(maxBits))
     # Applying posterization.
     augmentedImage = ImageOps.posterize(augmentedImage, bits)
 
@@ -929,7 +929,7 @@ def ApplyAugmentation(
     # Converting image to numpy array.
     imageArray = np.array(augmentedImage)
     # Generating random number of holes.
-    numHoles = random.randint(minHoles, maxHoles)
+    numHoles = random.randint(int(minHoles), int(maxHoles))
     # Creating coarse dropout holes.
     for _ in range(numHoles):
       # Calculating hole size as fraction of image dimensions.
@@ -937,8 +937,8 @@ def ApplyAugmentation(
       holeWidth = int(width * holeSizeFraction)
       holeHeight = int(height * holeSizeFraction)
       # Generating random position for the hole.
-      x = random.randint(0, max(0, width - holeWidth))
-      y = random.randint(0, max(0, height - holeHeight))
+      x = random.randint(0, int(max(0, width - holeWidth)))
+      y = random.randint(0, int(max(0, height - holeHeight)))
       # Filling the hole with specified color.
       imageArray[y:y + holeHeight, x:x + holeWidth, :] = fillValue
     # Converting the numpy array back to PIL Image.
@@ -1054,7 +1054,7 @@ def ListSupportedAugmentations(withParameters=False):
     Any: The computed result (type depends on the inputs).
   Parameters:
   Examples:
-    ListSupportedAugmentations()
+    ListSupportedAugmentations
     ListSupportedAugmentations(withParameters=True)
   '''
 
