@@ -44,7 +44,7 @@ nibabel==5.4.2
 optuna==4.8.0
 pyglet==2.1.19
 split-folders==0.6.1
-trimesh==5.2.2
+trimesh==5.2.4
 xgboost==3.2.0
 medmnist==3.0.2
 huggingface-hub==1.14.0
@@ -60,7 +60,7 @@ ptitprince==0.3.1
 squarify==0.4.5
 plotly==6.7.0
 kaleido==1.5.2
-ultralytics==8.4.228
+ultralytics==8.4.234
 tf-keras==2.22.0
 librosa==0.11.0
 spafe==0.3.3
@@ -74,11 +74,11 @@ gensim==4.4.0
 gtts==2.5.4
 py7zr==1.1.4
 rarfile==4.5
-timm==1.0.31
+timm==1.0.32
 statsmodels==0.15.0
 shapely==2.1.2
 pyvips==3.2.0
-spacy==3.8.18
+spacy==3.8.21
 skfeature-chappers==1.2.1
 patchify==0.2.3
 codecarbon==3.3.3
