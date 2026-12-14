@@ -41,7 +41,7 @@ catboost==1.2.10
 imbalanced-learn==0.14.2
 keras-tuner==1.4.8
 nibabel==5.4.2
-optuna==4.8.0
+optuna==5.1.0
 pyglet==2.1.19
 split-folders==0.6.1
 trimesh==5.2.2
