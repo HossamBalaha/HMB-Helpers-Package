@@ -4,10 +4,10 @@ REM Windows batch launcher for PyTorch_UNet_Segmentation.py
 
 setlocal enabledelayedexpansion
 
-n:: Path to the script (edit as needed)
+REM Path to the script (edit as needed)
 set "SCRIPT=PyTorch_UNet_Segmentation.py"
 
-n:: Defaults (mirror script defaults)
+REM Defaults (mirror script defaults)
 set "ModelName=ResidualAttentionUNet"
 set "DataDir=Data"
 set "OutputDir=OutputUNet"
@@ -25,7 +25,7 @@ set "USE_AMP=0"
 set "TRIALS=1"
 set "DPI=720"
 
-n:: Iterate trials and batch sizes
+REM Iterate trials and batch sizes
 for %%T in (%TRIALS%) do (
   for %%B in (%BATCH_SIZES%) do (
     set "OUTPUT_RUN_DIR=%OutputDir%\%ModelName%_%%B_T%%T"

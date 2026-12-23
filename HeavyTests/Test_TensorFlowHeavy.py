@@ -22,6 +22,21 @@ class TestTensorFlowHeavy(unittest.TestCase):
   r'''Framework-loading smoke tests for the TensorFlow helpers.'''
 
   def testTFDeviceName(self):
+    r'''
+    Returns a dict with the device name and GPU flag (verified against the
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.Test_TensorFlowHeavy import TestTensorFlowHeavy
+
+      # Returns a dict with the device name and GPU flag (verified against the.
+      instance = TestTensorFlowHeavy()
+      result = instance.testTFDeviceName()
+      print(result)
+
+    '''
     from HMB.TFHelper import GetTFDeviceName
     result = GetTFDeviceName()
     # Returns a dict with the device name and GPU flag (verified against the
@@ -33,6 +48,21 @@ class TestTensorFlowHeavy(unittest.TestCase):
       self.assertTrue(str(result))
 
   def testAttentionBlocks(self):
+    r'''
+    Run the test attention blocks step.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.Test_TensorFlowHeavy import TestTensorFlowHeavy
+
+      # Run the test attention blocks step.
+      instance = TestTensorFlowHeavy()
+      result = instance.testAttentionBlocks()
+      print(result)
+
+    '''
     from HMB.TFAttentionBlocks import CBAMBlock
     import tensorflow as tf
     inputs = tf.zeros((1, 16, 16, 8))
@@ -41,6 +71,21 @@ class TestTensorFlowHeavy(unittest.TestCase):
     self.assertEqual(int(out.shape[-1]), int(inputs.shape[-1]))
 
   def testSegmentationLosses(self):
+    r'''
+    Run the test segmentation losses step.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.Test_TensorFlowHeavy import TestTensorFlowHeavy
+
+      # Run the test segmentation losses step.
+      instance = TestTensorFlowHeavy()
+      result = instance.testSegmentationLosses()
+      print(result)
+
+    '''
     from HMB.TFSegmentationLosses import DiceLoss
     import tensorflow as tf
     loss = DiceLoss()
@@ -48,6 +93,21 @@ class TestTensorFlowHeavy(unittest.TestCase):
     self.assertGreaterEqual(float(value), 0.0)
 
   def testUNetHelper(self):
+    r'''
+    Run the test u net helper step.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.Test_TensorFlowHeavy import TestTensorFlowHeavy
+
+      # Run the test u net helper step.
+      instance = TestTensorFlowHeavy()
+      result = instance.testUNetHelper()
+      print(result)
+
+    '''
     from HMB.TFUNetHelper import DoubleConv
     import tensorflow as tf
     block = DoubleConv(inChannels=3, outChannels=4)

@@ -6,13 +6,13 @@ title: "HMB-Helpers-Package: HMB Helpers Package"
 authors:
   - family-names: "Balaha"
     given-names: "Hossam Magdy"
-version: "0.7.0"
-date-released: "2026-12-12"
+version: "0.8.0"
+date-released: "2026-12-23"
 type: software
 license: MIT
 repository-code: "https://github.com/HossamBalaha/HMB-Helpers-Package"
 url: "https://github.com/HossamBalaha/HMB-Helpers-Package"
-abstract: "A comprehensive collection of 49 helper modules for image processing, segmentation, deep learning workflows, text and PDF utilities, and scientific computing in PyTorch, TensorFlow, and beyond."
+abstract: "A comprehensive collection of 55 helper modules for image processing, segmentation, deep learning workflows, text and PDF utilities, and scientific computing in PyTorch, TensorFlow, and beyond."
 keywords:
   - "image-processing"
   - "segmentation"

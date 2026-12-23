@@ -10,6 +10,7 @@ global-exclude __pycache__
 # Include governance documents and repository configuration in sdists so the
 # source distribution matches the public repository surface.
 include CITATION.cff SECURITY.md CODE_OF_CONDUCT.md DISCLAIMER.md ARCHITECTURE.md ATTRIBUTION.md
+include KNOWN-ISSUES.md IP_NOTICE.md FEATURE-MATRIX.md NOTICE COPYRIGHT
 include requirements-dev.txt requirements.txt requirements-cuda.txt
 include .env.example .readthedocs.yaml .lint-warning-budget
 include docs-requirements.txt pytest.ini mypy.ini
@@ -17,6 +18,7 @@ include .github/FUNDING.yml .github/dependabot.yml
 recursive-include .github/workflows *.yml
 recursive-include .github/ISSUE_TEMPLATE *.yml
 recursive-include .github/scripts *.py
+recursive-include tools *.py
 
 # Ship the heavy-test suite scaffold (README only; the tests themselves stay
 # local by design — see .gitignore).

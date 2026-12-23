@@ -3,20 +3,22 @@ import os
 import tempfile
 import shutil
 import numpy as np
-from HMB.Utils import (
+from HMB.SerializationHelper import (
   ReadProjectConfig,
-  IsPointInsideContour,
-  IsIntersectingWithOtherContours,
   WritePickleFile,
   ReadPickleFile,
   WriteTextFile,
   ReadTextFile,
   LoadYaml,
   SaveYaml,
-  Hex2RGB,
   AppendOrCreateNewCSV,
   AppendOrCreateNewDataFrameCSV,
 )
+from HMB.ImagesHelper import (
+  IsPointInsideContour,
+  IsIntersectingWithOtherContours,
+)
+from HMB.PlotsHelper import Hex2RGB
 from HMB.PlotsHelper import GetCmapColors
 
 
@@ -24,6 +26,7 @@ class TestUtils(unittest.TestCase):
   r'''
   Unit tests for the Utils module.
   Tests cover configuration reading, file I/O, geometric operations, colors, and CSV helpers.
+
   '''
 
   @classmethod
@@ -478,6 +481,20 @@ class TestUtils(unittest.TestCase):
   def test_yaml_anchors_and_non_serializable(self):
     # Non-serializable object
     class Foo:
+      r'''
+      Represent the foo component.
+
+      Examples
+      --------
+      .. code-block:: python
+
+        from HMB.Test_Utils import Foo
+
+        # Construct the foo component.
+        instance = Foo()
+        print(instance)
+
+      '''
       pass
 
     path = os.path.join(self.testDir, "bad.yaml")

@@ -1,3 +1,8 @@
+r'''
+Helper module of the HMB Helpers Package covering metaheuristics helper.
+
+'''
+
 import numpy as np
 
 
@@ -37,10 +42,32 @@ def MantaRayForagingOptimizer(
   Returns:
     tuple: (newX, bestSolution, bestFitness)
       - newX (numpy.ndarray): Updated population after this iteration.
-      - bestSolution (numpy.ndarray): Best solution found so far.'''
+      - bestSolution (numpy.ndarray): Best solution found so far.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.MetaheuristicsHelper import MantaRayForagingOptimizer
+
+    # Perform one iteration of the Manta Ray Foraging Optimization (MRFO) algorithm with dynamic optio...
+    result = MantaRayForagingOptimizer(
+      X=np.zeros((4, 4)),
+      Fs=np.zeros((4, 4)),
+      Ps=1,
+      D=1,
+      lb=np.zeros((4, 4)),
+      ub=np.zeros((4, 4)),
+      t=1,
+      T=1,
+    )
+    print(result)
+
+  '''
 
   # Set initial best solution, fitness, and index.
-  bestSolution, bestFitness, bestIndex = X[0], Fs[0], 0
+  bestSolution, bestFitness = X[0], Fs[0]
   # Copy current population.
   newX = np.copy(X)
   # Calculate coefficient for current iteration.
@@ -131,6 +158,18 @@ if __name__ == "__main__":
 
     Returns:
       the value of `result`.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.MetaheuristicsHelper import FitnessFunction
+
+      # Execute ``FitnessFunction``.
+      result = FitnessFunction(X=np.zeros((4, 4)))
+      print(result)
+
     '''
 
     # Calculate sum of elements as fitness.
@@ -199,7 +238,22 @@ def GeneticAlgorithmOptimizer(
     randomSeed (int, Optional): Seed for reproducibility. Default is None.
   Returns:
     dict: A plain dictionary of results (JSON-serializable).
-'''
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.MetaheuristicsHelper import GeneticAlgorithmOptimizer
+
+    # Run a real-coded genetic algorithm and return the best candidate found.
+    result = GeneticAlgorithmOptimizer(
+      fitnessFunction=lambda x: x,
+      lowerBounds=[1, 2, 3],
+      upperBounds=[1, 2, 3],
+    )
+    print(result)
+
+  '''
 
   # Create a dedicated random generator for reproducibility.
   rng = np.random.default_rng(randomSeed)
@@ -290,7 +344,22 @@ def ParticleSwarmOptimizer(
     cognitive (float, Optional): Cognitive (personal best) coefficient. Default is 1.5.
     social (float, Optional): Social (global best) coefficient. Default is 1.5.
     randomSeed (int, Optional): Seed for reproducibility. Default is None.
-'''
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.MetaheuristicsHelper import ParticleSwarmOptimizer
+
+    # Run particle swarm optimization (PSO) and return the best candidate found.
+    result = ParticleSwarmOptimizer(
+      fitnessFunction=lambda x: x,
+      lowerBounds=[1, 2, 3],
+      upperBounds=[1, 2, 3],
+    )
+    print(result)
+
+  '''
 
   # Create a dedicated random generator for reproducibility.
   rng = np.random.default_rng(randomSeed)
@@ -350,6 +419,7 @@ def ParticleSwarmOptimizer(
     "history"     : history,
   }
 
+
 def SimulatedAnnealingOptimizer(
   fitnessFunction,
   lowerBounds,
@@ -378,7 +448,22 @@ def SimulatedAnnealingOptimizer(
     iterations (int, Optional): Number of proposals. Default is 1000.
     stepSize (float, Optional): Standard deviation of the proposal steps; defaults to 10% of the range. Default is None.
     randomSeed (int, Optional): Seed for reproducibility. Default is None.
-'''
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.MetaheuristicsHelper import SimulatedAnnealingOptimizer
+
+    # Run simulated annealing and return the best candidate found.
+    result = SimulatedAnnealingOptimizer(
+      fitnessFunction=lambda x: x,
+      lowerBounds=[1, 2, 3],
+      upperBounds=[1, 2, 3],
+    )
+    print(result)
+
+  '''
 
   # Create a dedicated random generator for reproducibility.
   rng = np.random.default_rng(randomSeed)
@@ -447,7 +532,22 @@ def DifferentialEvolutionOptimizer(
     differentialWeight (float, Optional): DE step weight F. Default is 0.8.
     crossoverProbability (float, Optional): Binomial crossover rate CR. Default is 0.9.
     randomSeed (int, Optional): Seed for reproducibility. Default is None.
-'''
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.MetaheuristicsHelper import DifferentialEvolutionOptimizer
+
+    # Run differential evolution (DE/rand/1/bin) and return the best candidate found.
+    result = DifferentialEvolutionOptimizer(
+      fitnessFunction=lambda x: x,
+      lowerBounds=[1, 2, 3],
+      upperBounds=[1, 2, 3],
+    )
+    print(result)
+
+  '''
 
   # Create a dedicated random generator for reproducibility.
   rng = np.random.default_rng(randomSeed)
@@ -516,14 +616,28 @@ def RandomSearchOptimizer(
     upperBounds (sequence): Upper bound per dimension.
     iterations (int, Optional): Number of random candidates to evaluate. Default is 500.
     randomSeed (int, Optional): Seed for reproducibility. Default is None.
-'''
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.MetaheuristicsHelper import RandomSearchOptimizer
+
+    # Run uniform random search and return the best candidate found.
+    result = RandomSearchOptimizer(
+      fitnessFunction=lambda x: x,
+      lowerBounds=[1, 2, 3],
+      upperBounds=[1, 2, 3],
+    )
+    print(result)
+
+  '''
 
   # Create a dedicated random generator for reproducibility.
   rng = np.random.default_rng(randomSeed)
   # Materialize the bounds as arrays for vectorized operations.
   lowerBounds = np.asarray(lowerBounds, dtype=float)
   upperBounds = np.asarray(upperBounds, dtype=float)
-  dimensions = lowerBounds.size
   # Track the best candidate while streaming candidates one at a time.
   best, bestFitness, history = None, np.inf, []
   for _ in range(iterations):
@@ -545,8 +659,8 @@ def RandomSearchOptimizer(
   }
 
 
-
-def PlotConvergenceCurve(optimizerHistories, labels=None, outputDirectory=None, fileName="ConvergenceCurve", dpi=720, title="Convergence Curve"):
+def PlotConvergenceCurve(optimizerHistories, labels=None, outputDirectory=None, fileName="ConvergenceCurve", dpi=720,
+                         title="Convergence Curve"):
   r'''
   Plot the convergence curves of one or more metaheuristic optimization runs.
 
@@ -564,8 +678,13 @@ def PlotConvergenceCurve(optimizerHistories, labels=None, outputDirectory=None, 
   Raises:
     ValueError: If no histories are given or a label count mismatch occurs.
 
-  Examples:
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.MetaheuristicsHelper import PlotConvergenceCurve
     PlotConvergenceCurve([gaHistory, psoHistory], labels=["GA", "PSO"], outputDirectory="figs/")
+
   '''
 
   # Import the plotting machinery lazily.
@@ -622,11 +741,16 @@ def GreyWolfOptimizer(fitnessFunction, lowerBounds, upperBounds, populationSize=
     dict: A plain dictionary with keys "bestSolution", "bestFitness", and
     "history" (the per-iteration best-so-far fitness trace).
 
-  Examples:
-    >>> sphere = lambda x: float(np.sum(np.asarray(x) ** 2))
-    >>> result = GreyWolfOptimizer(sphere, [-5.0, -5.0], [5.0, 5.0], populationSize=10, iterations=50, randomSeed=0)
-    >>> result["bestFitness"] < 0.01
-    True
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.MetaheuristicsHelper import GreyWolfOptimizer
+    sphere = lambda x: float(np.sum(np.asarray(x) ** 2))
+    result = GreyWolfOptimizer(sphere, [-5.0, -5.0], [5.0, 5.0], populationSize=10, iterations=50, randomSeed=0)
+    result["bestFitness"] < 0.01
+    # True
+
   '''
   # Create a dedicated random generator for reproducibility.
   rng = np.random.default_rng(randomSeed)
@@ -676,7 +800,8 @@ def GreyWolfOptimizer(fitnessFunction, lowerBounds, upperBounds, populationSize=
   }
 
 
-def WhaleOptimization(fitnessFunction, lowerBounds, upperBounds, populationSize=20, iterations=100, b=1.0, randomSeed=None):
+def WhaleOptimization(fitnessFunction, lowerBounds, upperBounds, populationSize=20, iterations=100, b=1.0,
+                      randomSeed=None):
   r'''
   Run the Whale Optimization Algorithm (WOA) and return the best candidate found.
 
@@ -701,11 +826,16 @@ def WhaleOptimization(fitnessFunction, lowerBounds, upperBounds, populationSize=
     dict: A plain dictionary with keys "bestSolution", "bestFitness", and
     "history" (the per-iteration best-so-far fitness trace).
 
-  Examples:
-    >>> sphere = lambda x: float(np.sum(np.asarray(x) ** 2))
-    >>> result = WhaleOptimization(sphere, [-5.0, -5.0], [5.0, 5.0], populationSize=10, iterations=50, randomSeed=0)
-    >>> result["bestFitness"] < 0.01
-    True
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.MetaheuristicsHelper import WhaleOptimization
+    sphere = lambda x: float(np.sum(np.asarray(x) ** 2))
+    result = WhaleOptimization(sphere, [-5.0, -5.0], [5.0, 5.0], populationSize=10, iterations=50, randomSeed=0)
+    result["bestFitness"] < 0.01
+    # True
+
   '''
   # Create a dedicated random generator for reproducibility.
   rng = np.random.default_rng(randomSeed)
@@ -745,7 +875,8 @@ def WhaleOptimization(fitnessFunction, lowerBounds, upperBounds, populationSize=
         # Bubble-net spiral around the best solution.
         l = rng.uniform(-1.0, 1.0)
         distance = np.abs(best - pod[whaleIndex]) if (best is not None) else np.zeros(dimensions)
-        newPosition = distance * np.exp(b * l) * np.cos(2.0 * np.pi * l) + (best if (best is not None) else pod[whaleIndex])
+        newPosition = distance * np.exp(b * l) * np.cos(2.0 * np.pi * l) + (
+          best if (best is not None) else pod[whaleIndex])
       # Clip the updated position back into the bounds.
       pod[whaleIndex] = np.clip(newPosition, lowerBounds, upperBounds)
   # Handle the degenerate zero-iterations call.
@@ -761,7 +892,8 @@ def WhaleOptimization(fitnessFunction, lowerBounds, upperBounds, populationSize=
   }
 
 
-def HarrisHawksOptimization(fitnessFunction, lowerBounds, upperBounds, populationSize=20, iterations=100, randomSeed=None):
+def HarrisHawksOptimization(fitnessFunction, lowerBounds, upperBounds, populationSize=20, iterations=100,
+                            randomSeed=None):
   r'''
   Run the Harris Hawks Optimization (HHO) and return the best candidate found.
 
@@ -785,11 +917,16 @@ def HarrisHawksOptimization(fitnessFunction, lowerBounds, upperBounds, populatio
     dict: A plain dictionary with keys "bestSolution", "bestFitness", and
     "history" (the per-iteration best-so-far fitness trace).
 
-  Examples:
-    >>> sphere = lambda x: float(np.sum(np.asarray(x) ** 2))
-    >>> result = HarrisHawksOptimization(sphere, [-5.0, -5.0], [5.0, 5.0], populationSize=10, iterations=50, randomSeed=0)
-    >>> result["bestFitness"] < 0.1
-    True
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.MetaheuristicsHelper import HarrisHawksOptimization
+    sphere = lambda x: float(np.sum(np.asarray(x) ** 2))
+    result = HarrisHawksOptimization(sphere, [-5.0, -5.0], [5.0, 5.0], populationSize=10, iterations=50, randomSeed=0)
+    result["bestFitness"] < 0.1
+    # True
+
   '''
   # Create a dedicated random generator for reproducibility.
   rng = np.random.default_rng(randomSeed)
@@ -816,18 +953,23 @@ def HarrisHawksOptimization(fitnessFunction, lowerBounds, upperBounds, populatio
         # Exploration: perch on a random mate or the best hawk.
         mateIndex = int(rng.integers(0, populationSize))
         if (rng.random() < 0.5):
-          newPosition = swarm[hawkIndex] + rng.random(dimensions) * (swarm[mateIndex] - 2.0 * rng.random() * swarm[hawkIndex])
+          newPosition = swarm[hawkIndex] + rng.random(dimensions) * (
+            swarm[mateIndex] - 2.0 * rng.random() * swarm[hawkIndex])
         else:
-          newPosition = (best if (best is not None) else swarm[hawkIndex]) - swarm[hawkIndex] - 2.0 * rng.random() * rng.random(dimensions) + rng.uniform(-1.0, 1.0, size=dimensions) * (upperBounds - lowerBounds)
+          newPosition = (best if (best is not None) else swarm[hawkIndex]) - swarm[
+            hawkIndex] - 2.0 * rng.random() * rng.random(dimensions) + rng.uniform(-1.0, 1.0, size=dimensions) * (
+                          upperBounds - lowerBounds)
       else:
         # Exploitation: soft then hard besiege around the rabbit.
         jumpStrength = 2.0 * (1.0 - rng.random())
         if (abs(E) >= 0.5):
           # Soft besiege with four progressive pounces.
-          newPosition = (best - E * abs(jumpStrength * best - swarm[hawkIndex]) if (best is not None) else swarm[hawkIndex])
+          newPosition = (
+            best - E * abs(jumpStrength * best - swarm[hawkIndex]) if (best is not None) else swarm[hawkIndex])
         else:
           # Hard besiege: dive straight at the rabbit.
-          newPosition = best - E * abs(jumpStrength * (best - swarm[hawkIndex])) if (best is not None) else swarm[hawkIndex]
+          newPosition = best - E * abs(jumpStrength * (best - swarm[hawkIndex])) if (best is not None) else swarm[
+            hawkIndex]
       # Clip the updated position back into the bounds.
       swarm[hawkIndex] = np.clip(newPosition, lowerBounds, upperBounds)
   # Handle the degenerate zero-iterations call.

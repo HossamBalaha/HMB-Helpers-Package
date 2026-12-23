@@ -6,6 +6,7 @@ from HMB.VectorsHelper import VectorsHelper
 class TestVectorsHelper(unittest.TestCase):
   r'''
   Unit tests for VectorsHelper covering basic operations and edge cases.
+
   '''
 
   def setUp(self):

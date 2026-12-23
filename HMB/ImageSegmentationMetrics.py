@@ -1,4 +1,10 @@
+r'''
+Helper module of the HMB Helpers Package covering image segmentation metrics.
+
+'''
+
 import numpy as np
+
 from HMB.ImagesHelper import MinMaxNormalization
 
 
@@ -51,6 +57,7 @@ def ComputeIoU(preds, targets, smooth=1.0, iouType="binary", weight=None):
     weight = np.array([0.7, 0.3])  # Example weights for two classes.
     iouWeighted = ism.ComputeIoU(preds, targets, iouType="weighted", weight=weight)
     print(f"Weighted IoU: {iouWeighted}")
+
   '''
 
   # Normalize predictions and targets to [0, 1] range if they are not already.
@@ -70,7 +77,7 @@ def ComputeIoU(preds, targets, smooth=1.0, iouType="binary", weight=None):
   elif (iouType == "weighted"):
     if (weight is None):
       raise ValueError("Weight must be provided for weighted IoU.")
-    # Broadcast weight over spatial dims and optionally channels
+    # Broadcast weight over spatial dims and optionally channels.
     w = np.array(weight, dtype=np.float32)
     while (w.ndim < preds.ndim):
       w = w[:, None]
@@ -116,6 +123,7 @@ def ComputeDice(preds, targets, smooth=1.0):
     targets = np.random.randint(0, 2, size=(1, 1, 256, 256))
     dice = ism.ComputeDice(preds, targets)
     print(f"Dice: {dice}")
+
   '''
 
   # Normalize predictions and targets to [0, 1] range if they are not already.
@@ -129,8 +137,8 @@ def ComputeDice(preds, targets, smooth=1.0):
   intersection = (preds * targets).sum()
   # Calculate the Dice coefficient using the formula.
   dice = (
-      (2.0 * intersection + smooth) /
-      (preds.sum() + targets.sum() + smooth)
+    (2.0 * intersection + smooth) /
+    (preds.sum() + targets.sum() + smooth)
   )
   # Return the computed Dice coefficient.
   return dice
@@ -166,6 +174,7 @@ def ComputePixelAccuracy(preds, targets):
     targets = np.random.randint(0, 2, size=(1, 1, 256, 256))
     acc = ism.ComputePixelAccuracy(preds, targets)
     print(f"Pixel Accuracy: {acc}")
+
   '''
 
   # Normalize predictions and targets to [0, 1] range if they are not already.
@@ -213,6 +222,7 @@ def ComputePrecision(preds, targets):
     targets = np.random.randint(0, 2, size=(1, 1, 256, 256))
     precision = ism.ComputePrecision(preds, targets)
     print(f"Precision: {precision}")
+
   '''
 
   # Normalize predictions and targets to [0, 1] range if they are not already.
@@ -261,6 +271,7 @@ def ComputeRecall(preds, targets):
     targets = np.random.randint(0, 2, size=(1, 1, 256, 256))
     recall = ism.ComputeRecall(preds, targets)
     print(f"Recall: {recall}")
+
   '''
 
   # Normalize predictions and targets to [0, 1] range if they are not already.
@@ -309,6 +320,7 @@ def ComputeSpecificity(preds, targets):
     targets = np.random.randint(0, 2, size=(1, 1, 256, 256))
     specificity = ism.ComputeSpecificity(preds, targets)
     print(f"Specificity: {specificity}")
+
   '''
 
   # Normalize predictions and targets to [0, 1] range if they are not already.
@@ -357,6 +369,7 @@ def ComputeFPR(preds, targets):
     targets = np.random.randint(0, 2, size=(1, 1, 256, 256))
     fpr = ism.ComputeFPR(preds, targets)
     print(f"FPR: {fpr}")
+
   '''
 
   # Normalize predictions and targets to [0, 1] range if they are not already.
@@ -405,6 +418,7 @@ def ComputeFNR(preds, targets):
     targets = np.random.randint(0, 2, size=(1, 1, 256, 256))
     fnr = ism.ComputeFNR(preds, targets)
     print(f"FNR: {fnr}")
+
   '''
 
   # Normalize predictions and targets to [0, 1] range if they are not already.
@@ -453,6 +467,7 @@ def ComputeF1Score(preds, targets):
     targets = np.random.randint(0, 2, size=(1, 1, 256, 256))
     f1 = ism.ComputeF1Score(preds, targets)
     print(f"F1 Score: {f1}")
+
   '''
 
   # Normalize predictions and targets to [0, 1] range if they are not already.
@@ -502,6 +517,7 @@ def ComputeMeanAveragePrecision(preds, targets):
     targets = np.random.randint(0, 2, size=(2, 1, 256, 256))
     mapScore = ism.ComputeMeanAveragePrecision(preds, targets)
     print(f"mAP: {mapScore}")
+
   '''
 
   # Normalize predictions and targets to [0, 1] range if they are not already.
@@ -511,7 +527,7 @@ def ComputeMeanAveragePrecision(preds, targets):
   # Convert logits to binary predictions.
   preds = np.float32(preds > 0.5)
 
-  # For binary mask, mAP is just the precision averaged
+  # For binary mask, mAP is just the precision averaged.
   # over all images (if batch).
   if (preds.ndim > 2):
     precisions = [
@@ -554,6 +570,7 @@ def ComputeHausdorffDistance(preds, targets):
     targets = np.random.randint(0, 2, size=(1, 1, 256, 256))
     hd = ism.ComputeHausdorffDistance(preds, targets)
     print(f"Hausdorff Distance: {hd}")
+
   '''
 
   from scipy.spatial.distance import directed_hausdorff
@@ -614,6 +631,7 @@ def ComputeBoundaryF1Score(preds, targets, dilationRatio=0.02, eps=1e-7):
     targets = np.random.randint(0, 2, size=(1, 1, 256, 256))
     bfScore = ism.ComputeBoundaryF1Score(preds, targets)
     print(f"Boundary F1 Score: {bfScore}")
+
   '''
 
   from scipy.ndimage import binary_dilation, binary_erosion
@@ -638,6 +656,21 @@ def ComputeBoundaryF1Score(preds, targets, dilationRatio=0.02, eps=1e-7):
 
     Returns:
       the value of `boundary`.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.ImageSegmentationMetrics import GetBoundary
+
+      # Execute ``GetBoundary``.
+      result = GetBoundary(
+      mask=np.zeros((4, 4)),
+      dilationRatio=None,
+      )
+      print(result)
+
     '''
 
     h, w = mask.shape[-2], mask.shape[-1]
@@ -653,12 +686,12 @@ def ComputeBoundaryF1Score(preds, targets, dilationRatio=0.02, eps=1e-7):
   targetDil = binary_dilation(targetBoundary, iterations=1)
   # Precision and recall for boundaries.
   precision = (
-      (predBoundary * targetDil).sum() /
-      (predBoundary.sum() + eps)
+    (predBoundary * targetDil).sum() /
+    (predBoundary.sum() + eps)
   )
   recall = (
-      (targetBoundary * predDil).sum() /
-      (targetBoundary.sum() + eps)
+    (targetBoundary * predDil).sum() /
+    (targetBoundary.sum() + eps)
   )
   bfScore = 2.0 * precision * recall / (precision + recall + eps)
   return bfScore
@@ -696,6 +729,7 @@ def ComputeMatthewsCorrelationCoefficient(preds, targets):
     targets = np.random.randint(0, 2, size=(1, 1, 256, 256))
     mcc = ism.ComputeMatthewsCorrelationCoefficient(preds, targets)
     print(f"Matthews Correlation Coefficient: {mcc}")
+
   '''
 
   # Normalize predictions and targets to [0, 1] range if they are not already.
@@ -753,6 +787,7 @@ def ComputeCohensKappa(preds, targets):
     targets = np.random.randint(0, 2, size=(1, 1, 256, 256))
     kappa = ism.ComputeCohensKappa(preds, targets)
     print(f"Cohen's Kappa: {kappa}")
+
   '''
 
   # Normalize predictions and targets to [0, 1] range if they are not already.
@@ -777,9 +812,9 @@ def ComputeCohensKappa(preds, targets):
   Po = (TP + TN) / total
   # Calculate expected accuracy.
   Pe = (
-      ((TP + FP) * (TP + FN) +
-       (FN + TN) * (FP + TN)) /
-      (total * total)
+    ((TP + FP) * (TP + FN) +
+     (FN + TN) * (FP + TN)) /
+    (total * total)
   )
   if ((1.0 - Pe) == 0):
     return 0.0
@@ -817,6 +852,7 @@ def ComputeBalancedAccuracy(preds, targets):
     targets = np.random.randint(0, 2, size=(1, 1, 256, 256))
     balancedAcc = ism.ComputeBalancedAccuracy(preds, targets)
     print(f"Balanced Accuracy: {balancedAcc}")
+
   '''
 
   # Normalize predictions and targets to [0, 1] range if they are not already.
@@ -862,6 +898,7 @@ def ComputeMeanSurfaceDistance(preds, targets):
     targets = np.random.randint(0, 2, size=(1, 1, 256, 256))
     msd = ism.ComputeMeanSurfaceDistance(preds, targets)
     print(f"Mean Surface Distance: {msd}")
+
   '''
 
   from scipy.ndimage import distance_transform_edt
@@ -920,6 +957,7 @@ def ComputeAverageSymmetricSurfaceDistance(preds, targets):
     targets = np.random.randint(0, 2, size=(1, 1, 256, 256))
     assd = ism.ComputeAverageSymmetricSurfaceDistance(preds, targets)
     print(f"Average Symmetric Surface Distance: {assd}")
+
   '''
 
   # Normalize predictions and targets to [0, 1] range if they are not already.
@@ -964,6 +1002,7 @@ def ComputeVolumetricOverlapError(preds, targets, smooth=1.0):
     targets = np.random.randint(0, 2, size=(1, 1, 256, 256))
     voe = ism.ComputeVolumetricOverlapError(preds, targets)
     print(f"Volumetric Overlap Error: {voe}")
+
   '''
 
   # Normalize predictions and targets to [0, 1] range if they are not already.
@@ -1007,6 +1046,7 @@ def ComputeGlobalConsistencyError(preds, targets):
     targets = np.random.randint(0, 2, size=(1, 1, 256, 256))
     gce = ism.ComputeGlobalConsistencyError(preds, targets)
     print(f"Global Consistency Error: {gce}")
+
   '''
 
   # Normalize predictions and targets to [0, 1] range if they are not already.
@@ -1059,6 +1099,7 @@ def ComputeTversky(preds, targets, alpha=0.5):
     targets = np.random.randint(0, 2, size=(1, 1, 256, 256))
     tversky = ism.ComputeTversky(preds, targets, alpha=0.7)
     print(f"Tversky Index: {tversky}")
+
   '''
 
   # Normalize predictions and targets to [0, 1] range if they are not already.
@@ -1111,6 +1152,7 @@ def ComputeFocalTverskyLoss(preds, targets, alpha=0.5, gamma=np.round(4 / 3.0, 5
     targets = np.random.randint(0, 2, size=(1, 1, 256, 256))
     focalTversky = ism.ComputeFocalTverskyLoss(preds, targets, alpha=0.7, gamma=1.33)
     print(f"Focal Tversky Index: {focalTversky}")
+
   '''
 
   # Normalize predictions and targets to [0, 1] range if they are not already.
@@ -1159,6 +1201,7 @@ def ComputeFocalLoss(preds, targets, beta=0.5, gamma=2.0, eps=1e-7):
     targets = np.random.randint(0, 2, size=(1, 1, 256, 256))
     loss = ism.ComputeFocalLoss(preds, targets)
     print(f"Focal Loss: {loss}")
+
   '''
 
   # Normalize predictions and targets to [0, 1] range if they are not already.
@@ -1169,10 +1212,10 @@ def ComputeFocalLoss(preds, targets, beta=0.5, gamma=2.0, eps=1e-7):
   preds = np.clip(preds, eps, 1.0 - eps)
   # Calculate the focal loss.
   loss = (
-      beta * np.power((1.0 - preds), gamma) *
-      targets * np.log(preds)
-      + (1.0 - beta) * np.power(preds, gamma) *
-      (1.0 - targets) * np.log(1.0 - preds)
+    beta * np.power((1.0 - preds), gamma) *
+    targets * np.log(preds)
+    + (1.0 - beta) * np.power(preds, gamma) *
+    (1.0 - targets) * np.log(1.0 - preds)
   )
   # Return the mean focal loss value.
   return -np.mean(loss)
@@ -1214,6 +1257,7 @@ def ComputeComboLoss(preds, targets, alpha=0.5, beta=0.5, smooth=1.0, eps=1e-7):
     targets = np.random.randint(0, 2, size=(1, 1, 256, 256))
     loss = ism.ComputeComboLoss(preds, targets)
     print(f"Combo Loss: {loss}")
+
   '''
 
   # Normalize predictions and targets to [0, 1] range if they are not already.
@@ -1264,6 +1308,7 @@ def ComputeTanimotoLoss(preds, targets):
     targets = np.random.randint(0, 2, size=(1, 1, 256, 256))
     loss = ism.ComputeTanimotoLoss(preds, targets)
     print(f"Tanimoto Loss: {loss}")
+
   '''
 
   # Normalize predictions and targets to [0, 1] range if they are not already.
@@ -1275,9 +1320,9 @@ def ComputeTanimotoLoss(preds, targets):
   # Calculate the numerator and denominator for Tanimoto loss.
   num = (preds * targets).sum()
   den = (
-      (preds ** 2).sum() +
-      (targets ** 2).sum() -
-      (preds * targets).sum()
+    (preds ** 2).sum() +
+    (targets ** 2).sum() -
+    (preds * targets).sum()
   )
   # Return the Tanimoto loss value.
   return 1.0 - num / den
@@ -1314,6 +1359,7 @@ def ComputeMSELoss(preds, targets):
     targets = np.random.rand(1, 1, 256, 256)
     loss = ism.ComputeMSELoss(preds, targets)
     print(f"MSE Loss: {loss}")
+
   '''
 
   # Normalize predictions and targets to [0, 1] range if they are not already.
@@ -1357,6 +1403,7 @@ def ComputeBCELoss(preds, targets, smooth=1e-7):
     targets = np.random.randint(0, 2, size=(1, 1, 256, 256))
     loss = ism.ComputeBCELoss(preds, targets)
     print(f"BCE Loss: {loss}")
+
   '''
 
   # Normalize predictions and targets to [0, 1] range if they are not already.
@@ -1449,12 +1496,12 @@ def ComputeHMBLoss(preds, targets):
 
   # Calculate the weighted average loss.
   avgLoss = (
-      weights[0] * mseLoss
-      + weights[1] * diceLoss
-      + weights[2] * iouLoss
-      + weights[3] * tverskyLoss
-      + weights[4] * bceLoss
-      + weights[5] * tanimotoLoss
+    weights[0] * mseLoss
+    + weights[1] * diceLoss
+    + weights[2] * iouLoss
+    + weights[3] * tverskyLoss
+    + weights[4] * bceLoss
+    + weights[5] * tanimotoLoss
   )
 
   return avgLoss
@@ -1590,6 +1637,21 @@ def ComputeSurfaceDice(prediction, groundTruth, tolerance=1.0):
 
   Raises:
     ValueError: If the masks differ in shape or are both empty.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.ImageSegmentationMetrics import ComputeSurfaceDice
+
+    # Compute the surface Dice coefficient (normalized surface distance) of two binary masks.
+    result = ComputeSurfaceDice(
+      prediction=np.zeros((4, 4)),
+      groundTruth=np.zeros((4, 4)),
+    )
+    print(result)
+
   '''
 
   # Import the distance transform lazily.
@@ -1623,7 +1685,8 @@ def ComputeSurfaceDice(prediction, groundTruth, tolerance=1.0):
   return float((predOk + gtOk) / 2.0)
 
 
-def ComputeSegmentationMetricsTable(prediction, groundTruth, metrics=("dice", "iou", "precision", "recall", "accuracy")):
+def ComputeSegmentationMetricsTable(prediction, groundTruth,
+                                    metrics=("dice", "iou", "precision", "recall", "accuracy")):
   r'''
   Compute a suite of segmentation metrics for one mask pair in one call.
 
@@ -1643,6 +1706,21 @@ def ComputeSegmentationMetricsTable(prediction, groundTruth, metrics=("dice", "i
 
   Raises:
     ValueError: If an unknown metric name is given or the masks differ in shape.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.ImageSegmentationMetrics import ComputeSegmentationMetricsTable
+
+    # Compute a suite of segmentation metrics for one mask pair in one call.
+    result = ComputeSegmentationMetricsTable(
+      prediction=np.zeros((4, 4)),
+      groundTruth=np.zeros((4, 4)),
+    )
+    print(result)
+
   '''
 
   # Binarize the inputs once.
@@ -1691,11 +1769,17 @@ def _ConnectedComponents(mask):
     list[numpy.ndarray]: One boolean array per component, in top-to-bottom,
     left-to-right discovery order.
 
-  Examples:
-    >>> import numpy as np
-    >>> m = np.zeros((8, 8), dtype=bool); m[0, 0] = True; m[6, 6] = True
-    >>> len(_ConnectedComponents(m))
-    2
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.ImageSegmentationMetrics import _ConnectedComponents
+
+    m = np.zeros((8, 8), dtype=bool); m[0, 0] = True; m[6, 6] = True
+    len(_ConnectedComponents(m))
+    # 2
+
   '''
   import numpy as np
   from collections import deque
@@ -1721,10 +1805,6 @@ def _ConnectedComponents(mask):
   return components
 
 
-# ---------------------------------------------------------------------------
-# additions: boundary-distance and multi-class evaluation layers.
-# Pure numpy implementations — no framework imports.
-# ---------------------------------------------------------------------------
 def BoundaryMetrics(prediction, groundTruth, voxelSpacing=(1.0, 1.0)):
   r'''
   Hausdorff distance and average surface distance between two masks.
@@ -1742,13 +1822,19 @@ def BoundaryMetrics(prediction, groundTruth, voxelSpacing=(1.0, 1.0)):
   Raises:
     ValueError: If either mask is empty.
 
-  Examples:
-    >>> import numpy as np
-    >>> a = np.zeros((32, 32), dtype=bool); a[8:20, 8:20] = True
-    >>> b = np.zeros((32, 32), dtype=bool); b[9:21, 9:21] = True
-    >>> result = BoundaryMetrics(a, b)
-    >>> result["hausdorff"] > 0
-    True
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.ImageSegmentationMetrics import BoundaryMetrics
+
+    a = np.zeros((32, 32), dtype=bool); a[8:20, 8:20] = True
+    b = np.zeros((32, 32), dtype=bool); b[9:21, 9:21] = True
+    result = BoundaryMetrics(a, b)
+    result["hausdorff"] > 0
+    # True
+
   '''
   import numpy as np
   pred = np.asarray(prediction).astype(bool)
@@ -1769,8 +1855,8 @@ def BoundaryMetrics(prediction, groundTruth, voxelSpacing=(1.0, 1.0)):
   hd95 = float(max(np.percentile(dPg.min(1), 95), np.percentile(dGp.min(1), 95)))
   asd = float((dPg.min(1).mean() + dGp.min(1).mean()) / 2.0)
   return {
-    "hausdorff"            : round(hausdorff, 6),
-    "hausdorff95"          : round(hd95, 6),
+    "hausdorff"             : round(hausdorff, 6),
+    "hausdorff95"           : round(hd95, 6),
     "averageSurfaceDistance": round(asd, 6),
   }
 
@@ -1794,12 +1880,18 @@ def InstanceMetrics(prediction, groundTruth, iouThresholds=(0.5,), matchDistance
   Raises:
     ValueError: If either mask is empty.
 
-  Examples:
-    >>> import numpy as np
-    >>> a = np.zeros((64, 64), dtype=bool); a[4:16, 4:16] = True; a[40:52, 40:52] = True
-    >>> result = InstanceMetrics(a, a)
-    >>> result["ap"]["0.5"]
-    1.0
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.ImageSegmentationMetrics import InstanceMetrics
+
+    a = np.zeros((64, 64), dtype=bool); a[4:16, 4:16] = True; a[40:52, 40:52] = True
+    result = InstanceMetrics(a, a)
+    result["ap"]["0.5"]
+    # 1.0
+
   '''
   import numpy as np
   predInstances = _ConnectedComponents(prediction)
@@ -1850,12 +1942,18 @@ def ComputeMultiClassMetrics(prediction, groundTruth, classes=None):
   Raises:
     ValueError: If the maps have different shapes or no labels.
 
-  Examples:
-    >>> import numpy as np
-    >>> gt = np.zeros((8, 8), dtype=int); gt[4:, :] = 1
-    >>> result = ComputeMultiClassMetrics(gt, gt)
-    >>> result["macro"]["dice"]
-    1.0
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.ImageSegmentationMetrics import ComputeMultiClassMetrics
+
+    gt = np.zeros((8, 8), dtype=int); gt[4:, :] = 1
+    result = ComputeMultiClassMetrics(gt, gt)
+    result["macro"]["dice"]
+    # 1.0
+
   '''
   import numpy as np
   pred = np.asarray(prediction)
@@ -1878,13 +1976,15 @@ def ComputeMultiClassMetrics(prediction, groundTruth, classes=None):
     perClass[int(c) if isinstance(c, (int, np.integer)) else c] = {
       "dice": round(float(dice), 6), "iou": round(float(iou), 6), "pixelAccuracy": round(float(pa), 6),
     }
-    diceVals.append(dice); iouVals.append(iou); paVals.append(pa)
+    diceVals.append(dice);
+    iouVals.append(iou);
+    paVals.append(pa)
   correct = int((pred == gt).sum())
   return {
     "perClass"            : perClass,
     "macro"               : {
-      "dice"        : round(float(np.mean(diceVals)), 6),
-      "iou"         : round(float(np.mean(iouVals)), 6),
+      "dice"         : round(float(np.mean(diceVals)), 6),
+      "iou"          : round(float(np.mean(iouVals)), 6),
       "pixelAccuracy": round(float(np.mean(paVals)), 6),
     },
     "overallPixelAccuracy": round(float(correct / gt.size), 6),
@@ -1915,12 +2015,18 @@ def ComputePanopticQuality(groundTruth, prediction, iouThreshold=0.5, voidLabel=
     "falseNegatives", "perClass" (when multiple semantic classes share the
     map), and "iouThreshold".
 
-  Examples:
-    >>> import numpy as np
-    >>> gt = np.zeros((8, 8), dtype=int)
-    >>> gt[2:5, 2:5] = 1
-    >>> ComputePanopticQuality(gt, gt.copy)["pq"]
-    1.0
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.ImageSegmentationMetrics import ComputePanopticQuality
+
+    gt = np.zeros((8, 8), dtype=int)
+    gt[2:5, 2:5] = 1
+    ComputePanopticQuality(gt, gt.copy())["pq"]
+    # 1.0
+
   '''
   import numpy as np
   # Materialize both label maps as integer arrays.
@@ -1934,7 +2040,19 @@ def ComputePanopticQuality(groundTruth, prediction, iouThreshold=0.5, voidLabel=
     raise ValueError("ComputePanopticQuality requires a non-empty label map.")
 
   def ExtractSegments(labelMap):
-    r'''Collect per-label pixel masks of a label map, ignoring void/background.'''
+    r'''
+    Collect per-label pixel masks of a label map, ignoring void/background.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.ImageSegmentationMetrics import ExtractSegments
+
+      # Collect per-label pixel masks of a label map, ignoring void/background.
+      ExtractSegments(labelMap=None)
+
+    '''
     # Collect the per-label pixel masks of the map, ignoring void and background.
     segments = {}
     for label in np.unique(labelMap):
@@ -1974,15 +2092,16 @@ def ComputePanopticQuality(groundTruth, prediction, iouThreshold=0.5, voidLabel=
   # Segmentation quality: mean IoU of the matched pairs.
   sq = (float(np.mean(ious)) if (matched > 0) else 0.0)
   # Recognition quality: F1 score over the segment sets.
-  rq = (matched / (matched + 0.5 * falsePositives + 0.5 * falseNegatives)) if ((matched + falsePositives + falseNegatives) > 0) else 0.0
+  rq = (matched / (matched + 0.5 * falsePositives + 0.5 * falseNegatives)) if (
+    (matched + falsePositives + falseNegatives) > 0) else 0.0
   # Panoptic quality combines both.
   pq = sq * rq
   return {
-    "pq"           : round(float(pq), 6),
-    "sq"           : round(float(sq), 6),
-    "rq"           : round(float(rq), 6),
-    "matched"      : matched,
+    "pq"            : round(float(pq), 6),
+    "sq"            : round(float(sq), 6),
+    "rq"            : round(float(rq), 6),
+    "matched"       : matched,
     "falsePositives": falsePositives,
     "falseNegatives": falseNegatives,
-    "iouThreshold" : iouThreshold,
+    "iouThreshold"  : iouThreshold,
   }

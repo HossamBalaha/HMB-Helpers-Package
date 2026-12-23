@@ -5,6 +5,292 @@ All notable changes to the **HMB Helpers Package** will be documented in this fi
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.8.0] - 2026-12-23
+
+### Changed
+
+- **`HMB.Utils` reorganized into topical helper modules (the general-utility split)**: every function and class
+  that remained in `HMB.Utils` moved to a single canonical home — the console family (`fprint`, `SetVerbosity`,
+  `GetVerbosity`, `SafeCall`, `Logger`) lives in the new `HMB.LoggingHelper`; the path family (`EnsureDirectory`,
+  `ListFiles`, `GetDirectorySize`, `GetUniquePath`, `SanitizeFileName`, `FormatBytes`, `ParseSizeString`,
+  `DownloadFile`, `FindDuplicates`) lives in the new `HMB.FileSystemHelper`; the numeric family (`SafeTrapz`,
+  `Clamp`, `Rescale`, `NormalizeList`, `SafeDivide`, `IsClose`, `RoundToSignificantFigures`, `MovingAverage`)
+  lives in the new `HMB.NumericHelper`; the container family (`IsIterable`, `ChunkIterable`, `Flatten`,
+  `DeepMergeDicts`) lives in the new `HMB.CollectionsHelper`; and the time family (`GetTimestamp`,
+  `TimerContext`, `TimeIt`, `Retry`, `RetryCall`, `FormatTimeDelta`) lives in the new `HMB.TimingHelper`.
+  The string utilities (`ConvertToCamelCase`, `Slugify`, `TruncateText`, `NormalizeUnicode`) joined
+  `HMB.StringsHelper`, the identifier pair (`GenerateRandomString`, `GetUUID`) joined
+  `HMB.SerializationHelper`, and the environment reporters (`GetGitInfo`, `GetEnvironmentReport`,
+  `_CollectHostSnapshot`) joined `HMB.Initializations` beside `GetSystemInfo`. The umbrella `HMB.Utils` module
+  itself was removed: every import — package-internal call sites, examples, and tests — now uses the canonical
+  topical home directly, which keeps the import graph explicit and cycle-free. The README module map, the Sphinx
+  pages, the API index, the symbols glossary, the site module grid, and the search index all carry the 55-module map.
+- **`HMB.GPUHelper` (new module)**: the single home of GPU discovery, CUDA availability checks, utilization
+  monitoring, the NVIDIA probe, and the cross-process GPU lease
+  (`AcquireGpuLease`/`ReleaseGpuLease`/`EnsureGpuWindow`). Import them with
+  `from HMB.GPUHelper import ...`; the package modules (`TFHelper`, `ExplainabilityHelper`, and the tests)
+  all use this canonical path.
+- **`HMB.SerializationHelper` (new module)**: the single home of every file-format, hashing, cache-key, and
+  experiment run-directory concern — the pickle/text/JSON/YAML readers and writers, the atomic writer family
+  (`AtomicWriteText/Json/Yaml/Bytes`), CSV ledgers (`AppendRowsCsvSafe`, `ExportTableBundle`), stage markers and
+  heartbeats, latest-version pointers, the content-addressed array cache (`BuildCacheKey`, `SaveCachedArray`,
+  `LoadCachedArray`), `NumpyEncoder`/`ComputeSha256Hash`/`VerifyFileArtifact`, the best-effort JSON converters
+  (`ConvertToJsonSerializable`, `SimpleSerializeForJson`), `PrintHyperParamsList`, `GetFileHash`,
+  `ComputeArrayDigest`, and the run-directory atoms (`ResolvePath`, `FindLatestDirWith`, `GenerateExperimentTag`,
+  `WarnIfDiskLow`). Import them with `from HMB.SerializationHelper import ...`; all package modules, examples,
+  and tests use this canonical path.
+- **`HMB.Initializations` slimmed to its own responsibility** (environment/seeding configuration), leaving zero
+  import-time cycles. The module count settles at 55; README, docs site, API index, and Sphinx pages carry the
+  55-module map.
+- **Domain relocations out of `HMB.Utils`**: the statistical summary cell parsers (`ParseTrialArraysFromCell`,
+  `ExtractPValueFromCell`, `ExtractCiBoundsFromCell`) and `FormatNumericWithDelta` now live in
+  `HMB.StatisticalAnalysisHelper`; the effective-number class weighting (`ComputeEffectiveNumberOfSamples`) and
+  the canonical feature-matrix coercion (`ToFeatureMatrix`) live in `HMB.MachineLearningHelper`; the contour point
+  tests (`IsPointInsideContour`, `IsIntersectingWithOtherContours`) and the class-balanced image selection
+  (`GroupImagesByClass`, `SelectBalancedImages`) live in `HMB.ImagesHelper`. Every caller
+  (`WSIHelper`, `ExplainabilityHelper`, `PyTorchTrainingPipeline`, `PyTorchClassificationLosses`,
+  `MachineLearningHelper`, and the tests) imports from the new canonical homes.
+- **Docstring style unified across the package**: every `Examples` section now uses the
+  `Examples / -------- / .. code-block:: python` layout with the canonical import of the symbol; the remaining
+  legacy `>>>` doctest fragments and plain-text examples were rewritten (211 docstrings), and the moved functions
+  received new canonical examples. Redundant `Returns: None` / `Parameters: None` noise sections were removed
+  from 190 docstrings (void functions no longer state an empty return).
+- **`source/SymbolsGlossary.rst` regenerated from code**: 1,018 symbol rows across the 55 modules, generated from
+  the actual module definitions, so every row matches the single canonical home of its symbol (the stale
+  `HMB.Utils`/`HMB.Initializations` rows for relocated symbols and 152 missing symbols were corrected).
+- **`HMB.PlotsHelper` is the single home of Matplotlib styling**: `UpdateMatplotlibSettings` lives beside
+  `ApplyPublicationStyle`; import it with `from HMB.PlotsHelper import UpdateMatplotlibSettings`. The internal
+  call sites (`StatisticalAnalysisHelper`, `TFHelper`, `MachineLearningHelper`) and the example scripts all use
+  this canonical path.
+- **Second relocations pass out of `HMB.Utils` and `HMB.Initializations`**: the color conversion
+  (`Hex2RGB`) lives in `HMB.PlotsHelper` beside the colormap utilities; the probability parser
+  (`SafeParseProbabilities`) lives in `HMB.PerformanceMetrics`; the carbon estimator
+  (`CodeCarbonCodeEstimation`) lives in `HMB.ResourceMonitorHelper`; the environment-variable reader
+  (`GetEnvVariable`) lives in `HMB.Initializations` beside the other environment knobs; and the NLP resource
+  setup (`NLTKFindDownload`, `DownloadNLTKPackages`, `LoadEnglishModelSpacy`) lives in `HMB.TextHelper`.
+  Every caller (examples, tests, and `TextGenerationMetrics`) imports from the canonical homes, and the
+  glossary rows, module pages, and site search index were regenerated to match.
+- **Docstring example completion pass**: every `.. code-block:: python` example in the package now carries its
+  canonical `from HMB...` import (60+ example blocks gained one), the leftover REPL `...` continuation lines and
+  doctest markers were rewritten as plain runnable code, expression-result notation (`Func(x) -> value`) became
+  executable calls with comment results, and broken examples were repaired — unclosed calls, missing-call
+  parentheses, instance-methods called on the class, and four truncated examples (including the empty
+  `TimmModel` example and the mid-sentence `CreateUNet` note) were completed.
+- **Documentation counts recomputed from the tree**: the README, the docs landing page, and the site meta now
+  state the measured inventory — 936 test cases (924 main-suite + 12 heavy-lane), 110k+ lines of package code,
+  and 1,000+ documented callables — replacing the stale 893/919/96k figures, and the stale heavy-lane file
+  references (`Test_Framework_Improvements.py`, `Test_Migration_Heavy.py`) now name the three files that
+  actually ship in `HeavyTests/`.
+- Version bumped to 0.8.0 across version, setup, citation, documentation, and README files.
+
+### Added
+
+- **Statistical evidence suite** (`HMB.StatisticalAnalysisHelper`): `CorrectedResampledTTest` (Nadeau-Bengio corrected
+  resampled paired t-test for CV-fold comparisons), `DelongTest` (fast structural-components DeLong test for two
+  correlated ROC curves), `GroupBootstrapConfidenceInterval` (percentile CI by resampling groups, not rows),
+  `LabelPermutationTest` (empirical p against the "predictions carry no information" null), `ComputeTostEquivalence`
+  (two one-sided tests equivalence verdict with 90% CI), and `ComputeClusterLevelPairedTest` (cluster-aggregated paired
+  t + McNemar-style discordance counts).
+- **Publication figure kit** (`HMB.PlotsHelper`): `ApplyPublicationStyle` (Okabe-Ito colourblind-safe palette, 8 pt
+  fonts, despined axes, fonttype 42, 600 dpi), `AddPanelLabel`/`LabelPanels`, `GetSignificanceStars`,
+  `AnnotateSignificanceBracket`, `DespineAxis`, `DrawSchematicBox`, `DrawSchematicArrow`, plus the `OKABE_ITO_PALETTE`
+  and journal column-width constants.
+- **Tabular building blocks** (`HMB.PyTorchTabularModelsZoo`): `SwiGLUFeedForward`, `FiLMConditioning`
+  (identity-initialized), `CrossAttentionFusion`, `GatedFusion`, `ModalityRelevanceGate` (registers `lastGates` for
+  interpretation), `FeatureBlockTokenizer` (semantic block boundaries), `MaskedFeatureReconstructionHead`,
+  `MaskFeatureColumns` (MAE/VIME-style masked-feature pre-training), and `MaskedReconstructionLoss`.
+- **Losses and training primitives** (`HMB.PyTorchClassificationLosses`): `UncertaintyWeightedMultiTaskLoss`
+  (Kendall-style with clamped log-variance and `GetTaskWeights`), `MonotonicityPenalty`, `RangePenalty`,
+  `OrthogonalityPenalty`, `MixupBatch`, `SharpnessAwareMinimizationPerturb` (SAM first step),
+  `ExponentialMovingAverageUpdate`, and `RDropConsistencyLoss`.
+- **Tuned classical baseline zoo** (`HMB.MachineLearningHelper`): `GetBaselineModelZoo` (fair-comparison search spaces
+  for Dummy/Ridge/ElasticNet/KNN/SVR/RF/HistGB/MLP in both task types) and `FitBaselineWithSearch` (inner randomized
+  search with tiny-class fold clamping).
+- **Dataset quality-control audits** (`HMB.DatasetsHelper`): `ComputeRowDigest` (rounding-tolerant row hash),
+  `SummarizeMatrixDataset` (duplicates, missing, constant and infinite feature counts, group fractions),
+  `ComputeFeatureStatisticsTable` (quartiles, skew, kurtosis, Tukey-fence outlier percentage), and
+  `AuditCrossSetOverlap` (cross-set duplicate and shared-identifier leakage audit).
+- **Docs and site enrichment**: the README embeds the modules-by-domain figure, adds a two-tier testing lane
+  table, and carries the architecture mermaid diagram; CONTRIBUTING gained a make-target reference table and a
+  development-workflow mermaid diagram; the icon suite (96 px favicon, MS tile, `browserconfig.xml`) completes the
+  cross-browser set; `.env.example` now documents every package-read environment variable (GPU lease overrides,
+  hash seed, thread caps, device order).
+- **Regression tests for the new hardening**: five tests cover the safe attribute-path resolver (dotted/bracket
+  resolution, code-injection rejection, unsupported-segment rejection; framework-guarded) and the process-liveness
+  malformed-record guards (non-numeric, negative, zero, and numeric-string identifiers).
+- **Shift and association screening** (`HMB.StatisticalAnalysisHelper`): `ComputeCovariateShiftAudit` (per-feature
+  two-sample KS tests with BH-adjusted p-values and Cohen's d), `ComputeUnivariateAssociations` (Spearman for
+  regression, Mann-Whitney AUC for classification, with direction signs and FDR), and `FormatMeanStdTable`
+  (publication-style "mean ± std" group tables).
+
+### Removed
+
+- **`HMB.Utils.BuildDeterministicCacheKey`**: identical algorithm to `BuildCacheKey` with zero callers; removed
+  — use `from HMB.SerializationHelper import BuildCacheKey` instead.
+- **`HMB.PlotsHelper.PlotConfusionMatrix`**: duplicate with zero callers; `HMB.PerformanceMetrics.PlotConfusionMatrix`
+  (richer API: normalize, save, dpi, metrics annotations) is the single canonical implementation, as used by the
+  training pipelines and `MachineLearningHelper`.
+- **Duplicated hash implementations collapsed**: `HMB.SerializationHelper.ComputeSha256Hash` is now a documented
+  thin alias of `GetFileHash` (the generalized streaming hasher) instead of a second, independent streaming loop.
+- **Duplicated host-report collectors collapsed**: `HMB.Initializations.GetSystemInfo` and
+  `HMB.Utils.GetEnvironmentReport` now share one private collector (`HMB.Utils._CollectHostSnapshot`) for the
+  interpreter, platform, CPU, RAM, and package-version fields, keeping their distinct output shapes.
+- **Duplicated OpenCV probe collapsed**: the `_HasOpenCV` guard existed verbatim in `ImagesHelper`,
+  `ImagesComparisonMetrics`, and `VideosHelper`; the single implementation lives in `ImagesHelper` (imported by
+  `VideosHelper`, delegated to lazily by `ImagesComparisonMetrics` to avoid the module-level cycle).
+- **CAM explainer copy-paste collapsed**: `CAMExplainerPyTorch` and `CAMExplainerTensorFlow` each carried identical
+  copies of `ApplyHeatmapOverlay`, `CamTypeToFolderName`, `CreateAnnotatedVisualization`, and `ProcessDirectory`;
+  all four now live once on the private shared base `_CAMExplainerSharedUtils` and are inherited by both classes.
+
+- **Legacy import paths retired**: the transitional re-export shims in `HMB.Utils` and `HMB.Initializations`
+  were removed together with every legacy import inside the package, examples, and tests. Import serialization
+  helpers from `HMB.SerializationHelper`, GPU helpers from `HMB.GPUHelper`, and `UpdateMatplotlibSettings` from
+  `HMB.PlotsHelper`.
+- **Mid-code banner comment blocks removed**: every `====`/`----` section banner sandwich, divider run, and lone
+  divider line was swept from the package modules and example scripts (67 removal operations across 30 files);
+  the `PyTorchTabularModelsZoo` header kept its section text and lost only the divider rules. Code files now
+  separate definitions with blank lines and docstrings only.
+- **Versioning mentions removed from code**: comments no longer reference what was added or moved in a specific
+  version; the changelog is the single home for that history.
+
+### Fixed
+
+- **GPU lease stale-takeover now works on Windows** (`HMB.GPUHelper.IsProcessAlive`): CPython maps
+  `os.kill(pid, 0)` on Windows to `GenerateConsoleCtrlEvent(CTRL_C_EVENT, pid)`, which neither probes liveness
+  nor fails reliably for dead identifiers, so a crashed owner could hold the lease forever on Windows hosts.
+  Liveness is now probed through the Win32 API (`OpenProcess` + `GetExitCodeProcess` via ctypes, with the
+  access-denied case still reporting an existing process); POSIX keeps the zero-signal probe. Malformed lock
+  records (non-integer pids) are also rejected instead of raising during the takeover check.
+- **`TimerContext` measures with nanosecond precision** (`HMB.TimingHelper`): the context manager now reads
+  `time.perf_counter_ns()` so the elapsed value never loses precision to float clock subtraction, and the
+  timing test compares against the observed wall time with a scheduling tolerance instead of assuming
+  `time.sleep` never wakes early (it can, by up to half a millisecond, on Windows).
+- **Remote-code-execution vector closed in attention-map target layers** (`HMB.AttentionMapsHelper`): the
+  `targetLayer` string was resolved with `eval`; it is now resolved by `ResolveModelAttributePath`, a safe
+  attribute/index walker (supports `blocks[-1].norm1`, `stages["a"][1]`, and dotted numeric segments) that
+  rejects anything outside plain attribute paths.
+- **Text-mode file reads and writes now pin UTF-8 package-wide**: 24 `open()` calls that relied on the
+  locale default encoding (cp1252 on Windows) now pass `encoding="utf-8"`, so configs, JSON/YAML, ledgers,
+  and reports round-trip identically on every platform.
+- **Directory-creation races removed**: three check-then-create `makedirs` sequences
+  (`ExplainabilityHelper`, `LoggingHelper`, `WSIHelper`) were replaced with `os.makedirs(..., exist_ok=True)`,
+  eliminating the check/create race under concurrent writers.
+- **Duration math is now monotonic**: elapsed-time measurements in `ExplainabilityHelper`,
+  `PyTorchModelMemoryProfiler`, and `ResourceMonitorHelper` (phase durations, benchmark loops, total
+  monitored seconds) use `time.perf_counter()`, so wall-clock adjustments (NTP steps, DST) can no longer
+  produce negative or skewed durations; absolute timestamps stay on the wall clock.
+- **Wheel-content regression test corrected** (`tests/Test_Repo_Regression.py`): the suite asserted that the
+  retired `HMB/Utils.py` ships inside the wheel; it now asserts the opposite, matching the module split.
+- **Docstring layout normalized for every remaining callable**: the closing ''' of multi-line docstrings
+  was re-aligned to its opening indentation (364 repairs), trailing whitespace inside docstrings was
+  stripped, 93 previously undocumented functions, methods, and closures received docstrings with
+  `Examples / .. code-block:: python` sections, and all 56 modules gained module docstrings; the public
+  API keeps full example coverage (1,004 of 1,019 public symbols carry a runnable example).
+- **Broad exception handlers narrowed in the core utilities**: the `SafeTrapz` fallback cascade now catches
+  only `TypeError/ValueError/AttributeError`, the environment-snapshot version probe catches
+  `ImportError/AttributeError`, and the PDF unicode-escape probe catches `UnicodeError/ValueError`, so a
+  genuine bug can no longer hide inside a best-effort fallback.
+- **Duplicate and unused imports removed**: a shadowed `shutil` import in the `PyTorchTrainingPipeline`
+  demo, a duplicate `os` import in `YOLOHelper`, a re-imported `Conv2D` in the `TFAttentionBlocks` demo,
+  and an unused lazy `torch` import in `InferenceServerHelper` are gone; the pyflakes budget ratchets
+  from 44 down to 38 findings.
+- **Site icon suite completed**: `favicon-96x96.png`, `mstile-150x150.png`, and `browserconfig.xml` were
+  added and wired into both site pages, completing the cross-browser favicon set.
+- **`make.bat` gained the `wheel` target**: the Windows helper advertised the target in its help text but
+  never implemented the label.
+- **Removed-API crash fixed on the supported matplotlib range**: an active `plt.cm.get_cmap` call in
+  `StatisticalAnalysisHelper` (removed in matplotlib 3.9, which the requirements allow) was replaced with the
+  compatible `plt.get_cmap` form; the commented-out copies of the same pattern were updated to match.
+- **Sphinx build warnings cut from 240 to 50**: 181 "explicit markup ends without a blank line" warnings came
+  from 572 example-call continuation lines dedented to the docstring base column and 2,510 docstrings missing
+  the reST-required blank line after their final code block; four RST title underlines were too short and one
+  stale `:doc:` reference pointed at the removed Utils page. The remaining warnings are framework imports that
+  only occur when the frameworks are not installed (Read the Docs installs them).
+- **Stale version and module claims corrected**: SECURITY.md still declared 0.5.x the supported line and 44
+  modules; the examples README and the installation guide advertised Python 3.8 while the package requires
+  3.10; the Read the Docs index carried a broken `Utils` link, a stale toctree entry, and an outdated
+  line-count figure.
+- **Changelog header de-duplicated** and stale wording referencing internal review iterations was removed
+  from the changelog, the lint budget history, the coverage ratchet note, and two source comments.
+
+- **`HMB.Utils` facade removed outright**: the umbrella module no longer exists; every import (package-internal call
+  sites, examples, and the test suite) uses the canonical topical homes (`HMB.LoggingHelper`, `HMB.FileSystemHelper`,
+  `HMB.NumericHelper`, `HMB.CollectionsHelper`, `HMB.TimingHelper`, `HMB.StringsHelper`, `HMB.SerializationHelper`,
+  `HMB.Initializations`), so the import graph stays explicit and cycle-free. The Sphinx facade page, the API index rows,
+  the module map, and the site module grid were regenerated for the 55-module layout.
+- **Examples coverage completed for every public symbol**: every function, method, and class docstring now carries the
+  canonical `Examples / -------- / .. code-block:: python` section (1,646 new blocks on top of the existing ones;
+  full-package coverage 2,073 of 2,073). Each block is compile-checked, imports the symbol from its canonical home, and
+  shows plausible inputs derived from the documented parameter types.
+- **Docstring quote layout normalized package-wide**: every docstring opens with `r'''` alone on its line and closes
+  with `'''` alone on its own line at the same indentation (43 closings and 33 openings repaired); single-line
+  docstrings were expanded to the canonical multi-line form, and the six remaining `"""`-quoted docstrings and the
+  verbose Arabic regex literal were converted to `'''` so the package uses one quote style everywhere.
+- **`mypy.ini` repaired** (issue found in the sweep): the `[mypy]` section header and the typing-pilot module list had
+  lost their opening `[myp` characters, so the typing configuration silently never applied; both lines are restored.
+- **`Logger` no longer mutates the host application's root logging** (`HMB.LoggingHelper`): the constructor attaches a
+  private `StreamHandler` to the named logger (propagation disabled, duplicate construction never stacks handlers)
+  instead of calling `logging.basicConfig`, so importing the package can never reconfigure a user's logging setup.
+- **`DownloadFile` fails fast on permanent client errors** (`HMB.FileSystemHelper`): transport faults, HTTP 5xx, and
+  429 rate limiting are retried with the same exponential backoff, while permanent 4xx responses (404, 403, ...) raise
+  immediately instead of burning the retry budget; the docstring documents the refined contract.
+- **NumPy 2 compatibility unlocked in the published metadata** (`setup.py`): the core requirement now accepts
+  `numpy>=1.26.4,<3` (both the 1.x and 2.x lines pass the test suite); the development lock in `requirements.txt` stays
+  at 1.26.4 for reproducible CI runs, and the Known Issues page documents the split.
+- **`ReadWSIThumbnail` honors the documented `level` parameter** (`HMB.WSIHelper`): the function documented a pyramid
+  level selector but always read level 0 through `get_thumbnail`; it now validates the level and reads the requested
+  pyramid level (level 0 keeps OpenSlide's optimized path), so the parameter works as documented.
+- **Dead-code and lint-debt sweep across the framework modules**: the pyflakes finding count dropped from 122 to 44
+  (the budget ratchet in `.lint-warning-budget` was also repaired — the file had drifted to 122 against its recorded
+  120, which would have failed CI). The sweep removed 36 dead import lines, 20 dead locals, the channel-bookkeeping
+  leftovers in the TF U-Net/attention builders, the vestigial TF Ablation-CAM compute block (the documented
+  Score-CAM fallback stays), and a swallowed atomic-write error that now re-raises with its cause. The remaining 44
+  findings are the documented-intentional ones (tf.keras star imports, demo `__main__` imports, availability probes).
+- **Docstring parameter audit**: twelve docstrings documented parameters that do not exist in the actual signatures
+  (`trace_type` vs `traceType`, `attentionMask` vs `attention_mask`, `point`/`anListCoords` vs
+  `pointOrPolygon`/`contours`, `weight`/`reduction`/`smoothing` vs `classWeight`/`reductionMode`/`labelSmoothing`
+  in the focal/cross-entropy losses, `returnPreds`, `referenceText`, `bins`); all now match the real signatures, so
+  copy-pasting from the docs can no longer raise `TypeError`.
+- **Comment-style normalization**: 650 code comments gained the missing terminal period required by the house style;
+  commented-out code, banners, and sentence continuations were deliberately left untouched.
+- **Actionable spaCy guidance** (`HMB.TextHelper`): `NER` no longer surfaces the raw spaCy `OSError` when the
+  English model is missing; it raises an `ImportError` that names the exact fix
+  (`python -m spacy download en_core_web_sm`).
+- **Windows launchers repaired**: the example `.bat` launchers carried `n::`-prefixed comment lines (invalid batch
+  syntax that would error on launch); all three are now proper `REM` remarks.
+- **Metadata hygiene**: the `pyproject.toml` build-system comment no longer references a historical pull request
+  number, and the site `sitemap.xml` `lastmod` matches the release date.
+- **Robustness evaluator metric guards** (`HMB.PyTorchHelper`): `EvaluateModelOnPerturbations` no longer crashes with
+  `KeyError: 'Accuracy'` when the subset evaluator returns only weighted metric keys or an empty metrics payload. The
+  headline accuracy now resolves through a `Weighted Accuracy -> Accuracy -> direct recount` fallback chain, and
+  ECE/duration tolerate missing keys.
+- **Brier score robustness** (`HMB.PerformanceMetrics`): `ComputeBrierScore` drops non-finite pairs (failed predictions
+  store `None` confidences) instead of returning `NaN` for the whole level.
+- **Confidence aggregation**: per-level `MeanConfidence` and `ConfAccGap` ignore `None` entries through
+  `_MeanIgnoringNone`.
+- **UMAP import guard** (`HMB.ExplainabilityHelper`): `UMAPFeaturesExplainability` now raises an actionable
+  `ImportError` telling the user to `pip uninstall umap && pip install umap-learn` when the PyPI stub package shadows
+  the real library, instead of a bare `AttributeError: module 'umap' has no attribute 'UMAP'`.
+- **ViT model-name alias resolution** (`HMB.PyTorchClassificationModelsZoo`): `BuildViTModel` normalizes shortened
+  experiment-folder names (`Hierarchical` -> `HierarchicalViT`, `Fast` -> `FastViT`, `SwinV2` -> `SwinTransformerV2`,
+  and 20 more) through the new `ResolveViTModelName` + `VIT_MODEL_NAME_ALIASES` table, so downstream phases reading
+  names from `Exp-*` folders no longer fail with `Unsupported ViT model`.
+- **shutup/matplotlib warning crash** (`HMB.Initializations`): `IgnoreWarnings` captured the pristine `warnings.warn`
+  before `shutup.please()` replaces it with its rigid `_warn` stub, removed the duplicate trailing `shutup.please()`
+  call that re-broke the shim after installation, and installs a compatibility shim that filters modern kwargs
+  (`skip_file_prefixes`, `source`) and swallows residual `TypeError`. This fixes the Phase12 forest-plot
+  `TypeError: _warn() got an unexpected keyword argument 'skip_file_prefixes'` crash on matplotlib >= 3.10 / Python
+  3.12+.
+- **EfficiencyPlotter custom metric** (`HMB.PlotsHelper`): the constructor now accepts `metricName` (default "Accuracy")
+  and resolves the headline metric column through a requested -> "Accuracy" -> first-numeric-column fallback chain,
+  fixing the `TypeError: EfficiencyPlotter.__init__() got an unexpected keyword argument 'metricName'` crash of the
+  inference-efficiency phase; the Pareto plot reads the resolved column.
+- **Statistical helpers hardened**: `FormatMeanStdTable` renders per-group cells correctly (no duplicated columns),
+  `ParseTrialArraysFromCell` handles numpy-style space-separated array cells (with a token-based fallback parser), and
+  `MultipleComparisonCorrection` results are consumed through their documented dictionary interface.
+- **NVIDIA probe error handling**: `ProbeNvidiaGpus` now raises its documented `RuntimeError` when the `nvidia-smi`
+  binary is missing (previously leaked `FileNotFoundError`).
+
 ## [0.7.0] - 2026-12-12
 
 ### Added
@@ -56,8 +342,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `TrainClassBalancedLearner`, a generic class-balanced cross-entropy + supervised-contrastive training loop for any
   torch learner (optional projection head, gradient clipping, non-finite-batch skipping, lazy-layer materialization).
 - `HMB/VotingHelper.py`: Added `RidgeStackingMetaLearner`, a trained stacking fusion over concatenated base-learner
-  probability blocks: per-column standardization before the ridge solve, eta selected by a deterministic log-grid
-  (or optional Bayesian) search maximizing 3-fold CV macro F1 with a full search trace, un-standardized weights, an
+  probability blocks: per-column standardization before the ridge solve, eta selected by a deterministic log-grid (or
+  optional Bayesian) search maximizing 3-fold CV macro F1 with a full search trace, un-standardized weights, an
   optional post-fusion `FitCalibrator` temperature stage, and sanitized `Predict`/`PredictProba` inference.
 - `HMB/ExplainabilityHelper.py`: Added `ComputeBinnedMutualInformation` (deterministic histogram tabular MI with
   equal-width or quantile-fitted bins); `ReduceShapToImportance` (layout-agnostic SHAP reduction: list-of-classes,
@@ -151,8 +437,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   documents (the sixteen original guides were renamed from `Guide_XX_*` to the
   script-name convention; fourteen new guides cover the established
   training/deployment scripts; six new guides cover the workflows).
-- The static site's citation facts were refreshed to the new Zenodo DOI
-  (10.5281/zenodo.19860289) and the current test figure (893+).
+- The static site's citation facts were refreshed to the new Zenodo DOI (10.5281/zenodo.19860289) and the current test
+  figure (893+).
 
 ### Changed
 
@@ -197,14 +483,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `np.trapezoid` on NumPy 2.0+ and falls back to `np.trapz` (plus the pure-Python rule)
   on older generations.
 - `HMB/StatisticalAnalysisHelper.py`: The `ComputeMinimumDetectableEffect` docstring used
-  `|meanDiff|` and `|t|` prose, which reST parses as undefined substitution references
-  (two build ERRORs in the Sphinx documentation); the formula is now spelled without
+  `|meanDiff|` and `|t|` prose, which reST parses as undefined substitution references (two build ERRORs in the Sphinx
+  documentation); the formula is now spelled without
   the pipe characters.
 - `HMB/MachineLearningHelper.py` and `HMB/PyTorchTabularModelsZoo.py`: three docstring
   phrasings (`treatment (unused)`, a bare `Module` return type) surfaced as unresolved
   cross-reference targets in the nitpicky documentation build; they are rephrased, and
-  the framework base classes autodoc inherits but intersphinx cannot resolve
-  (`fastapi.FastAPI`, `plotly.graph_objects.Figure`,
+  the framework base classes autodoc inherits but intersphinx cannot resolve (`fastapi.FastAPI`,
+  `plotly.graph_objects.Figure`,
   `keras.src.callbacks.callback.Callback`, short-form `Module`) joined the documented
   `nitpick_ignore` exemptions.
 - `make.bat`: Rewrote the target dispatch from parenthesized `IF (...)` command blocks to
@@ -213,23 +499,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   unexpected at this time" before any target could run. The pyflakes file-list loop also
   no longer embeds quotes inside the delayed-expansion list (the quotes reached pyflakes
   as literal path characters).
-- `HMB/StatisticalAnalysisHelper.py`: Both Anderson-Darling call sites
-  (`GeneralStatisticsHelper.AndersonDarlingTest` and `NormalityTests`) now pass
+- `HMB/StatisticalAnalysisHelper.py`: Both Anderson-Darling call sites (`GeneralStatisticsHelper.AndersonDarlingTest`
+  and `NormalityTests`) now pass
   `method="interpolate"` on SciPy 1.17+ (which deprecated the method-less call with a
   FutureWarning) and keep the classic critical-value path on older SciPy; the results
   now also carry a real `pValue` on every SciPy generation instead of `None`.
 - `HMB/PDFHelper.py`: Replaced all six lazy `import fitz` statements with the
-  modern `import pymupdf as fitz` alias so PyMuPDF's own deprecation FutureWarning
-  ("The `fitz` API is deprecated and will be removed in future") no longer fires on
+  modern `import pymupdf as fitz` alias so PyMuPDF's own deprecation FutureWarning ("The `fitz` API is deprecated and
+  will be removed in future") no longer fires on
   PDF metadata, compression, stamping, outline, redaction, or rasterization calls;
   the two direct `fitz` imports in the test suite were updated the same way.
-- `HMB/ImagesHelper.py`: `ColorClustering` now clusters the DISTINCT colors
-  (weighted by frequency) instead of every pixel, and pads degenerate palettes back
+- `HMB/ImagesHelper.py`: `ColorClustering` now clusters the DISTINCT colors (weighted by frequency) instead of every
+  pixel, and pads degenerate palettes back
   to the requested k; fitting fewer distinct colors than k (a solid test image, for
   example) no longer raises sklearn's ConvergenceWarning, and unique-color clustering
   returns the same palettes with exact proportions.
-- `pytest.ini`: Registered four families of benign third-party warnings as ignored
-  (shap's internal colormap PendingDeprecationWarnings, scipy's by-design precision-loss
+- `pytest.ini`: Registered four families of benign third-party warnings as ignored (shap's internal colormap
+  PendingDeprecationWarnings, scipy's by-design precision-loss
   RuntimeWarning from the paired-t identity test, matplotlib's pyparsing bridge, and
   sklearn->scipy L-BFGS-B internals) so the suite runs warning-clean at zero.
 - `make.bat` + `Makefile`: The lint gate now mirrors the CI job exactly: the
@@ -279,8 +565,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   pins `sphinx-design>=0.8` so fresh environments use the native implementation, and
   `custom.css` styles the footer rows for both paths.
 - `source/conf.py`: The nitpicky-build exemptions gained the reference targets that only
-  older framework generations render: the TF 2.10-2.15-era keras base-class paths
-  (`keras.engine.base_layer.Layer`, `keras.engine.training.Model`,
+  older framework generations render: the TF 2.10-2.15-era keras base-class paths (`keras.engine.base_layer.Layer`,
+  `keras.engine.training.Model`,
   `keras.utils.data_utils.Sequence`, `keras.losses.Loss`, `keras.callbacks.Callback`),
   the short-form `Image.Image` Pillow spelling, the `color spec` colormap pseudo-type,
   and `json.encoder.JSONEncoder` (the internal module path autodoc renders for
@@ -296,8 +582,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `HMB/MachineLearningHelper.py`: `LightGBMClassBalancedLearner` now fits and predicts
   through identically named synthetic feature frames; LightGBM auto-generates
   "Column_i" feature names for nameless numpy inputs behind scikit-learn's back, and
-  the resulting feature-name consistency mismatch warned on every `PredictProba` call
-  ("X does not have valid feature names, but LGBMClassifier was fitted with feature
+  the resulting feature-name consistency mismatch warned on every `PredictProba` call ("X does not have valid feature
+  names, but LGBMClassifier was fitted with feature
   names").
 - `HMB/ImagesComparisonMetrics.py`: `FeatureBasedSimilarity`'s no-keypoints guard now also
   treats empty descriptor/keypoint containers as the no-features case; some OpenCV builds
@@ -801,7 +1087,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `HMB/ResourceMonitorHelper.py` (`ResourceMonitor`): Added a new background sampler class to record wall-clock time,
   power draw, energy consumption, and CO2 estimates. It integrates instantaneous power readings over time and supports
   graceful degradation when `psutil` or `pynvml` are unavailable.
-- `HMB/ResourceMonitorHelper.py` (`PhaseTimer`): Added a context manager to seamlessly record named execution phases
+- `HMB/ResourceMonitorHelper.py` (`PhaseTimer`): Added a context manager that records named execution phases
   (e.g., "Training", "Evaluation") within a `ResourceMonitor` instance for granular pipeline stage attribution.
 - `HeavyTests/`: Added a local-only heavy test suite directory holding the sixteen framework-dependent test files that
   load PyTorch, TensorFlow, Ultralytics, or timm. The directory is excluded from version control and from default test
@@ -826,7 +1112,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `HMB/WSIHelper.py` (`ExtractRandomTilesFromImages`): Replaced the underlying image I/O engine from `pyvips` to
   `Pillow` (`PIL`) to simplify memory management and streamline the tile extraction process. Added explicit RGB to BGR
-  color space conversion to ensure seamless compatibility with OpenCV background filtering. Enhanced error handling by
+  color space conversion to stay compatible with OpenCV background filtering. Enhanced error handling by
   incorporating `traceback` for detailed debugging and replaced standard `print` statements with `fprint` for
   consistent, formatted logging.
 - `HMB/WSIHelper.py`: Replaced standard `print` statements with the custom `fprint` function imported from `HMB.Utils`
@@ -834,9 +1120,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `Examples/Machine_Learning_Classification_Pipeline.py`: Refactored the script to import and utilize the `fprint`
   function from `HMB.Utils`, thereby eliminating the redundant local print function wrapper that previously forced
   `flush=True` on all outputs.
-- `Examples/Machine_Learning_Classification_Pipeline.py`: Refactored the script to import and utilize the `fprint`
-  function from `HMB.Utils`, eliminating the redundant local print function wrapper that previously forced `flush=True`
-  on all outputs.
 - `Examples/Machine_Learning_Classification_Pipeline.py`: Enhanced exception handling by importing `traceback` and
   utilizing `fprint` to log both the error message and the full stack trace (`traceback.format_exc()`), replacing the
   previous basic error catch for improved debugging.
@@ -1124,7 +1407,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `HMB/WSIHelper.py` (`ExtractPyramidalWSITiles`): Added comprehensive documentation and usage examples to the function
   docstring.
 - `HMB/WSIHelper.py` (`ExtractRegionTiles`): Improved documentation and added concrete usage examples.
-- `HMB/WSIHelper.py` (`ExtractRegionTiles`): Improved documentation and added concrete usage examples.
 - `HMB/TextGenerationMetrics.py` (`CalculateNeuralPerplexity`): Added a new function to calculate the perplexity score
   of the provided text, conditioned on an optional context, using a deep learning approach.
 - `HMB/TextGenerationMetrics.py` (`CalculateFluencyScore`): Added a new function to calculate a normalized fluency score
@@ -1181,7 +1463,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   small epsilon value) to guard against division by zero when calculating normalization ratios.
 - `HMB/ImageNormalization.py` (`ReinhardColorNormalization`): Enhanced the class implementation, documentation, and
   internal stability checks.
-- `HMB/ImageNormalization.py` (`GetFitNormalizer`): Enhanced the utility function to seamlessly support and initialize
+- `HMB/ImageNormalization.py` (`GetFitNormalizer`): Enhanced the utility function to support and initialize
   the newly added normalization methods (Macenko, Vahadane, and Histogram) in addition to the existing Reinhard method.
 - `HMB/TFHelper.py` (`CreateFitPretrainedAttentionModel`): Added conditional logic to safely skip the initial frozen
   training phase when `initialEpochs <= 0`. Additionally, updated the fine-tuning phase's `initial_epoch` parameter to

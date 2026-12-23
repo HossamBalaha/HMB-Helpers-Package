@@ -1,16 +1,21 @@
-import os, warnings, builtins, cv2, math, json
-import numpy as np
+import builtins
+import cv2
+import json
+import math
 import matplotlib.pyplot as plt
+import numpy as np
+import os
 import pandas as pd
 import tensorflow as tf
-from HMB.Utils import fprint
-from HMB.TFUNetHelper import VNet, SegNet
-from HMB.TFHelper import TFDataset
-from HMB.ImagesHelper import ReadImage, ReadMask
-from HMB.ImageSegmentationMetrics import *
-from HMB.Initializations import IMAGE_SUFFIXES
+import warnings
 
-# ============================================================================================ #
+from HMB.ImageSegmentationMetrics import *
+from HMB.ImagesHelper import ReadImage, ReadMask
+from HMB.Initializations import IMAGE_SUFFIXES
+from HMB.LoggingHelper import fprint
+from HMB.TFHelper import TFDataset
+from HMB.TFUNetHelper import VNet, SegNet
+
 # Enable eager execution for TensorFlow 2.x (if not already enabled).
 tf.config.run_functions_eagerly(True)
 warnings.filterwarnings("ignore")
@@ -27,11 +32,20 @@ if (gpus):
     fprint("Error setting visible devices:", e)
 
 
-# ============================================================================================ #
-
-
 # Parse command-line arguments and return configuration dictionary.
 def ParseArgs():
+  r'''
+  Create an argument parser for the evaluation script.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    # Create an argument parser for the evaluation script (called inside its enclosing scope).
+    result = ParseArgs()
+    print(result)
+
+  '''
   import argparse
 
   # Create an argument parser for the evaluation script.
@@ -91,6 +105,21 @@ def ParseArgs():
 
 # Evaluate the model on a dataset with masks and optionally save predictions.
 def EvaluateModel(config):
+  r'''
+  Extract configuration values into local variables for clarity.
+
+  Parameters:
+    config (Any): Value supplied by the caller.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    # Extract configuration values into local variables for clarity (called inside its enclosing scope).
+    result = EvaluateModel(config=None)
+    print(result)
+
+  '''
   # Extract configuration values into local variables for clarity.
   modelName = config.get("ModelName")
   modelWeights = config.get("ModelWeights")
@@ -267,10 +296,10 @@ def EvaluateModel(config):
 
     # Binarize predictions if numClasses <= 2 (assuming sigmoid output).
     if (numClasses <= 2):
-    # Normalize first using min-max scaling to ensure values are in [0, 1] before thresholding.
-    # minVal = np.min(pred2d)
-    # maxVal = np.max(pred2d)
-    # if (maxVal > minVal):
+      # Normalize first using min-max scaling to ensure values are in [0, 1] before thresholding.
+      # minVal = np.min(pred2d)
+      # maxVal = np.max(pred2d)
+      # if (maxVal > minVal):
       # pred2d = (pred2d - minVal) / (maxVal - minVal)
       # else:
       # fprint("Warning: Predictions have zero variance (max == min). Skipping normalization.")
@@ -328,10 +357,10 @@ def EvaluateModel(config):
 
       # Binarize predictions if numClasses <= 2 (assuming sigmoid output).
       if (numClasses <= 2):
-      # Normalize first using min-max scaling to ensure values are in [0, 1] before thresholding.
-      # minVal = np.min(pred2d)
-      # maxVal = np.max(pred2d)
-      # if (maxVal > minVal):
+        # Normalize first using min-max scaling to ensure values are in [0, 1] before thresholding.
+        # minVal = np.min(pred2d)
+        # maxVal = np.max(pred2d)
+        # if (maxVal > minVal):
         # pred2d = (pred2d - minVal) / (maxVal - minVal)
         # else:
         # fprint("Warning: Predictions have zero variance (max == min). Skipping normalization.")
@@ -396,6 +425,18 @@ def EvaluateModel(config):
 
 
 def Run():
+  r'''
+  Parse arguments into configuration.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    # Parse arguments into configuration (called inside its enclosing scope).
+    result = Run()
+    print(result)
+
+  '''
   # Parse arguments into configuration.
   config = ParseArgs()
   # Execute evaluation using the provided configuration.

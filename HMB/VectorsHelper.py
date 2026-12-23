@@ -1,3 +1,8 @@
+r'''
+Helper module of the HMB Helpers Package covering vectors helper.
+
+'''
+
 import numpy as np
 
 
@@ -12,6 +17,20 @@ class VectorsHelper(object):
     - Distance(vector1, vector2): Euclidean distance between two vectors.
     - Angle(vector1, vector2, mode="rad"): Angle between vectors (radians or degrees).
     - ChangeBasis(v, *args): Project vector v onto provided basis vectors.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.VectorsHelper import VectorsHelper
+
+    # Common vector operations built on NumPy.
+    instance = VectorsHelper()
+
+    result = instance.Length(vector=np.zeros((4, 4)))
+    print(result)
+
   '''
 
   def Length(self, vector):
@@ -27,6 +46,20 @@ class VectorsHelper(object):
 
     Returns:
       float or numpy.ndarray: L2 norm. Works for 1D vectors or arrays.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.VectorsHelper import VectorsHelper
+
+      # Compute the Euclidean (L2) length/norm of a vector.
+      instance = VectorsHelper()
+
+      result = instance.Length(vector=np.zeros((4, 4)))
+      print(result)
+
     '''
 
     result = np.sqrt(np.sum(np.power(vector, 2)))
@@ -45,9 +78,25 @@ class VectorsHelper(object):
 
     Returns:
       scalar or numpy.ndarray: Dot product result.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.VectorsHelper import VectorsHelper
+
+      # Compute the dot product between two vectors.
+      instance = VectorsHelper()
+
+      result = instance.DotProduct(
+      vector1=None,
+      vector2=None,
+      )
+      print(result)
+
     '''
 
-    # <vector1, vector2> = vector1.T * vector2
+    # <vector1, vector2> = vector1.T * vector2.
     result = np.dot(vector1, vector2)
     return result
 
@@ -64,6 +113,22 @@ class VectorsHelper(object):
 
     Returns:
       numpy.ndarray: Cross product vector.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.VectorsHelper import VectorsHelper
+
+      # Compute the cross product (only meaningful for 3-dimensional vectors).
+      instance = VectorsHelper()
+
+      result = instance.CrossProduct(
+      vector1=None,
+      vector2=None,
+      )
+      print(result)
+
     '''
 
     result = np.cross(vector1, vector2)
@@ -82,6 +147,22 @@ class VectorsHelper(object):
 
     Returns:
       float or numpy.ndarray: Euclidean distance.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.VectorsHelper import VectorsHelper
+
+      # Compute Euclidean distance between two vectors.
+      instance = VectorsHelper()
+
+      result = instance.Distance(
+      vector1=None,
+      vector2=None,
+      )
+      print(result)
+
     '''
 
     diff = np.subtract(vector1, vector2)
@@ -106,6 +187,22 @@ class VectorsHelper(object):
     Note:
       No clipping is performed on the cosine input; numerical round-off may cause values slightly outside
       [-1, 1] which can produce NaNs. Consumers may want to clip the argument.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.VectorsHelper import VectorsHelper
+
+      # Compute the angle between two vectors using the arccosine of the normalized dot product.
+      instance = VectorsHelper()
+
+      result = instance.Angle(
+      vector1=None,
+      vector2=None,
+      )
+      print(result)
+
     '''
 
     num = self.DotProduct(vector1, vector2)
@@ -131,6 +228,19 @@ class VectorsHelper(object):
 
     Returns:
       list: List of projection coefficients (one per provided basis vector).
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.VectorsHelper import VectorsHelper
+
+      # Project vector `v` onto each of the provided basis vectors.
+      instance = VectorsHelper()
+
+      result = instance.ChangeBasis(v=[1, 2, 3])
+      print(result)
+
     '''
 
     L = []
@@ -159,6 +269,22 @@ class VectorsHelper(object):
 
     Returns:
       list: List of projection coefficients (one per provided basis vector).
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.VectorsHelper import VectorsHelper
+
+      # Project vector `v` onto the provided basis vectors.
+      instance = VectorsHelper()
+
+      result = instance.ProjectVector(
+      v=[1, 2, 3],
+      basis=[1, 2, 3],
+      )
+      print(result)
+
     '''
 
     v = np.asarray(v, dtype=float)
@@ -188,6 +314,22 @@ class VectorsHelper(object):
 
     Returns:
       float: Cosine similarity value in the range [-1, 1].
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.VectorsHelper import VectorsHelper
+
+      # Compute the cosine similarity between two vectors.
+      instance = VectorsHelper()
+
+      result = instance.CosineSimilarity(
+      vector1=[1, 2, 3],
+      vector2=[1, 2, 3],
+      )
+      print(result)
+
     '''
 
     v1 = np.asarray(vector1, dtype=float)
@@ -207,16 +349,28 @@ class VectorsHelper(object):
 
     Returns:
       numpy.ndarray: Normalized vector with unit length. If input is zero vector, returns zero vector of the same shape.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.VectorsHelper import VectorsHelper
+
+      # Normalize the input vector to have unit length.
+      instance = VectorsHelper()
+
+      result = instance.NormalizeVector(vector=np.zeros((4, 4)))
+      print(result)
+
     '''
 
     v = np.asarray(vector, dtype=float)
     n = self.Length(v)
     if (n == 0):
-      # Return the same zero vector instead of raising to satisfy tests
+      # Return the same zero vector instead of raising to satisfy tests.
       return np.zeros_like(v)
     return v / n
-
-
 
   def VectorStandardize(self, vector, ddof=0):
     r'''
@@ -232,6 +386,20 @@ class VectorsHelper(object):
 
     Returns:
       numpy.ndarray: Standardized vector; a zero vector is returned unchanged (zeros).
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.VectorsHelper import VectorsHelper
+
+      # Standardize a vector to zero mean and unit variance (z-score standardization).
+      instance = VectorsHelper()
+
+      result = instance.VectorStandardize(vector=np.zeros((4, 4)))
+      print(result)
+
     '''
 
     v = np.asarray(vector, dtype=float)
@@ -240,17 +408,36 @@ class VectorsHelper(object):
     if (std == 0):
       return np.zeros_like(v)
     return (v - np.mean(v)) / std
+
+
 if __name__ == "__main__":
-  # Use the shared SafeCall from HMB.Utils (fixes the duplicated placeholder copy).
-  from HMB.Utils import SafeCall as _SafeCallDemo
+  # Use the shared SafeCall from HMB.LoggingHelper (single canonical implementation).
+  from HMB.LoggingHelper import SafeCall as _SafeCallDemo
+
+
   def SafeCall(name, fn, *args, **kwargs):
-    '''Demo wrapper delegating to HMB.Utils.SafeCall.'''
+    r'''
+    Demo wrapper delegating to HMB.LoggingHelper.SafeCall.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.VectorsHelper import SafeCall
+
+      # Demo wrapper delegating to HMB.LoggingHelper.SafeCall.
+      SafeCall(
+      name=None,
+      fn=lambda x: x,
+      )
+
+    '''
     return _SafeCallDemo(name, fn, *args, **kwargs)
 
 
   vh = VectorsHelper()
 
-  # Simple vectors
+  # Simple vectors.
   a = np.array([3.0, 4.0])
   b = np.array([1.0, 1.0])
 

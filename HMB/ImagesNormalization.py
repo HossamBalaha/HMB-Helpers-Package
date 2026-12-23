@@ -1,9 +1,13 @@
+r'''
+Helper module of the HMB Helpers Package covering images normalization.
+
+'''
+
 # Import standard libraries for image normalization and processing.
-import os, glob, pickle, random
 import cv2  # OpenCV for image processing.
 import numpy as np  # NumPy for numerical operations.
+import os
 import tqdm  # TQDM for progress bars.
-from HMB.Initializations import IMAGE_SUFFIXES, DoRandomSeeding
 
 
 def RGB2LAB(img, isNorm=True):
@@ -16,6 +20,18 @@ def RGB2LAB(img, isNorm=True):
 
   Returns:
     tuple: Normalized LAB channels (L, A, B).
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.ImagesNormalization import RGB2LAB
+
+    # Convert an RGB image to the LAB color space and normalize the channels.
+    result = RGB2LAB(img=np.zeros((4, 4)))
+    print(result)
+
   '''
 
   # Validate input image shape.
@@ -58,9 +74,25 @@ def LAB2RGB(I1, I2, I3, isNorm=True):
 
   Returns:
     numpy.ndarray: RGB image.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.ImagesNormalization import LAB2RGB
+
+    # Convert normalized LAB channels back to the RGB color space.
+    result = LAB2RGB(
+      I1=np.zeros((4, 4)),
+      I2=np.zeros((4, 4)),
+      I3=np.zeros((4, 4)),
+    )
+    print(result)
+
   '''
 
-  # Validate inputs are numpy arrays with matching shapes
+  # Validate inputs are numpy arrays with matching shapes.
   for arr in (I1, I2, I3):
     if (arr is None or not hasattr(arr, "shape")):
       raise ValueError("LAB2RGB expects numpy arrays for I1, I2, I3.")
@@ -98,6 +130,22 @@ def LABSplit2RGB(I1, I2, I3):
 
   Returns:
     numpy.ndarray: RGB image.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.ImagesNormalization import LABSplit2RGB
+
+    # Convert LAB channels back to RGB color space.
+    result = LABSplit2RGB(
+      I1=np.zeros((4, 4)),
+      I2=np.zeros((4, 4)),
+      I3=np.zeros((4, 4)),
+    )
+    print(result)
+
   '''
 
   # Denormalize L channel (avoid in-place modification).
@@ -128,6 +176,18 @@ def LabSplitMeanStd(img):
 
   Returns:
     tuple: Means and standard deviations of the LAB channels.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.ImagesNormalization import LabSplitMeanStd
+
+    # Compute the mean and standard deviation of the LAB channels of an RGB image.
+    result = LabSplitMeanStd(img=np.zeros((4, 4)))
+    print(result)
+
   '''
 
   # Convert the input RGB image to LAB and split into channels.
@@ -162,6 +222,18 @@ def FindStainMatrixVahadane(img, beta=0.15, lambda1=0.01):
 
   Returns:
     numpy.ndarray: Stain matrix (2x3).
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.ImagesNormalization import FindStainMatrixVahadane
+
+    # Find the stain matrix using Vahadane's method (Sparse Non-negative Matrix Factorization).
+    result = FindStainMatrixVahadane(img=np.zeros((4, 4)))
+    print(result)
+
   '''
 
   import spams  # SPAMS for sparse matrix computations.
@@ -193,12 +265,12 @@ def FindStainMatrixVahadane(img, beta=0.15, lambda1=0.01):
     # Use SPAMS for Non-negative Dictionary Learning (SNMF).
     W = spams.trainDL(
       np.asfortranarray(odImageReshaped.T),
-      K=2,  # Number of stains (Hematoxylin and Eosin)
-      lambda1=lambda1,  # Sparsity penalty
-      mode=2,  # L2 penalty on the codes
-      modeD=0,  # L2 penalty on the dictionary
-      posAlpha=True,  # Positive codes
-      posD=True,  # Positive dictionary
+      K=2,  # Number of stains (Hematoxylin and Eosin).
+      lambda1=lambda1,  # Sparsity penalty.
+      mode=2,  # L2 penalty on the codes.
+      modeD=0,  # L2 penalty on the dictionary.
+      posAlpha=True,  # Positive codes.
+      posD=True,  # Positive dictionary.
       verbose=False
     )
   except Exception:
@@ -237,11 +309,34 @@ class VahadaneColorNormalization(object):
     isFit (bool): Flag to indicate if the model has been fitted.
     beta (float): Threshold for OD values.
     lambda1 (float): Sparsity penalty for dictionary learning.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.ImagesNormalization import VahadaneColorNormalization
+
+    # Class for performing Vahadane color normalization on histopathology images.
+    instance = VahadaneColorNormalization(beta=0.15)
+
+    instance.Fit(img=np.zeros((4, 4)))
+
   '''
 
   def __init__(self, beta=0.15, lambda1=0.01):
     r'''
     Initialize the VahadaneColorNormalization object.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.ImagesNormalization import VahadaneColorNormalization
+
+      # Initialize the VahadaneColorNormalization object.
+      instance = VahadaneColorNormalization(beta=0.15)
+
     '''
 
     # Initialize target stain matrix as None.
@@ -261,8 +356,19 @@ class VahadaneColorNormalization(object):
 
     Parameters:
       img (numpy.ndarray): Target RGB image.
-    Returns:
-      None.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.ImagesNormalization import VahadaneColorNormalization
+
+      # Fit the model to a target image by calculating its stain matrix and max concentrations.
+      instance = VahadaneColorNormalization(beta=0.15)
+
+      instance.Fit(img=np.zeros((4, 4)))
+
     '''
 
     # Find the stain matrix for the target image using SNMF.
@@ -296,6 +402,20 @@ class VahadaneColorNormalization(object):
 
     Returns:
       numpy.ndarray: Normalized RGB image.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.ImagesNormalization import VahadaneColorNormalization
+
+      # Normalize an input image using the fitted target stain matrix and concentrations.
+      instance = VahadaneColorNormalization(beta=0.15)
+
+      result = instance.Normalize(img=np.zeros((4, 4)))
+      print(result)
+
     '''
 
     # Check if the model has been fitted.
@@ -353,11 +473,34 @@ class MacenkoColorNormalization(object):
     isFit (bool): Flag to indicate if the model has been fitted.
     beta (float): Threshold for OD values.
     alpha (float): Percentile for stain orientation.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.ImagesNormalization import MacenkoColorNormalization
+
+    # Class for performing Macenko color normalization on histopathology images.
+    instance = MacenkoColorNormalization(beta=0.15)
+
+    instance.Fit(img=np.zeros((4, 4)))
+
   '''
 
   def __init__(self, beta=0.15, alpha=1.0):
     r'''
     Initialize the MacenkoColorNormalization object.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.ImagesNormalization import MacenkoColorNormalization
+
+      # Initialize the MacenkoColorNormalization object.
+      instance = MacenkoColorNormalization(beta=0.15)
+
     '''
 
     # Initialize target stain matrix as None.
@@ -377,8 +520,19 @@ class MacenkoColorNormalization(object):
 
     Parameters:
       img (numpy.ndarray): Target RGB image.
-    Returns:
-      None.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.ImagesNormalization import MacenkoColorNormalization
+
+      # Fit the model to a target image by calculating its stain matrix and max concentrations.
+      instance = MacenkoColorNormalization(beta=0.15)
+
+      instance.Fit(img=np.zeros((4, 4)))
+
     '''
 
     # Find the stain matrix for the target image.
@@ -407,6 +561,20 @@ class MacenkoColorNormalization(object):
 
     Returns:
       numpy.ndarray: Normalized RGB image.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.ImagesNormalization import MacenkoColorNormalization
+
+      # Normalize an input image using the fitted target stain matrix and concentrations.
+      instance = MacenkoColorNormalization(beta=0.15)
+
+      result = instance.Normalize(img=np.zeros((4, 4)))
+      print(result)
+
     '''
 
     # Check if the model has been fitted.
@@ -460,11 +628,34 @@ class ReinhardColorNormalization(object):
     targetStds (list): Target standard deviations for LAB channels.
     isFit (bool): Flag to indicate if the model has been fitted.
     eps (float): Small epsilon to avoid division by zero.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.ImagesNormalization import ReinhardColorNormalization
+
+    # Class for performing Reinhard color normalization on histopathology images.
+    instance = ReinhardColorNormalization()
+
+    instance.Fit(img=np.zeros((4, 4)))
+
   '''
 
   def __init__(self):
     r'''
     Initialize the ReinhardColorNormalization object.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.ImagesNormalization import ReinhardColorNormalization
+
+      # Initialize the ReinhardColorNormalization object.
+      instance = ReinhardColorNormalization()
+
     '''
 
     # Initialize target means as None.
@@ -481,8 +672,19 @@ class ReinhardColorNormalization(object):
 
     Parameters:
       img (numpy.ndarray): Target RGB image.
-    Returns:
-      None.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.ImagesNormalization import ReinhardColorNormalization
+
+      # Fit the model to a target image by calculating its LAB means and standard deviations.
+      instance = ReinhardColorNormalization()
+
+      instance.Fit(img=np.zeros((4, 4)))
+
     '''
 
     # Standardize the brightness of the input image.
@@ -508,6 +710,20 @@ class ReinhardColorNormalization(object):
 
     Returns:
       numpy.ndarray: Normalized RGB image.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.ImagesNormalization import ReinhardColorNormalization
+
+      # Normalize an input image using the fitted target means and standard deviations.
+      instance = ReinhardColorNormalization()
+
+      result = instance.Normalize(img=np.zeros((4, 4)))
+      print(result)
+
     '''
 
     # Check if the model has been fitted.
@@ -571,6 +787,17 @@ def GetFitNormalizer(
 
   Returns:
     object: The fitted normalizer.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.ImagesNormalization import GetFitNormalizer
+
+    # Create and fit a normalizer for a given slide.
+    result = GetFitNormalizer(slide=None)
+    print(result)
+
   '''
 
   # Extract the region to fit the normalizer.
@@ -609,6 +836,17 @@ def CreateAverageHistogram(refImages, noChannels=4):
 
   Returns:
     list: Average histogram for each channel.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.ImagesNormalization import CreateAverageHistogram
+
+    # Create an average histogram from a list of reference images.
+    result = CreateAverageHistogram(refImages=[1, 2, 3])
+    print(result)
+
   '''
 
   # Number of reference images.
@@ -649,6 +887,17 @@ def CreateLUTFromHistogram(avgHist):
 
   Returns:
     list: LUT for each channel.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.ImagesNormalization import CreateLUTFromHistogram
+
+    # Create a Look-Up Table (LUT) from an average histogram.
+    result = CreateLUTFromHistogram(avgHist=[1, 2, 3])
+    print(result)
+
   '''
 
   # Compute the cumulative distribution function (CDF) for each histogram.
@@ -685,6 +934,21 @@ def ApplyLUT(image, lut, noChannels=4):
 
   Returns:
     numpy.ndarray: Image with LUT applied.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.ImagesNormalization import ApplyLUT
+
+    # Apply a Look-Up Table (LUT) to an image.
+    result = ApplyLUT(
+      image=np.zeros((4, 4)),
+      lut=[1, 2, 3],
+    )
+    print(result)
+
   '''
 
   # Iterate over each channel.
@@ -709,6 +973,18 @@ def RGB2OD(img):
 
   Returns:
     numpy.ndarray: Image in OD space.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.ImagesNormalization import RGB2OD
+
+    # Convert an RGB image to Optical Density (OD) space.
+    result = RGB2OD(img=np.zeros((4, 4)))
+    print(result)
+
   '''
 
   # Ensure the input is in the range [0, 255].
@@ -733,13 +1009,25 @@ def OD2RGB(img):
 
   Returns:
     numpy.ndarray: RGB image (range [0, 255]).
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.ImagesNormalization import OD2RGB
+
+    # Convert an image from Optical Density (OD) space back to RGB.
+    result = OD2RGB(img=np.zeros((4, 4)))
+    print(result)
+
   '''
 
   # Ensure the input is valid (non-negative).
   # if (np.any(img < 0)):
-  # raise ValueError("Input OD values must be non-negative.")
+  # raise ValueError("Input OD values must be non-negative.").
 
-  # Clip any small negative values to 0.0 to handle floating-point inaccuracies
+  # Clip any small negative values to 0.0 to handle floating-point inaccuracies.
   # that arise from matrix multiplications (e.g., pseudo-inverse calculations).
   img = np.maximum(img, 0.0)
 
@@ -759,6 +1047,18 @@ def StandarizeBrightness(img):
 
   Returns:
     numpy.ndarray: Brightness-standardized image.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.ImagesNormalization import StandarizeBrightness
+
+    # Standardize the brightness of an image using the 90th percentile.
+    result = StandarizeBrightness(img=np.zeros((4, 4)))
+    print(result)
+
   '''
 
   # Ensure the image is in the range [0, 255].
@@ -789,6 +1089,18 @@ def NormalizeRows(A):
 
   Returns:
     numpy.ndarray: Matrix with normalized rows.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.ImagesNormalization import NormalizeRows
+
+    # Normalize the rows of a matrix.
+    result = NormalizeRows(A=np.zeros((4, 4)))
+    print(result)
+
   '''
 
   # Normalize each row (L2 normalization).
@@ -808,6 +1120,18 @@ def FindStainMatrixMacenko(img, beta=0.15, alpha=1.0):
 
   Returns:
     numpy.ndarray: Stain matrix (2x3).
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.ImagesNormalization import FindStainMatrixMacenko
+
+    # Find the stain matrix using Macenko's method.
+    result = FindStainMatrixMacenko(img=np.zeros((4, 4)))
+    print(result)
+
   '''
 
   # Ensure the input is a 3-channel RGB image.
@@ -870,6 +1194,21 @@ def ConcentrateStainMatrixMacenko(img, stainMatrix, lambdaVal=0.01):
 
   Returns:
     numpy.ndarray: Concentrated stain matrix (2x3).
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.ImagesNormalization import ConcentrateStainMatrixMacenko
+
+    # Concentrate the stain matrix using LASSO.
+    result = ConcentrateStainMatrixMacenko(
+      img=np.zeros((4, 4)),
+      stainMatrix=np.zeros((4, 4)),
+    )
+    print(result)
+
   '''
 
   import spams  # SPAMS for sparse matrix computations.
@@ -897,7 +1236,7 @@ def ConcentrateStainMatrixMacenko(img, stainMatrix, lambdaVal=0.01):
   value = value.T  # Transpose back to the original shape.
 
   # Normalize the concentrated stain matrix.
-  # value = value / np.linalg.norm(value, axis=1, keepdims=True)
+  # value = value / np.linalg.norm(value, axis=1, keepdims=True).
 
   # Return the concentrated stain matrix.
   return value.astype(np.float64)  # Return the concentrated stain matrix.
@@ -915,6 +1254,22 @@ def ApplyReinhard(img, targetMeans, targetStds, eps=1e-6):
 
   Returns:
     numpy.ndarray: Normalized image.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.ImagesNormalization import ApplyReinhard
+
+    # Apply Reinhard color normalization to an image.
+    result = ApplyReinhard(
+      img=np.zeros((4, 4)),
+      targetMeans=[1, 2, 3],
+      targetStds=[1, 2, 3],
+    )
+    print(result)
+
   '''
 
   # Ensure the input is a valid RGB image.
@@ -951,11 +1306,34 @@ class HistogramColorNormalization(object):
   Attributes:
     targetHist (list): Target histograms for each channel.
     isFit (bool): Flag to indicate if the model has been fitted.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.ImagesNormalization import HistogramColorNormalization
+
+    # Class for performing Histogram Matching (Specification) color normalization.
+    instance = HistogramColorNormalization()
+
+    instance.Fit(img=np.zeros((4, 4)))
+
   '''
 
   def __init__(self):
     r'''
     Initialize the HistogramColorNormalization object.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.ImagesNormalization import HistogramColorNormalization
+
+      # Initialize the HistogramColorNormalization object.
+      instance = HistogramColorNormalization()
+
     '''
 
     # Initialize target histograms as None.
@@ -969,8 +1347,19 @@ class HistogramColorNormalization(object):
 
     Parameters:
       img (numpy.ndarray): Target RGB image.
-    Returns:
-      None.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.ImagesNormalization import HistogramColorNormalization
+
+      # Fit the model to a target image by calculating its channel histograms.
+      instance = HistogramColorNormalization()
+
+      instance.Fit(img=np.zeros((4, 4)))
+
     '''
 
     # Ensure the image is in the range [0, 255].
@@ -1003,6 +1392,20 @@ class HistogramColorNormalization(object):
 
     Returns:
       numpy.ndarray: Normalized RGB image.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.ImagesNormalization import HistogramColorNormalization
+
+      # Normalize an input image using the fitted target histograms.
+      instance = HistogramColorNormalization()
+
+      result = instance.Normalize(img=np.zeros((4, 4)))
+      print(result)
+
     '''
 
     # Check if the model has been fitted.
@@ -1055,12 +1458,17 @@ def SaveNormalizer(normalizer, filePath):
   Returns:
     str: The path the normalizer was written to.
 
-  Examples:
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.ImagesNormalization import SaveNormalizer
     SaveNormalizer(fittedMacenko, "models/stain.pkl")
+
   '''
 
   # Reuse the package's pickle writer.
-  from HMB.Utils import WritePickleFile
+  from HMB.SerializationHelper import WritePickleFile
   filePath = str(filePath)
   os.makedirs(os.path.dirname(os.path.abspath(filePath)) or ".", exist_ok=True)
   WritePickleFile(filePath, normalizer)
@@ -1080,12 +1488,17 @@ def LoadNormalizer(filePath):
   Raises:
     FileNotFoundError: If the file does not exist.
 
-  Examples:
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.ImagesNormalization import LoadNormalizer
     normalizer = LoadNormalizer("models/stain.pkl")
+
   '''
 
   # Reuse the package's pickle reader.
-  from HMB.Utils import ReadPickleFile
+  from HMB.SerializationHelper import ReadPickleFile
   filePath = str(filePath)
   if (not os.path.isfile(filePath)):
     raise FileNotFoundError(f"Normalizer file not found: {filePath}")

@@ -1,16 +1,28 @@
-import os, pickle, copy, cv2, torch, time, shutil, warnings
-import numpy as np
-import pandas as pd
-from PIL import Image
-import tensorflow as tf
-from pathlib import Path
+r'''
+Helper module of the HMB Helpers Package covering explainability helper.
+
+'''
+
+import copy
+import cv2
 import matplotlib.pyplot as plt
+import numpy as np
+import os
+import pandas as pd
+import pickle
+import shutil
+import tensorflow as tf
+import time
+import torch
 import torch.nn.functional as F
+from PIL import Image
+from pathlib import Path
 from tensorflow.keras.layers import Conv2D
 from typing import List, Optional, Tuple, Any
-from HMB.Utils import SafeTrapz
+
+from HMB.GPUHelper import EnsureCUDAAvailable
+from HMB.NumericHelper import SafeTrapz
 from HMB.PlotsHelper import SaveMatplotlibFigure
-from HMB.Initializations import EnsureCUDAAvailable
 
 
 class OptunaMLPipelineSHAPExplainer(object):
@@ -44,8 +56,8 @@ class OptunaMLPipelineSHAPExplainer(object):
     yPred: Model predictions.
     yPredDecoded: Decoded predictions.
 
-  Example
-  -------
+  Examples
+  --------
   .. code-block:: python
 
     import HMB.ExplainabilityHelper as eh
@@ -76,6 +88,7 @@ class OptunaMLPipelineSHAPExplainer(object):
     The class supports both global and local interpretability visualizations.
     For more information about SHAP and its visualization techniques, see:
     https://shap.readthedocs.io/en/latest/index.html
+
   '''
 
   def __init__(
@@ -106,6 +119,23 @@ class OptunaMLPipelineSHAPExplainer(object):
     -----
       - The storage directory for SHAP results will be created if it does not exist.
       - All attributes are initialized to None except for configuration parameters.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.ExplainabilityHelper import OptunaMLPipelineSHAPExplainer
+
+      # Initialize the SHAPExplainer object with file paths and configuration.
+      instance = OptunaMLPipelineSHAPExplainer(
+      baseDir="output",
+      experimentFolderName="example",
+      testFilename="path/to/input",
+      targetColumn="example",
+      pickleFilePath="path/to/input",
+      shapStorageKeyword="example",
+      )
+
     '''
 
     self.baseDir = baseDir  # Store the base directory path.
@@ -129,9 +159,8 @@ class OptunaMLPipelineSHAPExplainer(object):
 
     # Construct the full path for the storage directory.
     self.storagePath = os.path.join(self.baseDir, self.experimentFolderName, self.shapStorageKeyword)
-    # Create the storage directory if it does not exist.
-    if (not os.path.exists(self.storagePath)):
-      os.makedirs(self.storagePath)
+    # Create the storage directory when missing (exist_ok guards the check/create race).
+    os.makedirs(self.storagePath, exist_ok=True)
 
     # Define category labels and colors for visualization (these will be populated after loading data).
     self.categoryMap = {}
@@ -157,8 +186,25 @@ class OptunaMLPipelineSHAPExplainer(object):
       - Applies the same scaler and feature selector as in the training pipeline.
       - If maxNoRecords is set, randomly samples up to that number of records from the test set.
       - Prints the Optuna's best parameters and columns used during training.
-    Returns:
-      None.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.ExplainabilityHelper import OptunaMLPipelineSHAPExplainer
+
+      # Load the trained model objects and the test dataset from files, and prepare the test data.
+      instance = OptunaMLPipelineSHAPExplainer(
+      baseDir="output",
+      experimentFolderName="example",
+      testFilename="path/to/input",
+      targetColumn="example",
+      pickleFilePath="path/to/input",
+      shapStorageKeyword="example",
+      )
+
+      instance.LoadModelAndData(maxNoRecords=10)
+
     '''
 
     # Define the path to the file containing the best parameters from Optuna.
@@ -244,7 +290,7 @@ class OptunaMLPipelineSHAPExplainer(object):
         # Ensure target variable matches the sampled features.
         self.yTest = self.yTest.loc[self.XTest.index]
 
-    # Define category labels and colors
+    # Define category labels and colors.
     self.categories = list(self.yTest.unique())
     self.colors = [
       "#2E86AB", "#A23B72", "#F18F01", "#C73E1D", "#6A0572",
@@ -277,8 +323,25 @@ class OptunaMLPipelineSHAPExplainer(object):
       - The computed SHAP values are stored in self.shapValues.
       - Prints the shape of the computed SHAP values.
       - The SHAP explainer is stored in self.explainer.
-    Returns:
-      None.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.ExplainabilityHelper import OptunaMLPipelineSHAPExplainer
+
+      # Initialize the SHAP explainer and compute SHAP values for the test set.
+      instance = OptunaMLPipelineSHAPExplainer(
+      baseDir="output",
+      experimentFolderName="example",
+      testFilename="path/to/input",
+      targetColumn="example",
+      pickleFilePath="path/to/input",
+      shapStorageKeyword="example",
+      )
+
+      instance.ComputeShapValues(maxEvals=1)
+
     '''
 
     import shap
@@ -307,8 +370,25 @@ class OptunaMLPipelineSHAPExplainer(object):
     -----
       - The predictions are stored in self.yPred.
       - The decoded predictions are stored in self.yPredDecoded.
-    Returns:
-      None.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.ExplainabilityHelper import OptunaMLPipelineSHAPExplainer
+
+      # Make predictions on the test set using the loaded model and decode them.
+      instance = OptunaMLPipelineSHAPExplainer(
+      baseDir="output",
+      experimentFolderName="example",
+      testFilename="path/to/input",
+      targetColumn="example",
+      pickleFilePath="path/to/input",
+      shapStorageKeyword="example",
+      )
+
+      instance.MakePredictions()
+
     '''
 
     # Make predictions on the prepared test set.
@@ -325,8 +405,25 @@ class OptunaMLPipelineSHAPExplainer(object):
 
     Parameters:
       noOfFeatures (int, optional): Number of top features to display (default: 10).
-    Returns:
-      None.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.ExplainabilityHelper import OptunaMLPipelineSHAPExplainer
+
+      # Generate a comparative bar plot showing SHAP feature importance across AMD categories.
+      instance = OptunaMLPipelineSHAPExplainer(
+      baseDir="output",
+      experimentFolderName="example",
+      testFilename="path/to/input",
+      targetColumn="example",
+      pickleFilePath="path/to/input",
+      shapStorageKeyword="example",
+      )
+
+      instance.VisualizeComparativeFeatureImportance(noOfFeatures=10)
+
     '''
 
     # Get unique categories present in test data with CamelCase mapping.
@@ -369,8 +466,8 @@ class OptunaMLPipelineSHAPExplainer(object):
     width = 0.8 / len(categories)
 
     # Create matplotlib figure and axis with specified size.
-    # Be robust when `plt` is patched/mocked in tests: plt.subplots may return a
-    # single object (e.g. a MagicMock) instead of a (fig, ax) tuple. Handle both
+    # Be robust when `plt` is patched/mocked in tests: plt.subplots may return a.
+    # single object (e.g. a MagicMock) instead of a (fig, ax) tuple. Handle both.
     # cases to avoid "not enough values to unpack" errors.
     _subp = plt.subplots(figsize=(12, 8))
     if (isinstance(_subp, tuple)):
@@ -381,7 +478,7 @@ class OptunaMLPipelineSHAPExplainer(object):
       if (isinstance(ax, (list, tuple)) and len(ax) > 0):
         ax = ax[0]
       elif (ax is None):
-        # Fallback: treat the returned object itself as the axis (works for mocks)
+        # Fallback: treat the returned object itself as the axis (works for mocks).
         ax = fig
 
     # Iterate through categories to plot grouped bars.
@@ -502,12 +599,29 @@ class OptunaMLPipelineSHAPExplainer(object):
   def VisualizeDependenceWithAnnotations(self, topFeatures=None):
     r'''
     Generate SHAP dependence plots for specified top features with automatic interaction detection.
-    
+
     Parameters:
-      topFeatures (list of str, optional): List of feature names to generate dependence plots for. 
+      topFeatures (list of str, optional): List of feature names to generate dependence plots for.
         If None, the top 4 features by mean absolute SHAP value will be selected automatically.
-    Returns:
-      None.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.ExplainabilityHelper import OptunaMLPipelineSHAPExplainer
+
+      # Generate SHAP dependence plots for specified top features with automatic interaction detection.
+      instance = OptunaMLPipelineSHAPExplainer(
+      baseDir="output",
+      experimentFolderName="example",
+      testFilename="path/to/input",
+      targetColumn="example",
+      pickleFilePath="path/to/input",
+      shapStorageKeyword="example",
+      )
+
+      instance.VisualizeDependenceWithAnnotations(topFeatures=[1, 2, 3])
+
     '''
 
     import shap
@@ -537,8 +651,25 @@ class OptunaMLPipelineSHAPExplainer(object):
 
     Parameters:
       noOfFeatures (int, optional): Number of top features to display in the beeswarm plot (default: 15).
-    Returns:
-      None.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.ExplainabilityHelper import OptunaMLPipelineSHAPExplainer
+
+      # Generate class-stratified SHAP beeswarm plots for the top features.
+      instance = OptunaMLPipelineSHAPExplainer(
+      baseDir="output",
+      experimentFolderName="example",
+      testFilename="path/to/input",
+      targetColumn="example",
+      pickleFilePath="path/to/input",
+      shapStorageKeyword="example",
+      )
+
+      instance.VisualizeClassStratifiedBeeswarm(noOfFeatures=15)
+
     '''
 
     import shap
@@ -566,8 +697,25 @@ class OptunaMLPipelineSHAPExplainer(object):
 
     Parameters:
       maxErrors (int, optional): Maximum number of misclassified instances to visualize (default: 5).
-    Returns:
-      None.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.ExplainabilityHelper import OptunaMLPipelineSHAPExplainer
+
+      # Generate SHAP waterfall plots for misclassified instances in the test set.
+      instance = OptunaMLPipelineSHAPExplainer(
+      baseDir="output",
+      experimentFolderName="example",
+      testFilename="path/to/input",
+      targetColumn="example",
+      pickleFilePath="path/to/input",
+      shapStorageKeyword="example",
+      )
+
+      instance.VisualizeErrorAnalysis(maxErrors=5)
+
     '''
 
     import shap
@@ -594,26 +742,43 @@ class OptunaMLPipelineSHAPExplainer(object):
       noOfInstances (int, optional): Number of instances to display (default: 500).
       noOfFeatures (int, optional): Number of top features to include (default: 20).
       classLabel (int | str | None, optional): Specific class to filter; None shows all classes.
-    Returns:
-      None.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.ExplainabilityHelper import OptunaMLPipelineSHAPExplainer
+
+      # Generate a SHAP decision plot showing cumulative feature contributions across multiple instances...
+      instance = OptunaMLPipelineSHAPExplainer(
+      baseDir="output",
+      experimentFolderName="example",
+      testFilename="path/to/input",
+      targetColumn="example",
+      pickleFilePath="path/to/input",
+      shapStorageKeyword="example",
+      )
+
+      instance.VisualizeDecisionPlot(noOfInstances=500)
+
     '''
 
     import shap
 
     # Select subset of instances for visualization to maintain readability.
-    # The `self.shapValues` object can be a raw ndarray or a SHAP Explanation-like object
+    # The `self.shapValues` object can be a raw ndarray or a SHAP Explanation-like object.
     # that exposes `.values` and `.data`. Handle both cases robustly.
     if (hasattr(self.shapValues, "shape")):
       totalInstances = self.shapValues.shape[0]
     else:
-      # Try to infer from .values or by converting to ndarray
+      # Try to infer from .values or by converting to ndarray.
       if (hasattr(self.shapValues, "values")):
         totalInstances = np.array(self.shapValues.values).shape[0]
       else:
         try:
           totalInstances = np.array(self.shapValues).shape[0]
         except Exception:
-          # As a last resort, use length if supported
+          # As a last resort, use length if supported.
           totalInstances = len(self.shapValues)
 
     if (noOfInstances > totalInstances):
@@ -705,16 +870,33 @@ class OptunaMLPipelineSHAPExplainer(object):
       - If categoryToExplain is "all", plots are generated for each unique class in the target variable.
       - Prints a message when visualizations are saved.
       - Uses SHAP's built-in plotting functions for visualization.
-    Returns:
-      None.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.ExplainabilityHelper import OptunaMLPipelineSHAPExplainer
+
+      # Generate and save various SHAP visualizations for model interpretability.
+      instance = OptunaMLPipelineSHAPExplainer(
+      baseDir="output",
+      experimentFolderName="example",
+      testFilename="path/to/input",
+      targetColumn="example",
+      pickleFilePath="path/to/input",
+      shapStorageKeyword="example",
+      )
+
+      instance.VisualizeExplanations(instanceIndex=1)
+
     '''
 
     import shap
 
     # Determine the instance index to explain if not provided.
-    # Use a local RNG (numpy Generator) to avoid relying on NumPy's global RNG and to silence
-    # the FutureWarning emitted by SHAP when the global RNG has been seeded elsewhere in the
-    # application. This keeps randomness local and makes it easy to provide a seed later if
+    # Use a local RNG (numpy Generator) to avoid relying on NumPy's global RNG and to silence.
+    # the FutureWarning emitted by SHAP when the global RNG has been seeded elsewhere in the.
+    # application. This keeps randomness local and makes it easy to provide a seed later if.
     # reproducible behavior is required.
     rng = np.random.default_rng()
     if (instanceIndex is None):
@@ -795,18 +977,18 @@ class OptunaMLPipelineSHAPExplainer(object):
       distinctCats = [categoryToExplain]
 
     # # Create a list to hold SHAP values for each category.
-    # toPlot = [copy.copy(self.shapValues)]
+    # toPlot = [copy.copy(self.shapValues)].
     # for cat in distinctCats:
     # # Filter SHAP values for the specified category.
-    # shapValuesAlt = copy.copy(self.shapValues)
+    # shapValuesAlt = copy.copy(self.shapValues).
     # shapValuesAlt.values = shapValuesAlt.values[self.yTest == cat] # Filter SHAP values based on the category.
     # shapValuesAlt.data = shapValuesAlt.data[self.yTest == cat] # Filter features based on the category.
     # if (shapValuesAlt.data.shape[0] == 0):
-    # print(f"No records found for category '{cat}'. Skipping this category.")
-    # continue
-    # toPlot.append(shapValuesAlt)
+    # print(f"No records found for category '{cat}'. Skipping this category.").
+    # continue.
+    # toPlot.append(shapValuesAlt).
 
-    # Generate SHAP plots for each category (including "All")
+    # Generate SHAP plots for each category (including "All").
     for cat in distinctCats:
       if (cat == "All"):
         temp = copy.copy(self.shapValues)
@@ -820,7 +1002,7 @@ class OptunaMLPipelineSHAPExplainer(object):
           continue
 
       # # Get the first SHAP values object.
-      # temp = toPlot.pop(0)
+      # temp = toPlot.pop(0).
 
       # --- Scatter Plot ---
       # Visualize the scatter plot for the test set.
@@ -839,8 +1021,8 @@ class OptunaMLPipelineSHAPExplainer(object):
 
       # --- Summary Plot ---
       # Visualize the summary plot for the test set.
-      # Prefer passing an explicit RNG to SHAP's summary_plot to opt-in to the new RNG behavior
-      # and silence the FutureWarning about the NumPy global RNG. If the installed SHAP version
+      # Prefer passing an explicit RNG to SHAP's summary_plot to opt-in to the new RNG behavior.
+      # and silence the FutureWarning about the NumPy global RNG. If the installed SHAP version.
       # does not accept the `rng` argument, fall back to calling without it.
       try:
         shap.summary_plot(
@@ -863,11 +1045,359 @@ class OptunaMLPipelineSHAPExplainer(object):
 
     print(f"SHAP visualizations saved to the {self.storagePath} directory.")
 
+
 # Backward/forward-compatible alias: the example scripts import the explainer as SHAPExplainer.
 SHAPExplainer = OptunaMLPipelineSHAPExplainer
 
 
-class CAMExplainerPyTorch(object):
+class _CAMExplainerSharedUtils(object):
+  r'''
+  Framework-independent utilities shared by ``CAMExplainerPyTorch`` and ``CAMExplainerTensorFlow``.
+
+  Both CAM explainers need the same overlay blending, folder naming, annotated visualization,
+  and directory-batch logic; those methods are implemented once here (single source of truth)
+  and inherited by both classes instead of being copy-pasted per framework.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.ExplainabilityHelper import _CAMExplainerSharedUtils
+
+    # Framework-independent utilities shared by ``CAMExplainerPyTorch`` and ``CAMExplainerTensorFlow``...
+    instance = _CAMExplainerSharedUtils()
+
+    result = instance.ApplyHeatmapOverlay(
+      imageRgb=np.zeros((4, 4)),
+      heatmap=np.zeros((4, 4)),
+    )
+    print(result)
+
+  '''
+
+  def ApplyHeatmapOverlay(self, imageRgb, heatmap, alpha=None):
+    r'''
+    Blend heatmap onto an RGB image and return uint8 RGB result.
+
+    Parameters:
+      imageRgb (numpy.ndarray): Original RGB image array (H, W, 3) in uint8 or float.
+      heatmap (numpy.ndarray): Heatmap normalized to [0,1] with shape (H, W).
+      alpha (float | None): Blend factor for overlay. If None uses instance alpha.
+
+    Returns:
+      numpy.ndarray: Blended RGB image as uint8.
+
+    Notes
+    -----
+      - Converts the heatmap to a colormap (Viridis) and blends using cv2.addWeighted.
+      - Ensures the heatmap is resized to the image dimensions when needed.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.ExplainabilityHelper import _CAMExplainerSharedUtils
+
+      # Blend heatmap onto an RGB image and return uint8 RGB result.
+      instance = _CAMExplainerSharedUtils()
+
+      result = instance.ApplyHeatmapOverlay(
+      imageRgb=np.zeros((4, 4)),
+      heatmap=np.zeros((4, 4)),
+      )
+      print(result)
+
+    '''
+
+    if (alpha is None):
+      alpha = self.alpha
+    heatmapArray = np.asarray(heatmap, dtype=np.float32)
+    if (heatmapArray.size == 0):
+      return np.asarray(imageRgb, dtype=np.uint8)
+    heatmapArray = np.clip(heatmapArray, 0, 1)
+    hmUint8 = (heatmapArray * 255).astype(np.uint8)
+    hmColor = cv2.applyColorMap(hmUint8, cv2.COLORMAP_VIRIDIS)
+    hmColor = cv2.cvtColor(hmColor, cv2.COLOR_BGR2RGB)
+    base = np.asarray(imageRgb, dtype=np.uint8)
+    # Ensure same shape.
+    if (base.shape[:2] != hmColor.shape[:2]):
+      hmColor = cv2.resize(hmColor, (base.shape[1], base.shape[0]), interpolation=cv2.INTER_LINEAR)
+    overlay = cv2.addWeighted(base, 1.0 - alpha, hmColor, alpha, 0)
+    return overlay.astype(np.uint8)
+
+  def CamTypeToFolderName(self, camTypeString):
+    r'''
+    Return CamelCase folder name for a camType string.
+
+    Parameters:
+      camTypeString (str): Lowercase key describing the CAM method.
+
+    Returns:
+      str: CamelCase folder name suitable for file system use.
+
+    Notes
+    -----
+      - Mapping centralizes naming so file outputs use consistent CamelCase
+        strings for human-readability.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.ExplainabilityHelper import _CAMExplainerSharedUtils
+
+      # Return CamelCase folder name for a camType string.
+      instance = _CAMExplainerSharedUtils()
+
+      result = instance.CamTypeToFolderName(camTypeString="example")
+      print(result)
+
+    '''
+
+    mapping = {
+      "gradcam"            : "GradCam",
+      "gradcampp"          : "GradCamPP",
+      "xgradcam"           : "XGradCam",
+      "eigencam"           : "EigenCam",
+      "layercam"           : "LayerCam",
+      "scorecam"           : "ScoreCam",
+      "ablationcam"        : "AblationCam",
+      "saliency"           : "Saliency",
+      "smoothgrad"         : "SmoothGrad",
+      "integratedgradients": "IntegratedGradients",
+      "occlusion"          : "Occlusion",
+      "gradxinput"         : "GradXInput",
+      "smoothgradcampp"    : "SmoothGradCamPP",
+      "hirescam"           : "HiResCam",
+      "attentionrollout"   : "AttentionRollout",
+      "rise"               : "Rise",
+      "featureablation"    : "FeatureAblation",
+      "vitgradcam"         : "ViTGradCam",
+      "vitxgradcam"        : "ViTXGradCam",
+      "viteigencam"        : "ViTEigenCam",
+    }
+    return mapping.get(camTypeString.lower(), camTypeString.title())
+
+  def CreateAnnotatedVisualization(
+    self,
+    imageRgb,
+    heatmap,
+    overlayImage,
+    className,
+    predictedClassName,
+    trueClassName,
+    alpha,
+    confidence,
+    methodName="GradCam",
+    figureSize=(12, 12),
+    dpiValue=300,
+    fontSize=14,
+    addFooter=False,
+  ):
+    r'''
+    Build a 2x2 annotated saliency figure with colorbars.
+
+    Parameters:
+      imageRgb (numpy.ndarray): Original RGB image array.
+      heatmap (numpy.ndarray): Heatmap in [0,1] used to render colorbars.
+      overlayImage (numpy.ndarray): RGB overlay image produced by ApplyHeatmapOverlay.
+      className (str): Name of the class being explained.
+      predictedClassName (str): Predicted class name for annotation.
+      trueClassName (str): Ground truth class name for annotation.
+      alpha (float): Transparency value used for the overlay annotation.
+      confidence (float): Confidence value for the predicted class in [0,1].
+      methodName (str): Human readable method name used in titles.
+      figureSize (tuple): Figure size in inches as (W, H).
+      dpiValue (int): DPI used when rendering the figure.
+      fontSize (int): Base font size used in annotations.
+      addFooter (bool): If True, adds the footer text.
+
+    Returns:
+      numpy.ndarray: RGB numpy array containing the rendered annotated visualization.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.ExplainabilityHelper import _CAMExplainerSharedUtils
+
+      # Build a 2x2 annotated saliency figure with colorbars.
+      instance = _CAMExplainerSharedUtils()
+
+      result = instance.CreateAnnotatedVisualization(
+      imageRgb=np.zeros((4, 4)),
+      heatmap=np.zeros((4, 4)),
+      overlayImage=np.zeros((4, 4)),
+      className="example",
+      predictedClassName="example",
+      trueClassName="example",
+      alpha=0.1,
+      confidence=0.5,
+      )
+      print(result)
+
+    '''
+
+    # Create font size variants for title, panels, and footer.
+    fontSizeTitle = int(fontSize * 1.6)
+    fontSizePanel = int(fontSize * 1.2)
+    fontSizeText = int(fontSize)
+    fontSizeFooter = max(10, int(fontSize * 0.9))
+
+    # Build the 2x2 figure grid for original, heatmap (jet), overlay, and heatmap (viridis).
+    figure = plt.figure(figsize=(figureSize[0], figureSize[1]), dpi=dpiValue)
+    grid = figure.add_gridspec(2, 2, hspace=0, wspace=0.05)
+
+    # Top-left: original image with prediction and optional ground truth.
+    axisOriginal = figure.add_subplot(grid[0, 0])
+    axisOriginal.imshow(imageRgb)
+    axisOriginal.set_title("Original Image", fontsize=fontSizePanel, fontweight="bold", pad=8)
+    axisOriginal.axis("off")
+    infoText = f"Predicted: {predictedClassName}\nConfidence: {confidence * 100:.1f}%"
+    if (trueClassName != "Unknown"):
+      infoText += f"\nGround Truth: {trueClassName}"
+    axisOriginal.text(
+      0.03, 0.95, infoText, transform=axisOriginal.transAxes, fontsize=fontSizeText, va="top",
+      bbox=dict(boxstyle="round,pad=0.6", facecolor="white", alpha=0.9, edgecolor="black", linewidth=1.2)
+    )
+
+    # Top-right: heatmap with Jet colormap and colorbar.
+    axisHeatmapJet = figure.add_subplot(grid[0, 1])
+    imageJet = axisHeatmapJet.imshow(heatmap, cmap="jet", vmin=0.0, vmax=1.0, interpolation="bilinear")
+    axisHeatmapJet.set_title(f"{methodName} (JET)", fontsize=fontSizePanel, fontweight="bold", pad=6)
+    axisHeatmapJet.axis("off")
+    colorbarJet = plt.colorbar(imageJet, ax=axisHeatmapJet, fraction=0.045, pad=0.03, shrink=0.85)
+    colorbarJet.set_label("Importance", rotation=270, labelpad=14, fontsize=fontSizeText, fontweight="bold")
+    colorbarJet.ax.tick_params(labelsize=max(10, int(fontSizeText * 0.9)))
+    colorbarJet.ax.text(
+      1.12, 1.02, "High",
+      transform=colorbarJet.ax.transAxes,
+      fontsize=max(9, int(fontSizeText * 0.9)),
+      color="red",
+      fontweight="bold"
+    )
+    colorbarJet.ax.text(
+      1.12, -0.08, "Low",
+      transform=colorbarJet.ax.transAxes,
+      fontsize=max(9, int(fontSizeText * 0.9)),
+      color="blue",
+      fontweight="bold"
+    )
+
+    # Bottom-left: overlay image with annotation.
+    axisOverlay = figure.add_subplot(grid[1, 0])
+    axisOverlay.imshow(overlayImage)
+    axisOverlay.set_title(rf"Overlay ($\alpha={alpha:.2f}$)", fontsize=fontSizePanel, fontweight="bold", pad=6)
+    axisOverlay.axis("off")
+    axisOverlay.text(
+      0.03, 0.95, f"Explaining predicted: {className}", transform=axisOverlay.transAxes, fontsize=fontSizeText,
+      va="top",
+      bbox=dict(boxstyle="round,pad=0.6", facecolor="yellow", alpha=0.85, edgecolor="orange", linewidth=1.2)
+    )
+
+    # Bottom-right: heatmap with Viridis colormap and colorbar.
+    axisHeatmapViridis = figure.add_subplot(grid[1, 1])
+    imageViridis = axisHeatmapViridis.imshow(heatmap, cmap="viridis", vmin=0.0, vmax=1.0, interpolation="bilinear")
+    axisHeatmapViridis.set_title(f"{methodName} (VIRIDIS)", fontsize=fontSizePanel, fontweight="bold", pad=6)
+    axisHeatmapViridis.axis("off")
+    colorbarViridis = plt.colorbar(imageViridis, ax=axisHeatmapViridis, fraction=0.045, pad=0.03, shrink=0.85)
+    colorbarViridis.set_label("Importance", rotation=270, labelpad=14, fontsize=fontSizeText, fontweight="bold")
+    colorbarViridis.ax.tick_params(labelsize=max(10, int(fontSizeText * 0.9)))
+    colorbarViridis.ax.text(
+      1.12, 1.02, "High", transform=colorbarViridis.ax.transAxes, fontsize=max(9, int(fontSizeText * 0.9)),
+      color="yellow", fontweight="bold"
+    )
+    colorbarViridis.ax.text(
+      1.12, -0.08, "Low", transform=colorbarViridis.ax.transAxes, fontsize=max(9, int(fontSizeText * 0.9)),
+      color="purple", fontweight="bold"
+    )
+
+    # Global title and footer.
+    figure.suptitle(f"{methodName} Visualization: {className}", fontsize=fontSizeTitle, fontweight="bold", y=0.97)
+    if (addFooter):
+      footer = (
+        "Maps highlight regions driving the predicted class.\n"
+        "Higher colors = stronger evidence. Only predicted class is visualized for clarity."
+      )
+      figure.text(
+        0.5, 0.02, footer, ha="center", fontsize=fontSizeFooter, style="italic",
+        bbox=dict(boxstyle="round,pad=0.5", facecolor="lightblue", alpha=0.6, edgecolor="blue", linewidth=1.0)
+      )
+
+    # Try to adjust subplots safely and then render to an RGB array.
+    try:
+      figure.subplots_adjust(left=0.03, right=0.94, top=0.94, bottom=0.02, hspace=0.06, wspace=0.12)
+    except Exception:
+      pass
+    figure.canvas.draw()
+    bufferRgba = figure.canvas.buffer_rgba()
+    annotatedImage = np.asarray(bufferRgba)[..., :3]
+    plt.close(figure)
+    return annotatedImage
+
+  def ProcessDirectory(self, imageFiles, classNames=None, overlaysDir=None, heatmapsDir=None, contrast=False):
+    r'''
+    Process a list of images and return results for each image.
+
+    Parameters:
+      imageFiles (list[Path] | list[str]): Iterable of image paths to process.
+      classNames (dict | None): Optional class index->name mapping for annotations.
+      overlaysDir (Path | None): Directory to save overlay/annotated outputs.
+      heatmapsDir (Path | None): Directory to save heatmap arrays.
+      contrast (bool): When True use class-contrast mode for CAM targets.
+
+    Returns:
+      list[dict]: List of result dictionaries returned by `ProcessImage` for each file.
+
+    Notes
+    -----
+      - Creates output directories if they do not already exist.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.ExplainabilityHelper import _CAMExplainerSharedUtils
+
+      # Process a list of images and return results for each image.
+      instance = _CAMExplainerSharedUtils()
+
+      result = instance.ProcessDirectory(imageFiles=[1, 2, 3])
+      print(result)
+
+    '''
+
+    results = []
+    if (self.outputBase is not None):
+      if (overlaysDir is None):
+        overlaysDir = self.outputBase / "Overlays"
+      if (heatmapsDir is None):
+        heatmapsDir = self.outputBase / "Heatmaps"
+    if (overlaysDir is not None):
+      overlaysDir.mkdir(parents=True, exist_ok=True)
+    if (heatmapsDir is not None):
+      heatmapsDir.mkdir(parents=True, exist_ok=True)
+    for idx, imagePath in enumerate(imageFiles, 1):
+      try:
+        if (self.debug):
+          print(f"DEBUG: Processing ({idx}/{len(imageFiles)}): {imagePath}", flush=True)
+        result = self.ProcessImage(
+          imagePath, classNames=classNames, overlaysDir=overlaysDir, heatmapsDir=heatmapsDir,
+          contrast=contrast
+        )
+        results.append(result)
+      except Exception as err:
+        print(f"WARNING: Failed to process {imagePath}: {err}", flush=True)
+        if (self.debug):
+          import traceback
+          traceback.print_exc()
+    return results
+
+
+class CAMExplainerPyTorch(_CAMExplainerSharedUtils):
   r'''
   A convenience wrapper to run CAM / attribution methods on a torch model and save results.
 
@@ -897,8 +1427,8 @@ class CAMExplainerPyTorch(object):
     debug (bool): Enable verbose debug prints if True.
     targetLayer (torch.nn.Module | None): Default convolutional layer chosen as target for CAM computations.
 
-  Example
-  -------
+  Examples
+  --------
   .. code-block:: python
 
     import torch
@@ -1007,6 +1537,16 @@ class CAMExplainerPyTorch(object):
     -----
       - If both torchModel and yoloModel are provided, torchModel takes precedence.
       - If no torchModel is provided but a yoloModel is, the underlying torch model is extracted automatically.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.ExplainabilityHelper import CAMExplainerPyTorch
+
+      # Initialize the CAMExplainerPyTorch with model, device and visualization settings.
+      instance = CAMExplainerPyTorch(torchModel=None)
+
     '''
 
     # Store configuration values.
@@ -1071,6 +1611,19 @@ class CAMExplainerPyTorch(object):
     -----
       - This mirrors the module-level helper but lives on the instance so it is
         always available. It tolerates wrappers that nest a `.model` attribute.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.ExplainabilityHelper import CAMExplainerPyTorch
+
+      # Extract torch model from a YOLO wrapper or return the same model.
+      instance = CAMExplainerPyTorch(torchModel=None)
+
+      result = instance.ExtractModel(yoloModel=None)
+      print(result)
+
     '''
 
     if (yoloModel is None):
@@ -1099,6 +1652,19 @@ class CAMExplainerPyTorch(object):
     -----
       - Traverses the module tree and returns the deepest Conv2d instance. This
         method is safe to call with None and will return None in that case.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.ExplainabilityHelper import CAMExplainerPyTorch
+
+      # Find the last Conv2d layer to target for Grad-CAM.
+      instance = CAMExplainerPyTorch(torchModel=None)
+
+      result = instance.GetLastConvLayer(model=None)
+      print(result)
+
     '''
 
     if (model is None):
@@ -1123,6 +1689,20 @@ class CAMExplainerPyTorch(object):
     -----
       - Applies clipping, percentile-based contrast stretching, Gaussian blur
         and a mild gamma correction to improve visual contrast.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.ExplainabilityHelper import CAMExplainerPyTorch
+
+      # Normalize and enhance heatmap contrast to the [0,1] range.
+      instance = CAMExplainerPyTorch(torchModel=None)
+
+      result = instance.NormalizeHeatmap(heatmap=np.zeros((4, 4)))
+      print(result)
+
     '''
 
     hm = np.asarray(heatmap, dtype=np.float32)
@@ -1140,40 +1720,6 @@ class CAMExplainerPyTorch(object):
     hm = np.power(hm, 0.7)
     return np.clip(hm, 0, 1)
 
-  def ApplyHeatmapOverlay(self, imageRgb, heatmap, alpha=None):
-    r'''
-    Blend heatmap onto an RGB image and return uint8 RGB result.
-
-    Parameters:
-      imageRgb (numpy.ndarray): Original RGB image array (H, W, 3) in uint8 or float.
-      heatmap (numpy.ndarray): Heatmap normalized to [0,1] with shape (H, W).
-      alpha (float | None): Blend factor for overlay. If None uses instance alpha.
-
-    Returns:
-      numpy.ndarray: Blended RGB image as uint8.
-
-    Notes
-    -----
-      - Converts the heatmap to a colormap (Viridis) and blends using cv2.addWeighted.
-      - Ensures the heatmap is resized to the image dimensions when needed.
-    '''
-
-    if (alpha is None):
-      alpha = self.alpha
-    heatmapArray = np.asarray(heatmap, dtype=np.float32)
-    if (heatmapArray.size == 0):
-      return np.asarray(imageRgb, dtype=np.uint8)
-    heatmapArray = np.clip(heatmapArray, 0, 1)
-    hmUint8 = (heatmapArray * 255).astype(np.uint8)
-    hmColor = cv2.applyColorMap(hmUint8, cv2.COLORMAP_VIRIDIS)
-    hmColor = cv2.cvtColor(hmColor, cv2.COLOR_BGR2RGB)
-    base = np.asarray(imageRgb, dtype=np.uint8)
-    # Ensure same shape.
-    if (base.shape[:2] != hmColor.shape[:2]):
-      hmColor = cv2.resize(hmColor, (base.shape[1], base.shape[0]), interpolation=cv2.INTER_LINEAR)
-    overlay = cv2.addWeighted(base, 1.0 - alpha, hmColor, alpha, 0)
-    return overlay.astype(np.uint8)
-
   def LoadImage(self, imagePath, imageSize=None):
     r'''
     Load and preprocess an image for the classifier and return tensor + RGB array.
@@ -1189,6 +1735,19 @@ class CAMExplainerPyTorch(object):
     -----
       - The pixel intensities are scaled to [0,1] and arranged in CHW order for
         model consumption. The returned originalImage preserves original pixels.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.ExplainabilityHelper import CAMExplainerPyTorch
+
+      # Load and preprocess an image for the classifier and return tensor + RGB array.
+      instance = CAMExplainerPyTorch(torchModel=None)
+
+      result = instance.LoadImage(imagePath="path/to/input")
+      print(result)
+
     '''
 
     if (imageSize is None):
@@ -1200,46 +1759,6 @@ class CAMExplainerPyTorch(object):
     imageNormalized = imageResized.astype(np.float32) / 255.0
     imageTensor = torch.from_numpy(imageNormalized).permute(2, 0, 1).unsqueeze(0)
     return imageTensor, originalImage
-
-  def CamTypeToFolderName(self, camTypeString):
-    r'''
-    Return CamelCase folder name for a camType string.
-
-    Parameters:
-      camTypeString (str): Lowercase key describing the CAM method.
-
-    Returns:
-      str: CamelCase folder name suitable for file system use.
-
-    Notes
-    -----
-      - Mapping centralizes naming so file outputs use consistent CamelCase
-        strings for human-readability.
-    '''
-
-    mapping = {
-      "gradcam"            : "GradCam",
-      "gradcampp"          : "GradCamPP",
-      "xgradcam"           : "XGradCam",
-      "eigencam"           : "EigenCam",
-      "layercam"           : "LayerCam",
-      "scorecam"           : "ScoreCam",
-      "ablationcam"        : "AblationCam",
-      "saliency"           : "Saliency",
-      "smoothgrad"         : "SmoothGrad",
-      "integratedgradients": "IntegratedGradients",
-      "occlusion"          : "Occlusion",
-      "gradxinput"         : "GradXInput",
-      "smoothgradcampp"    : "SmoothGradCamPP",
-      "hirescam"           : "HiResCam",
-      "attentionrollout"   : "AttentionRollout",
-      "rise"               : "Rise",
-      "featureablation"    : "FeatureAblation",
-      "vitgradcam"         : "ViTGradCam",
-      "vitxgradcam"        : "ViTXGradCam",
-      "viteigencam"        : "ViTEigenCam",
-    }
-    return mapping.get(camTypeString.lower(), camTypeString.title())
 
   def FormatClassName(self, classIndex, classNames, defaultLabel):
     r'''
@@ -1256,146 +1775,28 @@ class CAMExplainerPyTorch(object):
     Notes
     -----
       - Safe to call with classIndex == None.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.ExplainabilityHelper import CAMExplainerPyTorch
+
+      # Return readable class name from index.
+      instance = CAMExplainerPyTorch(torchModel=None)
+
+      result = instance.FormatClassName(
+      classIndex=1,
+      classNames={"key": "value"},
+      defaultLabel="example",
+      )
+      print(result)
+
     '''
 
     if (classIndex is None):
       return defaultLabel
     return classNames.get(classIndex, defaultLabel)
-
-  def CreateAnnotatedVisualization(
-    self,
-    imageRgb,
-    heatmap,
-    overlayImage,
-    className,
-    predictedClassName,
-    trueClassName,
-    alpha,
-    confidence,
-    methodName="GradCam",
-    figureSize=(12, 12),
-    dpiValue=300,
-    fontSize=14,
-    addFooter=False,
-  ):
-    r'''
-    Build a 2x2 annotated saliency figure with colorbars.
-
-    Parameters:
-      imageRgb (numpy.ndarray): Original RGB image array.
-      heatmap (numpy.ndarray): Heatmap in [0,1] used to render colorbars.
-      overlayImage (numpy.ndarray): RGB overlay image produced by ApplyHeatmapOverlay.
-      className (str): Name of the class being explained.
-      predictedClassName (str): Predicted class name for annotation.
-      trueClassName (str): Ground truth class name for annotation.
-      alpha (float): Transparency value used for the overlay annotation.
-      confidence (float): Confidence value for the predicted class in [0,1].
-      methodName (str): Human readable method name used in titles.
-      figureSize (tuple): Figure size in inches as (W, H).
-      dpiValue (int): DPI used when rendering the figure.
-      fontSize (int): Base font size used in annotations.
-      addFooter (bool): If True, adds the footer text.
-
-    Returns:
-      numpy.ndarray: RGB numpy array containing the rendered annotated visualization.
-    '''
-
-    # Create font size variants for title, panels, and footer.
-    fontSizeTitle = int(fontSize * 1.6)
-    fontSizePanel = int(fontSize * 1.2)
-    fontSizeText = int(fontSize)
-    fontSizeFooter = max(10, int(fontSize * 0.9))
-
-    # Build the 2x2 figure grid for original, heatmap (jet), overlay, and heatmap (viridis).
-    figure = plt.figure(figsize=(figureSize[0], figureSize[1]), dpi=dpiValue)
-    grid = figure.add_gridspec(2, 2, hspace=0, wspace=0.05)
-
-    # Top-left: original image with prediction and optional ground truth.
-    axisOriginal = figure.add_subplot(grid[0, 0])
-    axisOriginal.imshow(imageRgb)
-    axisOriginal.set_title("Original Image", fontsize=fontSizePanel, fontweight="bold", pad=8)
-    axisOriginal.axis("off")
-    infoText = f"Predicted: {predictedClassName}\nConfidence: {confidence * 100:.1f}%"
-    if (trueClassName != "Unknown"):
-      infoText += f"\nGround Truth: {trueClassName}"
-    axisOriginal.text(
-      0.03, 0.95, infoText, transform=axisOriginal.transAxes, fontsize=fontSizeText, va="top",
-      bbox=dict(boxstyle="round,pad=0.6", facecolor="white", alpha=0.9, edgecolor="black", linewidth=1.2)
-    )
-
-    # Top-right: heatmap with Jet colormap and colorbar.
-    axisHeatmapJet = figure.add_subplot(grid[0, 1])
-    imageJet = axisHeatmapJet.imshow(heatmap, cmap="jet", vmin=0.0, vmax=1.0, interpolation="bilinear")
-    axisHeatmapJet.set_title(f"{methodName} (JET)", fontsize=fontSizePanel, fontweight="bold", pad=6)
-    axisHeatmapJet.axis("off")
-    colorbarJet = plt.colorbar(imageJet, ax=axisHeatmapJet, fraction=0.045, pad=0.03, shrink=0.85)
-    colorbarJet.set_label("Importance", rotation=270, labelpad=14, fontsize=fontSizeText, fontweight="bold")
-    colorbarJet.ax.tick_params(labelsize=max(10, int(fontSizeText * 0.9)))
-    colorbarJet.ax.text(
-      1.12, 1.02, "High",
-      transform=colorbarJet.ax.transAxes,
-      fontsize=max(9, int(fontSizeText * 0.9)),
-      color="red",
-      fontweight="bold"
-    )
-    colorbarJet.ax.text(
-      1.12, -0.08, "Low",
-      transform=colorbarJet.ax.transAxes,
-      fontsize=max(9, int(fontSizeText * 0.9)),
-      color="blue",
-      fontweight="bold"
-    )
-
-    # Bottom-left: overlay image with annotation.
-    axisOverlay = figure.add_subplot(grid[1, 0])
-    axisOverlay.imshow(overlayImage)
-    axisOverlay.set_title(rf"Overlay ($\alpha={alpha:.2f}$)", fontsize=fontSizePanel, fontweight="bold", pad=6)
-    axisOverlay.axis("off")
-    axisOverlay.text(
-      0.03, 0.95, f"Explaining predicted: {className}", transform=axisOverlay.transAxes, fontsize=fontSizeText,
-      va="top",
-      bbox=dict(boxstyle="round,pad=0.6", facecolor="yellow", alpha=0.85, edgecolor="orange", linewidth=1.2)
-    )
-
-    # Bottom-right: heatmap with Viridis colormap and colorbar.
-    axisHeatmapViridis = figure.add_subplot(grid[1, 1])
-    imageViridis = axisHeatmapViridis.imshow(heatmap, cmap="viridis", vmin=0.0, vmax=1.0, interpolation="bilinear")
-    axisHeatmapViridis.set_title(f"{methodName} (VIRIDIS)", fontsize=fontSizePanel, fontweight="bold", pad=6)
-    axisHeatmapViridis.axis("off")
-    colorbarViridis = plt.colorbar(imageViridis, ax=axisHeatmapViridis, fraction=0.045, pad=0.03, shrink=0.85)
-    colorbarViridis.set_label("Importance", rotation=270, labelpad=14, fontsize=fontSizeText, fontweight="bold")
-    colorbarViridis.ax.tick_params(labelsize=max(10, int(fontSizeText * 0.9)))
-    colorbarViridis.ax.text(
-      1.12, 1.02, "High", transform=colorbarViridis.ax.transAxes, fontsize=max(9, int(fontSizeText * 0.9)),
-      color="yellow", fontweight="bold"
-    )
-    colorbarViridis.ax.text(
-      1.12, -0.08, "Low", transform=colorbarViridis.ax.transAxes, fontsize=max(9, int(fontSizeText * 0.9)),
-      color="purple", fontweight="bold"
-    )
-
-    # Global title and footer.
-    figure.suptitle(f"{methodName} Visualization: {className}", fontsize=fontSizeTitle, fontweight="bold", y=0.97)
-    if (addFooter):
-      footer = (
-        "Maps highlight regions driving the predicted class.\n"
-        "Higher colors = stronger evidence. Only predicted class is visualized for clarity."
-      )
-      figure.text(
-        0.5, 0.02, footer, ha="center", fontsize=fontSizeFooter, style="italic",
-        bbox=dict(boxstyle="round,pad=0.5", facecolor="lightblue", alpha=0.6, edgecolor="blue", linewidth=1.0)
-      )
-
-    # Try to adjust subplots safely and then render to an RGB array.
-    try:
-      figure.subplots_adjust(left=0.03, right=0.94, top=0.94, bottom=0.02, hspace=0.06, wspace=0.12)
-    except Exception:
-      pass
-    figure.canvas.draw()
-    bufferRgba = figure.canvas.buffer_rgba()
-    annotatedImage = np.asarray(bufferRgba)[..., :3]
-    plt.close(figure)
-    return annotatedImage
 
   def ComputeSaliency(self, inputTensor, predictedClass, targetForCam=None, targetLayer=None):
     r'''
@@ -1415,6 +1816,23 @@ class CAMExplainerPyTorch(object):
       - Chooses an instance-level implementation when available, otherwise
         falls back to the module-level helper function with the same name.
       - Raises RuntimeError when no implementation is found for the selected camType.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.ExplainabilityHelper import CAMExplainerPyTorch
+
+      # Dispatch to the requested CAM / attribution routine and return a heatmap.
+      instance = CAMExplainerPyTorch(torchModel=None)
+
+      result = instance.ComputeSaliency(
+      inputTensor=torch.zeros(2, 4),
+      predictedClass=1,
+      )
+      print(result)
+
     '''
 
     targetLayer = targetLayer if (targetLayer is not None) else self.targetLayer
@@ -1458,7 +1876,7 @@ class CAMExplainerPyTorch(object):
     moduleFunc = globals().get(chosen)
     if (moduleFunc is not None):
       try:
-        # Some module-level CAM helpers (e.g., Eigen-CAM) do not accept a targetClass
+        # Some module-level CAM helpers (e.g., Eigen-CAM) do not accept a targetClass.
         # argument and instead accept a targetLayer. Call them accordingly.
         if (chosen == "ComputeEigenCamSaliency"):
           return self.NormalizeHeatmap(moduleFunc(self.torchModel, inputTensor, targetLayer, self.device))
@@ -1469,7 +1887,7 @@ class CAMExplainerPyTorch(object):
           return self.NormalizeHeatmap(moduleFunc(self.torchModel, inputTensor, useTarget, device=self.device))
       except Exception as e:
         # Re-raise with context for debugging.
-        raise
+        raise RuntimeError(f"CAM computation failed for type {self.camType!r}: {e}") from e
     # If no implementation found, raise error.
     raise RuntimeError(f"No implementation found for CAM type: {self.camType}")
 
@@ -1500,6 +1918,23 @@ class CAMExplainerPyTorch(object):
     -----
       - This is a smoothing wrapper around the Grad-CAM++ implementation and
         is useful to reduce high-frequency noise in single-shot CAMs.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.ExplainabilityHelper import CAMExplainerPyTorch
+
+      # Compute SmoothGrad-CAM++ by averaging Grad-CAM++ maps over noisy inputs.
+      instance = CAMExplainerPyTorch(torchModel=None)
+
+      result = instance.ComputeSmoothGradCamPlusPlusSaliency(
+      inputTensor=torch.zeros(2, 4),
+      targetClass=1,
+      )
+      print(result)
+
     '''
 
     model = self.torchModel
@@ -1556,6 +1991,19 @@ class CAMExplainerPyTorch(object):
     -----
       - Prepares output directories when `self.outputBase` was provided at init.
       - File names use CamelCase for the fixed parts to match project conventions.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.ExplainabilityHelper import CAMExplainerPyTorch
+
+      # Process a single image: predict, compute saliency and save outputs.
+      instance = CAMExplainerPyTorch(torchModel=None)
+
+      result = instance.ProcessImage(imagePath="path/to/input")
+      print(result)
+
     '''
 
     # Validate the inputs.
@@ -1565,7 +2013,7 @@ class CAMExplainerPyTorch(object):
     if (not imgPath.is_file()):
       raise FileNotFoundError(f"Image file (`imgPath`) not found: {imgPath}")
 
-    startTime = time.time()
+    startTime = time.perf_counter()
 
     # Ensure imagePath is a Path object, accepting strings.
     imagePath = Path(imagePath)
@@ -1661,7 +2109,7 @@ class CAMExplainerPyTorch(object):
     Image.fromarray(overlay).save(overlayPathPDF)
     Image.fromarray(annotatedVisualization).save(annotatedPathPDF)
     np.save(heatmapPath, saliencyResized)
-    elapsed = time.time() - startTime
+    elapsed = time.perf_counter() - startTime
     # Build a summary dictionary to return.
     result = {
       "Image"             : str(imagePath),
@@ -1680,51 +2128,6 @@ class CAMExplainerPyTorch(object):
     }
     return result
 
-  def ProcessDirectory(self, imageFiles, classNames=None, overlaysDir=None, heatmapsDir=None, contrast=False):
-    r'''
-    Process a list of images and return results for each image.
-
-    Parameters:
-      imageFiles (list[Path] | list[str]): Iterable of image paths to process.
-      classNames (dict | None): Optional class index->name mapping for annotations.
-      overlaysDir (Path | None): Directory to save overlay/annotated outputs.
-      heatmapsDir (Path | None): Directory to save heatmap arrays.
-      contrast (bool): When True use class-contrast mode for CAM targets.
-
-    Returns:
-      list[dict]: List of result dictionaries returned by `ProcessImage` for each file.
-
-    Notes
-    -----
-      - Creates output directories if they do not already exist.
-    '''
-
-    results = []
-    if (self.outputBase is not None):
-      if (overlaysDir is None):
-        overlaysDir = self.outputBase / "Overlays"
-      if (heatmapsDir is None):
-        heatmapsDir = self.outputBase / "Heatmaps"
-    if (overlaysDir is not None):
-      overlaysDir.mkdir(parents=True, exist_ok=True)
-    if (heatmapsDir is not None):
-      heatmapsDir.mkdir(parents=True, exist_ok=True)
-    for idx, imagePath in enumerate(imageFiles, 1):
-      try:
-        if (self.debug):
-          print(f"DEBUG: Processing ({idx}/{len(imageFiles)}): {imagePath}", flush=True)
-        result = self.ProcessImage(
-          imagePath, classNames=classNames, overlaysDir=overlaysDir, heatmapsDir=heatmapsDir,
-          contrast=contrast
-        )
-        results.append(result)
-      except Exception as err:
-        print(f"WARNING: Failed to process {imagePath}: {err}", flush=True)
-        if (self.debug):
-          import traceback
-          traceback.print_exc()
-    return results
-
   def ComputeGradCamSaliency(self, inputTensor, targetClass, targetLayer=None, device=None):
     r'''
     Compute Grad-CAM heatmap for the predicted class using the instance model.
@@ -1737,6 +2140,23 @@ class CAMExplainerPyTorch(object):
 
     Returns:
       numpy.ndarray: Grad-CAM heatmap resized to input spatial dimensions and normalized to [0,1].
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.ExplainabilityHelper import CAMExplainerPyTorch
+
+      # Compute Grad-CAM heatmap for the predicted class using the instance model.
+      instance = CAMExplainerPyTorch(torchModel=None)
+
+      result = instance.ComputeGradCamSaliency(
+      inputTensor=torch.zeros(2, 4),
+      targetClass=1,
+      )
+      print(result)
+
     '''
 
     model = self.torchModel
@@ -1770,6 +2190,20 @@ class CAMExplainerPyTorch(object):
 
       Returns:
         None. The procedure only produces side effects.
+
+      Examples
+      --------
+      .. code-block:: python
+
+        from HMB.ExplainabilityHelper import forwardHook
+
+        # Execute ``forwardHook``.
+        forwardHook(
+        module=None,
+        inputValues=None,
+        outputValues=None,
+        )
+
       '''
 
       activations.append(outputValues.detach())
@@ -1787,6 +2221,20 @@ class CAMExplainerPyTorch(object):
 
       Returns:
         None. The procedure only produces side effects.
+
+      Examples
+      --------
+      .. code-block:: python
+
+        from HMB.ExplainabilityHelper import backwardHook
+
+        # Execute ``backwardHook``.
+        backwardHook(
+        module=None,
+        gradientInput=None,
+        gradientOutput=None,
+        )
+
       '''
 
       gradients.append(gradientOutput[0].detach())
@@ -1843,6 +2291,23 @@ class CAMExplainerPyTorch(object):
     -----
       - This is a smoothing wrapper around the Grad-CAM++ implementation and
         is useful to reduce high-frequency noise in single-shot CAMs.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.ExplainabilityHelper import CAMExplainerPyTorch
+
+      # Compute Grad-CAM++ heatmap for the predicted class using the instance model.
+      instance = CAMExplainerPyTorch(torchModel=None)
+
+      result = instance.ComputeGradCamPlusPlusSaliency(
+      inputTensor=torch.zeros(2, 4),
+      targetClass=1,
+      )
+      print(result)
+
     '''
 
     model = self.torchModel
@@ -1875,6 +2340,20 @@ class CAMExplainerPyTorch(object):
 
       Returns:
         None. The procedure only produces side effects.
+
+      Examples
+      --------
+      .. code-block:: python
+
+        from HMB.ExplainabilityHelper import forwardHook
+
+        # Execute ``forwardHook``.
+        forwardHook(
+        module=None,
+        inp=None,
+        out=None,
+        )
+
       '''
 
       activations.append(out.detach())
@@ -1892,6 +2371,20 @@ class CAMExplainerPyTorch(object):
 
       Returns:
         None. The procedure only produces side effects.
+
+      Examples
+      --------
+      .. code-block:: python
+
+        from HMB.ExplainabilityHelper import backwardHook
+
+        # Execute ``backwardHook``.
+        backwardHook(
+        module=None,
+        gradIn=None,
+        gradOut=None,
+        )
+
       '''
 
       gradients.append(gradOut[0].detach())
@@ -1947,6 +2440,23 @@ class CAMExplainerPyTorch(object):
 
     Returns:
       numpy.ndarray: XGrad-CAM heatmap normalized to [0,1].
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.ExplainabilityHelper import CAMExplainerPyTorch
+
+      # Compute XGrad-CAM heatmap for the predicted class using the instance model.
+      instance = CAMExplainerPyTorch(torchModel=None)
+
+      result = instance.ComputeXGradCamSaliency(
+      inputTensor=torch.zeros(2, 4),
+      targetClass=1,
+      )
+      print(result)
+
     '''
 
     model = self.torchModel
@@ -1979,6 +2489,20 @@ class CAMExplainerPyTorch(object):
 
       Returns:
         None. The procedure only produces side effects.
+
+      Examples
+      --------
+      .. code-block:: python
+
+        from HMB.ExplainabilityHelper import forwardHook
+
+        # Execute ``forwardHook``.
+        forwardHook(
+        module=None,
+        inp=None,
+        out=None,
+        )
+
       '''
 
       activations.append(out.detach())
@@ -1996,6 +2520,20 @@ class CAMExplainerPyTorch(object):
 
       Returns:
         None. The procedure only produces side effects.
+
+      Examples
+      --------
+      .. code-block:: python
+
+        from HMB.ExplainabilityHelper import backwardHook
+
+        # Execute ``backwardHook``.
+        backwardHook(
+        module=None,
+        gradIn=None,
+        gradOut=None,
+        )
+
       '''
 
       gradients.append(gradOut[0].detach())
@@ -2046,6 +2584,20 @@ class CAMExplainerPyTorch(object):
 
     Returns:
       numpy.ndarray: Eigen-CAM heatmap normalized to [0,1].
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.ExplainabilityHelper import CAMExplainerPyTorch
+
+      # Compute Eigen-CAM heatmap using activation PCA (gradient-free) using the instance model.
+      instance = CAMExplainerPyTorch(torchModel=None)
+
+      result = instance.ComputeEigenCamSaliency(inputTensor=torch.zeros(2, 4))
+      print(result)
+
     '''
 
     model = self.torchModel
@@ -2077,6 +2629,20 @@ class CAMExplainerPyTorch(object):
 
         Returns:
           None. The procedure only produces side effects.
+
+        Examples
+        --------
+        .. code-block:: python
+
+          from HMB.ExplainabilityHelper import forwardHook
+
+          # Execute ``forwardHook``.
+          forwardHook(
+          module=None,
+          inp=None,
+          out=None,
+          )
+
         '''
 
         activations.append(out.detach())
@@ -2128,6 +2694,23 @@ class CAMExplainerPyTorch(object):
 
     Returns:
       numpy.ndarray: Layer-CAM heatmap normalized to [0,1].
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.ExplainabilityHelper import CAMExplainerPyTorch
+
+      # Compute Layer-CAM heatmap for the predicted class using the instance model.
+      instance = CAMExplainerPyTorch(torchModel=None)
+
+      result = instance.ComputeLayerCamSaliency(
+      inputTensor=torch.zeros(2, 4),
+      targetClass=1,
+      )
+      print(result)
+
     '''
 
     model = self.torchModel
@@ -2160,6 +2743,20 @@ class CAMExplainerPyTorch(object):
 
       Returns:
         None. The procedure only produces side effects.
+
+      Examples
+      --------
+      .. code-block:: python
+
+        from HMB.ExplainabilityHelper import forwardHook
+
+        # Execute ``forwardHook``.
+        forwardHook(
+        module=None,
+        inp=None,
+        out=None,
+        )
+
       '''
 
       activations.append(out.detach())
@@ -2177,6 +2774,20 @@ class CAMExplainerPyTorch(object):
 
       Returns:
         None. The procedure only produces side effects.
+
+      Examples
+      --------
+      .. code-block:: python
+
+        from HMB.ExplainabilityHelper import backwardHook
+
+        # Execute ``backwardHook``.
+        backwardHook(
+        module=None,
+        gradIn=None,
+        gradOut=None,
+        )
+
       '''
 
       gradients.append(gradOut[0].detach())
@@ -2224,6 +2835,23 @@ class CAMExplainerPyTorch(object):
 
     Returns:
       numpy.ndarray: Score-CAM heatmap normalized to [0,1].
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.ExplainabilityHelper import CAMExplainerPyTorch
+
+      # Compute Score-CAM heatmap (forward-based, no gradients) for the predicted class using the instan...
+      instance = CAMExplainerPyTorch(torchModel=None)
+
+      result = instance.ComputeScoreCamSaliency(
+      inputTensor=torch.zeros(2, 4),
+      targetClass=1,
+      )
+      print(result)
+
     '''
 
     model = self.torchModel
@@ -2254,6 +2882,20 @@ class CAMExplainerPyTorch(object):
 
       Returns:
         None. The procedure only produces side effects.
+
+      Examples
+      --------
+      .. code-block:: python
+
+        from HMB.ExplainabilityHelper import forwardHook
+
+        # Execute ``forwardHook``.
+        forwardHook(
+        module=None,
+        inp=None,
+        out=None,
+        )
+
       '''
 
       activations.append(out.detach())
@@ -2264,7 +2906,6 @@ class CAMExplainerPyTorch(object):
         outputs = model(x)
         if (isinstance(outputs, (list, tuple))):
           outputs = outputs[0]
-        logits = outputs[0] if (outputs.dim() == 2) else outputs
       if (len(activations) == 0):
         raise RuntimeError("Score-CAM hook did not capture activations.")
       act = activations[-1]
@@ -2322,6 +2963,23 @@ class CAMExplainerPyTorch(object):
 
     Returns:
       numpy.ndarray: Ablation-CAM heatmap normalized to [0,1].
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.ExplainabilityHelper import CAMExplainerPyTorch
+
+      # Compute Ablation-CAM heatmap by ablating top channels in the target layer using the instance mod...
+      instance = CAMExplainerPyTorch(torchModel=None)
+
+      result = instance.ComputeAblationCamSaliency(
+      inputTensor=torch.zeros(2, 4),
+      targetClass=1,
+      )
+      print(result)
+
     '''
 
     model = self.torchModel
@@ -2352,6 +3010,20 @@ class CAMExplainerPyTorch(object):
 
       Returns:
         None. The procedure only produces side effects.
+
+      Examples
+      --------
+      .. code-block:: python
+
+        from HMB.ExplainabilityHelper import forwardHook
+
+        # Execute ``forwardHook``.
+        forwardHook(
+        module=None,
+        inp=None,
+        out=None,
+        )
+
       '''
 
       activations.append(out.detach())
@@ -2417,6 +3089,20 @@ class CAMExplainerPyTorch(object):
 
     Returns:
       numpy.ndarray: Attention Rollout heatmap normalized to [0,1].
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.ExplainabilityHelper import CAMExplainerPyTorch
+
+      # Compute Attention Rollout heatmap for Vision Transformers using the instance model.
+      instance = CAMExplainerPyTorch(torchModel=None)
+
+      result = instance.ComputeAttentionRolloutSaliency(inputTensor=torch.zeros(2, 4))
+      print(result)
+
     '''
 
     model = self.torchModel
@@ -2452,6 +3138,20 @@ class CAMExplainerPyTorch(object):
 
       Returns:
         None. The procedure only produces side effects.
+
+      Examples
+      --------
+      .. code-block:: python
+
+        from HMB.ExplainabilityHelper import forwardHook
+
+        # Execute ``forwardHook``.
+        forwardHook(
+        module=None,
+        inp=None,
+        out=None,
+        )
+
       '''
 
       attn = None
@@ -2476,7 +3176,7 @@ class CAMExplainerPyTorch(object):
           "(e.g., via a custom forward hook or model flag) for Attention Rollout to work."
         )
 
-      # Average over heads if 4D: (B, num_heads, seqLen, seqLen) -> (B, seqLen, seqLen)
+      # Average over heads if 4D: (B, num_heads, seqLen, seqLen) -> (B, seqLen, seqLen).
       if (attn.dim() == 4):
         attn = attn.mean(dim=1)
       elif (attn.dim() != 3):
@@ -2544,6 +3244,23 @@ class CAMExplainerPyTorch(object):
 
     Returns:
       numpy.ndarray: HiRes-CAM heatmap normalized to [0,1].
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.ExplainabilityHelper import CAMExplainerPyTorch
+
+      # Compute HiRes-CAM heatmap for the predicted class using the instance model.
+      instance = CAMExplainerPyTorch(torchModel=None)
+
+      result = instance.ComputeHiResCamSaliency(
+      inputTensor=torch.zeros(2, 4),
+      targetClass=1,
+      )
+      print(result)
+
     '''
 
     model = self.torchModel
@@ -2576,6 +3293,20 @@ class CAMExplainerPyTorch(object):
 
       Returns:
         None. The procedure only produces side effects.
+
+      Examples
+      --------
+      .. code-block:: python
+
+        from HMB.ExplainabilityHelper import forwardHook
+
+        # Execute ``forwardHook``.
+        forwardHook(
+        module=None,
+        inp=None,
+        out=None,
+        )
+
       '''
 
       activations.append(out.detach())
@@ -2593,6 +3324,20 @@ class CAMExplainerPyTorch(object):
 
       Returns:
         None. The procedure only produces side effects.
+
+      Examples
+      --------
+      .. code-block:: python
+
+        from HMB.ExplainabilityHelper import backwardHook
+
+        # Execute ``backwardHook``.
+        backwardHook(
+        module=None,
+        gradIn=None,
+        gradOut=None,
+        )
+
       '''
 
       gradients.append(gradOut[0].detach())
@@ -2618,7 +3363,7 @@ class CAMExplainerPyTorch(object):
         raise RuntimeError("HiRes-CAM hooks did not capture activations/gradients.")
       act = activations[-1]
       grad = gradients[-1]
-      # HiRes-CAM: element-wise product of gradient and activation, summed over channels, then ReLU
+      # HiRes-CAM: element-wise product of gradient and activation, summed over channels, then ReLU.
       hiResCam = torch.relu((grad * act).sum(dim=1, keepdim=True))
       hiResCam = torch.nn.functional.interpolate(
         hiResCam, size=(x.shape[2], x.shape[3]), mode="bilinear", align_corners=False
@@ -2649,6 +3394,22 @@ class CAMExplainerPyTorch(object):
       - If an integer index is provided, the corresponding Conv2d module is selected.
       - If a string name is provided, the named module is searched for.
       - If the targetLayer is already a module-like object with hook API, it is returned as is.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.ExplainabilityHelper import CAMExplainerPyTorch
+
+      # Resolve a target layer specification to a torch.nn.Module instance.
+      instance = CAMExplainerPyTorch(torchModel=None)
+
+      result = instance.ResolveTargetLayer(
+      model=None,
+      targetLayer="example",
+      )
+      print(result)
+
     '''
 
     # If user passed None, pick the last Conv2d layer using existing helper.
@@ -2691,6 +3452,23 @@ class CAMExplainerPyTorch(object):
 
     Returns:
       numpy.ndarray: Integrated Gradients attribution map normalized to [0,1].
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.ExplainabilityHelper import CAMExplainerPyTorch
+
+      # Compute Integrated Gradients for the predicted class from a zero baseline using the instance mod...
+      instance = CAMExplainerPyTorch(torchModel=None)
+
+      result = instance.ComputeIntegratedGradients(
+      inputTensor=torch.zeros(2, 4),
+      targetClass=1,
+      )
+      print(result)
+
     '''
 
     # Assign the model to a local variable.
@@ -2783,6 +3561,23 @@ class CAMExplainerPyTorch(object):
 
     Returns:
       numpy.ndarray: Occlusion sensitivity map normalized to [0,1].
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.ExplainabilityHelper import CAMExplainerPyTorch
+
+      # Compute Occlusion sensitivity map by sliding a gray patch and measuring score drop using the ins...
+      instance = CAMExplainerPyTorch(torchModel=None)
+
+      result = instance.ComputeOcclusion(
+      inputTensor=torch.zeros(2, 4),
+      targetClass=1,
+      )
+      print(result)
+
     '''
 
     model = self.torchModel
@@ -2836,6 +3631,23 @@ class CAMExplainerPyTorch(object):
 
     Returns:
       numpy.ndarray: Saliency map normalized to [0,1].
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.ExplainabilityHelper import CAMExplainerPyTorch
+
+      # Compute vanilla saliency map (absolute gradients) for the target class.
+      instance = CAMExplainerPyTorch(torchModel=None)
+
+      result = instance.ComputeSaliencyMap(
+      inputTensor=torch.zeros(2, 4),
+      targetClass=1,
+      )
+      print(result)
+
     '''
 
     model = self.torchModel
@@ -2864,8 +3676,8 @@ class CAMExplainerPyTorch(object):
       x.grad.zero_()
     score.backward(retain_graph=False)
 
-    grad = x.grad.detach().cpu().numpy()[0]  # (C, H, W)
-    # Aggregate across channels using absolute-mean (robust to sign)
+    grad = x.grad.detach().cpu().numpy()[0]  # (C, H, W).
+    # Aggregate across channels using absolute-mean (robust to sign).
     sal = np.mean(np.abs(grad), axis=0)
     sal = sal - sal.min() if sal.size else sal
     if (sal.size and sal.max() > 0):
@@ -2886,6 +3698,23 @@ class CAMExplainerPyTorch(object):
 
     Returns:
       numpy.ndarray: SmoothGrad saliency map normalized to [0,1].
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.ExplainabilityHelper import CAMExplainerPyTorch
+
+      # Compute SmoothGrad by averaging saliency maps over noisy input samples.
+      instance = CAMExplainerPyTorch(torchModel=None)
+
+      result = instance.ComputeSmoothGrad(
+      inputTensor=torch.zeros(2, 4),
+      targetClass=1,
+      )
+      print(result)
+
     '''
 
     model = self.torchModel
@@ -2941,6 +3770,23 @@ class CAMExplainerPyTorch(object):
 
     Returns:
       numpy.ndarray: Grad x Input attribution map normalized to [0,1].
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.ExplainabilityHelper import CAMExplainerPyTorch
+
+      # Compute gradient * input attributions (Grad x Input) for the target class.
+      instance = CAMExplainerPyTorch(torchModel=None)
+
+      result = instance.ComputeGradXInput(
+      inputTensor=torch.zeros(2, 4),
+      targetClass=1,
+      )
+      print(result)
+
     '''
 
     model = self.torchModel
@@ -3002,6 +3848,23 @@ class CAMExplainerPyTorch(object):
 
     Returns:
       numpy.ndarray: RISE saliency map normalized to [0,1].
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.ExplainabilityHelper import CAMExplainerPyTorch
+
+      # Compute RISE (Randomized Input Sampling for Explanation) heatmap.
+      instance = CAMExplainerPyTorch(torchModel=None)
+
+      result = instance.ComputeRISE(
+      inputTensor=torch.zeros(2, 4),
+      targetClass=1,
+      )
+      print(result)
+
     '''
 
     # Assign the model to a local variable.
@@ -3100,6 +3963,23 @@ class CAMExplainerPyTorch(object):
 
     Returns:
       numpy.ndarray: Feature Ablation saliency map normalized to [0,1].
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.ExplainabilityHelper import CAMExplainerPyTorch
+
+      # Compute Feature Ablation (Occlusion) heatmap by sliding a baseline window.
+      instance = CAMExplainerPyTorch(torchModel=None)
+
+      result = instance.ComputeFeatureAblation(
+      inputTensor=torch.zeros(2, 4),
+      targetClass=1,
+      )
+      print(result)
+
     '''
 
     # Assign the model to a local variable.
@@ -3205,6 +4085,23 @@ class CAMExplainerPyTorch(object):
 
     Returns:
       numpy.ndarray: ViT Grad-CAM heatmap normalized to [0,1].
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.ExplainabilityHelper import CAMExplainerPyTorch
+
+      # Compute Grad-CAM heatmap for Vision Transformers using the instance model.
+      instance = CAMExplainerPyTorch(torchModel=None)
+
+      result = instance.ComputeViTGradCamSaliency(
+      inputTensor=torch.zeros(2, 4),
+      targetClass=1,
+      )
+      print(result)
+
     '''
 
     # Assign the model to a local variable.
@@ -3241,6 +4138,20 @@ class CAMExplainerPyTorch(object):
 
       Returns:
         None. The procedure only produces side effects.
+
+      Examples
+      --------
+      .. code-block:: python
+
+        from HMB.ExplainabilityHelper import forwardHook
+
+        # Execute ``forwardHook``.
+        forwardHook(
+        module=None,
+        inp=None,
+        out=None,
+        )
+
       '''
 
       # Assign the output to the features variable.
@@ -3261,6 +4172,20 @@ class CAMExplainerPyTorch(object):
 
       Returns:
         None. The procedure only produces side effects.
+
+      Examples
+      --------
+      .. code-block:: python
+
+        from HMB.ExplainabilityHelper import backwardHook
+
+        # Execute ``backwardHook``.
+        backwardHook(
+        module=None,
+        gradIn=None,
+        gradOut=None,
+        )
+
       '''
 
       # Assign the gradient output to the gradients variable.
@@ -3355,13 +4280,13 @@ class CAMExplainerPyTorch(object):
 
       # Handle features and gradients based on their dimensions.
       if (features.dim() == 4):
-        # CNN-like features: (B, C, H, W)
+        # CNN-like features: (B, C, H, W).
         alpha = gradients.mean(dim=(2, 3), keepdim=True)
         heatmap = torch.relu((alpha * features).sum(dim=1))
         b, h, w = heatmap.shape
         spatialH, spatialW = h, w
       elif (features.dim() == 3):
-        # ViT-like features: (B, seqLen, C)
+        # ViT-like features: (B, seqLen, C).
         alpha = gradients.mean(dim=1, keepdim=True)
         heatmap = torch.relu((alpha * features).sum(dim=-1))
         b, seqLen = heatmap.shape
@@ -3407,6 +4332,23 @@ class CAMExplainerPyTorch(object):
 
     Returns:
       numpy.ndarray: ViT XGrad-CAM heatmap normalized to [0,1].
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.ExplainabilityHelper import CAMExplainerPyTorch
+
+      # Compute XGrad-CAM heatmap for Vision Transformers using the instance model.
+      instance = CAMExplainerPyTorch(torchModel=None)
+
+      result = instance.ComputeViTXGradCamSaliency(
+      inputTensor=torch.zeros(2, 4),
+      targetClass=1,
+      )
+      print(result)
+
     '''
 
     # Assign the model to a local variable.
@@ -3443,6 +4385,20 @@ class CAMExplainerPyTorch(object):
 
       Returns:
         None. The procedure only produces side effects.
+
+      Examples
+      --------
+      .. code-block:: python
+
+        from HMB.ExplainabilityHelper import forwardHook
+
+        # Execute ``forwardHook``.
+        forwardHook(
+        module=None,
+        inp=None,
+        out=None,
+        )
+
       '''
 
       # Assign the output to the features variable.
@@ -3463,6 +4419,20 @@ class CAMExplainerPyTorch(object):
 
       Returns:
         None. The procedure only produces side effects.
+
+      Examples
+      --------
+      .. code-block:: python
+
+        from HMB.ExplainabilityHelper import backwardHook
+
+        # Execute ``backwardHook``.
+        backwardHook(
+        module=None,
+        gradIn=None,
+        gradOut=None,
+        )
+
       '''
 
       # Assign the gradient output to the gradients variable.
@@ -3557,13 +4527,13 @@ class CAMExplainerPyTorch(object):
 
       # Handle features and gradients based on their dimensions.
       if (features.dim() == 4):
-        # CNN-like features: (B, C, H, W)
+        # CNN-like features: (B, C, H, W).
         alpha = (gradients * features).sum(dim=(2, 3), keepdim=True) / (features.sum(dim=(2, 3), keepdim=True) + 1e-8)
         heatmap = torch.relu((alpha * features).sum(dim=1))
         b, h, w = heatmap.shape
         spatialH, spatialW = h, w
       elif (features.dim() == 3):
-        # ViT-like features: (B, seqLen, C)
+        # ViT-like features: (B, seqLen, C).
         alpha = (gradients * features).sum(dim=-1, keepdim=True) / (features.sum(dim=-1, keepdim=True) + 1e-8)
         heatmap = torch.relu((alpha * features).sum(dim=-1))
         b, seqLen = heatmap.shape
@@ -3609,6 +4579,20 @@ class CAMExplainerPyTorch(object):
 
     Returns:
       numpy.ndarray: ViT Eigen-CAM heatmap normalized to [0,1].
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.ExplainabilityHelper import CAMExplainerPyTorch
+
+      # Compute Eigen-CAM heatmap for Vision Transformers using activation PCA.
+      instance = CAMExplainerPyTorch(torchModel=None)
+
+      result = instance.ComputeViTEigenCamSaliency(inputTensor=torch.zeros(2, 4))
+      print(result)
+
     '''
 
     # Assign the model to a local variable.
@@ -3643,6 +4627,20 @@ class CAMExplainerPyTorch(object):
 
       Returns:
         None. The procedure only produces side effects.
+
+      Examples
+      --------
+      .. code-block:: python
+
+        from HMB.ExplainabilityHelper import forwardHook
+
+        # Execute ``forwardHook``.
+        forwardHook(
+        module=None,
+        inp=None,
+        out=None,
+        )
+
       '''
 
       # Assign the output to the features variable.
@@ -3708,12 +4706,12 @@ class CAMExplainerPyTorch(object):
 
       # Handle features based on their dimensions.
       if (features.dim() == 4):
-        # CNN-like features: (B, C, H, W)
+        # CNN-like features: (B, C, H, W).
         b, c, h, w = features.shape
         featuresSqueezed = features.reshape(b, c, h * w).permute(0, 2, 1).squeeze(0)
         spatialH, spatialW = h, w
       elif (features.dim() == 3):
-        # ViT-like features: (B, seqLen, C)
+        # ViT-like features: (B, seqLen, C).
         featuresSqueezed = features.squeeze(0)
         seqLen = featuresSqueezed.shape[0]
         sqrtSeqLen = int(np.round(np.sqrt(seqLen)))
@@ -3752,7 +4750,7 @@ class CAMExplainerPyTorch(object):
       fh.remove()
 
 
-class CAMExplainerTensorFlow(object):
+class CAMExplainerTensorFlow(_CAMExplainerSharedUtils):
   r'''
   A convenience wrapper to run CAM / attribution methods on a TensorFlow model and save results.
 
@@ -3779,6 +4777,19 @@ class CAMExplainerTensorFlow(object):
     topN (int): Top-N value used for uncertainty/confidence tracking.
     debug (bool): Enable verbose debug prints if True.
     targetLayer (tensorflow.keras.layers.Layer | None): Default convolutional layer chosen as target.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.ExplainabilityHelper import CAMExplainerTensorFlow
+
+    # A convenience wrapper to run CAM / attribution methods on a TensorFlow model and save results.
+    instance = CAMExplainerTensorFlow(tfModel=None)
+
+    result = instance.GetLastConvLayer(model=None)
+    print(result)
+
   '''
 
   AVAILABLE_CAM_METHODS = {
@@ -3835,6 +4846,16 @@ class CAMExplainerTensorFlow(object):
       topN (int): Top-N value used for uncertainty/confidence tracking.
       debug (bool): Enable verbose debug prints if True.
       addFooter (bool): If True, adds the CAM footer text.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.ExplainabilityHelper import CAMExplainerTensorFlow
+
+      # Initialize the CAMExplainerTensorFlow with model, device and visualization settings.
+      instance = CAMExplainerTensorFlow(tfModel=None)
+
     '''
 
     # Store configuration values.
@@ -3872,6 +4893,19 @@ class CAMExplainerTensorFlow(object):
 
     Returns:
       tensorflow.keras.layers.Layer | None: The last Conv2D layer found or None.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.ExplainabilityHelper import CAMExplainerTensorFlow
+
+      # Find the last Conv2D layer to target for Grad-CAM.
+      instance = CAMExplainerTensorFlow(tfModel=None)
+
+      result = instance.GetLastConvLayer(model=None)
+      print(result)
+
     '''
 
     # Return None if model is None.
@@ -3895,6 +4929,23 @@ class CAMExplainerTensorFlow(object):
 
     Returns:
       tensorflow.keras.layers.Layer | None: Resolved layer instance or None if not found.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.ExplainabilityHelper import CAMExplainerTensorFlow
+
+      # Resolve a target layer specification to a tensorflow.keras.layers.Layer instance.
+      instance = CAMExplainerTensorFlow(tfModel=None)
+
+      result = instance.ResolveTargetLayer(
+      model=None,
+      targetLayer=torch.zeros(2, 4),
+      )
+      print(result)
+
     '''
 
     # If user passed None, pick the last Conv2D layer using existing helper.
@@ -3927,43 +4978,6 @@ class CAMExplainerTensorFlow(object):
     # Unknown type returns None.
     return None
 
-  def CamTypeToFolderName(self, camTypeString):
-    r'''
-    Return CamelCase folder name for a camType string.
-
-    Parameters:
-      camTypeString (str): Lowercase key describing the CAM method.
-
-    Returns:
-      str: CamelCase folder name suitable for file system use.
-    '''
-
-    # Define mapping from lowercase to CamelCase folder names.
-    mapping = {
-      "gradcam"            : "GradCam",
-      "gradcampp"          : "GradCamPP",
-      "xgradcam"           : "XGradCam",
-      "eigencam"           : "EigenCam",
-      "layercam"           : "LayerCam",
-      "scorecam"           : "ScoreCam",
-      "ablationcam"        : "AblationCam",
-      "saliency"           : "Saliency",
-      "smoothgrad"         : "SmoothGrad",
-      "integratedgradients": "IntegratedGradients",
-      "occlusion"          : "Occlusion",
-      "gradxinput"         : "GradXInput",
-      "smoothgradcampp"    : "SmoothGradCamPP",
-      "hirescam"           : "HiResCam",
-      "attentionrollout"   : "AttentionRollout",
-      "rise"               : "Rise",
-      "featureablation"    : "FeatureAblation",
-      "vitgradcam"         : "ViTGradCam",
-      "vitxgradcam"        : "ViTXGradCam",
-      "viteigencam"        : "ViTEigenCam",
-    }
-    # Return mapped name or title case fallback.
-    return mapping.get(camTypeString.lower(), camTypeString.title())
-
   def FormatClassName(self, classIndex, classNames, defaultLabel):
     r'''
     Return readable class name from index.
@@ -3975,6 +4989,23 @@ class CAMExplainerTensorFlow(object):
 
     Returns:
       str: Resolved class name or the provided defaultLabel.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.ExplainabilityHelper import CAMExplainerTensorFlow
+
+      # Return readable class name from index.
+      instance = CAMExplainerTensorFlow(tfModel=None)
+
+      result = instance.FormatClassName(
+      classIndex=1,
+      classNames={"key": "value"},
+      defaultLabel="example",
+      )
+      print(result)
+
     '''
 
     # Return default label if class index is None.
@@ -3993,6 +5024,19 @@ class CAMExplainerTensorFlow(object):
 
     Returns:
       tuple: (inputTensor, originalImage) where inputTensor is a tf tensor and originalImage is RGB numpy array.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.ExplainabilityHelper import CAMExplainerTensorFlow
+
+      # Load and preprocess an image for the classifier and return tensor + RGB array.
+      instance = CAMExplainerTensorFlow(tfModel=None)
+
+      result = instance.LoadImage(imagePath="path/to/input")
+      print(result)
+
     '''
 
     # Use instance `imgSize` if `imageSize` is not provided.
@@ -4020,6 +5064,20 @@ class CAMExplainerTensorFlow(object):
 
     Returns:
       numpy.ndarray: Normalized and smoothed heatmap clipped to [0,1].
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.ExplainabilityHelper import CAMExplainerTensorFlow
+
+      # Normalize and enhance heatmap contrast to the [0,1] range.
+      instance = CAMExplainerTensorFlow(tfModel=None)
+
+      result = instance.NormalizeHeatmap(heatmap=np.zeros((4, 4)))
+      print(result)
+
     '''
 
     # Convert heatmap to float32 numpy array.
@@ -4046,44 +5104,6 @@ class CAMExplainerTensorFlow(object):
     # Clip final values to [0, 1].
     return np.clip(hm, 0, 1)
 
-  def ApplyHeatmapOverlay(self, imageRgb, heatmap, alpha=None):
-    r'''
-    Blend heatmap onto an RGB image and return uint8 RGB result.
-
-    Parameters:
-      imageRgb (numpy.ndarray): Original RGB image array.
-      heatmap (numpy.ndarray): Heatmap normalized to [0,1].
-      alpha (float | None): Blend factor for overlay.
-
-    Returns:
-      numpy.ndarray: Blended RGB image as uint8.
-    '''
-
-    # Use instance alpha if not provided.
-    if (alpha is None):
-      alpha = self.alpha
-    # Convert heatmap to numpy array.
-    heatmapArray = np.asarray(heatmap, dtype=np.float32)
-    # Return original image if heatmap is empty.
-    if (heatmapArray.size == 0):
-      return np.asarray(imageRgb, dtype=np.uint8)
-    # Clip heatmap values to [0, 1].
-    heatmapArray = np.clip(heatmapArray, 0, 1)
-    # Convert heatmap to uint8 for colormap application.
-    hmUint8 = (heatmapArray * 255).astype(np.uint8)
-    # Apply Viridis colormap to heatmap.
-    hmColor = cv2.applyColorMap(hmUint8, cv2.COLORMAP_VIRIDIS)
-    # Convert BGR to RGB color space.
-    hmColor = cv2.cvtColor(hmColor, cv2.COLOR_BGR2RGB)
-    # Convert base image to uint8 numpy array.
-    base = np.asarray(imageRgb, dtype=np.uint8)
-    # Resize heatmap to match base image dimensions if needed.
-    if (base.shape[:2] != hmColor.shape[:2]):
-      hmColor = cv2.resize(hmColor, (base.shape[1], base.shape[0]), interpolation=cv2.INTER_LINEAR)
-    # Blend base image and heatmap with specified alpha.
-    overlay = cv2.addWeighted(base, 1.0 - alpha, hmColor, alpha, 0)
-    return overlay.astype(np.uint8)
-
   def ComputeSaliency(self, inputTensor, predictedClass, targetForCam=None, targetLayer=None):
     r'''
     Dispatch to the requested CAM / attribution routine and return a heatmap.
@@ -4096,6 +5116,23 @@ class CAMExplainerTensorFlow(object):
 
     Returns:
       numpy.ndarray: Heatmap normalized to [0,1].
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.ExplainabilityHelper import CAMExplainerTensorFlow
+
+      # Dispatch to the requested CAM / attribution routine and return a heatmap.
+      instance = CAMExplainerTensorFlow(tfModel=None)
+
+      result = instance.ComputeSaliency(
+      inputTensor=torch.zeros(2, 4),
+      predictedClass=1,
+      )
+      print(result)
+
     '''
 
     # Use provided target class or predicted class.
@@ -4148,6 +5185,23 @@ class CAMExplainerTensorFlow(object):
 
     Returns:
       numpy.ndarray: Grad-CAM heatmap normalized to [0,1].
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.ExplainabilityHelper import CAMExplainerTensorFlow
+
+      # Compute Grad-CAM heatmap for the predicted class.
+      instance = CAMExplainerTensorFlow(tfModel=None)
+
+      result = instance.ComputeGradCamSaliency(
+      inputTensor=torch.zeros(2, 4),
+      targetClass=1,
+      )
+      print(result)
+
     '''
 
     # Get the TensorFlow model.
@@ -4234,6 +5288,23 @@ class CAMExplainerTensorFlow(object):
 
     Returns:
       numpy.ndarray: Grad-CAM++ heatmap normalized to [0,1].
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.ExplainabilityHelper import CAMExplainerTensorFlow
+
+      # Compute Grad-CAM++ heatmap for the predicted class.
+      instance = CAMExplainerTensorFlow(tfModel=None)
+
+      result = instance.ComputeGradCamPlusPlusSaliency(
+      inputTensor=torch.zeros(2, 4),
+      targetClass=1,
+      )
+      print(result)
+
     '''
 
     # Get the TensorFlow model.
@@ -4319,6 +5390,23 @@ class CAMExplainerTensorFlow(object):
 
     Returns:
       numpy.ndarray: XGrad-CAM heatmap normalized to [0,1].
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.ExplainabilityHelper import CAMExplainerTensorFlow
+
+      # Compute XGrad-CAM heatmap for the predicted class.
+      instance = CAMExplainerTensorFlow(tfModel=None)
+
+      result = instance.ComputeXGradCamSaliency(
+      inputTensor=torch.zeros(2, 4),
+      targetClass=1,
+      )
+      print(result)
+
     '''
 
     # Get the TensorFlow model.
@@ -4389,6 +5477,20 @@ class CAMExplainerTensorFlow(object):
 
     Returns:
       numpy.ndarray: Eigen-CAM heatmap normalized to [0,1].
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.ExplainabilityHelper import CAMExplainerTensorFlow
+
+      # Compute Eigen-CAM heatmap using activation PCA.
+      instance = CAMExplainerTensorFlow(tfModel=None)
+
+      result = instance.ComputeEigenCamSaliency(inputTensor=torch.zeros(2, 4))
+      print(result)
+
     '''
 
     # Get the TensorFlow model.
@@ -4450,6 +5552,23 @@ class CAMExplainerTensorFlow(object):
 
     Returns:
       numpy.ndarray: Layer-CAM heatmap normalized to [0,1].
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.ExplainabilityHelper import CAMExplainerTensorFlow
+
+      # Compute Layer-CAM heatmap for the predicted class.
+      instance = CAMExplainerTensorFlow(tfModel=None)
+
+      result = instance.ComputeLayerCamSaliency(
+      inputTensor=torch.zeros(2, 4),
+      targetClass=1,
+      )
+      print(result)
+
     '''
 
     # Get the TensorFlow model.
@@ -4516,6 +5635,23 @@ class CAMExplainerTensorFlow(object):
 
     Returns:
       numpy.ndarray: Score-CAM heatmap normalized to [0,1].
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.ExplainabilityHelper import CAMExplainerTensorFlow
+
+      # Compute Score-CAM heatmap (forward-based).
+      instance = CAMExplainerTensorFlow(tfModel=None)
+
+      result = instance.ComputeScoreCamSaliency(
+      inputTensor=torch.zeros(2, 4),
+      targetClass=1,
+      )
+      print(result)
+
     '''
 
     # Get the TensorFlow model.
@@ -4601,6 +5737,23 @@ class CAMExplainerTensorFlow(object):
 
     Returns:
       numpy.ndarray: Ablation-CAM heatmap normalized to [0,1].
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.ExplainabilityHelper import CAMExplainerTensorFlow
+
+      # Compute Ablation-CAM heatmap by ablating top channels.
+      instance = CAMExplainerTensorFlow(tfModel=None)
+
+      result = instance.ComputeAblationCamSaliency(
+      inputTensor=torch.zeros(2, 4),
+      targetClass=1,
+      )
+      print(result)
+
     '''
 
     # Get the TensorFlow model.
@@ -4614,46 +5767,10 @@ class CAMExplainerTensorFlow(object):
     # Raise error if no convolutional layer is found.
     if (resolved is None):
       raise RuntimeError("No Conv2D layer found for Ablation-CAM.")
-    # Build activation model.
-    try:
-      activationModel = tf.keras.Model(inputs=model.inputs, outputs=resolved.output)
-    except Exception:
-      raise RuntimeError("Unable to build activation model.")
-    # Set device.
-    with tf.device("/GPU:0" if (self.device == "gpu") else "/CPU:0"):
-      inputs = tf.cast(inputTensor, tf.float32)
-      # Get base predictions.
-      basePreds = model(inputs)
-      baseLogits = basePreds[0] if (len(basePreds.shape) == 2) else basePreds
-      if (len(baseLogits.shape) == 2):
-        baseProb = tf.nn.softmax(baseLogits, axis=-1)[0, targetClass]
-      else:
-        baseProb = tf.nn.softmax(baseLogits, axis=-1)[targetClass]
-      # Get activations.
-      act = activationModel(inputs)
-      b, h, w, c = act.shape
-      # Compute energy.
-      actFlat = tf.reshape(act, (b, h * w, c))
-      energy = tf.norm(actFlat, axis=1)
-      topK = min(topK, c)
-      topIdx = tf.nn.top_k(energy, k=topK).indices[0]
-      weights = []
-      # Iterate over top channels.
-      for idx in topIdx:
-        # Create mask.
-        mask = tf.ones_like(act)
-        mask = tf.tensor_scatter_nd_update(mask, [[0, 0, 0, idx]], [0.0])
-        # Apply mask.
-        maskedAct = act * mask
-        # This part is tricky in TF without hooks, approximating by masking input influence.
-        # For strict Ablation-CAM, we need to feed masked activations to the rest of the model.
-        # We will approximate by masking the input based on activation importance.
-        # A full implementation requires splitting the model.
-        # Here we skip strict ablation due to TF limitations and return Score-CAM logic as fallback.
-        # To comply with structure, we return Score-CAM result for this method in TF context.
-        pass
-      # Fallback to Score-CAM logic for TF compatibility.
-      return self.ComputeScoreCamSaliency(inputTensor, targetClass, targetLayer, topK)
+    # TF cannot feed masked intermediate activations back through the model.
+    # without splitting it, so the strict ablation loop is not implementable.
+    # here; return the Score-CAM result as the documented fallback.
+    return self.ComputeScoreCamSaliency(inputTensor, targetClass, targetLayer, topK)
 
   def ComputeIntegratedGradients(self, inputTensor, targetClass, targetLayer=None, steps=50):
     r'''
@@ -4667,6 +5784,23 @@ class CAMExplainerTensorFlow(object):
 
     Returns:
       numpy.ndarray: Integrated Gradients attribution map normalized to [0,1].
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.ExplainabilityHelper import CAMExplainerTensorFlow
+
+      # Compute Integrated Gradients for the predicted class.
+      instance = CAMExplainerTensorFlow(tfModel=None)
+
+      result = instance.ComputeIntegratedGradients(
+      inputTensor=torch.zeros(2, 4),
+      targetClass=1,
+      )
+      print(result)
+
     '''
 
     # Get the TensorFlow model.
@@ -4725,6 +5859,23 @@ class CAMExplainerTensorFlow(object):
 
     Returns:
       numpy.ndarray: Occlusion sensitivity map normalized to [0,1].
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.ExplainabilityHelper import CAMExplainerTensorFlow
+
+      # Compute Occlusion sensitivity map.
+      instance = CAMExplainerTensorFlow(tfModel=None)
+
+      result = instance.ComputeOcclusion(
+      inputTensor=torch.zeros(2, 4),
+      targetClass=1,
+      )
+      print(result)
+
     '''
 
     # Get base input.
@@ -4776,6 +5927,23 @@ class CAMExplainerTensorFlow(object):
 
     Returns:
       numpy.ndarray: Saliency map normalized to [0,1].
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.ExplainabilityHelper import CAMExplainerTensorFlow
+
+      # Compute vanilla saliency map.
+      instance = CAMExplainerTensorFlow(tfModel=None)
+
+      result = instance.ComputeSaliencyMap(
+      inputTensor=torch.zeros(2, 4),
+      targetClass=1,
+      )
+      print(result)
+
     '''
 
     # Get the TensorFlow model.
@@ -4817,6 +5985,23 @@ class CAMExplainerTensorFlow(object):
 
     Returns:
       numpy.ndarray: SmoothGrad saliency map normalized to [0,1].
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.ExplainabilityHelper import CAMExplainerTensorFlow
+
+      # Compute SmoothGrad by averaging saliency maps.
+      instance = CAMExplainerTensorFlow(tfModel=None)
+
+      result = instance.ComputeSmoothGrad(
+      inputTensor=torch.zeros(2, 4),
+      targetClass=1,
+      )
+      print(result)
+
     '''
 
     # Get base input.
@@ -4852,6 +6037,23 @@ class CAMExplainerTensorFlow(object):
 
     Returns:
       numpy.ndarray: Grad x Input attribution map normalized to [0,1].
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.ExplainabilityHelper import CAMExplainerTensorFlow
+
+      # Compute Grad x Input attributions.
+      instance = CAMExplainerTensorFlow(tfModel=None)
+
+      result = instance.ComputeGradXInput(
+      inputTensor=torch.zeros(2, 4),
+      targetClass=1,
+      )
+      print(result)
+
     '''
 
     # Get the TensorFlow model.
@@ -4898,6 +6100,23 @@ class CAMExplainerTensorFlow(object):
 
     Returns:
       numpy.ndarray: SmoothGrad-CAM++ heatmap normalized to [0,1].
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.ExplainabilityHelper import CAMExplainerTensorFlow
+
+      # Compute SmoothGrad-CAM++ by averaging Grad-CAM++ maps.
+      instance = CAMExplainerTensorFlow(tfModel=None)
+
+      result = instance.ComputeSmoothGradCamPlusPlusSaliency(
+      inputTensor=torch.zeros(2, 4),
+      targetClass=1,
+      )
+      print(result)
+
     '''
 
     # Get base input.
@@ -4938,6 +6157,23 @@ class CAMExplainerTensorFlow(object):
 
     Returns:
       numpy.ndarray: HiRes-CAM heatmap normalized to [0, 1].
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.ExplainabilityHelper import CAMExplainerTensorFlow
+
+      # Compute HiRes-CAM heatmap for the predicted class using the instance model.
+      instance = CAMExplainerTensorFlow(tfModel=None)
+
+      result = instance.ComputeHiResCamSaliency(
+      inputTensor=torch.zeros(2, 4),
+      targetClass=1,
+      )
+      print(result)
+
     '''
 
     model = self.tfModel
@@ -5000,6 +6236,20 @@ class CAMExplainerTensorFlow(object):
 
     Returns:
       numpy.ndarray: Attention Rollout heatmap normalized to [0, 1].
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.ExplainabilityHelper import CAMExplainerTensorFlow
+
+      # Compute Attention Rollout heatmap for Vision Transformers using the instance model.
+      instance = CAMExplainerTensorFlow(tfModel=None)
+
+      result = instance.ComputeAttentionRolloutSaliency(inputTensor=torch.zeros(2, 4))
+      print(result)
+
     '''
 
     model = self.tfModel
@@ -5109,6 +6359,23 @@ class CAMExplainerTensorFlow(object):
 
     Returns:
       numpy.ndarray: RISE saliency map normalized to [0,1].
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.ExplainabilityHelper import CAMExplainerTensorFlow
+
+      # Compute RISE (Randomized Input Sampling for Explanation) heatmap.
+      instance = CAMExplainerTensorFlow(tfModel=None)
+
+      result = instance.ComputeRISE(
+      inputTensor=torch.zeros(2, 4),
+      targetClass=1,
+      )
+      print(result)
+
     '''
 
     # Assign the model to a local variable.
@@ -5195,6 +6462,23 @@ class CAMExplainerTensorFlow(object):
 
     Returns:
       numpy.ndarray: Feature Ablation saliency map normalized to [0,1].
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.ExplainabilityHelper import CAMExplainerTensorFlow
+
+      # Compute Feature Ablation (Occlusion) heatmap by sliding a baseline window.
+      instance = CAMExplainerTensorFlow(tfModel=None)
+
+      result = instance.ComputeFeatureAblation(
+      inputTensor=torch.zeros(2, 4),
+      targetClass=1,
+      )
+      print(result)
+
     '''
 
     # Assign the model to a local variable.
@@ -5288,6 +6572,23 @@ class CAMExplainerTensorFlow(object):
 
     Returns:
       numpy.ndarray: ViT Grad-CAM heatmap normalized to [0,1].
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.ExplainabilityHelper import CAMExplainerTensorFlow
+
+      # Compute Grad-CAM heatmap for Vision Transformers using the instance model.
+      instance = CAMExplainerTensorFlow(tfModel=None)
+
+      result = instance.ComputeViTGradCamSaliency(
+      inputTensor=torch.zeros(2, 4),
+      targetClass=1,
+      )
+      print(result)
+
     '''
 
     # Assign the model to a local variable.
@@ -5402,6 +6703,23 @@ class CAMExplainerTensorFlow(object):
 
     Returns:
       numpy.ndarray: ViT XGrad-CAM heatmap normalized to [0,1].
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.ExplainabilityHelper import CAMExplainerTensorFlow
+
+      # Compute XGrad-CAM heatmap for Vision Transformers using the instance model.
+      instance = CAMExplainerTensorFlow(tfModel=None)
+
+      result = instance.ComputeViTXGradCamSaliency(
+      inputTensor=torch.zeros(2, 4),
+      targetClass=1,
+      )
+      print(result)
+
     '''
 
     # Assign the model to a local variable.
@@ -5518,6 +6836,20 @@ class CAMExplainerTensorFlow(object):
 
     Returns:
       numpy.ndarray: ViT Eigen-CAM heatmap normalized to [0,1].
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.ExplainabilityHelper import CAMExplainerTensorFlow
+
+      # Compute Eigen-CAM heatmap for Vision Transformers using activation PCA.
+      instance = CAMExplainerTensorFlow(tfModel=None)
+
+      result = instance.ComputeViTEigenCamSaliency(inputTensor=torch.zeros(2, 4))
+      print(result)
+
     '''
 
     # Assign the model to a local variable.
@@ -5629,6 +6961,19 @@ class CAMExplainerTensorFlow(object):
 
     Returns:
       dict: Summary information about the processed image.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.ExplainabilityHelper import CAMExplainerTensorFlow
+
+      # Process a single image: predict, compute saliency and save outputs.
+      instance = CAMExplainerTensorFlow(tfModel=None)
+
+      result = instance.ProcessImage(imagePath="path/to/input")
+      print(result)
+
     '''
 
     # Validate classNames is a dict if provided.
@@ -5756,200 +7101,6 @@ class CAMExplainerTensorFlow(object):
     }
     return result
 
-  def ProcessDirectory(self, imageFiles, classNames=None, overlaysDir=None, heatmapsDir=None, contrast=False):
-    r'''
-    Process a list of images and return results for each image.
-
-    Parameters:
-      imageFiles (list[Path] | list[str]): Iterable of image paths to process.
-      classNames (dict | None): Optional class index->name mapping.
-      overlaysDir (Path | None): Directory to save overlay/annotated outputs.
-      heatmapsDir (Path | None): Directory to save heatmap arrays.
-      contrast (bool): When True use class-contrast mode.
-
-    Returns:
-      list[dict]: List of result dictionaries.
-    '''
-    results = []
-    # Set default output directories if outputBase is provided.
-    if (self.outputBase is not None):
-      if (overlaysDir is None):
-        overlaysDir = self.outputBase / "Overlays"
-      if (heatmapsDir is None):
-        heatmapsDir = self.outputBase / "Heatmaps"
-    # Create output directories if they do not exist.
-    if (overlaysDir is not None):
-      overlaysDir.mkdir(parents=True, exist_ok=True)
-    if (heatmapsDir is not None):
-      heatmapsDir.mkdir(parents=True, exist_ok=True)
-    # Iterate over image files with index.
-    for idx, imagePath in enumerate(imageFiles, 1):
-      try:
-        # Print debug message if debug mode is enabled.
-        if (self.debug):
-          print(f"DEBUG: Processing ({idx}/{len(imageFiles)}): {imagePath}", flush=True)
-        # Process single image and get result.
-        result = self.ProcessImage(
-          imagePath, classNames=classNames, overlaysDir=overlaysDir, heatmapsDir=heatmapsDir,
-          contrast=contrast
-        )
-        # Append result to results list.
-        results.append(result)
-      except Exception as err:
-        # Print warning message for failed processing.
-        print(f"WARNING: Failed to process {imagePath}: {err}", flush=True)
-        # Print traceback if debug mode is enabled.
-        if (self.debug):
-          import traceback
-          traceback.print_exc()
-    return results
-
-  def CreateAnnotatedVisualization(
-    self,
-    imageRgb,
-    heatmap,
-    overlayImage,
-    className,
-    predictedClassName,
-    trueClassName,
-    alpha,
-    confidence,
-    methodName="GradCam",
-    figureSize=(12, 12),
-    dpiValue=300,
-    fontSize=14,
-    addFooter=False,
-  ):
-    r'''
-    Build a 2x2 annotated saliency figure with colorbars.
-
-    Parameters:
-      imageRgb (numpy.ndarray): Original RGB image array.
-      heatmap (numpy.ndarray): Heatmap in [0,1] used to render colorbars.
-      overlayImage (numpy.ndarray): RGB overlay image.
-      className (str): Name of the class being explained.
-      predictedClassName (str): Predicted class name.
-      trueClassName (str): Ground truth class name.
-      alpha (float): Transparency value.
-      confidence (float): Confidence value.
-      methodName (str): Human readable method name.
-      figureSize (tuple): Figure size in inches.
-      dpiValue (int): DPI used.
-      fontSize (int): Base font size.
-      addFooter (bool): When True, add the footer text.
-
-    Returns:
-      numpy.ndarray: RGB numpy array containing the rendered annotated visualization.
-    '''
-
-    # Create font size variants.
-    fontSizeTitle = int(fontSize * 1.6)
-    fontSizePanel = int(fontSize * 1.2)
-    fontSizeText = int(fontSize)
-    fontSizeFooter = max(10, int(fontSize * 0.9))
-    # Create figure.
-    figure = plt.figure(figsize=(figureSize[0], figureSize[1]), dpi=dpiValue)
-    # Create grid.
-    grid = figure.add_gridspec(2, 2, hspace=0, wspace=0.05)
-    # Top-left subplot.
-    axisOriginal = figure.add_subplot(grid[0, 0])
-    axisOriginal.imshow(imageRgb)
-    axisOriginal.set_title("Original Image", fontsize=fontSizePanel, fontweight="bold", pad=8)
-    axisOriginal.axis("off")
-    # Build info text.
-    infoText = f"Predicted: {predictedClassName}\nConfidence: {confidence * 100:.1f}%"
-    # Add ground truth if available.
-    if (trueClassName != "Unknown"):
-      infoText += f"\nGround Truth: {trueClassName}"
-    # Add text to subplot.
-    axisOriginal.text(
-      0.03, 0.95, infoText, transform=axisOriginal.transAxes, fontsize=fontSizeText, va="top",
-      bbox=dict(
-        boxstyle="round,pad=0.6",
-        facecolor="white",
-        alpha=0.9,
-        edgecolor="black",
-        linewidth=1.2
-      )
-    )
-    # Top-right subplot.
-    axisHeatmapJet = figure.add_subplot(grid[0, 1])
-    imageJet = axisHeatmapJet.imshow(heatmap, cmap="jet", vmin=0.0, vmax=1.0, interpolation="bilinear")
-    axisHeatmapJet.set_title(f"{methodName} (JET)", fontsize=fontSizePanel, fontweight="bold", pad=6)
-    axisHeatmapJet.axis("off")
-    # Add colorbar.
-    colorbarJet = plt.colorbar(imageJet, ax=axisHeatmapJet, fraction=0.045, pad=0.03, shrink=0.85)
-    colorbarJet.set_label("Importance", rotation=270, labelpad=14, fontsize=fontSizeText, fontweight="bold")
-    colorbarJet.ax.tick_params(labelsize=max(10, int(fontSizeText * 0.9)))
-    # Add High label.
-    colorbarJet.ax.text(
-      1.12, 1.02, "High", transform=colorbarJet.ax.transAxes,
-      fontsize=max(9, int(fontSizeText * 0.9)), color="red", fontweight="bold"
-    )
-    # Add Low label.
-    colorbarJet.ax.text(
-      1.12, -0.08, "Low", transform=colorbarJet.ax.transAxes,
-      fontsize=max(9, int(fontSizeText * 0.9)), color="blue", fontweight="bold"
-    )
-    # Bottom-left subplot.
-    axisOverlay = figure.add_subplot(grid[1, 0])
-    axisOverlay.imshow(overlayImage)
-    axisOverlay.set_title(rf"Overlay ($\alpha={alpha:.2f}$)", fontsize=fontSizePanel, fontweight="bold", pad=6)
-    axisOverlay.axis("off")
-    # Add explanation text.
-    axisOverlay.text(
-      0.03, 0.95, f"Explaining predicted: {className}", transform=axisOverlay.transAxes,
-      fontsize=fontSizeText,
-      va="top",
-      bbox=dict(boxstyle="round,pad=0.6", facecolor="yellow", alpha=0.85, edgecolor="orange", linewidth=1.2)
-    )
-    # Bottom-right subplot.
-    axisHeatmapViridis = figure.add_subplot(grid[1, 1])
-    imageViridis = axisHeatmapViridis.imshow(heatmap, cmap="viridis", vmin=0.0, vmax=1.0, interpolation="bilinear")
-    axisHeatmapViridis.set_title(f"{methodName} (VIRIDIS)", fontsize=fontSizePanel, fontweight="bold", pad=6)
-    axisHeatmapViridis.axis("off")
-    # Add colorbar.
-    colorbarViridis = plt.colorbar(imageViridis, ax=axisHeatmapViridis, fraction=0.045, pad=0.03, shrink=0.85)
-    colorbarViridis.set_label("Importance", rotation=270, labelpad=14, fontsize=fontSizeText, fontweight="bold")
-    colorbarViridis.ax.tick_params(labelsize=max(10, int(fontSizeText * 0.9)))
-    # Add High label.
-    colorbarViridis.ax.text(
-      1.12, 1.02, "High", transform=colorbarViridis.ax.transAxes,
-      fontsize=max(9, int(fontSizeText * 0.9)), color="yellow", fontweight="bold"
-    )
-    # Add Low label.
-    colorbarViridis.ax.text(
-      1.12, -0.08, "Low", transform=colorbarViridis.ax.transAxes,
-      fontsize=max(9, int(fontSizeText * 0.9)), color="purple", fontweight="bold"
-    )
-    # Add global title.
-    figure.suptitle(f"{methodName} Visualization: {className}", fontsize=fontSizeTitle, fontweight="bold", y=0.97)
-    if (addFooter):
-      # Create footer text.
-      footer = (
-        "Maps highlight regions driving the predicted class.\n"
-        "Higher colors = stronger evidence. Only predicted class is visualized for clarity."
-      )
-      # Add footer text.
-      figure.text(
-        0.5, 0.02, footer, ha="center", fontsize=fontSizeFooter, style="italic",
-        bbox=dict(boxstyle="round,pad=0.5", facecolor="lightblue", alpha=0.6, edgecolor="blue", linewidth=1.0)
-      )
-    # Adjust subplots.
-    try:
-      figure.subplots_adjust(left=0.03, right=0.94, top=0.94, bottom=0.02, hspace=0.06, wspace=0.12)
-    except Exception:
-      pass
-    # Draw figure.
-    figure.canvas.draw()
-    # Get buffer.
-    bufferRgba = figure.canvas.buffer_rgba()
-    # Convert to numpy.
-    annotatedImage = np.asarray(bufferRgba)[..., :3]
-    # Close figure.
-    plt.close(figure)
-    return annotatedImage
-
 
 def TSNEFeaturesExplainability(
   featsSub,
@@ -6038,8 +7189,8 @@ def TSNEFeaturesExplainability(
   Returns:
     dict or None: If `enableClusterMetrics` is True, returns a dictionary containing computed cluster quality metrics (SilhouetteScore, DaviesBouldinIndex, CalinskiHarabaszScore, NumSamples, Perplexity). Otherwise returns None.
 
-  Example
-  -------
+  Examples
+  --------
   .. code-block:: python
 
     from HMB.ExplainabilityHelper import TSNEFeaturesExplainability
@@ -6053,6 +7204,7 @@ def TSNEFeaturesExplainability(
       trueIdxSub=labels,
       exportInteractive=True
     )
+
   '''
 
   import seaborn as sns
@@ -6222,7 +7374,7 @@ def TSNEFeaturesExplainability(
       print(f"{k}: {v}")
 
     # Export metrics to JSON file for inclusion in supplementary materials or automated reporting.
-    with open(outDir / f"{fileNamePrefix}ClusterMetrics.json", "w") as f:
+    with open(outDir / f"{fileNamePrefix}ClusterMetrics.json", "w", encoding="utf-8") as f:
       json.dump(metrics, f, indent=2)
 
   # Generate side-by-side comparison figure showing true versus predicted label colorings.
@@ -6348,7 +7500,7 @@ def TSNEFeaturesExplainability(
             misclassStats[f"{classNames[trueCls]}To{classNames[predCls]}"] = int(count)
 
     # Export misclassification statistics to JSON for supplementary table generation.
-    with open(outDir / f"{fileNamePrefix}MisclassificationCounts.json", "w") as f:
+    with open(outDir / f"{fileNamePrefix}MisclassificationCounts.json", "w", encoding="utf-8") as f:
       json.dump(misclassStats, f, indent=2)
 
   # Optionally generate interactive Plotly HTML visualization for web-based supplementary materials.
@@ -6389,6 +7541,41 @@ def TSNEFeaturesExplainability(
 
   # Return computed metrics dictionary for programmatic access in downstream analysis.
   return metrics
+
+
+def _ImportUmapLearn():
+  r'''
+  Import the umap-learn package (import name "umap") and validate that the UMAP class is actually available.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    # Import the umap-learn package (import name "umap") and validate that the UMAP class is actually available (called inside its enclosing scope).
+    result = _ImportUmapLearn()
+    print(result)
+
+  '''
+  # Import the umap-learn package (import name "umap") and validate that the UMAP class is actually available.
+  try:
+    # Import the module under its canonical import name.
+    import umap as _umapModule
+  except ImportError as importError:
+    # Raise an actionable error telling the user exactly which package to install.
+    raise ImportError(
+      "The \"umap-learn\" package is required for UMAPFeaturesExplainability. Install it with: pip install umap-learn"
+    ) from importError
+
+  # Validate that the imported module exposes the UMAP class of the umap-learn distribution.
+  if (not hasattr(_umapModule, "UMAP")):
+    # Raise an actionable error explaining that the wrong stub package named \"umap\" is installed and shadowing umap-learn.
+    raise ImportError(
+      "The installed \"umap\" module does not provide the UMAP class. The stub package named \"umap\" on PyPI shadows "
+      "the real library. Uninstall it and install the real one with: pip uninstall umap && pip install umap-learn"
+    )
+
+  # Return the validated module.
+  return _umapModule
 
 
 def UMAPFeaturesExplainability(
@@ -6480,8 +7667,8 @@ def UMAPFeaturesExplainability(
   Returns:
     dict or None: If `enableClusterMetrics` is True, returns a dictionary containing computed cluster quality metrics (SilhouetteScore, DaviesBouldinIndex, CalinskiHarabaszScore, NumSamples, NNeighbors, MinDist, Metric). Otherwise returns None.
 
-  Example
-  -------
+  Examples
+  --------
   .. code-block:: python
 
     from HMB.ExplainabilityHelper import UMAPFeaturesExplainability
@@ -6498,7 +7685,8 @@ def UMAPFeaturesExplainability(
 
   '''
 
-  import umap as _umap
+  # Import the umap-learn backend robustly: the wrong "umap" distribution (a stub unrelated to umap-learn) lacks the UMAP class and previously raised a bare AttributeError.
+  _umap = _ImportUmapLearn()
   import seaborn as sns
   if (enableClusterMetrics):
     from sklearn.metrics import silhouette_score, davies_bouldin_score, calinski_harabasz_score
@@ -6663,7 +7851,7 @@ def UMAPFeaturesExplainability(
       print(f"{k}: {v}")
 
     # Export metrics to JSON file for inclusion in supplementary materials or automated reporting.
-    with open(outDir / f"{fileNamePrefix}ClusterMetrics.json", "w") as f:
+    with open(outDir / f"{fileNamePrefix}ClusterMetrics.json", "w", encoding="utf-8") as f:
       json.dump(metrics, f, indent=2)
 
   # Generate side-by-side comparison figure showing true versus predicted label colorings.
@@ -6794,7 +7982,7 @@ def UMAPFeaturesExplainability(
             misclassStats[f"{classNames[trueCls]}To{classNames[predCls]}"] = int(count)
 
     # Export misclassification statistics to JSON for supplementary table generation.
-    with open(outDir / f"{fileNamePrefix}MisclassificationCounts.json", "w") as f:
+    with open(outDir / f"{fileNamePrefix}MisclassificationCounts.json", "w", encoding="utf-8") as f:
       json.dump(misclassStats, f, indent=2)
 
   # Optionally generate interactive Plotly HTML visualization for web-based supplementary materials.
@@ -6856,8 +8044,8 @@ def TFGradCam(
   Returns.
     heatmap (2D numpy array): normalized heatmap in [0,1].
 
-  Example
-  -------
+  Examples
+  --------
   .. code-block:: python
 
     from HMB.ExplainabilityHelper import TFGradCam
@@ -6865,10 +8053,12 @@ def TFGradCam(
     model = ...  # Load or build model.
     img = ...    # Load and preprocess image to shape (1, H, W, 3).
     heatmap = TFGradCam(model, img, classIdx=2, lastConvLayerName=None)
-  
+
 
   Returns:
-    Any: The computed result (type depends on the inputs).'''
+    Any: The computed result (type depends on the inputs).
+
+  '''
 
   # Convert to tensor and ensure batch dimension.
   x = tf.convert_to_tensor(imgTensor, dtype=tf.float32)
@@ -6886,8 +8076,8 @@ def TFGradCam(
 
   # Build a model that outputs conv layer activations and predictions.
   convLayer = model.get_layer(lastConvLayerName).output
-  # Use the same input structure as the original model to avoid Keras warnings about input nesting
-  # gradModel = tf.keras.models.Model([model.inputs], [convLayer, model.output])
+  # Use the same input structure as the original model to avoid Keras warnings about input nesting.
+  # gradModel = tf.keras.models.Model([model.inputs], [convLayer, model.output]).
   gradModel = tf.keras.models.Model(model.inputs, [convLayer, model.output])
 
   with tf.GradientTape() as tape:
@@ -6940,8 +8130,8 @@ def SaveTFGradCamsForSamples(
     imgSize (tuple): Size to resize images for model input.
     lastConvLayerName (str): Optional conv layer to use.
 
-  Example
-  -------
+  Examples
+  --------
   .. code-block:: python
 
     from HMB.ExplainabilityHelper import SaveTFGradCamsForSamples
@@ -6959,10 +8149,9 @@ def SaveTFGradCamsForSamples(
       imgSize=(512, 512),
       lastConvLayerName=None
     )
-  
 
-  Returns:
-    None. This function performs its operation (print/save/configure) and returns nothing.'''
+
+  '''
 
   from HMB.ImagesHelper import OverlayHeatmapOnImage
 
@@ -7023,6 +8212,21 @@ def ModelPredictProba(model: Any, xArray: np.ndarray, device: Optional[str] = No
 
   Returns:
     numpy.ndarray: Probability predictions of shape (N, num_classes).
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.ExplainabilityHelper import ModelPredictProba
+
+    # Compute model probabilities for numpy input X using a PyTorch model.
+    result = ModelPredictProba(
+      model=None,
+      xArray=np.zeros((4, 4)),
+    )
+    print(result)
+
   '''
 
   # Ensure that torch is available.
@@ -7064,6 +8268,22 @@ def ComputeShapValues(
 
   Returns:
     Any: SHAP explanation object (shap.Explanation or list of arrays).
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.ExplainabilityHelper import ComputeShapValues
+
+    # Compute SHAP values for a model given a background and inputs.
+    result = ComputeShapValues(
+      model=None,
+      backgroundData=np.zeros((4, 4)),
+      xData=np.zeros((4, 4)),
+    )
+    print(result)
+
   '''
 
   import shap
@@ -7084,6 +8304,18 @@ def ComputeShapValues(
 
     Returns:
       one of: the result of `ModelPredictProba(...)`; the result of `predict_proba(...)`.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.ExplainabilityHelper import predFunction
+
+      # Execute ``predFunction``.
+      result = predFunction(x=np.zeros((4, 4)))
+      print(result)
+
     '''
 
     # Use sklearn-like predict_proba when available for non-PyTorch models.
@@ -7128,10 +8360,22 @@ def ShapSummaryPlot(
     show (bool): Whether to display the plot interactively (default: False).
     savePath (str | None): Optional path to save the figure (default: None).
     dpi (int): Dots per inch for saved figure resolution (default: 720).
-  
+
 
   Returns:
-    Any: The computed result (type depends on the inputs).'''
+    Any: The computed result (type depends on the inputs).
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.ExplainabilityHelper import ShapSummaryPlot
+
+    # Plot a SHAP summary plot and optionally save to disk.
+    result = ShapSummaryPlot(shapValues=None)
+    print(result)
+
+  '''
 
   # Import the shap library for generating summary plots.
   import shap
@@ -7141,6 +8385,21 @@ def ShapSummaryPlot(
 
   # Define a helper to save the current figure using the centralized helper.
   def _SaveBase(nameBase: str):
+    r'''
+    Attempt to save the figure with both PDF and PNG exports.
+
+    Parameters:
+      nameBase (str): Value supplied by the caller.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      # Attempt to save the figure with both PDF and PNG exports (called inside its enclosing scope).
+      result = _SaveBase(nameBase="value")
+      print(result)
+
+    '''
     # Attempt to save the figure with both PDF and PNG exports.
     try:
       # Call the centralized figure saving utility.
@@ -7158,6 +8417,21 @@ def ShapSummaryPlot(
 
   # Define a helper to normalize multi-class or list-based SHAP values.
   def _NormalizeForPlot(sv):
+    r'''
+    Extract the first element if the input is a list of explanations.
+
+    Parameters:
+      sv (Any): Value supplied by the caller.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      # Extract the first element if the input is a list of explanations (called inside its enclosing scope).
+      result = _NormalizeForPlot(sv=None)
+      print(result)
+
+    '''
     # Extract the first element if the input is a list of explanations.
     if (isinstance(sv, list)):
       # Reassign the first element to the working variable.
@@ -7318,6 +8592,21 @@ def ExtractAttentionWeights(model: Any, xArray: np.ndarray) -> List[np.ndarray]:
 
   Returns:
     List[numpy.ndarray]: List of attention weight arrays extracted from hooks.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.ExplainabilityHelper import ExtractAttentionWeights
+
+    # Extract attention weight tensors from transformer-like modules in a model.
+    result = ExtractAttentionWeights(
+      model=None,
+      xArray=np.zeros((4, 4)),
+    )
+    print(result)
+
   '''
 
   # Ensure that CUDA is available for the model.
@@ -7364,6 +8653,17 @@ def ExtractAttentionWeights(model: Any, xArray: np.ndarray) -> List[np.ndarray]:
 
     Returns:
       the value of `Hook`.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.ExplainabilityHelper import MakeHook
+
+      # Execute ``MakeHook``.
+      result = MakeHook(hookName="example")
+      print(result)
+
     '''
 
     # Define the actual hook function to capture outputs.
@@ -7380,6 +8680,20 @@ def ExtractAttentionWeights(model: Any, xArray: np.ndarray) -> List[np.ndarray]:
 
       Returns:
         None. The procedure only produces side effects.
+
+      Examples
+      --------
+      .. code-block:: python
+
+        from HMB.ExplainabilityHelper import Hook
+
+        # Execute ``Hook``.
+        Hook(
+        module=None,
+        inputVals=None,
+        outputVals=None,
+        )
+
       '''
 
       # Check if the output is a tuple with at least two elements.
@@ -7450,6 +8764,22 @@ def IntegratedGradients(
 
   Returns:
     numpy.ndarray: Attribution map of same shape as inputArray.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.ExplainabilityHelper import IntegratedGradients
+
+    # Compute naive integrated gradients attributions for a model and single input.
+    result = IntegratedGradients(
+      model=None,
+      inputArray=np.zeros((4, 4)),
+      targetLabel=1,
+    )
+    print(result)
+
   '''
 
   # Ensure torch is available.
@@ -7514,6 +8844,22 @@ def SmoothGrad(
 
   Returns:
     numpy.ndarray: Smoothed attribution map of same shape as inputArray.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.ExplainabilityHelper import SmoothGrad
+
+    # Compute SmoothGrad by averaging IntegratedGradients on noisy inputs.
+    result = SmoothGrad(
+      model=None,
+      inputArray=np.zeros((4, 4)),
+      targetLabel=1,
+    )
+    print(result)
+
   '''
 
   # Ensure torch is available.
@@ -7554,6 +8900,22 @@ def GradCam1D(
 
   Returns:
     numpy.ndarray: 1D saliency map normalized to [0, 1] and resampled to input length.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.ExplainabilityHelper import GradCam1D
+
+    # Compute a Grad-CAM-like 1D saliency map for convolutional models.
+    result = GradCam1D(
+      model=None,
+      inputArray=np.zeros((4, 4)),
+      targetLabel=1,
+    )
+    print(result)
+
   '''
 
   # Ensure torch is available.
@@ -7600,6 +8962,20 @@ def GradCam1D(
 
     Returns:
       None. The procedure only produces side effects.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.ExplainabilityHelper import ForwardHook
+
+      # Execute ``ForwardHook``.
+      ForwardHook(
+      module=None,
+      inputVals=None,
+      outputVals=None,
+      )
+
     '''
 
     nonlocal activations
@@ -7619,6 +8995,20 @@ def GradCam1D(
 
     Returns:
       None. The procedure only produces side effects.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.ExplainabilityHelper import BackwardHook
+
+      # Execute ``BackwardHook``.
+      BackwardHook(
+      module=None,
+      gradIn=None,
+      gradOut=None,
+      )
+
     '''
 
     nonlocal gradients
@@ -7680,6 +9070,22 @@ def FindCounterfactual(
   Returns:
     tuple: (counterfactual_input, l2_distance) where counterfactual_input is a numpy array
            and l2_distance is the Euclidean distance from the original input.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.ExplainabilityHelper import FindCounterfactual
+
+    # Find a simple gradient-based counterfactual that changes the model prediction to a target class.
+    result = FindCounterfactual(
+      model=None,
+      x0=np.zeros((4, 4)),
+      targetClass=1,
+    )
+    print(result)
+
   '''
 
   # Ensure torch is available.
@@ -7731,6 +9137,21 @@ def TrainSurrogateTree(model: Any, xArray: np.ndarray, maxDepth: int = 3) -> Tup
 
   Returns:
     tuple: (trainedDecisionTree, textualRulesString).
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.ExplainabilityHelper import TrainSurrogateTree
+
+    # Train a decision tree surrogate model on the predictions of a black-box model.
+    result = TrainSurrogateTree(
+      model=None,
+      xArray=np.zeros((4, 4)),
+    )
+    print(result)
+
   '''
 
   from sklearn.tree import DecisionTreeClassifier, export_text
@@ -7761,6 +9182,18 @@ def ExplanationStability(shapValuesList: List[np.ndarray]) -> float:
 
   Returns:
     float: Mean pairwise Spearman correlation (1.0 = perfectly stable).
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.ExplainabilityHelper import ExplanationStability
+
+    # Compute the stability of explanations as average pairwise Spearman correlation.
+    result = ExplanationStability(shapValuesList=np.zeros((4, 4)))
+    print(result)
+
   '''
 
   # Import scipy.stats locally to avoid global dependency when unused.
@@ -7806,6 +9239,22 @@ def DeletionFaithfulness(
     tuple: (normalized_auc, probability_sequence) where normalized_auc is the area under the
            probability-vs-removal curve normalized by the initial probability, and probability_sequence
            is the list of probabilities for the original predicted class at each step.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.ExplainabilityHelper import DeletionFaithfulness
+
+    # Compute deletion faithfulness by progressively removing top features and measuring prediction dr...
+    result = DeletionFaithfulness(
+      model=None,
+      xSample=np.zeros((4, 4)),
+      featureImportanceOrder=[1, 2, 3],
+    )
+    print(result)
+
   '''
 
   # Initialize probabilities list.
@@ -7843,7 +9292,8 @@ def DeletionFaithfulness(
   return aucVal, probsList
 
 
-def ComputePermutationImportance(model, validationData, validationTargets, featureNames=None, numRepeats=5, scoring=None, randomState=42):
+def ComputePermutationImportance(model, validationData, validationTargets, featureNames=None, numRepeats=5,
+                                 scoring=None, randomState=42):
   r'''
   Compute permutation feature importance for a fitted scikit-learn-style model.
 
@@ -7868,8 +9318,13 @@ def ComputePermutationImportance(model, validationData, validationTargets, featu
   Raises:
     ValueError: If the model has no predict method.
 
-  Examples:
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.ExplainabilityHelper import ComputePermutationImportance
     ranking = ComputePermutationImportance(classifier, XVal, yVal)
+
   '''
 
   # Import sklearn lazily.
@@ -7898,7 +9353,8 @@ def ComputePermutationImportance(model, validationData, validationTargets, featu
   return pairs
 
 
-def PlotPartialDependence(model, data, features, outputDirectory, featureNames=None, fileName="PartialDependence", dpi=720):
+def PlotPartialDependence(model, data, features, outputDirectory, featureNames=None, fileName="PartialDependence",
+                          dpi=720):
   r'''
   Plot partial dependence (PDP) curves for a fitted model.
 
@@ -7922,8 +9378,13 @@ def PlotPartialDependence(model, data, features, outputDirectory, featureNames=N
   Raises:
     ValueError: If the model has no predict method or no features are requested.
 
-  Examples:
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.ExplainabilityHelper import PlotPartialDependence
     PlotPartialDependence(regressor, XTrain, [0, 2], "figs/")
+
   '''
 
   # Import sklearn lazily.
@@ -7994,8 +9455,13 @@ def ExplainPrediction(model, inputData, mode="auto", topK=10, **kwargs):
   Raises:
     ValueError: If the model type is unsupported.
 
-  Examples:
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.ExplainabilityHelper import ExplainPrediction
     explanation = ExplainPrediction(classifier, sampleRow)
+
   '''
 
   # Import numpy locally for convenience.
@@ -8047,11 +9513,6 @@ def ExplainPrediction(model, inputData, mode="auto", topK=10, **kwargs):
   return {"method": method, "attributions": attributions[:topK], "prediction": prediction}
 
 
-# ---------------------------------------------------------------------------
-# additions: SHAP summary and aggregated permutation importance.
-# Both paths import their engines lazily and degrade to sklearn-only
-# computation when SHAP is unavailable.
-# ---------------------------------------------------------------------------
 def PlotSHAPSummary(model, X, featureNames=None, maxDisplay=20, returnFig=False):
   r'''
   SHAP beeswarm summary for tree or linear models (sklearn fallback).
@@ -8071,14 +9532,20 @@ def PlotSHAPSummary(model, X, featureNames=None, maxDisplay=20, returnFig=False)
   Raises:
     ValueError: If ``X`` is empty or SHAP is unavailable for this model type.
 
-  Examples:
-    >>> from sklearn.linear_model import LogisticRegression
-    >>> import numpy as np
-    >>> X = np.arange(40, dtype=float).reshape(20, 2); y = [0, 1] * 10
-    >>> m = LogisticRegression.fit(X, y)
-    >>> out = PlotSHAPSummary(m, X[:5], returnFig=True)
-    >>> out["figure"] is not None
-    True
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from sklearn.linear_model import LogisticRegression
+    from HMB.ExplainabilityHelper import PlotSHAPSummary
+
+    X = np.arange(40, dtype=float).reshape(20, 2)
+    y = [0, 1] * 10
+    m = LogisticRegression().fit(X, y)
+    out = PlotSHAPSummary(m, X[:5], returnFig=True)
+    print(out["figure"] is not None)  # True
+
   '''
   import numpy as np
   arr = np.asarray(X, dtype=float)
@@ -8131,14 +9598,20 @@ def GlobalFeatureImportance(model, X, y, nRepeats=5, seed=0, scoring=None):
   Raises:
     ValueError: If ``X``/``y`` shapes disagree.
 
-  Examples:
-    >>> from sklearn.linear_model import LogisticRegression
-    >>> import numpy as np
-    >>> X = np.arange(40, dtype=float).reshape(20, 2); y = [0, 1] * 10
-    >>> m = LogisticRegression.fit(X, y)
-    >>> result = GlobalFeatureImportance(m, X, y)
-    >>> len(result["features"])
-    2
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from sklearn.linear_model import LogisticRegression
+    from HMB.ExplainabilityHelper import GlobalFeatureImportance
+
+    X = np.arange(40, dtype=float).reshape(20, 2)
+    y = [0, 1] * 10
+    m = LogisticRegression().fit(X, y)
+    result = GlobalFeatureImportance(m, X, y)
+    print(len(result["features"]))  # 2
+
   '''
   import numpy as np
   from sklearn.inspection import permutation_importance
@@ -8149,23 +9622,11 @@ def GlobalFeatureImportance(model, X, y, nRepeats=5, seed=0, scoring=None):
   result = permutation_importance(model, arr, labels, n_repeats=nRepeats, random_state=seed, scoring=scoring)
   order = np.argsort(-result.importances_mean)
   features = [
-    {"feature": int(i), "mean": round(float(result.importances_mean[i]), 6), "std": round(float(result.importances_std[i]), 6)}
+    {"feature": int(i), "mean": round(float(result.importances_mean[i]), 6),
+     "std"    : round(float(result.importances_std[i]), 6)}
     for i in order
   ]
   return {"features": features, "scoring": scoring or "model.score"}
-
-
-# ======================================================================================================================
-# Tabular Mutual Information & SHAP Importance Utilities.
-# The utilities below extend the explainability tooling with: (1) deterministic
-# histogram-binned tabular MI (equal-width and quantile variants) that
-# complements the kNN-based sklearn estimator, (2) layout-agnostic SHAP value
-# reduction, (3) a bounded reproducible SHAP importance computation with
-# TreeExplainer fast-path and permutation fallback, (4) redundancy-aware
-# residual SHAP for greedy subset selection, and (5) a stability audit that
-# compares importance vectors across runs with rank correlations and top-k
-# consensus.
-# ======================================================================================================================
 
 
 def ComputeBinnedMutualInformation(X, y, bins=20, quantileEdges=False):
@@ -8205,6 +9666,7 @@ def ComputeBinnedMutualInformation(X, y, bins=20, quantileEdges=False):
     X = np.stack([y + rng.normal(0, 0.1, 500), rng.normal(0, 1, 500)], axis=1)
     mi = ComputeBinnedMutualInformation(X, y)
     print(mi[0] > mi[1])  # The informative feature dominates.
+
   '''
 
   # Coerce the features to a float32 matrix.
@@ -8291,6 +9753,7 @@ def ReduceShapToImportance(rawValues):
     v2 = np.ones((4, 3))          # 4 samples, 3 features.
     print(ReduceShapToImportance(v3))  # [1., 1., 1.]
     print(ReduceShapToImportance(v2))  # [1., 1., 1.]
+
   '''
 
   # Unwrap Explanation objects.
@@ -8313,7 +9776,8 @@ def ReduceShapToImportance(rawValues):
   return np.mean(values, axis=0).astype(np.float32)
 
 
-def ComputeSHAPImportance(model, X, featureNames=None, explainerKind="auto", backgroundSize=100, maxSamples=2000, numRepeats=1, seed=42):
+def ComputeSHAPImportance(model, X, featureNames=None, explainerKind="auto", backgroundSize=100, maxSamples=2000,
+                          numRepeats=1, seed=42):
   r'''
   Compute a bounded, reproducible SHAP importance vector for a fitted tabular model.
 
@@ -8346,10 +9810,25 @@ def ComputeSHAPImportance(model, X, featureNames=None, explainerKind="auto", bac
   Returns:
     numpy.ndarray: Non-negative importance per feature of shape [features]
     (the fallback surrogate reports prediction-disagreement rates in [0, 1]).
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import pandas as pd
+    from HMB.ExplainabilityHelper import ComputeSHAPImportance
+
+    # Compute a bounded, reproducible SHAP importance vector for a fitted tabular model.
+    result = ComputeSHAPImportance(
+      model=None,
+      X=pd.DataFrame({"colA": [1, 2], "colB": [3.0, 4.0]}),
+    )
+    print(result)
+
   '''
 
   # Coerce the input through the canonical matrix helper.
-  from HMB.Utils import ToFeatureMatrix
+  from HMB.MachineLearningHelper import ToFeatureMatrix
   X = ToFeatureMatrix(X)
   # Return a zero vector for an empty feature matrix.
   if (X.shape[0] == 0):
@@ -8410,7 +9889,8 @@ def ComputeSHAPImportance(model, X, featureNames=None, explainerKind="auto", bac
     # Fall through to the permutation-importance surrogate.
     pass
   # Resolve the prediction callable of the fallback.
-  predictFallback = model.predict if (hasattr(model, "predict")) else (lambda rows: model.predict_proba(rows).argmax(axis=1))
+  predictFallback = model.predict if (hasattr(model, "predict")) else (
+    lambda rows: model.predict_proba(rows).argmax(axis=1))
   # Compute the baseline predictions for the fallback.
   baseline = predictFallback(Xexplain)
   # Initialise the fallback importance vector.
@@ -8447,6 +9927,20 @@ def ComputeRedundantShap(shapValues, selectedIndices):
   Returns:
     numpy.ndarray: Residual importance per feature (selected features are
     zeroed; candidates are floored at zero).
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.ExplainabilityHelper import ComputeRedundantShap
+
+    # Compute the residual SHAP value of each candidate feature after controlling for the selected sub...
+    result = ComputeRedundantShap(
+      shapValues=[1, 2, 3],
+      selectedIndices=[1, 2, 3],
+    )
+    print(result)
+
   '''
 
   # Coerce the SHAP values to a float32 array.
@@ -8514,6 +10008,7 @@ def AuditGroup(vectors, topK):
     summary, pairs = AuditGroup(vectors, topK=3)
     print(summary["SpearmanMean"])  # High mean with one divergent member.
     print(summary["TopKConsensusSize"])  # The features every run agrees on.
+
   '''
 
   # Import the ranking statistics.
@@ -8524,10 +10019,28 @@ def AuditGroup(vectors, topK):
   if ((len(vectors) < 2) or (not isinstance(vectors, (list, tuple)))):
     # Refuse degenerate groups.
     raise ValueError("AuditGroup requires at least two importance vectors.")
+
   # Resolve the top-k indices helper (descending value order).
   def TopKIndices(vector, k):
+    r'''
+    Sort the indices by value descending and take the first k.
+
+    Parameters:
+      vector (Any): Value supplied by the caller.
+      k (Any): Value supplied by the caller.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      # Sort the indices by value descending and take the first k (called inside its enclosing scope).
+      result = TopKIndices(vector=None, k=None)
+      print(result)
+
+    '''
     # Sort the indices by value descending and take the first k.
     return list(np.argsort(-vector)[:k])
+
   # Initialise the pairwise statistics.
   spearmanValues, kendallValues, jaccardValues = [], [], []
   # Initialise the pairwise detail rows.
@@ -8558,20 +10071,20 @@ def AuditGroup(vectors, topK):
   coverage = set.union(*topSets)
   # Assemble the summary dictionary.
   summary = {
-    "NumPartitions": len(vectors),
-    "NumFeatures": int(np.asarray(vectors[0]).shape[0]),
-    "TopK": int(topK),
-    "SpearmanMean": float(np.mean(spearmanValues)),
-    "SpearmanMin": float(np.min(spearmanValues)),
-    "SpearmanMax": float(np.max(spearmanValues)),
-    "KendallMean": float(np.mean(kendallValues)),
-    "KendallMin": float(np.min(kendallValues)),
-    "KendallMax": float(np.max(kendallValues)),
-    "TopKJaccardMean": float(np.mean(jaccardValues)),
-    "TopKJaccardMin": float(np.min(jaccardValues)),
-    "TopKJaccardMax": float(np.max(jaccardValues)),
+    "NumPartitions"    : len(vectors),
+    "NumFeatures"      : int(np.asarray(vectors[0]).shape[0]),
+    "TopK"             : int(topK),
+    "SpearmanMean"     : float(np.mean(spearmanValues)),
+    "SpearmanMin"      : float(np.min(spearmanValues)),
+    "SpearmanMax"      : float(np.max(spearmanValues)),
+    "KendallMean"      : float(np.mean(kendallValues)),
+    "KendallMin"       : float(np.min(kendallValues)),
+    "KendallMax"       : float(np.max(kendallValues)),
+    "TopKJaccardMean"  : float(np.mean(jaccardValues)),
+    "TopKJaccardMin"   : float(np.min(jaccardValues)),
+    "TopKJaccardMax"   : float(np.max(jaccardValues)),
     "TopKConsensusSize": len(consensus),
-    "TopKCoverageSize": len(coverage),
+    "TopKCoverageSize" : len(coverage),
   }
   # Return the summary and the pairwise rows.
   return summary, pairs

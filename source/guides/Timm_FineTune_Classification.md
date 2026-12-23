@@ -1,7 +1,7 @@
 # Timm Fine-Tune Classification (`Timm_FineTune_Classification.py`)
 
 > **Companion example:** [`HMB/Examples/Timm_FineTune_Classification.py`](https://github.com/HossamBalaha/HMB-Helpers-Package/blob/main/HMB/Examples/Timm_FineTune_Classification.py)
-> **Modules used:** `HMB.PyTorchHelper`, `HMB.PyTorchTrainingPipeline`, `HMB.DatasetsHelper`, `HMB.Initializations`, `HMB.Utils` + timm, splitfolders
+> **Modules used:** `HMB.PyTorchHelper`, `HMB.PyTorchTrainingPipeline`, `HMB.DatasetsHelper`, `HMB.Initializations`, `HMB.LoggingHelper` + timm, splitfolders
 > **Audience:** transfer-learning practitioners fine-tuning any timm backbone on an ImageFolder.
 
 ---

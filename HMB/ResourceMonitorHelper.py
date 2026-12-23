@@ -1,10 +1,15 @@
+r'''
+Helper module of the HMB Helpers Package covering resource monitor helper.
+
+'''
+
 import os
 import threading
 import time
 from datetime import datetime
-from typing import Any, Dict, Optional
+from typing import Any, Callable, Dict, Optional
 
-from HMB.Utils import DumpJsonFile
+from HMB.SerializationHelper import DumpJsonFile
 
 
 class ResourceMonitor:
@@ -14,6 +19,19 @@ class ResourceMonitor:
   The sampler integrates instantaneous power readings over time into energy
   and keeps per-phase timing records. All readings land in a CSV log while
   the integrated summary is exported as one JSON profile.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.ResourceMonitorHelper import ResourceMonitor
+
+    # Background sampler recording wall time, power, energy, and CO2 estimates.
+    instance = ResourceMonitor(outputDirectory="example")
+
+    result = instance.ProbePsutil()
+    print(result)
+
   '''
 
   def __init__(
@@ -23,6 +41,29 @@ class ResourceMonitor:
     logger: Any = None,
     label: str = "Run"
   ) -> None:
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      outputDirectory (str): Value supplied by the caller.
+      config (Optional, Optional): Value supplied by the caller. Default is None.
+      logger (Any, Optional): Value supplied by the caller. Default is None.
+      label (str, Optional): Value supplied by the caller. Default is 'Run'.
+
+    Returns:
+      None: The value produced by this callable.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.ResourceMonitorHelper import ResourceMonitor
+
+      # Initialize the resource monitor instance.
+      instance = ResourceMonitor(outputDirectory="value")
+      print(instance)
+
+    '''
     # Import the standard logging interface lazily.
     import logging
 
@@ -87,6 +128,19 @@ class ResourceMonitor:
 
     Returns:
       constant (bool).
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.ResourceMonitorHelper import ResourceMonitor
+
+      # Execute ``ProbePsutil``.
+      instance = ResourceMonitor(outputDirectory="example")
+
+      result = instance.ProbePsutil()
+      print(result)
+
     '''
 
     # Probe the psutil availability and prime the CPU percent counter.
@@ -112,6 +166,19 @@ class ResourceMonitor:
 
     Returns:
       a sequence.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.ResourceMonitorHelper import ResourceMonitor
+
+      # Execute ``ProbeNvml``.
+      instance = ResourceMonitor(outputDirectory="example")
+
+      result = instance.ProbeNvml()
+      print(result)
+
     '''
 
     # Probe the NVML handle and the CUDA device availability.
@@ -156,6 +223,19 @@ class ResourceMonitor:
 
     Returns:
       one of: None; a computed value.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.ResourceMonitorHelper import ResourceMonitor
+
+      # Execute ``ReadGpuPowerWatts``.
+      instance = ResourceMonitor(outputDirectory="example")
+
+      result = instance.ReadGpuPowerWatts()
+      print(result)
+
     '''
 
     # Read the instantaneous GPU power draw in watts.
@@ -190,6 +270,18 @@ class ResourceMonitor:
 
     Returns:
       None. The procedure only produces side effects.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.ResourceMonitorHelper import ResourceMonitor
+
+      # Execute ``SampleOnce``.
+      instance = ResourceMonitor(outputDirectory="example")
+
+      instance.SampleOnce()
+
     '''
 
     # Collect one resource sample and integrate it into the energy totals.
@@ -254,6 +346,18 @@ class ResourceMonitor:
 
     Returns:
       None. The procedure only produces side effects.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.ResourceMonitorHelper import ResourceMonitor
+
+      # Execute ``SamplingLoop``.
+      instance = ResourceMonitor(outputDirectory="example")
+
+      instance.SamplingLoop()
+
     '''
 
     # Run the sampling loop until the stop flag is raised.
@@ -271,10 +375,25 @@ class ResourceMonitor:
 
     Returns:
       the value of `self`.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.ResourceMonitorHelper import ResourceMonitor
+
+      # Execute ``Start``.
+      instance = ResourceMonitor(outputDirectory="example")
+
+      result = instance.Start()
+      print(result)
+
     '''
 
     # Start the background sampling thread and the total timer.
     self.startTimestamp = time.time()
+    # Anchor the monotonic timer used for duration math (immune to clock adjustments).
+    self.monotonicStart = time.perf_counter()
     # Write the CSV header row.
     with open(self.logPath, "w", encoding="utf-8") as handle:
       # Write the column header line.
@@ -301,6 +420,19 @@ class ResourceMonitor:
 
     Returns:
       one of: a computed value; constant (float).
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.ResourceMonitorHelper import ResourceMonitor
+
+      # Execute ``Stop``.
+      instance = ResourceMonitor(outputDirectory="example")
+
+      result = instance.Stop()
+      print(result)
+
     '''
 
     # Stop the sampling thread and resolve the total monitored duration.
@@ -313,8 +445,8 @@ class ResourceMonitor:
     self.thread.join(timeout=max(self.samplingIntervalSeconds * 3.0, 5.0))
     # Collect one final sample after the loop stopped.
     self.SampleOnce()
-    # Resolve the total monitored duration in seconds.
-    self.totalSeconds = time.time() - self.startTimestamp
+    # Resolve the total monitored duration in seconds on the monotonic clock.
+    self.totalSeconds = time.perf_counter() - self.monotonicStart
     # Nullify the thread handle so the monitor cannot be stopped twice.
     self.thread = None
     # Return the total monitored duration.
@@ -331,10 +463,22 @@ class ResourceMonitor:
 
     Returns:
       None. The procedure only produces side effects.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.ResourceMonitorHelper import ResourceMonitor
+
+      # Execute ``BeginPhase``.
+      instance = ResourceMonitor(outputDirectory="example")
+
+      instance.BeginPhase(phaseName="example")
+
     '''
 
-    # Mark the start of one named execution phase.
-    self.phaseStarts[phaseName] = time.time()
+    # Mark the start of one named execution phase on the monotonic clock.
+    self.phaseStarts[phaseName] = time.perf_counter()
 
   def EndPhase(self, phaseName: str) -> Optional[float]:
     r'''
@@ -347,6 +491,19 @@ class ResourceMonitor:
 
     Returns:
       one of: None; the value of `duration`.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.ResourceMonitorHelper import ResourceMonitor
+
+      # Execute ``EndPhase``.
+      instance = ResourceMonitor(outputDirectory="example")
+
+      result = instance.EndPhase(phaseName="example")
+      print(result)
+
     '''
 
     # Mark the end of one named execution phase and store its duration.
@@ -355,8 +512,8 @@ class ResourceMonitor:
     if (startTimestamp is None):
       # Signal the unmatched phase end.
       return None
-    # Resolve the phase duration in seconds.
-    duration = time.time() - startTimestamp
+    # Resolve the phase duration in seconds on the monotonic clock.
+    duration = time.perf_counter() - startTimestamp
     # Store the duration keyed by the phase name.
     self.phaseRecords[phaseName] = self.phaseRecords.get(phaseName, 0.0) + duration
     # Return the phase duration.
@@ -370,6 +527,19 @@ class ResourceMonitor:
 
     Returns:
       a dict.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.ResourceMonitorHelper import ResourceMonitor
+
+      # Execute ``BuildProfile``.
+      instance = ResourceMonitor(outputDirectory="example")
+
+      result = instance.BuildProfile()
+      print(result)
+
     '''
 
     # Assemble the integrated resource profile dictionary.
@@ -391,7 +561,7 @@ class ResourceMonitor:
     # Resolve the total energy in joules.
     totalEnergyJoules = self.cpuEnergyJoules + self.gpuEnergyJoules
     # Resolve the guarded total duration.
-    totalSeconds = getattr(self, "totalSeconds", time.time() - getattr(self, "startTimestamp", time.time()))
+    totalSeconds = getattr(self, "totalSeconds", time.perf_counter() - getattr(self, "monotonicStart", time.perf_counter()))
     # Assemble the profile with CamelCase keys.
     return {
       "Label"                  : self.label,
@@ -426,6 +596,19 @@ class ResourceMonitor:
 
     Returns:
       the value of `resolvedPath`.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.ResourceMonitorHelper import ResourceMonitor
+
+      # Execute ``WriteProfile``.
+      instance = ResourceMonitor(outputDirectory="example")
+
+      result = instance.WriteProfile(profilePath="path/to/input")
+      print(result)
+
     '''
 
     # Persist the integrated resource profile as a JSON artifact.
@@ -445,6 +628,18 @@ class ResourceMonitor:
 
     Returns:
       None. The procedure only produces side effects.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.ResourceMonitorHelper import ResourceMonitor
+
+      # Execute ``LogSummary``.
+      instance = ResourceMonitor(outputDirectory="example")
+
+      instance.LogSummary()
+
     '''
 
     # Log a one-line human-readable resource summary.
@@ -461,15 +656,67 @@ class ResourceMonitor:
 class PhaseTimer:
   r'''
   Context manager recording one named phase inside a ResourceMonitor.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.ResourceMonitorHelper import PhaseTimer
+
+    # Context manager recording one named phase inside a ResourceMonitor.
+    instance = PhaseTimer(
+      monitor=True,
+      phaseName="example",
+    )
+
   '''
 
   def __init__(self, monitor: ResourceMonitor, phaseName: str) -> None:
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      monitor (ResourceMonitor): Value supplied by the caller.
+      phaseName (str): Value supplied by the caller.
+
+    Returns:
+      None: The value produced by this callable.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.ResourceMonitorHelper import PhaseTimer
+
+      # Initialize the phase timer instance.
+      instance = PhaseTimer(monitor=None, phaseName="value")
+      print(instance)
+
+    '''
     # Bind the phase timer to one monitor and phase name.
     self.phaseName = phaseName
     # Persist the bound monitor instance.
     self.monitor = monitor
 
   def __enter__(self) -> "PhaseTimer":
+    r'''
+    Enter the runtime context and return this instance.
+
+    Returns:
+      PhaseTimer: The value produced by this callable.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.ResourceMonitorHelper import PhaseTimer
+
+      # Enter the runtime context and return this instance.
+      instance = PhaseTimer()
+      result = instance.__enter__()
+      print(result)
+
+    '''
     # Enter the phase context and mark its start.
     if (self.monitor is not None):
       # Begin the named phase.
@@ -478,10 +725,77 @@ class PhaseTimer:
     return self
 
   def __exit__(self, exceptionType: Any, exceptionValue: Any, traceback: Any) -> None:
+    r'''
+    Exit the runtime context, releasing the held resources.
+
+    Parameters:
+      exceptionType (Any): Value supplied by the caller.
+      exceptionValue (Any): Value supplied by the caller.
+      traceback (Any): Value supplied by the caller.
+
+    Returns:
+      None: The value produced by this callable.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.ResourceMonitorHelper import PhaseTimer
+
+      # Exit the runtime context, releasing the held resources.
+      instance = PhaseTimer()
+      result = instance.__exit__(exceptionType=None, exceptionValue=None, traceback=None)
+      print(result)
+
+    '''
     # Exit the phase context and store its duration.
     if (self.monitor is not None):
       # End the named phase.
       self.monitor.EndPhase(self.phaseName)
+
+
+def CodeCarbonCodeEstimation(func: Callable) -> Any:
+  r'''
+  Estimate the carbon emissions of a function call using CodeCarbon.
+  Reference: https://docs.codecarbon.io/latest/
+
+  You can also use:
+    - codecarbon detect (to detect the hardware).
+    - codecarbon monitor --no-api -- python your_script.py (To track any script without changing the code).
+
+  Parameters:
+    func (Callable): The function to estimate emissions for. This should be a callable that can be executed without arguments.
+
+
+  Returns:
+    float or None: The estimated carbon emissions in kg CO2 equivalent, or None if estimation fails.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.ResourceMonitorHelper import CodeCarbonCodeEstimation
+
+    # Estimate the carbon emissions of a function call using CodeCarbon.
+    result = CodeCarbonCodeEstimation(func=lambda x: x)
+    print(result)
+
+  '''
+
+  try:
+    from codecarbon import EmissionsTracker
+    tracker = EmissionsTracker()
+    tracker.start()
+    func()
+    emissions = tracker.stop()
+    print(f"Estimated carbon emissions: {emissions} kg CO2eq")
+    return emissions
+  except ImportError:
+    print("CodeCarbon is not installed. Please install it to use this feature.")
+    return None
+  except Exception as e:
+    print(f"An error occurred during carbon estimation: {e}")
+    return None
 
 
 if __name__ == "__main__":

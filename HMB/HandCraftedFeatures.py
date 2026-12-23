@@ -1,4 +1,4 @@
-'''
+r'''
 This module provides functions for calculating handcrafted features from images and their masks (if existing).
 
 .. note::
@@ -16,16 +16,13 @@ References:
 Usage:
    These functions are designed to extract meaningful features from images,
    which can be used in various applications such as image analysis, machine learning, and radiomics.
+
 '''
 # Import the required libraries.
 import cv2  # OpenCV for image processing.
 import math  # Math module for mathematical operations.
 import numpy as np  # NumPy for numerical operations.
 
-
-# ===========================================================================================
-# Function(s) for calculating first-order statistical features from an image.
-# ===========================================================================================
 
 def FirstOrderFeatures2D(img, mask, isNorm=True, ignoreZeros=True):
   r'''
@@ -41,6 +38,21 @@ def FirstOrderFeatures2D(img, mask, isNorm=True, ignoreZeros=True):
     tuple: A tuple containing:
       - dict: A dictionary containing the calculated first-order features.
       - numpy.ndarray: The histogram of the pixel values in the region of interest.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.HandCraftedFeatures import FirstOrderFeatures2D
+
+    # Calculate first-order statistical features from an image using a mask.
+    result = FirstOrderFeatures2D(
+      img=np.zeros((4, 4)),
+      mask=np.zeros((4, 4)),
+    )
+    print(result)
+
   '''
 
   # Extract the Region of Interest (ROI) using the mask.
@@ -132,6 +144,18 @@ def FirstOrderFeatures2DV2(data, isNorm=True, ignoreZeros=True):
     tuple: A tuple containing:
       - dict: A dictionary containing the calculated first-order features.
       - numpy.ndarray: The histogram of the pixel values in the region of interest.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.HandCraftedFeatures import FirstOrderFeatures2DV2
+
+    # Calculate first-order statistical features from an image using a mask.
+    result = FirstOrderFeatures2DV2(data=np.zeros((4, 4)))
+    print(result)
+
   '''
 
   # Calculate the histogram of the cropped ROI.
@@ -203,10 +227,6 @@ def FirstOrderFeatures2DV2(data, isNorm=True, ignoreZeros=True):
   return results, hist2D
 
 
-# ===========================================================================================
-# Function(s) for calculating Gray-Level Co-occurrence Matrix (GLCM) and its features.
-# ===========================================================================================
-
 def CalculateGLCMCooccuranceMatrix(image, d, theta, isSymmetric=False, isNorm=True, ignoreZeros=True, epsilon=1e-6):
   r'''
   Calculate the Gray-Level Co-occurrence Matrix (GLCM) for a given image.
@@ -225,6 +245,22 @@ def CalculateGLCMCooccuranceMatrix(image, d, theta, isSymmetric=False, isNorm=Tr
 
   Raises:
     ValueError: If the distance 'd' is less than 1 or greater than or equal to the number of unique intensity levels.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.HandCraftedFeatures import CalculateGLCMCooccuranceMatrix
+
+    # Calculate the Gray-Level Co-occurrence Matrix (GLCM) for a given image.
+    result = CalculateGLCMCooccuranceMatrix(
+      image=np.zeros((4, 4)),
+      d=1,
+      theta=0.5,
+    )
+    print(result)
+
   '''
 
   # Determine the number of unique intensity levels in the matrix.
@@ -305,6 +341,22 @@ def CalculateGLCMCooccuranceMatrix3D(volume, d, theta, isSymmetric=False, isNorm
   Raises:
     ValueError: If the distance 'd' is less than 1, greater than or equal to the number of slices,
       or greater than or equal to the number of unique intensity levels.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.HandCraftedFeatures import CalculateGLCMCooccuranceMatrix3D
+
+    # Calculate the 3D Gray-Level Co-occurrence Matrix (GLCM) for a given volume.
+    result = CalculateGLCMCooccuranceMatrix3D(
+      volume=np.zeros((4, 4)),
+      d=1,
+      theta=0.5,
+    )
+    print(result)
+
   '''
 
   # Determine the number of unique intensity levels in the volume.
@@ -394,6 +446,18 @@ def CalculateGLCMFeaturesOptimized(coMatrix):
       - MeanY: Mean of the columns in the GLCM.
       - StdDevX: Standard deviation of the rows in the GLCM.
       - StdDevY: Standard deviation of the columns in the GLCM.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.HandCraftedFeatures import CalculateGLCMFeaturesOptimized
+
+    # Calculate texture features from a Gray-Level Co-occurrence Matrix (GLCM).
+    result = CalculateGLCMFeaturesOptimized(coMatrix=np.zeros((4, 4)))
+    print(result)
+
   '''
 
   N = coMatrix.shape[0]  # Number of unique intensity levels.
@@ -467,10 +531,6 @@ def CalculateGLCMFeaturesOptimized(coMatrix):
   }
 
 
-# ===========================================================================================
-# Function(s) for calculating Gray-Level Run-Length Matrix (GLRLM) and its features.
-# ===========================================================================================
-
 def CalculateGLRLMRunLengthMatrix(matrix, theta, isNorm=True, ignoreZeros=True, epsilon=1e-6):
   r'''
   Calculate the Gray-Level Run-Length Matrix (GLRLM) for a given 2D matrix.
@@ -490,6 +550,21 @@ def CalculateGLRLMRunLengthMatrix(matrix, theta, isNorm=True, ignoreZeros=True, 
 
   Returns:
     numpy.ndarray: A 2D matrix representing the Gray-Level Run-Length Matrix. The rows correspond to intensity levels, and the columns correspond to run lengths. If `isNorm` is True, the matrix is normalized.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.HandCraftedFeatures import CalculateGLRLMRunLengthMatrix
+
+    # Calculate the Gray-Level Run-Length Matrix (GLRLM) for a given 2D matrix.
+    result = CalculateGLRLMRunLengthMatrix(
+      matrix=np.zeros((4, 4)),
+      theta=0.5,
+    )
+    print(result)
+
   '''
 
   # Calculate minimum intensity value in the input matrix for intensity range adjustment.
@@ -585,6 +660,21 @@ def CalculateGLRLMFeatures(rlMatrix, image):
       - "Run Percentage"              : Ratio of runs to the total number of pixels.
       - "Low Gray Level Run Emphasis" : Emphasizes runs with low gray levels.
       - "High Gray Level Run Emphasis": Emphasizes runs with high gray levels.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.HandCraftedFeatures import CalculateGLRLMFeatures
+
+    # Calculate texture features from a Gray-Level Run-Length Matrix (GLRLM).
+    result = CalculateGLRLMFeatures(
+      rlMatrix=np.zeros((4, 4)),
+      image=np.zeros((4, 4)),
+    )
+    print(result)
+
   '''
 
   # Determine minimum intensity value in the original image.
@@ -611,12 +701,12 @@ def CalculateGLRLMFeatures(rlMatrix, image):
 
   # Calculate Gray Level Non-Uniformity (GLN) measuring gray level distribution consistency.
   gln = np.sum(
-    np.sum(rlMatrix, axis=1) ** 2,  # Row sums squared
+    np.sum(rlMatrix, axis=1) ** 2,  # Row sums squared.
   ) / rlN
 
   # Calculate Run Length Non-Uniformity (RLN) measuring run length distribution consistency.
   rln = np.sum(
-    np.sum(rlMatrix, axis=0) ** 2,  # Column sums squared
+    np.sum(rlMatrix, axis=0) ** 2,  # Column sums squared.
   ) / rlN
 
   # Calculate Run Percentage (RP) indicating proportion of image occupied by runs.
@@ -658,27 +748,42 @@ def CalculateGLRLMRunLengthMatrix3D(volume, theta, isNorm=True, ignoreZeros=True
 
   Returns:
     rlMatrix (numpy.ndarray): 2D matrix of size (intensity levels × max run length).
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.HandCraftedFeatures import CalculateGLRLMRunLengthMatrix3D
+
+    # Calculate 3D Gray-Level Run-Length Matrix (GLRLM) for volumetric texture analysis.
+    result = CalculateGLRLMRunLengthMatrix3D(
+      volume=np.zeros((4, 4)),
+      theta=0.5,
+    )
+    print(result)
+
   '''
 
   # Calculate intensity range parameters for matrix indexing.
   minA = np.min(volume)
   maxA = np.max(volume)
-  N = maxA - minA + 1  # Number of discrete intensity levels
-  R = np.max(volume.shape)  # Maximum possible run length
+  N = maxA - minA + 1  # Number of discrete intensity levels.
+  R = np.max(volume.shape)  # Maximum possible run length.
 
   # Initialize empty GLRLM and pixel tracking matrix.
   rlMatrix = np.zeros((N, R))
   seenMatrix = np.zeros(volume.shape)
 
   # Calculate directional components using spherical coordinates.
-  dx = int(np.round(np.cos(theta) * np.sin(theta)))  # X-axis step
-  dy = int(np.round(np.sin(theta) * np.sin(theta)))  # Y-axis step
-  dz = int(np.round(np.cos(theta)))  # Z-axis step
+  dx = int(np.round(np.cos(theta) * np.sin(theta)))  # X-axis step.
+  dy = int(np.round(np.sin(theta) * np.sin(theta)))  # Y-axis step.
+  dz = int(np.round(np.cos(theta)))  # Z-axis step.
 
   # Iterate through all voxels in 3D volume.
-  for i in range(volume.shape[0]):  # Z-dimension
-    for j in range(volume.shape[1]):  # Y-dimension
-      for k in range(volume.shape[2]):  # X-dimension
+  for i in range(volume.shape[0]):  # Z-dimension.
+    for j in range(volume.shape[1]):  # Y-dimension.
+      for k in range(volume.shape[2]):  # X-dimension.
         # Skip previously processed voxels.
         if (seenMatrix[i, j, k] == 1):
           continue
@@ -719,10 +824,6 @@ def CalculateGLRLMRunLengthMatrix3D(volume, theta, isNorm=True, ignoreZeros=True
   return rlMatrix
 
 
-# ===========================================================================================
-# Function(s) for calculating Gray-Level Size-Zone Matrix (GLSZM) and its features.
-# ===========================================================================================
-
 def FindConnectedRegions(image, connectivity=4):
   r'''
   Finds connected regions in a 2D image based on pixel connectivity.
@@ -734,10 +835,22 @@ def FindConnectedRegions(image, connectivity=4):
 
   Returns:
     dict: A dictionary where keys are unique pixel values from the image, and values are lists of sets. Each set contains the coordinates (i, j) of pixels belonging to a connected region for that pixel value.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.HandCraftedFeatures import FindConnectedRegions
+
+    # Finds connected regions in a 2D image based on pixel connectivity.
+    result = FindConnectedRegions(image=np.zeros((4, 4)))
+    print(result)
+
   '''
 
   def RecursiveHelper(i, j, currentPixel, region, seenMatrix, connectivity=4):
-    '''
+    r'''
     Recursive helper function to find all connected pixels for a given starting pixel.
 
     Parameters:
@@ -747,8 +860,23 @@ def FindConnectedRegions(image, connectivity=4):
       region (set): A set to store the coordinates of connected pixels.
       seenMatrix (numpy.ndarray): A 2D matrix to track visited pixels.
       connectivity (int): The type of connectivity (4 or 8).
-    Returns:
-      None.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.HandCraftedFeatures import RecursiveHelper
+
+      # Recursive helper function to find all connected pixels for a given starting pixel.
+      RecursiveHelper(
+      i=1,
+      j=1,
+      currentPixel=1,
+      region={1, 2, 3},
+      seenMatrix=np.zeros((4, 4)),
+      )
+
     '''
 
     # Check if the current pixel is out of bounds, already seen, or not matching the current pixel value.
@@ -838,6 +966,18 @@ def CalculateGLSZMSizeZoneMatrix(image, connectivity=4, isNorm=False, ignoreZero
   Raises:
     ValueError: If the input image is not 2D, if connectivity is not 4 or 8, if the image is empty,
       or if the image is completely black.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.HandCraftedFeatures import CalculateGLSZMSizeZoneMatrix
+
+    # Calculate the Size-Zone Matrix for a given image based on connected regions.
+    result = CalculateGLSZMSizeZoneMatrix(image=np.zeros((4, 4)))
+    print(result)
+
   '''
 
   if (image.ndim != 2):
@@ -923,6 +1063,23 @@ def CalculateGLSZMFeatures(szMatrix, data, N, Z, epsilon=1e-6):
       - "Small Zone High Gray Level Emphasis (SZHGE)": Emphasizes small zones with high gray levels.
       - "Large Zone Low Gray Level Emphasis (LZGLE)": Emphasizes large zones with low gray levels.
       - "Large Zone High Gray Level Emphasis (LZHGE)": Emphasizes large zones with high gray levels.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.HandCraftedFeatures import CalculateGLSZMFeatures
+
+    # Calculate the features of the Size-Zone Matrix (GLSZM).
+    result = CalculateGLSZMFeatures(
+      szMatrix=np.zeros((4, 4)),
+      data=np.zeros((4, 4)),
+      N=1,
+      Z=1,
+    )
+    print(result)
+
   '''
 
   # Calculate the total number of zones in the size-zone matrix.
@@ -955,14 +1112,14 @@ def CalculateGLSZMFeatures(szMatrix, data, N, Z, epsilon=1e-6):
 
   # Gray Level Variance.
   glv = np.sum(
-  # Compute variance for each gray level.
+    # Compute variance for each gray level.
     (np.sum(szMatrix, axis=1)) *
     ((np.arange(1, N + 1) - np.mean(np.arange(1, N + 1))) ** 2),
   ) / szN  # Normalize by the total number of zones.
 
   # Zone Size Variance.
   zsv = np.sum(
-  # Compute variance for zone sizes.
+    # Compute variance for zone sizes.
     (np.sum(szMatrix, axis=0)) *
     ((np.arange(1, Z + 1) - np.mean(np.arange(1, Z + 1))) ** 2),
   ) / szN  # Normalize by the total number of zones.
@@ -972,44 +1129,44 @@ def CalculateGLSZMFeatures(szMatrix, data, N, Z, epsilon=1e-6):
   log[log == -np.inf] = 0  # Replace -inf with 0.
   log[log < 0] = 0  # Replace negative values with 0.
   zse = np.sum(
-  # Compute entropy for zone sizes.
+    # Compute entropy for zone sizes.
     szMatrix * log,
   ) / szN  # Normalize by the total number of zones.
 
   # Low Gray Level Zone Emphasis.
   lgze = np.sum(
-  # Divide each gray level by its squared value.
+    # Divide each gray level by its squared value.
     szMatrix / (np.arange(1, N + 1)[:, None] ** 2),
   ).sum() / szN  # Normalize by the total number of zones.
 
   # High Gray Level Zone Emphasis.
   hgze = np.sum(
-  # Multiply each gray level by its squared value.
+    # Multiply each gray level by its squared value.
     szMatrix * (np.arange(1, N + 1)[:, None] ** 2),
   ).sum() / szN  # Normalize by the total number of zones.
 
   # Small Zone Low Gray Level Emphasis.
   # Adding epsilon to avoid division by zero.
   szlge = np.sum(
-  # Combine small zone and low gray level emphasis.
+    # Combine small zone and low gray level emphasis.
     szMatrix / ((np.arange(1, Z + 1) ** 2) * (np.arange(1, N + 1)[:, None] ** 2) + epsilon),
   ).sum() / szN  # Normalize by the total number of zones.
 
   # Small Zone High Gray Level Emphasis.
   szhge = np.sum(
-  # Combine small zone and high gray level emphasis.
+    # Combine small zone and high gray level emphasis.
     szMatrix * (np.arange(1, N + 1)[:, None] ** 2) / ((np.arange(1, Z + 1) ** 2) + epsilon),
   ).sum() / szN  # Normalize by the total number of zones.
 
   # Large Zone Low Gray Level Emphasis.
   lzgle = np.sum(
-  # Combine large zone and low gray level emphasis.
+    # Combine large zone and low gray level emphasis.
     szMatrix * (np.arange(1, Z + 1) ** 2) / (np.arange(1, N + 1)[:, None] ** 2),
   ).sum() / szN  # Normalize by the total number of zones.
 
   # Large Zone High Gray Level Emphasis.
   lzhge = np.sum(
-  # Combine large zone and high gray level emphasis.
+    # Combine large zone and high gray level emphasis.
     szMatrix * (np.arange(1, Z + 1) ** 2) * (np.arange(1, N + 1)[:, None] ** 2),
   ).sum() / szN  # Normalize by the total number of zones.
 
@@ -1043,10 +1200,22 @@ def FindConnectedRegions3D(volume, connectivity=6):
 
   Returns:
     dict: A dictionary where keys are unique pixel values from the volume, and values are lists of sets. Each set contains the coordinates (i, j, k) of pixels belonging to a connected region for that pixel value.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.HandCraftedFeatures import FindConnectedRegions3D
+
+    # Finds connected regions in a 3D volume based on pixel connectivity.
+    result = FindConnectedRegions3D(volume=np.zeros((4, 4)))
+    print(result)
+
   '''
 
   def RecursiveHelper(i, j, k, currentPixel, region, seenMatrix, connectivity=6):
-    '''
+    r'''
     Recursive helper function to find all connected pixels for a given starting pixel.
 
     Parameters:
@@ -1057,8 +1226,24 @@ def FindConnectedRegions3D(volume, connectivity=6):
       region (set): A set to store the coordinates of connected pixels.
       seenMatrix (numpy.ndarray): A 3D matrix to track visited pixels.
       connectivity (int): The type of connectivity (6 or 26).
-    Returns:
-      None.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.HandCraftedFeatures import RecursiveHelper
+
+      # Recursive helper function to find all connected pixels for a given starting pixel.
+      RecursiveHelper(
+      i=1,
+      j=1,
+      k=3,
+      currentPixel=1,
+      region={1, 2, 3},
+      seenMatrix=np.zeros((4, 4)),
+      )
+
     '''
 
     # Check if the current pixel is out of bounds, already seen, or not matching the current pixel value.
@@ -1175,6 +1360,18 @@ def CalculateGLSZMSizeZoneMatrix3D(volume, connectivity=6, isNorm=True, ignoreZe
   Raises:
     ValueError: If the input volume is not a 3D array, if connectivity is not 6 or 26,
       if the input volume is empty, or if the input volume is completely black.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.HandCraftedFeatures import CalculateGLSZMSizeZoneMatrix3D
+
+    # Calculate the Size-Zone Matrix for a 3D volume based on connected regions.
+    result = CalculateGLSZMSizeZoneMatrix3D(volume=np.zeros((4, 4)))
+    print(result)
+
   '''
 
   if (volume.ndim != 3):
@@ -1195,7 +1392,7 @@ def CalculateGLSZMSizeZoneMatrix3D(volume, connectivity=6, isNorm=True, ignoreZe
   # Determine the number of unique pixel values in the volume.
   minA = np.min(volume)
   maxA = np.max(volume)
-  N = maxA - minA + 1  # Number of discrete intensity levels
+  N = maxA - minA + 1  # Number of discrete intensity levels.
 
   # Find the maximum size of any region in the dictionary.
   Z = np.max([
@@ -1227,10 +1424,6 @@ def CalculateGLSZMSizeZoneMatrix3D(volume, connectivity=6, isNorm=True, ignoreZe
   return szMatrix, szDict, N, Z  # Return the computed outputs.
 
 
-# ===========================================================================================
-# Function(s) for handling the local binary patterns (LBP) and other functions that
-# generate kernels, layers, or patterns. Such as LBP, Gabor, HOG, etc.
-# ===========================================================================================
 def BuildLBPKernel(
   distance=1,  # Distance parameter to determine the size of the kernel.
   theta=135,  # Angle parameter to rotate the kernel (default is 135 degrees).
@@ -1254,6 +1447,17 @@ def BuildLBPKernel(
 
   Raises:
     ValueError: If the distance is less than 1, or if theta is not in the range [0, 360], or if theta is not a multiple of the angle between elements.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.HandCraftedFeatures import BuildLBPKernel
+
+    # Build a kernel matrix for Local Binary Pattern (LBP) computation.
+    result = BuildLBPKernel(distance=1)
+    print(result)
+
   '''
 
   # Check if the distance is less than 1, raising a ValueError if true.
@@ -1361,6 +1565,18 @@ def LocalBinaryPattern2D(
 
   Raises:
     ValueError: If the distance is less than 1, exceeds half of the image dimensions, or if the angle (theta) is outside the valid range (0 to 360 degrees).
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.HandCraftedFeatures import LocalBinaryPattern2D
+
+    # Compute the Local Binary Pattern (LBP) matrix for a given 2D matrix.
+    result = LocalBinaryPattern2D(matrix=np.zeros((4, 4)))
+    print(result)
+
   '''
 
   # Check if the distance is less than 1, raising a ValueError if true.
@@ -1454,6 +1670,18 @@ def UniformLocalBinaryPattern2D(
 
   Returns:
     numpy.ndarray: Uniform LBP matrix with the same shape as the input image, containing LBP values.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.HandCraftedFeatures import UniformLocalBinaryPattern2D
+
+    # Compute the Uniform Local Binary Pattern (LBP) matrix for a given 2D matrix.
+    result = UniformLocalBinaryPattern2D(matrix=np.zeros((4, 4)))
+    print(result)
+
   '''
 
   # Run the standard LBP function to get the LBP matrix.
@@ -1516,6 +1744,18 @@ def ComputeHogImage(imgGray, pixelsPerCell=(8, 8), orientations=9, eps=1e-5):
 
   Returns:
     numpy.ndarray: HOG visualization image as a 2D NumPy array (uint8).
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.HandCraftedFeatures import ComputeHogImage
+
+    # Compute a HOG-like visualization image from a grayscale input image.
+    result = ComputeHogImage(imgGray=np.zeros((4, 4)))
+    print(result)
+
   '''
 
   # Validate the input image is provided.
@@ -1629,6 +1869,18 @@ def ComputeGaborResponses(imgGray, scales=3, orientations=4, ksize=31, sigma=Non
 
   Returns:
     list: A list of tuples, each containing (scaleIndex, orientationIndex, responseImage).
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.HandCraftedFeatures import ComputeGaborResponses
+
+    # Compute Gabor filter bank responses for a grayscale image.
+    result = ComputeGaborResponses(imgGray=np.zeros((4, 4)))
+    print(result)
+
   '''
 
   # Validate input image is given.
@@ -1691,6 +1943,18 @@ def ComputeLPQImage(imgGray, winSize=7):
 
   Returns:
     numpy.ndarray: LPQ code image as a 2D NumPy array (uint8).
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.HandCraftedFeatures import ComputeLPQImage
+
+    # Compute the Local Phase Quantization (LPQ) code image from a grayscale input image.
+    result = ComputeLPQImage(imgGray=np.zeros((4, 4)))
+    print(result)
+
   '''
 
   # Validate provided image argument.
@@ -1794,6 +2058,18 @@ def ComputeSobelMaps(imgGray, ksize=3):
     tuple: A tuple containing two 2D NumPy arrays (magN, angN) as uint8 images.
       - magN (numpy.ndarray): Gradient magnitude map (uint8).
       - angN (numpy.ndarray): Gradient angle map (uint8), mapped to [0, 255].
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.HandCraftedFeatures import ComputeSobelMaps
+
+    # Compute Sobel gradient magnitude and angle maps from a grayscale image.
+    result = ComputeSobelMaps(imgGray=np.zeros((4, 4)))
+    print(result)
+
   '''
 
   # Validate input.
@@ -1842,6 +2118,18 @@ def ComputeCanny(imgGray, lowThresh=50, highThresh=150, apertureSize=3):
 
   Returns:
     numpy.ndarray: Canny edge map as a binary uint8 image.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.HandCraftedFeatures import ComputeCanny
+
+    # Compute Canny edge map from a grayscale image.
+    result = ComputeCanny(imgGray=np.zeros((4, 4)))
+    print(result)
+
   '''
   # Validate input exists.
   if (imgGray is None):
@@ -1865,6 +2153,18 @@ def ComputeLocalEntropy(imgGray, winSize=9):
 
   Returns:
     numpy.ndarray: Local entropy map as a uint8 image.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.HandCraftedFeatures import ComputeLocalEntropy
+
+    # Compute local entropy map from a grayscale image.
+    result = ComputeLocalEntropy(imgGray=np.zeros((4, 4)))
+    print(result)
+
   '''
 
   from skimage.filters import rank
@@ -1933,6 +2233,18 @@ def ComputeDistanceTransform(maskImg, signed=True):
 
   Returns:
     numpy.ndarray: Distance transform image as a uint8 image (0..255).
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.HandCraftedFeatures import ComputeDistanceTransform
+
+    # Compute signed or unsigned distance transform from a binary mask image.
+    result = ComputeDistanceTransform(maskImg=np.zeros((4, 4)))
+    print(result)
+
   '''
 
   # Validate mask input.
@@ -1984,6 +2296,18 @@ def ComputeCLAHE(imgGray, clipLimit=2.0, tileGridSize=(8, 8)):
 
   Returns:
     numpy.ndarray: CLAHE enhanced image as a 2D NumPy array (uint8).
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.HandCraftedFeatures import ComputeCLAHE
+
+    # Compute CLAHE (Contrast Limited Adaptive Histogram Equalization) enhanced image.
+    result = ComputeCLAHE(imgGray=np.zeros((4, 4)))
+    print(result)
+
   '''
 
   # Validate input image.
@@ -1998,9 +2322,6 @@ def ComputeCLAHE(imgGray, clipLimit=2.0, tileGridSize=(8, 8)):
   return out
 
 
-# ===========================================================================================
-# Function(s) for calculating shape features.
-# ===========================================================================================
 def ShapeFeatures2D(matrix):
   r'''
   Calculate shape features of a given binary matrix in 2D.
@@ -2037,6 +2358,18 @@ def ShapeFeatures2D(matrix):
 
   Raises:
     ValueError: If the input matrix is empty or not a valid binary image.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.HandCraftedFeatures import ShapeFeatures2D
+
+    # Calculate shape features of a given binary matrix in 2D.
+    result = ShapeFeatures2D(matrix=np.zeros((4, 4)))
+    print(result)
+
   '''
 
   # Check if the input matrix is empty or not.
@@ -2223,9 +2556,21 @@ def ShapeFeatures3D(volume):
       - Flatness: Ratio of the shortest dimension to the intermediate dimension of the bounding box.
       - Rectangularity: Ratio of volume to bounding box volume.
       - Euler Number: Topological characteristic of the shape.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.HandCraftedFeatures import ShapeFeatures3D
+
+    # Calculate 3D shape features of a given binary or labeled volume.
+    result = ShapeFeatures3D(volume=np.zeros((4, 4)))
+    print(result)
+
   '''
 
-  # Import trimesh lazily so the optional 3D mesh dependency is only needed
+  # Import trimesh lazily so the optional 3D mesh dependency is only needed.
   # when 3D shape features are actually requested.
   import trimesh
 
@@ -2311,8 +2656,13 @@ def NGTDMFeatures(image, distance=1, levels=32):
   Raises:
     ValueError: If the image is not 2-D or is smaller than the neighbourhood.
 
-  Examples:
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.HandCraftedFeatures import NGTDMFeatures
     features = NGTDMFeatures(tileImage, levels=32)
+
   '''
 
   # Validate the image shape.
@@ -2357,8 +2707,8 @@ def NGTDMFeatures(image, distance=1, levels=32):
   coarseness = 1.0 / (float(np.sum(pValid * sValid)) + eps)
   # Contrast combines level spread and neighbourhood difference magnitude.
   contrast = (1.0 / (len(validLevels) * (len(validLevels) - 1) + eps)) * \
-    float(np.sum(pValid[:, None] * pValid[None, :] * (iValid[:, None] - iValid[None, :]) ** 2)) * \
-    (float(np.sum(sValid)) / max(counts.sum(), 1.0))
+             float(np.sum(pValid[:, None] * pValid[None, :] * (iValid[:, None] - iValid[None, :]) ** 2)) * \
+             (float(np.sum(sValid)) / max(counts.sum(), 1.0))
   # Busyness penalizes probability mass on rapidly changing levels.
   pDiff = float(np.sum(np.abs(pValid[:, None] - pValid[None, :])))
   busyness = float(np.sum(pValid * sValid)) / (pDiff + eps)
@@ -2368,15 +2718,15 @@ def NGTDMFeatures(image, distance=1, levels=32):
     for b in range(len(validLevels)):
       if (a != b):
         complexity += (abs(iValid[a] - iValid[b]) / (counts.sum() ** 2 * (pValid[a] + pValid[b] + eps))) * \
-          (pValid[a] * sValid[a] + pValid[b] * sValid[b])
+                      (pValid[a] * sValid[a] + pValid[b] * sValid[b])
   # Strength rewards large neighbourhood differences on few levels.
   strength = float(np.sum(pValid * sValid)) / (eps + float(np.sum((pValid[:, None] - pValid[None, :]) ** 2)))
   return {
     "Coarseness": float(coarseness),
-    "Contrast": float(contrast),
-    "Busyness": float(busyness),
+    "Contrast"  : float(contrast),
+    "Busyness"  : float(busyness),
     "Complexity": float(complexity),
-    "Strength": float(strength),
+    "Strength"  : float(strength),
   }
 
 
@@ -2424,18 +2774,33 @@ def ComputeSignalWindowFeatures(frame, signalColumns, timestampColumn=None, grou
     })
     enriched = ComputeSignalWindowFeatures(frame, ["AccX", "AccY"], timestampColumn="t", window=50)
     print(len(enriched.columns))  # 2 raw + 2*19 derived features.
+
   '''
 
-  # Import pandas for the rolling operations.
-  import pandas as pd
   # Work on a copy so the input frame is never modified.
   df = frame.copy()
   # Sort by timestamp when a timestamp column is configured.
   if (timestampColumn is not None):
     # Sort by the timestamp.
     df = df.sort_values(by=timestampColumn)
+
   # Define the per-group feature builder (applied group-wise or globally).
   def BuildGroupFeatures(groupDf):
+    r'''
+    Copy the group frame.
+
+    Parameters:
+      groupDf (Any): Value supplied by the caller.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      # Copy the group frame (called inside its enclosing scope).
+      result = BuildGroupFeatures(groupDf=None)
+      print(result)
+
+    '''
     # Copy the group frame.
     g = groupDf.copy()
     # Iterate over the signal columns.
@@ -2465,9 +2830,11 @@ def ComputeSignalWindowFeatures(frame, signalColumns, timestampColumn=None, grou
       # Zero-crossing count of the window.
       g[f"{column}-ZeroCrossings"] = ((g[column] * g[column].shift(1)) < 0).rolling(window=window).sum()
       # Peak count of the window (strict local maxima above the mean).
-      g[f"{column}-Peaks"] = rolling.apply(lambda x: ((x > x.mean()) & (x > np.roll(x, 1)) & (x > np.roll(x, -1))).sum(), raw=True)
+      g[f"{column}-Peaks"] = rolling.apply(
+        lambda x: ((x > x.mean()) & (x > np.roll(x, 1)) & (x > np.roll(x, -1))).sum(), raw=True)
       # Lag-1 autocorrelation of the window.
-      g[f"{column}-AutoCorr"] = rolling.apply(lambda x: np.corrcoef(x[:-1], x[1:])[0, 1] if (len(x) > 1) else np.nan, raw=True)
+      g[f"{column}-AutoCorr"] = rolling.apply(lambda x: np.corrcoef(x[:-1], x[1:])[0, 1] if (len(x) > 1) else np.nan,
+                                              raw=True)
       # Index of the window maximum (time-to-peak).
       g[f"{column}-TimeToPeak"] = rolling.apply(lambda x: np.argmax(x), raw=True)
       # Spectral energy of the window (sum of squared FFT magnitudes).
@@ -2475,9 +2842,12 @@ def ComputeSignalWindowFeatures(frame, signalColumns, timestampColumn=None, grou
       # Dominant frequency index of the window (peak FFT bin of the positive half).
       g[f"{column}-DominantFreq"] = rolling.apply(lambda x: np.argmax(np.abs(np.fft.fft(x))[:len(x) // 2]), raw=True)
       # Spectral entropy of the window (Shannon entropy of the normalized power spectrum).
-      g[f"{column}-SpectralEntropy"] = rolling.apply(lambda x: (lambda power: -np.sum((power / np.sum(power)) * np.log((power / np.sum(power)) + 1e-12)))(np.abs(np.fft.fft(x)) ** 2), raw=True)
+      g[f"{column}-SpectralEntropy"] = rolling.apply(
+        lambda x: (lambda power: -np.sum((power / np.sum(power)) * np.log((power / np.sum(power)) + 1e-12)))(
+          np.abs(np.fft.fft(x)) ** 2), raw=True)
     # Return the enriched group frame.
     return g
+
   # Branch on the grouping configuration.
   if (groupColumn is not None):
     # Apply the builder within every group, preserving the row order.

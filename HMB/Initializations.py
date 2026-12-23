@@ -1,5 +1,7 @@
-import time, signal
-from threading import Thread
+r'''
+Helper module of the HMB Helpers Package covering initializations.
+
+'''
 
 IMAGE_SUFFIXES = {
   ".jpg", ".jpeg", ".png", ".bmp", ".tiff", ".tif", ".gif", ".webp",
@@ -19,10 +21,18 @@ def CheckInstalledModules(modules):
 
   Parameters:
     modules (list): A list of module names (as strings) to check for installation.
-  
 
-  Returns:
-    None. This function performs its operation (print/save/configure) and returns nothing.'''
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.Initializations import CheckInstalledModules
+
+    # Check if the specified modules are installed and can be imported.
+    CheckInstalledModules(modules=[1, 2, 3])
+
+  '''
 
   for module in modules:
     print(f"Checking if module '{module}' is installed...")
@@ -36,170 +46,21 @@ def CheckInstalledModules(modules):
       )
 
 
-def UpdateMatplotlibSettings(
-  fontSize=16,
-  dpi=720,
-  figSize=None,
-  silent=True,
-  snsStyle="whitegrid",
-):
-  r'''
-  Update Matplotlib settings for better visualization.
-  This function sets various parameters in Matplotlib to improve the appearance of plots.
-  It configures figure resolution, font styles, grid settings, and line properties.
-
-  Parameters:
-    fontSize (int): The default font size to use for plot elements.
-    dpi (int): The dots per inch (DPI) setting for figure resolution.
-    figSize (tuple): The default figure size (width, height) in inches. If None, the default Matplotlib size is used.
-    silent (bool): If True, suppresses the output of the updated settings. If False, prints the updated settings to
-      the console.
-    snsStyle (str): The Seaborn style to set for the plots (e.g., "whitegrid", "darkgrid", "ticks", etc.).
-  
-
-  Returns:
-    None. This function performs its operation (print/save/configure) and returns nothing.'''
-
-  import seaborn as sns
-  import matplotlib as mpl
-  from cycler import cycler
-  import matplotlib.pyplot as plt
-
-  # Preferred serif fonts (preserve original preferences, but we'll fall back to system-available serifs)
-  fontSerif = [
-    "Times New Roman", "Georgia", "Garamond", "Palatino", "Bookman", "New Century Schoolbook",
-  # Common Linux-friendly fallbacks (checked at runtime)
-    "DejaVu Serif", "Liberation Serif", "Noto Serif", "FreeSerif",
-  ]
-
-  # Set the default Seaborn style for the plots.
-  # Ensure grid is enabled and set the requested seaborn style.
-  sns.set(style=snsStyle, rc={"axes.grid": True})
-  sns.set_context(
-    "paper",
-    rc={
-      "font.size"       : fontSize,
-      "axes.titlesize"  : fontSize,
-      "axes.labelsize"  : fontSize,
-      "xtick.labelsize" : fontSize,
-      "ytick.labelsize" : fontSize,
-      "legend.fontsize" : fontSize,
-      "figure.titlesize": fontSize,
-    }
-  )
-
-  # Update Matplotlib settings for better visualization.
-  params = {
-    "figure.dpi"                   : dpi,  # Set figure DPI for better resolution.
-    "figure.facecolor"             : "white",  # Set figure background color.
-  # Enable automatic layout adjustments to avoid calling `tight_layout` repeatedly.
-  # which can trigger "The figure layout has changed to tight" warnings.
-    "figure.autolayout"            : True,
-  # Disable constrained_layout by default to avoid conflicts with `tight_layout`.
-    "figure.constrained_layout.use": False,
-
-    "savefig.dpi"                  : dpi,  # Set savefig DPI for better resolution.
-    "savefig.bbox"                 : "tight",  # Save figures with tight bounding box.
-    "savefig.pad_inches"           : 0.05,  # Set padding around saved figures.
-
-    "font.family"                  : "serif",  # Use serif font family.
-    "font.size"                    : fontSize,  # Set default font size.
-
-    "axes.titlesize"               : fontSize,  # Set title font size.
-    "axes.labelsize"               : fontSize,  # Set axis label font size.
-    "axes.grid"                    : True,  # Enable grid by default.
-    "axes.facecolor"               : "white",  # Set axes background color.
-
-    "xtick.labelsize"              : fontSize,  # Set x-tick label font size.
-    "ytick.labelsize"              : fontSize,  # Set y-tick label font size.
-
-    "legend.fontsize"              : fontSize,  # Set legend font size.
-    "legend.frameon"               : True,  # Enable legend frame.
-    "legend.framealpha"            : 0.9,  # Set legend frame transparency.
-
-    "grid.alpha"                   : 0.2,  # Set grid transparency.
-    "grid.linestyle"               : "--",  # Set grid line style.
-    "grid.linewidth"               : 0.5,  # Set grid line width.
-    "grid.color"                   : "gray",  # Set grid color.
-    "grid.which"                   : "both",  # Show grid on both major and minor ticks.
-    "grid.axis"                    : "both",  # Show grid on both x and y axes.
-    "grid.zorder"                  : 0,  # Set grid z-order to be behind other plot elements.
-
-    "lines.linewidth"              : 1.5,  # Publication-quality default line width.
-    "lines.markersize"             : 6,  # Set default marker size.
-
-    "axes.axisbelow"               : True,  # Ensure grid is behind other plot elements.
-    "axes.edgecolor"               : "black",  # Set axes edge color.
-    "axes.linewidth"               : 1.0,  # Set axes line width.
-
-    "figure.titlesize"             : fontSize,  # Set figure title font size.
-    "legend.loc"                   : "best",  # Set legend location to best.
-  }
-
-  if (figSize is not None):
-    params["figure.figsize"] = figSize  # Set default figure size if provided.
-
-  # Filter out any parameters that are not recognized by Matplotlib to avoid warnings.
-  validParams = {key: value for key, value in params.items() if (key in plt.rcParams)}
-
-  # Update Matplotlib rcParams with the defined settings.
-  plt.rcParams.update(validParams)
-
-  # Choose which serif fonts to set based on what is actually installed on the system.
-  # This avoids warnings like "Generic family 'serif' not found because none of the following families were found: ..."
-  try:
-    import matplotlib.font_manager as font_manager
-    installed = {f.name for f in font_manager.fontManager.ttflist}
-    # Keep only preferred serifs that are actually available, preserving order.
-    availableSerifs = [f for f in fontSerif if (f in installed)]
-    if (availableSerifs):
-      try:
-        mpl.rcParams["font.serif"] = availableSerifs
-      except Exception:
-        mpl.rcParams["font.family"] = "serif"
-    else:
-      # Try a few well-known system serif names explicitly, otherwise fall back to sans-serif to avoid warnings.
-      for fallback in ("DejaVu Serif", "Liberation Serif", "Noto Serif", "FreeSerif"):
-        if (fallback in installed):
-          mpl.rcParams["font.serif"] = [fallback]
-          break
-      else:
-        mpl.rcParams["font.family"] = "sans-serif"
-  except Exception:
-    # If font inspection fails for any reason, leave Matplotlib defaults in place.
-    pass
-
-  # Set a colorblind-friendly palette and apply it to the axes color cycle when possible.
-  colorPalette = sns.color_palette("colorblind")
-  plt.rcParams["axes.prop_cycle"] = cycler("color", colorPalette)
-
-  # Embed fonts in vector outputs for publication (Type 42 = TrueType).
-  try:
-    mpl.rcParams["pdf.fonttype"] = 42
-    mpl.rcParams["ps.fonttype"] = 42
-  except Exception:
-    pass
-
-  if (not silent):
-    print("Matplotlib settings updated for better visualization.")
-    for key, value in validParams.items():
-      print(f"{key}: {value}")
-
-  # Set the grid to be behind other plot elements.
-  plt.rcParams["axes.axisbelow"] = True
-  if (not silent):
-    print("Grid will be displayed behind other plot elements.")
-
-
-# -------------------------------------------------- #
 def SetMaxTextChunkSize(maxChunkSize=100 * (1024 ** 2)):
   r'''
   Set the maximum size for text chunks in PNG images.
   This is useful for controlling the size of metadata stored in PNG files.
-  
 
-  Returns:
-    None. This function performs its operation (print/save/configure) and returns nothing.'''
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.Initializations import SetMaxTextChunkSize
+
+    # Set the maximum size for text chunks in PNG images.
+    SetMaxTextChunkSize(maxChunkSize=None)
+
+  '''
 
   from PIL import PngImagePlugin
 
@@ -210,9 +71,6 @@ def SetMaxTextChunkSize(maxChunkSize=100 * (1024 ** 2)):
   PngImagePlugin.MAX_TEXT_CHUNK = maxChunkSize
 
 
-# -------------------------------------------------- #
-
-# -------------------------------------------------- #
 def SetEnvironmentVariables(defaultThreads=6):
   r'''
   Set environment variables to control the number of threads used by libraries like OpenBLAS, MKL, and OMP.
@@ -222,10 +80,17 @@ def SetEnvironmentVariables(defaultThreads=6):
     defaultThreads (int, Optional): Thread cap written to the environment. The historical
     default was a hardcoded 6; pass your own value (e.g. os.cpu_count) on machines
     where 6 is not appropriate.
-  
 
-  Returns:
-    None. This function performs its operation (print/save/configure) and returns nothing.'''
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.Initializations import SetEnvironmentVariables
+
+    # Set environment variables to control the number of threads used by libraries like OpenBLAS, MKL,...
+    SetEnvironmentVariables(defaultThreads=6)
+
+  '''
 
   import os
 
@@ -248,10 +113,17 @@ def MaximizeThreads():
   r'''
   Maximize the number of threads used by libraries like OpenBLAS, MKL, and OMP.
   This is useful for optimizing performance on multi-core CPUs.
-  
 
-  Returns:
-    None. This function performs its operation (print/save/configure) and returns nothing.'''
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.Initializations import MaximizeThreads
+
+    # Maximize the number of threads used by libraries like OpenBLAS, MKL, and OMP.
+    MaximizeThreads()
+
+  '''
 
   import multiprocessing
 
@@ -262,29 +134,42 @@ def MaximizeThreads():
   SetEnvironmentVariables(defaultThreads=maxThreads)
 
 
-# -------------------------------------------------- #
-
-# -------------------------------------------------- #
 def IgnoreWarnings():
   r'''
   Suppress all warnings globally.
   This function uses the `shutup` library to suppress warnings from various libraries.
-  
+
 
   Returns:
-    Any: The computed result (type depends on the inputs).'''
+    Any: The computed result (type depends on the inputs).
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.Initializations import IgnoreWarnings
+
+    # Suppress all warnings globally.
+    result = IgnoreWarnings()
+    print(result)
+
+  '''
 
   import warnings, shutup, os
+
+  # Capture the pristine warnings.warn before the shutup library replaces it so the compatibility wrapper closes over the real callable.
+  pristineWarn = warnings.warn
 
   # Suppress all warnings using the `shutup` library.
   shutup.please()
 
+  # Restore the pristine warnings.warn that shutup replaced with its rigid _warn stub (message, category, stacklevel, source) because the stub rejects modern keyword arguments such as skip_file_prefixes and crashes matplotlib's tight_layout on Python 3.12+.
+  warnings.warn = pristineWarn
+
   # Suppress all warnings globally.
   warnings.filterwarnings("ignore")
 
-  # Patch warnings.warn to ignore 'skip_file_prefixes' kwarg if present.
-  _orig_warn = warnings.warn
-
+  # Wrap warnings.warn into a shutup-compatible shim: it accepts and drops every keyword the active warn callable may not understand (skip_file_prefixes, source, ...) so matplotlib and other libraries calling the modern signature never raise a TypeError under any shutup state.
   def warn(*args, **kwargs):
     r'''
     Execute ``warn``.
@@ -292,12 +177,37 @@ def IgnoreWarnings():
     This helper performs one focused task used by the package's pipelines.
 
     Returns:
-      the result of `_orig_warn(...)`.
+      the result of `pristineWarn(...)` when the arguments are accepted, otherwise None with the failure swallowed silently (warnings are being suppressed anyway).
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.Initializations import warn
+
+      # Execute ``warn``.
+      result = warn(args=1)
+      print(result)
+
     '''
 
-    kwargs.pop("skip_file_prefixes", None)
-    return _orig_warn(*args, **kwargs)
+    # Drop keyword arguments the pristine warnings.warn does not accept (matplotlib passes skip_file_prefixes on modern versions).
+    acceptedKeywords = ("message", "category", "stacklevel", "source", "skip_file_prefixes")
+    filteredKwargs = {key: value for key, value in kwargs.items() if (key in acceptedKeywords)}
+    # Guard against callers passing a non-tuple skip_file_prefixes (the pristine warn validates the type) by silently dropping it.
+    skipFilePrefixes = filteredKwargs.get("skip_file_prefixes")
+    if ((skipFilePrefixes is not None) and (not isinstance(skipFilePrefixes, tuple))):
+      # Remove the malformed keyword instead of letting the pristine callable raise.
+      filteredKwargs.pop("skip_file_prefixes", None)
+    # Invoke the pristine callable and swallow any residual signature mismatch because warnings are being suppressed anyway.
+    try:
+      # Prefer the pristine callable captured before shutup replaced it.
+      return pristineWarn(*args, **filteredKwargs)
+    except TypeError:
+      # Return None when the pristine callable still rejects the filtered call (the warning is being suppressed regardless).
+      return None
 
+  # Install the compatibility shim over the pristine callable.
   warnings.warn = warn
 
   # Disable the TF warnings.
@@ -306,13 +216,7 @@ def IgnoreWarnings():
   os.environ["TF_CPP_MIN_LOG_LEVEL"] = "3"  # Suppress TensorFlow warnings.
   os.environ["TF_CPP_MIN_VLOG_LEVEL"] = "3"  # Suppress TensorFlow verbose logging.
 
-  # Suppress all warnings using the `shutup` library.
-  shutup.please()
 
-
-# -------------------------------------------------- #
-
-# -------------------------------------------------- #
 def SeedEverything(seed=42, deterministic=True, benchmark=True):
   r'''
   Seed everything for reproducibility.
@@ -322,10 +226,18 @@ def SeedEverything(seed=42, deterministic=True, benchmark=True):
     seed (int): The random seed to use for seeding.
     deterministic (bool): If True, sets cuDNN to be deterministic.
     benchmark (bool): If True, enables cuDNN benchmark mode.
-  
 
-  Returns:
-    None. This function performs its operation (print/save/configure) and returns nothing.'''
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.Initializations import SeedEverything
+
+    # Seed everything for reproducibility.
+    SeedEverything(seed=42)
+
+  '''
 
   import numpy as np
   import random, os, torch
@@ -343,8 +255,8 @@ def SeedEverything(seed=42, deterministic=True, benchmark=True):
   # If cuDNN is available, set the random seed for cuDNN to ensure reproducibility.
   # This is useful for models that use cuDNN for optimized performance on NVIDIA GPUs.
   if (torch.backends.cudnn.is_available()):
-  # Set the random seed for cuDNN to ensure reproducibility.
-  # This is useful for models that use cuDNN for optimized performance on NVIDIA GPUs.
+    # Set the random seed for cuDNN to ensure reproducibility.
+    # This is useful for models that use cuDNN for optimized performance on NVIDIA GPUs.
     # Setting this to True ensures that the same operations will produce the same results,
     # even if the hardware or software configuration changes.
     # This is useful for debugging and testing purposes.
@@ -352,17 +264,19 @@ def SeedEverything(seed=42, deterministic=True, benchmark=True):
     torch.backends.cudnn.deterministic = deterministic
     # However, it may lead to slower performance in some cases.
     # If you want to disable this behavior, set it to False.
-    # torch.backends.cudnn.deterministic = False
+    # torch.backends.cudnn.deterministic = False.
     # PyTorch uses cuDNN for optimized performance on NVIDIA GPUs.
-    # Enabling torch.backends.cudnn.benchmark allows cuDNN to find the optimal algorithms
+    # Enabling torch.backends.cudnn.benchmark allows cuDNN to find the optimal algorithms.
     # for your specific model and hardware configuration.
     # This allows cuDNN to select the best algorithms for the hardware and input sizes,
     # which can improve performance.
     torch.backends.cudnn.benchmark = benchmark
+
+
 # However, setting this to True may lead to non-deterministic results,
 # especially if the input sizes change frequently.
 # If you want to ensure reproducibility, set it to False.
-# torch.backends.cudnn.benchmark = False
+# torch.backends.cudnn.benchmark = False.
 
 
 def DoRandomSeeding(verbose=False):
@@ -372,10 +286,18 @@ def DoRandomSeeding(verbose=False):
 
   Parameters:
     verbose (bool): If True, prints the random seed used for seeding. This is useful for tracking the seed value in logs or outputs for reproducibility purposes.
-  
 
-  Returns:
-    None. This function performs its operation (print/save/configure) and returns nothing.'''
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.Initializations import DoRandomSeeding
+
+    # Perform random seeding for reproducibility.
+    DoRandomSeeding(verbose=False)
+
+  '''
 
   import numpy as np
 
@@ -387,234 +309,6 @@ def DoRandomSeeding(verbose=False):
     print(f"Random seed set to: {rndNumber}")
 
 
-# -------------------------------------------------- #
-
-
-# -------------------------------------------------- #
-def ShowGPUUtilization():
-  r'''
-  Show GPU utilization using GPUtil. This function displays the current GPU usage statistics.
-  
-
-  Returns:
-    None. This function performs its operation (print/save/configure) and returns nothing.'''
-
-  import GPUtil
-  GPUtil.showUtilization(all=False, attrList=None, useOldCode=False)
-
-
-class ShowGPUUtilizationThread(Thread):
-  r'''
-  ShowGPUUtilizationThread: building block of the HMB Helpers Package. Subclass of Thread.
-
-  This class implements one self-contained component. Public methods: run, stop.
-  '''
-
-  def __init__(self, interval=120):
-    super().__init__()
-    self.interval = interval
-    # Set the thread as a daemon thread.
-    # Daemon threads are terminated when the main program exits.
-    # This is useful for background tasks that should not block the program from exiting.
-    self.daemon = True
-    self.isRunning = True
-
-    signal.signal(signal.SIGINT, self.stop)  # Handle Ctrl+C gracefully.
-    signal.signal(signal.SIGTERM, self.stop)  # Handle termination signals gracefully.
-
-  def __del__(self):
-    self.stop()  # Ensure the thread stops when deleted.
-
-  def run(self):
-    r'''
-    Execute ``run``.
-
-    This helper performs one focused task used by the package's pipelines.
-
-    Returns:
-      None. The procedure only produces side effects.
-    '''
-
-    while (True):
-      ShowGPUUtilization()
-      time.sleep(self.interval)
-      if (not self.isRunning):
-        break
-
-  def stop(self):
-    r'''
-    Execute ``stop``.
-
-    This helper performs one focused task used by the package's pipelines.
-
-    Returns:
-      None. The procedure only produces side effects.
-    '''
-
-    self.isRunning = False
-
-
-def PrintGPUSpecs():
-  r'''
-  Execute ``PrintGPUSpecs``.
-
-  This helper performs one focused task used by the package's pipelines.
-
-  Returns:
-    None. The procedure only produces side effects.
-  '''
-
-  import GPUtil, torch
-
-  DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-  print("Using device:", DEVICE)
-  print("CUDA version:", torch.version.cuda)  # Current CUDA version.
-  # Get current GPU usage.
-  print(f"Found {len(GPUtil.getGPUs())} GPU(s) available.")
-  for gpu in GPUtil.getGPUs():
-    print(f"GPU [{gpu.id}]:")
-    print(f"- Name: {gpu.name}")
-    print(f"- Usage: {gpu.memoryUsed}MB / {gpu.memoryTotal}MB.")
-    print(f"- Utilization: {gpu.load * 100:.2f}%.")
-    print(f"- Temperature: {gpu.temperature}°C.")
-    print(f"- Free memory: {gpu.memoryFree}MB.")
-    print(f"- Total memory: {gpu.memoryTotal}MB.")
-    print(f"- GPU Driver Version: {gpu.driver}.")
-    print(f"- GPU Serial: {gpu.serial}.")
-    print(f"- GPU UUID: {gpu.uuid}.")
-
-
-def EnsureCUDAAvailable(strict=True, which="pytorch", verbose=False):
-  r'''
-  Ensure that CUDA is available for GPU computations.
-  This function checks if CUDA is available and exits the program if not.
-
-  Parameters:
-    strict (bool): If True, the program will exit if CUDA is not available.
-    which (str): The library to check for CUDA availability ("pytorch" or "tensorflow").
-    verbose (bool): If True, prints additional information about the GPU and CUDA availability.
-
-  Returns:
-    bool: True if CUDA is available, False otherwise.
-  '''
-
-  import sys
-
-  if (which.lower() in ["pytorch", "torch"]):
-    import torch
-
-    try:
-      if (not torch.cuda.is_available()):
-        if (verbose):
-          print("ERROR: CUDA is not available. A GPU is required for training.", flush=True)
-        if (strict):
-          sys.exit(1)
-        else:
-          return False
-    except Exception:
-      if (verbose):
-        print("ERROR: PyTorch is not installed or failed to import.", flush=True)
-      if (strict):
-        sys.exit(1)
-      else:
-        return False
-
-    if (verbose):
-      print("Current device:", torch.cuda.get_device_name(0))
-    return True
-  elif (which.lower() in ["tensorflow", "tf", "keras"]):
-    import tensorflow as tf
-
-    try:
-      if (not tf.config.list_physical_devices("GPU")):
-        if (verbose):
-          print("ERROR: CUDA is not available. A GPU is required for training.", flush=True)
-        if (strict):
-          sys.exit(1)
-        else:
-          return False
-    except Exception:
-      if (verbose):
-        print("ERROR: TensorFlow is not installed or failed to import.", flush=True)
-      if (strict):
-        sys.exit(1)
-      else:
-        return False
-
-    if (verbose):
-      print("Current device:", tf.config.list_physical_devices("GPU"))
-    return True
-  else:
-    if (verbose):
-      print(f"ERROR: Unsupported library '{which}'. Supported libraries are 'pytorch' and 'tensorflow'.", flush=True)
-    if (strict):
-      sys.exit(1)
-    else:
-      return False
-
-
-# -------------------------------------------------- #
-
-# -------------------------------------------------- #
-def NLTKFindDownload(resource):
-  r'''
-  Find and download the specified NLTK resource if it is not already available.
-
-  Parameters:
-    resource (str): The name of the NLTK resource to find and download (e.g., "punkt", "stopwords", "wordnet").
-  
-
-  Returns:
-    None. This function performs its operation (print/save/configure) and returns nothing.'''
-
-  import nltk
-
-  mapping = {
-    "punkt"                         : "tokenizers/punkt",
-    "stopwords"                     : "corpora/stopwords",
-    "wordnet"                       : "corpora/wordnet",
-    "averaged_perceptron_tagger"    : "taggers/averaged_perceptron_tagger",
-    "omw-1.4"                       : "corpora/omw-1.4",
-    "punkt_tab"                     : "tokenizers/punkt_tab",
-    "words"                         : "corpora/words",
-    "averaged_perceptron_tagger_eng": "taggers/averaged_perceptron_tagger_eng",
-  }
-
-  if (resource not in mapping):
-    print(f"Resource '{resource}' is not recognized. Please check the resource name.")
-    return
-
-  try:
-    nltk.data.find(mapping[resource])
-    print(f"NLTK resource '{resource}' is already available.")
-  except LookupError:
-    print(f"NLTK resource '{resource}' not found. Downloading...")
-    nltk.download(resource)
-    print(f"NLTK resource '{resource}' downloaded successfully.")
-
-
-def DownloadNLTKPackages():
-  r'''
-  Download necessary NLTK packages for text processing.
-  This function ensures that the required NLTK resources are available for natural language processing tasks.
-  
-
-  Returns:
-    None. This function performs its operation (print/save/configure) and returns nothing.'''
-
-  # Download necessary NLTK resources for tokenization and POS tagging.
-  # This is useful for natural language processing tasks.
-  NLTKFindDownload("punkt")  # Tokenizer for splitting text into sentences and words.
-  NLTKFindDownload("stopwords")  # List of common stop words in various languages.
-  NLTKFindDownload("wordnet")  # WordNet lexical database for English.
-  NLTKFindDownload("averaged_perceptron_tagger")  # Part-of-speech tagger.
-  NLTKFindDownload("omw-1.4")  # Open Multilingual WordNet.
-  NLTKFindDownload("punkt_tab")  # For tokenization.
-  NLTKFindDownload("words")  # For tokenization.
-  NLTKFindDownload("averaged_perceptron_tagger_eng")  # For POS tagging.
-  print("NLTK packages downloaded successfully.")
-
-
 def IncreaseSysRecursionLimit(limit=10000):
   r'''
   Increase the system recursion limit to allow deeper recursive calls.
@@ -622,10 +316,18 @@ def IncreaseSysRecursionLimit(limit=10000):
 
   Parameters:
     limit (int): The new recursion limit to set.
-  
 
-  Returns:
-    None. This function performs its operation (print/save/configure) and returns nothing.'''
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.Initializations import IncreaseSysRecursionLimit
+
+    # Increase the system recursion limit to allow deeper recursive calls.
+    IncreaseSysRecursionLimit(limit=10000)
+
+  '''
 
   import sys
 
@@ -633,58 +335,6 @@ def IncreaseSysRecursionLimit(limit=10000):
   # This allows for deeper recursive calls without hitting the recursion limit.
   sys.setrecursionlimit(int(limit))
   print(f"System recursion limit increased to {limit}.")
-
-
-# -------------------------------------------------- #
-
-
-# -------------------------------------------------- #
-def LoadEnglishModelSpacy(modelName="en_core_web_sm"):
-  r'''
-  Load the specified English model for spaCy.
-  This function loads the specified spaCy model for natural language processing tasks.
-
-  Parameters:
-    modelName (str): The name of the spaCy model to load (e.g., "en_core_web_sm", "en_core_web_md", "en_core_web_lg").
-  
-
-  Returns:
-    Any: The computed result (type depends on the inputs).'''
-
-  import spacy
-
-  try:
-    nlp = spacy.load(modelName)
-    print(f"spaCy model '{modelName}' loaded successfully.")
-    return nlp
-  except OSError:
-    print(f"spaCy model '{modelName}' not found. Please download it using 'python -m spacy download {modelName}'.")
-    return None
-
-
-# -------------------------------------------------- #
-
-
-# -------------------------------------------------- #
-def ClearTensorFlowSession():
-  r'''
-  Clear the TensorFlow session to free up resources.
-  This is useful for resetting the state of TensorFlow and releasing GPU memory.
-  
-
-  Returns:
-    None. This function performs its operation (print/save/configure) and returns nothing.'''
-
-  import tensorflow as tf
-
-  # Clear the TensorFlow session to free up resources.
-  # This is useful for resetting the state of TensorFlow and releasing GPU memory.
-  tf.keras.backend.clear_session()
-  print("TensorFlow session cleared.")
-
-# -------------------------------------------------- #
-
-# -------------------------------------------------- #
 
 
 # To initialize the environment, call the functions:
@@ -697,28 +347,28 @@ def ClearTensorFlowSession():
 
 # # -------------------------------------------------- #
 # # Suppress all warnings globally.
-# IgnoreWarnings
-# print("All warnings should be suppressed.")
-# print("Downloading NLTK packages...")
+# IgnoreWarnings.
+# print("All warnings should be suppressed.").
+# print("Downloading NLTK packages...").
 # # Download necessary NLTK packages for text processing.
-# DownloadNLTKPackages
+# DownloadNLTKPackages.
 # # Maximum integer value for 32-bit integers.
-# maxInt = np.iinfo(np.int32).max
+# maxInt = np.iinfo(np.int32).max.
 # # Set the random seed for reproducibility.
-# rndNumber = np.random.randint(0, maxInt)
-# SeedEverything(seed=rndNumber)
-# print("Random seed set to:", rndNumber)
+# rndNumber = np.random.randint(0, maxInt).
+# SeedEverything(seed=rndNumber).
+# print("Random seed set to:", rndNumber).
 # # Set the maximum size for text chunks in PNG images.
-# SetMaxTextChunkSize(maxChunkSize=100 * (1024 ** 2))
-# print("Maximum text chunk size set to 100 MB.")
+# SetMaxTextChunkSize(maxChunkSize=100 * (1024 ** 2)).
+# print("Maximum text chunk size set to 100 MB.").
 # # Get the maximum number of threads available on the system.
 # # Leave one thread free for the OS.
-# defaultThreads = multiprocessing.cpu_count - 1
-# print("Setting default threads to:", defaultThreads)
+# defaultThreads = multiprocessing.cpu_count - 1.
+# print("Setting default threads to:", defaultThreads).
 # # Set environment variables for thread control.
-# SetEnvironmentVariables(defaultThreads=defaultThreads)
+# SetEnvironmentVariables(defaultThreads=defaultThreads).
 # # Show GPU utilization at the start.
-# # ShowGPUUtilization
+# # ShowGPUUtilization.
 # # -------------------------------------------------- #
 
 
@@ -730,6 +380,10 @@ def GetSystemInfo(asString=True):
   version into one structure, which experiment trackers log alongside results
   so runs can be reproduced and debugged on the machine that produced them.
 
+  The host fields come from the shared ``_CollectHostSnapshot``
+  collector, the same single source used by ``GetEnvironmentReport`` in this
+  module, so the two helpers can never drift apart.
+
   Parameters:
     asString (bool, Optional): Return a formatted multi-line string when True,
       the raw dict when False. Default is True.
@@ -737,95 +391,273 @@ def GetSystemInfo(asString=True):
   Returns:
     str or dict: The system snapshot.
 
-  Examples:
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.Initializations import GetSystemInfo
     print(GetSystemInfo)
+
   '''
 
-  # Collect the fields lazily so the module import stays cheap.
-  import os as _os
-  import platform
-  import sys as _sys
-
-  info = {
-    "pythonVersion": _sys.version.split()[0],
-    "pythonImplementation": platform.python_implementation(),
-    "platform": platform.platform(),
-    "machine": platform.machine(),
-    "processor": platform.processor() or "unknown",
-    "cpuCount": _os.cpu_count(),
-    "hmbVersion": None,
-  }
-  # Read the package version when importable.
-  try:
-    from HMB.version import __version__
-    info["hmbVersion"] = __version__
-  except Exception:
-    pass
-  # Total RAM via /proc/meminfo when available (Linux), else psutil.
-  try:
-    with open("/proc/meminfo", "r") as handle:
-      for line in handle:
-        if (line.startswith("MemTotal:")):
-          info["totalRAMGB"] = round(int(line.split()[1]) / 1024 / 1024, 2)
-          break
-  except OSError:
-    try:
-      import psutil
-      info["totalRAMGB"] = round(psutil.virtual_memory().total / 1024 ** 3, 2)
-    except ImportError:
-      info["totalRAMGB"] = None
+  # Use the module-local shared collector (moved into Initializations in this release).
+  # Collect the snapshot with the processor and implementation extras this helper always reported.
+  info = _CollectHostSnapshot(includeProcessor=True, includeImplementation=True)
   # Format on request.
   if (asString):
     return "\n".join(f"{key}: {value}" for key, value in info.items())
   return info
 
 
-def GetGPUInfo(asString=True):
+def GetEnvVariable(name, default=None, cast=None, required=False):
   r'''
-  Collect the visible GPU inventory of the host.
+  Read an environment variable with optional casting and required handling.
 
-  Reports each framework's visible devices (PyTorch, TensorFlow) plus the
-  CUDA version when a GPU stack is present, so experiment logs capture the
-  compute environment. Frameworks that are not installed are simply absent
-  from the report.
+  Centralizes the environment-variable conventions documented in
+  ``.env.example``: values are read once, optionally cast to ``int``, ``float``,
+  ``bool`` or ``str`` (with case-insensitive true/false/1/0 parsing), and either
+  a default is returned or an error is raised when the variable is unset.
 
   Parameters:
-    asString (bool, Optional): Return a formatted multi-line string when True,
-      the raw dict when False. Default is True.
+    name (str): Environment variable name.
+    default (Any, Optional): Value returned when the variable is unset and not required. Default is None.
+    cast (type or callable, Optional): Type to cast the raw string to; one of int, float, bool, str. Default is None (raw string).
+    required (bool, Optional): When True, an unset variable raises instead of returning the default. Default is False.
+
 
   Returns:
-    str or dict: The GPU snapshot ("No GPU detected." as a string when none).
+    Any: The cast value, the default, or the raw string.
 
-  Examples:
-    print(GetGPUInfo)
+
+  Raises:
+    ValueError: If the variable is required but unset, or the cast fails.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.Initializations import GetEnvVariable
+    GetEnvVariable("HMB_VERBOSITY", default=1, cast=int)
+    GetEnvVariable("HMB_CACHE_DIR", required=True)
+
   '''
 
-  # Collect per-framework inventories.
-  info = {"gpus": [], "cudaVersion": None}
-  # PyTorch inventory.
+  # Import the standard os module for environment access.
+  import os
+
+  # Read the raw string once.
+  raw = os.environ.get(name)
+  if (raw is None or raw == ""):
+    # A required variable must exist; otherwise fall back to the default.
+    if (required):
+      raise ValueError(f"Required environment variable is not set: {name}")
+    return default
+  # No cast requested: return the raw string.
+  if (cast is None):
+    return raw
+  # Boolean casting accepts the usual textual spellings.
+  if (cast is bool):
+    lowered = raw.strip().lower()
+    if (lowered in ("1", "true", "yes", "on")):
+      return True
+    if (lowered in ("0", "false", "no", "off")):
+      return False
+    raise ValueError(f"Cannot cast {name}={raw!r} to bool")
   try:
-    import torch  # noqa: F811  # Intentional local probe inside GetGPUInfo.
-    info['pytorchVersion'] = torch.__version__
-    if (torch.cuda.is_available()):
-      info["cudaVersion"] = torch.version.cuda
-      for index in range(torch.cuda.device_count()):
-        info["gpus"].append({"backend": "pytorch", "index": index, "name": torch.cuda.get_device_name(index)})
-  except ImportError:
-    pass
-  # TensorFlow inventory.
+    return cast(raw)
+  except (TypeError, ValueError) as error:
+    raise ValueError(f"Cannot cast {name}={raw!r} to {cast.__name__}: {error}") from error
+
+
+def GetGitInfo(repositoryPath="."):
+  r'''
+  Collect the git revision state of a working tree.
+
+  Reads the currently checked-out branch, the short commit hash, whether
+  the tree is dirty, and the latest tag using the git CLI. Recording this
+  information alongside experiment outputs makes results reproducible and
+  traceable to an exact source state.
+
+  Parameters:
+    repositoryPath (str, optional): Path to the repository working tree. Default is the current directory.
+
+  Returns:
+    dict: A dictionary with keys "branch", "commit", "dirty", "tag", and "gitVersion".
+    Values are None when git is unavailable or the path is not a repository, except
+    "dirty" which is then False and "gitVersion" which is an empty string.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.Initializations import GetGitInfo
+    info = GetGitInfo(".")
+    sorted(info.keys) == ["branch", "commit", "dirty", "gitVersion", "tag"]
+    # True
+
+  '''
+  import subprocess
+  # Helper that runs one git query and returns stripped output or None.
+  def runGit(*args):
+    r'''
+    Run one git query and return its stripped stdout, or None on failure.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.Initializations import runGit
+
+      # Run one git query and return its stripped stdout, or None on failure.
+      runGit(args=1)
+
+    '''
+    try:
+      result = subprocess.run(
+        ["git", *args],
+        cwd=str(repositoryPath),
+        capture_output=True, text=True, timeout=10,
+      )
+      return result.stdout.strip() if (result.returncode == 0) else None
+    except Exception:
+      return None
+
+  # Collect the branch name ("HEAD" when detached).
+  branch = runGit("rev-parse", "--abbrev-ref", "HEAD")
+  # Collect the short commit hash.
+  commit = runGit("rev-parse", "--short", "HEAD")
+  # Detect uncommitted changes in the working tree.
+  status = runGit("status", "--porcelain")
+  dirty = bool(status) if (status is not None) else False
+  # Collect the most recent reachable tag, if any.
+  tag = runGit("describe", "--tags", "--abbrev=0")
+  # Collect the git version string for the report.
+  gitVersion = runGit("--version") or ""
+  return {
+    "branch"    : branch,
+    "commit"    : commit,
+    "dirty"     : dirty,
+    "tag"       : tag,
+    "gitVersion": gitVersion,
+  }
+
+
+def _CollectHostSnapshot(includeProcessor=False, includeImplementation=False):
+  r'''
+  Collect the shared host-system snapshot used by both environment report helpers.
+
+  Gathers the interpreter version, platform, machine tag, CPU count, total RAM
+  (via /proc/meminfo, then psutil), and the HMB package version into one
+  dictionary, so :func:`GetEnvironmentReport` and the Initializations
+  :func:`GetSystemInfo` helper share a single collection path instead of two
+  near-identical ones.
+
+  Parameters:
+    includeProcessor (bool, Optional): Also collect the platform processor string. Default is False.
+    includeImplementation (bool, Optional): Also collect the Python implementation name. Default is False.
+
+  Returns:
+    dict: The shared snapshot fields.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.Initializations import _CollectHostSnapshot
+
+    # Collect the shared host-system snapshot used by both environment report helpers.
+    result = _CollectHostSnapshot(includeProcessor=False)
+    print(result)
+
+  '''
+
+  # Import the platform helpers lazily so the module import stays cheap.
+  import platform
+  import os
+
+  # Build the shared snapshot fields.
+  snapshot = {
+    "pythonVersion": platform.python_version(),
+    "platform"     : platform.platform(),
+    "machine"      : platform.machine(),
+    "cpuCount"     : os.cpu_count(),
+    "hmbVersion"   : None,
+  }
+  # Include the optional processor string on request.
+  if (includeProcessor):
+    snapshot["processor"] = platform.processor() or "unknown"
+  # Include the optional implementation name on request.
+  if (includeImplementation):
+    snapshot["pythonImplementation"] = platform.python_implementation()
+  # Read the package version from the single source of truth when importable.
   try:
-    import tensorflow as tf
-    info["tensorflowVersion"] = tf.__version__
-    for device in tf.config.list_physical_devices("GPU"):
-      info["gpus"].append({"backend": "tensorflow", "name": device.name})
-  except ImportError:
+    from HMB.version import __version__ as HmbVersion
+    snapshot["hmbVersion"] = HmbVersion
+  except (ImportError, AttributeError):
     pass
-  # Format on request.
-  if (asString):
-    if (not info["gpus"]):
-      return "No GPU detected."
-    lines = [f"CUDA version: {info['cudaVersion']}"]
-    for gpu in info["gpus"]:
-      lines.append(f"[{gpu['backend']}] {gpu.get('name', 'GPU')}")
-    return "\n".join(lines)
-  return info
+  # Read total RAM via /proc/meminfo when available (Linux), else psutil.
+  try:
+    with open("/proc/meminfo", "r", encoding="utf-8") as handle:
+      for line in handle:
+        if (line.startswith("MemTotal:")):
+          snapshot["totalRAMGB"] = round(int(line.split()[1]) / 1024 / 1024, 2)
+          break
+  except OSError:
+    try:
+      import psutil
+      snapshot["totalRAMGB"] = round(psutil.virtual_memory().total / 1024 ** 3, 2)
+    except ImportError:
+      snapshot["totalRAMGB"] = None
+  # Return the collected snapshot.
+  return snapshot
+
+
+def GetEnvironmentReport():
+  r'''
+  Summarize the Python runtime environment for reproducibility logs.
+
+  Combines interpreter metadata (version, executable, platform), CPU core
+  count, memory totals, selected key library versions, and the HMB package
+  version itself into one plain dictionary. The report is JSON-serializable
+  so it can be attached to experiment records or logged at run start.
+
+  The host fields (interpreter, platform, CPU, RAM, package version) come from
+  the shared :func:`_CollectHostSnapshot` collector, the same single source
+  used by ``HMB.Initializations.GetSystemInfo``.
+
+  Returns:
+    dict: Keys include "pythonVersion", "pythonExecutable", "platform",
+    "machine", "cpuCount", "totalMemoryGB", "hmbVersion", and a
+    "libraries" sub-dictionary with the versions of the libraries that are
+    importable in the current interpreter.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.Initializations import GetEnvironmentReport
+    report = GetEnvironmentReport
+    "pythonVersion" in report and "libraries" in report
+    # True
+
+  '''
+
+  import sys
+  # Collect the shared host snapshot once.
+  snapshot = _CollectHostSnapshot()
+  # Probe the libraries whose versions are most often needed in reports.
+  probed = ["numpy", "pandas", "scipy", "matplotlib", "cv2", "PIL", "sklearn", "torch", "tensorflow"]
+  libraries = {}
+  for moduleName in probed:
+    try:
+      module = __import__(moduleName)
+      version = getattr(module, "__version__", None)
+      libraries[moduleName] = str(version) if (version is not None) else "present"
+    except Exception:
+      libraries[moduleName] = "absent"
+  # Merge the snapshot with the executable and library probe results.
+  return {
+    **snapshot,
+    "pythonExecutable": sys.executable,
+    "libraries"       : libraries,
+  }

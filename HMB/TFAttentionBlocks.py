@@ -1,9 +1,14 @@
+r'''
+Helper module of the HMB Helpers Package covering tf attention blocks.
+
+'''
+
 import math
 import tensorflow as tf
 from tensorflow.keras.layers import (
   Layer, Dense, Conv2D, Conv1D, GlobalAveragePooling2D,
   GlobalMaxPooling2D, Activation, Add, Multiply, Softmax,
-  Reshape, Permute, Concatenate, DepthwiseConv2D, MultiHeadAttention
+  Concatenate, MultiHeadAttention
 )
 from tensorflow.keras.utils import register_keras_serializable
 
@@ -13,7 +18,7 @@ class CBAMBlock(Layer):
   r'''
   Convolutional Block Attention Module (CBAM) implementation as a Keras Layer.
   This layer applies channel and spatial attention mechanisms to refine feature maps.
-  
+
   Parameters:
     ratio (int): Reduction ratio for channel attention MLP. Default is 8.
     kernelSize (int): Kernel size for spatial attention convolution. Default is 7.
@@ -24,7 +29,7 @@ class CBAMBlock(Layer):
 
     from HMB.TFAttentionBlocks import CBAMBlock
     from tensorflow.keras.models import Sequential
-    from tensorflow.keras.layers import Conv2D, Input
+    from tensorflow.keras.layers import Input
 
     model = Sequential([
       Input(shape=(64, 64, 128)),
@@ -33,6 +38,7 @@ class CBAMBlock(Layer):
       Conv2D(256, (3, 3), padding="same", activation="relu")
     ])
     model.summary
+
   '''
 
   # Store initialization args for later serialization.
@@ -43,6 +49,16 @@ class CBAMBlock(Layer):
     Parameters:
       ratio (int): Reduction ratio for channel attention MLP. Default is 8.
       kernelSize (int): Kernel size for spatial attention convolution. Default is 7.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TFAttentionBlocks import CBAMBlock
+
+      # Initialize CBAM block with given parameters.
+      instance = CBAMBlock(ratio=8)
+
     '''
 
     # Call parent initializer.
@@ -60,8 +76,18 @@ class CBAMBlock(Layer):
 
     Parameters:
       inputShape (tuple): Shape of the input tensor.
-    Returns:
-      None.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TFAttentionBlocks import CBAMBlock
+
+      # Build the CBAM block components based on input shape.
+      instance = CBAMBlock(ratio=8)
+
+      instance.build(inputShape=(1, 2))
+
     '''
 
     # inputShape is (batch, H, W, C).
@@ -110,6 +136,20 @@ class CBAMBlock(Layer):
 
     Returns:
       tensorflow.Tensor: Refined feature map after applying CBAM attention.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.TFAttentionBlocks import CBAMBlock
+
+      # Forward pass: apply channel attention followed by spatial attention.
+      instance = CBAMBlock(ratio=8)
+
+      result = instance.call(inputs=torch.zeros(2, 4))
+      print(result)
+
     '''
 
     # Channel attention.
@@ -176,6 +216,7 @@ class SEBlock(Layer):
       Conv2D(256, (3, 3), padding="same", activation="relu")
     ])
     model.summary
+
   '''
 
   # Store initialization args for later serialization.
@@ -185,6 +226,16 @@ class SEBlock(Layer):
 
     Parameters:
       ratio (int): Reduction ratio for the bottleneck in the SE block. Default is 16.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TFAttentionBlocks import SEBlock
+
+      # Initialize SE block with given parameters.
+      instance = SEBlock(ratio=16)
+
     '''
 
     # Call parent initializer.
@@ -200,8 +251,18 @@ class SEBlock(Layer):
 
     Parameters:
       inputShape (tuple): Shape of the input tensor.
-    Returns:
-      None.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TFAttentionBlocks import SEBlock
+
+      # Build the SE block components based on input shape.
+      instance = SEBlock(ratio=16)
+
+      instance.build(inputShape=(1, 2))
+
     '''
 
     # inputShape is (batch, H, W, C).
@@ -239,6 +300,20 @@ class SEBlock(Layer):
 
     Returns:
       tensorflow.Tensor: Recalibrated feature map after applying SE attention.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.TFAttentionBlocks import SEBlock
+
+      # Forward pass: apply squeeze (global pooling) and excitation (MLP) to compute channel-wise weight...
+      instance = SEBlock(ratio=16)
+
+      result = instance.call(inputs=torch.zeros(2, 4))
+      print(result)
+
     '''
 
     # Squeeze: Global average pooling across spatial dims.
@@ -265,6 +340,18 @@ class ECABlock(Layer):
   Parameters:
     gamma (int): Parameter to compute kernel size. Default is 2.
     b (int): Parameter to compute kernel size. Default is 1.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.TFAttentionBlocks import ECABlock
+
+    # Efficient Channel Attention (ECA) block implementation as a Keras Layer.
+    instance = ECABlock(gamma=2)
+
+    instance.build(inputShape=(1, 2))
+
   '''
 
   # Store initialization args for later serialization.
@@ -275,6 +362,16 @@ class ECABlock(Layer):
     Parameters:
       gamma (int): Parameter to compute kernel size. Default is 2.
       b (int): Parameter to compute kernel size. Default is 1.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TFAttentionBlocks import ECABlock
+
+      # Initialize ECA block with given parameters.
+      instance = ECABlock(gamma=2)
+
     '''
 
     # Call parent initializer.
@@ -292,8 +389,18 @@ class ECABlock(Layer):
 
     Parameters:
       inputShape (tuple): Shape of the input tensor.
-    Returns:
-      None.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TFAttentionBlocks import ECABlock
+
+      # Build the ECA block components based on input shape.
+      instance = ECABlock(gamma=2)
+
+      instance.build(inputShape=(1, 2))
+
     '''
 
     # inputShape is (batch, H, W, C).
@@ -302,8 +409,8 @@ class ECABlock(Layer):
     # Compute kernel size using formula.
     t = int(abs((math.log(channel, 2) + self.b) / self.gamma))
     kSize = t if ((t % 2) == 1) else t + 1  # Ensure kernel size is odd.
-    # Use Conv1D acting over channel dimension: after global-pool we get
-    # (b, C) -> expanded to (b, C, 1) where C is the temporal dimension
+    # Use Conv1D acting over channel dimension: after global-pool we get.
+    # (b, C) -> expanded to (b, C, 1) where C is the temporal dimension.
     # for Conv1D. This implements the ECA 1D conv over channels cleanly.
     self.conv = Conv1D(
       1, kernel_size=kSize,
@@ -327,18 +434,32 @@ class ECABlock(Layer):
 
     Returns:
       tensorflow.Tensor: Recalibrated feature map after applying ECA attention.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.TFAttentionBlocks import ECABlock
+
+      # Forward pass: apply global pooling, 1D convolution for channel attention, and scale the input fe...
+      instance = ECABlock(gamma=2)
+
+      result = instance.call(inputs=torch.zeros(2, 4))
+      print(result)
+
     '''
 
     # Global average pooling across spatial dims.
     squeeze = self.gap(inputs)
-    # Reshape to (b, C, 1) so Conv1D can operate over the channel dimension
+    # Reshape to (b, C, 1) so Conv1D can operate over the channel dimension.
     # (treated as time/steps). Conv1D returns (b, C, 1).
     squeeze = tf.expand_dims(squeeze, axis=-1)  # (b, C, 1).
-    excitation = self.conv(squeeze)  # (b, C, 1)
-    # transpose to (b, 1, C) then expand to (b,1,1,C) to match inputs for
+    excitation = self.conv(squeeze)  # (b, C, 1).
+    # transpose to (b, 1, C) then expand to (b,1,1,C) to match inputs for.
     # broadcasting when scaling.
-    excitation = tf.transpose(excitation, perm=[0, 2, 1])  # (b,1,C)
-    excitation = tf.expand_dims(excitation, axis=1)  # (b,1,1,C)
+    excitation = tf.transpose(excitation, perm=[0, 2, 1])  # (b,1,C).
+    excitation = tf.expand_dims(excitation, axis=1)  # (b,1,1,C).
     # Scale input features by channel-wise weights.
     out = Multiply()([inputs, excitation])
 
@@ -358,6 +479,18 @@ class MultiHeadSelfAttention(Layer):
   Parameters:
     numHeads (int): Number of attention heads. Default is 8.
     keyDim (int): Dimensionality of each head's key/query vectors. Default is 64.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.TFAttentionBlocks import MultiHeadSelfAttention
+
+    # Multi-head self-attention adapted for 2D feature maps.
+    instance = MultiHeadSelfAttention(numHeads=8)
+
+    instance.build(inputShape=(1, 2))
+
   '''
 
   def __init__(self, numHeads=8, keyDim=64, **kwargs):
@@ -367,14 +500,24 @@ class MultiHeadSelfAttention(Layer):
     Parameters:
       numHeads (int): Number of attention heads.
       keyDim (int): Dimension of each head.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TFAttentionBlocks import MultiHeadSelfAttention
+
+      # Initialize MultiHeadSelfAttention.
+      instance = MultiHeadSelfAttention(numHeads=8)
+
     '''
 
     super(MultiHeadSelfAttention, self).__init__(**kwargs)
     # Use camelCase for internal variable names as requested.
     self.numHeads = numHeads
     self.keyDim = keyDim
-    # create underlying keras MultiHeadAttention here so it's available
-    # before build/call (avoids NoneType callable issue in some call paths)
+    # create underlying keras MultiHeadAttention here so it's available.
+    # before build/call (avoids NoneType callable issue in some call paths).
     self.mha = MultiHeadAttention(num_heads=self.numHeads, key_dim=self.keyDim)
 
   def build(self, inputShape):
@@ -384,8 +527,18 @@ class MultiHeadSelfAttention(Layer):
 
     Parameters:
       inputShape (tuple): Shape of the input tensor.
-    Returns:
-      None.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TFAttentionBlocks import MultiHeadSelfAttention
+
+      # Build an internal tf.keras.layers.MultiHeadAttention instance.
+      instance = MultiHeadSelfAttention(numHeads=8)
+
+      instance.build(inputShape=(1, 2))
+
     '''
 
     # Nothing else to build (self.mha created in __init__), keep for API.
@@ -401,6 +554,20 @@ class MultiHeadSelfAttention(Layer):
 
     Returns:
       tensorflow.Tensor: Output feature map of shape (b, H, W, C) after self-attention.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.TFAttentionBlocks import MultiHeadSelfAttention
+
+      # Forward pass: reshape (b,H,W,C) -> (b,seq_len,C), call the underlying MultiHeadAttention with qu...
+      instance = MultiHeadSelfAttention(numHeads=8)
+
+      result = instance.call(inputs=torch.zeros(2, 4))
+      print(result)
+
     '''
 
     b = tf.shape(inputs)[0]
@@ -410,7 +577,7 @@ class MultiHeadSelfAttention(Layer):
     seqLen = h * w
     # Flatten spatial dims to sequence.
     x = tf.reshape(inputs, (b, seqLen, c))
-    # Use the underlying multi-head attention; returns (b, seq_len, c)
+    # Use the underlying multi-head attention; returns (b, seq_len, c).
     out = self.mha(query=x, value=x, key=x)
     out = tf.reshape(out, (b, h, w, c))
     return out
@@ -426,6 +593,18 @@ class NonLocalBlock(Layer):
 
   Parameters:
     interChannels (int|None): Number of channels for the internal projections; if None it defaults to C//2 where C is input channels.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.TFAttentionBlocks import NonLocalBlock
+
+    # Non-local block (self-attention over feature map positions).
+    instance = NonLocalBlock(interChannels=1)
+
+    instance.build(inputShape=(1, 2))
+
   '''
 
   def __init__(self, interChannels=None, **kwargs):
@@ -434,6 +613,16 @@ class NonLocalBlock(Layer):
 
     Parameters:
       interChannels (int|None): Internal projection channels.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TFAttentionBlocks import NonLocalBlock
+
+      # Initialize NonLocalBlock.
+      instance = NonLocalBlock(interChannels=1)
+
     '''
 
     super(NonLocalBlock, self).__init__(**kwargs)
@@ -446,8 +635,18 @@ class NonLocalBlock(Layer):
 
     Parameters:
       inputShape (tuple): Shape of the input tensor.
-    Returns:
-      None.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TFAttentionBlocks import NonLocalBlock
+
+      # Build 1x1 conv projections for theta, phi and g, and an output 1x1 conv.
+      instance = NonLocalBlock(interChannels=1)
+
+      instance.build(inputShape=(1, 2))
+
     '''
 
     _, h, w, c = inputShape
@@ -470,12 +669,25 @@ class NonLocalBlock(Layer):
 
     Returns:
       tensorflow.Tensor: Output feature map of shape (b, H, W, C) after non-local attention.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.TFAttentionBlocks import NonLocalBlock
+
+      # Forward pass: compute affinity matrix between positions and aggregate global context which is th...
+      instance = NonLocalBlock(interChannels=1)
+
+      result = instance.call(inputs=torch.zeros(2, 4))
+      print(result)
+
     '''
 
     b = tf.shape(inputs)[0]
     h = tf.shape(inputs)[1]
     w = tf.shape(inputs)[2]
-    c = tf.shape(inputs)[3]
 
     thetaX = self.theta(inputs)
     phiX = self.phi(inputs)
@@ -507,6 +719,18 @@ class BAMBlock(Layer):
   Parameters:
     reduction (int): Channel reduction ratio for the channel branch. Default 16.
     dilationRates (tuple): Dilation rates for the spatial conv stack. Default (1,2,4).
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.TFAttentionBlocks import BAMBlock
+
+    # Bottleneck Attention Module (BAM) - lightweight channel + spatial attention.
+    instance = BAMBlock(reduction=16)
+
+    instance.build(inputShape=(1, 2))
+
   '''
 
   def __init__(self, reduction=16, dilationRates=(1, 2, 4), **kwargs):
@@ -516,6 +740,16 @@ class BAMBlock(Layer):
     Parameters:
       reduction (int): Reduction ratio for channel MLP.
       dilationRates (tuple): Dilation rates for spatial convolutions.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TFAttentionBlocks import BAMBlock
+
+      # Initialize BAM block.
+      instance = BAMBlock(reduction=16)
+
     '''
 
     super(BAMBlock, self).__init__(**kwargs)
@@ -528,8 +762,18 @@ class BAMBlock(Layer):
 
     Parameters:
       inputShape (tuple): Shape of the input tensor.
-    Returns:
-      None.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TFAttentionBlocks import BAMBlock
+
+      # Build channel MLP and spatial dilated conv stack based on input channels.
+      instance = BAMBlock(reduction=16)
+
+      instance.build(inputShape=(1, 2))
+
     '''
 
     c = int(inputShape[-1])
@@ -556,6 +800,20 @@ class BAMBlock(Layer):
 
     Returns:
       tensorflow.Tensor: Output feature map of shape (b, H, W, C) after BAM attention.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.TFAttentionBlocks import BAMBlock
+
+      # Forward pass: compute channel attention via pooled MLP and spatial attention via dilated convs, ...
+      instance = BAMBlock(reduction=16)
+
+      result = instance.call(inputs=torch.zeros(2, 4))
+      print(result)
+
     '''
 
     # channel attention: global pooling -> MLP -> sigmoid -> reshape.
@@ -587,6 +845,18 @@ class GCBlock(Layer):
 
   Parameters:
     reduction (int): Channel reduction for the transform MLP. Default 16.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.TFAttentionBlocks import GCBlock
+
+    # Global Context (GC) block - simplified global attention for feature maps.
+    instance = GCBlock(reduction=16)
+
+    instance.build(inputShape=(1, 2))
+
   '''
 
   def __init__(self, reduction=16, **kwargs):
@@ -595,6 +865,16 @@ class GCBlock(Layer):
 
     Parameters:
       reduction (int): Reduction factor for the internal transform.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TFAttentionBlocks import GCBlock
+
+      # Initialize GCBlock.
+      instance = GCBlock(reduction=16)
+
     '''
 
     super(GCBlock, self).__init__(**kwargs)
@@ -606,8 +886,18 @@ class GCBlock(Layer):
 
     Parameters:
       inputShape (tuple): Shape of the input tensor.
-    Returns:
-      None.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TFAttentionBlocks import GCBlock
+
+      # Build conv_mask and transform dense layers based on input channels.
+      instance = GCBlock(reduction=16)
+
+      instance.build(inputShape=(1, 2))
+
     '''
 
     c = int(inputShape[-1])
@@ -629,11 +919,23 @@ class GCBlock(Layer):
 
     Returns:
       tensorflow.Tensor: Output feature map of shape (b, H, W, C) after GC attention.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.TFAttentionBlocks import GCBlock
+
+      # Forward pass: compute attention mask, aggregate weighted context and apply small transform then ...
+      instance = GCBlock(reduction=16)
+
+      result = instance.call(inputs=torch.zeros(2, 4))
+      print(result)
+
     '''
 
     b = tf.shape(inputs)[0]
-    h = tf.shape(inputs)[1]
-    w = tf.shape(inputs)[2]
     c = tf.shape(inputs)[3]
 
     inputFlat = tf.reshape(inputs, (b, -1, c))  # (b, N, c).
@@ -660,6 +962,18 @@ class AxialAttention(Layer):
   Parameters:
     numHeads (int): Number of attention heads. Default 4.
     keyDim (int): Per-head dimensionality. Default 32.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.TFAttentionBlocks import AxialAttention
+
+    # Axial attention: factorized attention applied along height then width axes.
+    instance = AxialAttention(numHeads=4)
+
+    instance.build(inputShape=(1, 2))
+
   '''
 
   def __init__(self, numHeads=4, keyDim=32, **kwargs):
@@ -669,6 +983,16 @@ class AxialAttention(Layer):
     Parameters:
       numHeads (int): Number of heads.
       keyDim (int): Dimension per head.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TFAttentionBlocks import AxialAttention
+
+      # Initialize AxialAttention.
+      instance = AxialAttention(numHeads=4)
+
     '''
 
     super(AxialAttention, self).__init__(**kwargs)
@@ -681,11 +1005,21 @@ class AxialAttention(Layer):
 
     Parameters:
       inputShape (tuple): Shape of the input tensor.
-    Returns:
-      None.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TFAttentionBlocks import AxialAttention
+
+      # Instantiate two MultiHeadSelfAttention modules (one for each axis).
+      instance = AxialAttention(numHeads=4)
+
+      instance.build(inputShape=(1, 2))
+
     '''
 
-    # use the correct camelCase keyword expected by MultiHeadSelfAttention
+    # use the correct camelCase keyword expected by MultiHeadSelfAttention.
     self.mhsaH = MultiHeadSelfAttention(numHeads=self.numHeads, keyDim=self.keyDim)
     self.mhsaW = MultiHeadSelfAttention(numHeads=self.numHeads, keyDim=self.keyDim)
     super(AxialAttention, self).build(inputShape)
@@ -699,6 +1033,20 @@ class AxialAttention(Layer):
 
     Returns:
       tensorflow.Tensor: Output feature map of shape (b, H, W, C) after axial attention.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.TFAttentionBlocks import AxialAttention
+
+      # Forward pass: apply attention along height and width axes and sum results.
+      instance = AxialAttention(numHeads=4)
+
+      result = instance.call(inputs=torch.zeros(2, 4))
+      print(result)
+
     '''
 
     # height-wise attention: transpose to bring height into the "sequence" axis.
@@ -723,6 +1071,18 @@ class AttentionAugmentedConv(Layer):
     kernelSize (int): Convolution kernel size for the conv branch.
     numHeads (int): Number of attention heads for the attention branch.
     keyDim (int): Per-head dimension for attention branch.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.TFAttentionBlocks import AttentionAugmentedConv
+
+    # Attention-augmented convolutional layer.
+    instance = AttentionAugmentedConv(filters=1)
+
+    instance.build(inputShape=(1, 2))
+
   '''
 
   def __init__(self, filters, kernelSize=3, numHeads=4, keyDim=32, **kwargs):
@@ -734,6 +1094,16 @@ class AttentionAugmentedConv(Layer):
       kernelSize (int): Kernel size for conv branch.
       numHeads (int): Number of attention heads.
       keyDim (int): Per-head dimension.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TFAttentionBlocks import AttentionAugmentedConv
+
+      # Initialize AttentionAugmentedConv.
+      instance = AttentionAugmentedConv(filters=1)
+
     '''
 
     super(AttentionAugmentedConv, self).__init__(**kwargs)
@@ -749,8 +1119,18 @@ class AttentionAugmentedConv(Layer):
 
     Parameters:
       inputShape (tuple): Shape of the input tensor.
-    Returns:
-      None.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TFAttentionBlocks import AttentionAugmentedConv
+
+      # Build conv branch and attention branch.
+      instance = AttentionAugmentedConv(filters=1)
+
+      instance.build(inputShape=(1, 2))
+
     '''
 
     # conv branch output channels is total filters minus attention channels.
@@ -760,7 +1140,7 @@ class AttentionAugmentedConv(Layer):
       activation="relu",
       name="aac_conv_branch"
     )
-    # instantiate with correct kwarg name
+    # instantiate with correct kwarg name.
     self.mhsa = MultiHeadSelfAttention(numHeads=self.numHeads, keyDim=self.keyDim)
     self.concat = Concatenate(axis=-1)
     super(AttentionAugmentedConv, self).build(inputShape)
@@ -774,6 +1154,20 @@ class AttentionAugmentedConv(Layer):
 
     Returns:
       tensorflow.Tensor: Output feature map of shape (b, H, W, filters) after concatenation of conv and attention branches.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.TFAttentionBlocks import AttentionAugmentedConv
+
+      # Forward pass: run conv branch and attention branch then concatenate.
+      instance = AttentionAugmentedConv(filters=1)
+
+      result = instance.call(inputs=torch.zeros(2, 4))
+      print(result)
+
     '''
 
     convOut = self.conv(inputs)
@@ -792,6 +1186,18 @@ class SKBlock(Layer):
     M (int): Number of branches (kernel choices). Default 2.
     G (int): Grouping parameter (kept for API compatibility).
     r (int): Reduction ratio for the selection MLP. Default 16.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.TFAttentionBlocks import SKBlock
+
+    # Selective Kernel (SK) block: adaptively fuse multiple convolutional branches.
+    instance = SKBlock(filters=1)
+
+    instance.build(inputShape=(1, 2))
+
   '''
 
   def __init__(self, filters, M=2, G=1, r=16, **kwargs):
@@ -803,6 +1209,16 @@ class SKBlock(Layer):
       M (int): Number of branches.
       G (int): Grouping parameter.
       r (int): Reduction ratio for selection MLP.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TFAttentionBlocks import SKBlock
+
+      # Initialize SKBlock.
+      instance = SKBlock(filters=1)
+
     '''
     super(SKBlock, self).__init__(**kwargs)
     self.filters = filters
@@ -816,8 +1232,18 @@ class SKBlock(Layer):
 
     Parameters:
       inputShape (tuple): Shape of the input tensor.
-    Returns:
-      None.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TFAttentionBlocks import SKBlock
+
+      # Build convolutional branches and selection MLP.
+      instance = SKBlock(filters=1)
+
+      instance.build(inputShape=(1, 2))
+
     '''
 
     # Build convolutional branches.
@@ -849,6 +1275,20 @@ class SKBlock(Layer):
 
     Returns:
       tensorflow.Tensor: Output feature map of shape (b, H, W, C) after selective kernel fusion.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.TFAttentionBlocks import SKBlock
+
+      # Forward pass: compute branch outputs, aggregate and apply attention-based fusion.
+      instance = SKBlock(filters=1)
+
+      result = instance.call(inputs=torch.zeros(2, 4))
+      print(result)
+
     '''
 
     # Compute each branch output -> list of tensors (b,H,W,C).
@@ -895,6 +1335,18 @@ class TripletAttention(Layer):
 
   Parameters:
     kernelSize (int): Kernel size for the spatial conv used to compute attention maps.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.TFAttentionBlocks import TripletAttention
+
+    # Triplet attention: cross-dimension spatial attention using rotated inputs.
+    instance = TripletAttention(kernelSize=7)
+
+    instance.build(inputShape=(1, 2))
+
   '''
 
   def __init__(self, kernelSize=7, **kwargs):
@@ -903,6 +1355,16 @@ class TripletAttention(Layer):
 
     Parameters:
       kernelSize (int): Kernel size for attention conv.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TFAttentionBlocks import TripletAttention
+
+      # Initialize TripletAttention.
+      instance = TripletAttention(kernelSize=7)
+
     '''
 
     super(TripletAttention, self).__init__(**kwargs)
@@ -914,8 +1376,18 @@ class TripletAttention(Layer):
 
     Parameters:
       inputShape (tuple): Shape of the input tensor.
-    Returns:
-      None.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TFAttentionBlocks import TripletAttention
+
+      # Build the small conv used to compute spatial attention maps.
+      instance = TripletAttention(kernelSize=7)
+
+      instance.build(inputShape=(1, 2))
+
     '''
 
     self.conv = Conv2D(1, self.kernelSize, padding="same", activation="sigmoid", name="triplet_attention_conv")
@@ -931,6 +1403,20 @@ class TripletAttention(Layer):
 
     Returns:
       tensorflow.Tensor: Spatially attended feature map of shape (b, H, W, C).
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.TFAttentionBlocks import TripletAttention
+
+      # Compute a spatial attention map from per-pixel descriptors (avg and max across channels) and app...
+      instance = TripletAttention(kernelSize=7)
+
+      result = instance._spatial_att(x=torch.zeros(2, 4))
+      print(result)
+
     '''
 
     avg = tf.reduce_mean(x, axis=-1, keepdims=True)
@@ -949,15 +1435,29 @@ class TripletAttention(Layer):
 
     Returns:
       tensorflow.Tensor: Output feature map of shape (b, H, W, C) after triplet attention.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.TFAttentionBlocks import TripletAttention
+
+      # Forward pass: apply spatial attention to original and transposed views, then average the results...
+      instance = TripletAttention(kernelSize=7)
+
+      result = instance.call(inputs=torch.zeros(2, 4))
+      print(result)
+
     '''
 
     a = self._spatial_att(inputs)
-    # HW-transposed view
+    # HW-transposed view.
     p = tf.transpose(inputs, perm=[0, 2, 1, 3])
     b = self._spatial_att(p)
     b = tf.transpose(b, perm=[0, 2, 1, 3])
-    # Channel-transposed view: bring channels into the H position and apply
-    # spatial attention over that view, then transpose back. This yields a
+    # Channel-transposed view: bring channels into the H position and apply.
+    # spatial attention over that view, then transpose back. This yields a.
     # distinct third branch compared to the original implementation.
     q = tf.transpose(inputs, perm=[0, 3, 2, 1])
     c = self._spatial_att(q)
@@ -976,6 +1476,18 @@ class CoordAttention(Layer):
 
   Parameters:
     reduction (int): Reduction ratio for the internal bottleneck. Default is 32.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.TFAttentionBlocks import CoordAttention
+
+    # Coordinate Attention block implementation as a Keras Layer.
+    instance = CoordAttention(reduction=32)
+
+    instance.build(inputShape=(1, 2))
+
   '''
 
   def __init__(self, reduction=32, **kwargs):
@@ -984,6 +1496,16 @@ class CoordAttention(Layer):
 
     Parameters:
       reduction (int): Reduction ratio for the bottleneck. Default is 32.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TFAttentionBlocks import CoordAttention
+
+      # Initialize CoordAttention.
+      instance = CoordAttention(reduction=32)
+
     '''
 
     super(CoordAttention, self).__init__(**kwargs)
@@ -995,8 +1517,18 @@ class CoordAttention(Layer):
 
     Parameters:
       inputShape (tuple): Shape of the input tensor.
-    Returns:
-      None.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TFAttentionBlocks import CoordAttention
+
+      # Build 1x1 conv layers used by the block.
+      instance = CoordAttention(reduction=32)
+
+      instance.build(inputShape=(1, 2))
+
     '''
 
     # inputShape is (batch, H, W, C).
@@ -1022,6 +1554,20 @@ class CoordAttention(Layer):
 
     Returns:
       tensorflow.Tensor: Output feature map of shape (b, H, W, C) after applying coordinate attention.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.TFAttentionBlocks import CoordAttention
+
+      # Forward pass for coordinate attention.
+      instance = CoordAttention(reduction=32)
+
+      result = instance.call(inputs=torch.zeros(2, 4))
+      print(result)
+
     '''
 
     # Compute directional pooled descriptors.
@@ -1062,6 +1608,18 @@ class SCSEBlock(Layer):
 
   Parameters:
     ratio (int): Reduction ratio for the channel bottleneck. Default is 16.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.TFAttentionBlocks import SCSEBlock
+
+    # Spatial-Channel Squeeze-and-Excitation (scSE) block implementation as a Keras Layer.
+    instance = SCSEBlock(ratio=16)
+
+    instance.build(inputShape=(1, 2))
+
   '''
 
   def __init__(self, ratio=16, **kwargs):
@@ -1070,6 +1628,16 @@ class SCSEBlock(Layer):
 
     Parameters:
       ratio (int): Reduction ratio for the channel bottleneck. Default is 16.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TFAttentionBlocks import SCSEBlock
+
+      # Initialize the scSEBlock.
+      instance = SCSEBlock(ratio=16)
+
     '''
 
     super(SCSEBlock, self).__init__(**kwargs)
@@ -1081,8 +1649,18 @@ class SCSEBlock(Layer):
 
     Parameters:
       inputShape (tuple): Shape of the input tensor.
-    Returns:
-      None.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TFAttentionBlocks import SCSEBlock
+
+      # Build dense layers for cSE and a 1x1 conv for sSE.
+      instance = SCSEBlock(ratio=16)
+
+      instance.build(inputShape=(1, 2))
+
     '''
 
     channel = int(inputShape[-1])
@@ -1123,6 +1701,20 @@ class SCSEBlock(Layer):
 
     Returns:
       tensorflow.Tensor: Output feature map of shape (b, H, W, C) after applying scSE attention.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.TFAttentionBlocks import SCSEBlock
+
+      # Forward pass: compute cSE and sSE branches and fuse their outputs.
+      instance = SCSEBlock(ratio=16)
+
+      result = instance.call(inputs=torch.zeros(2, 4))
+      print(result)
+
     '''
 
     # cSE branch: global pooling -> MLP -> reshape and scale.
@@ -1151,6 +1743,18 @@ class PositionAttentionModule(Layer):
 
   Parameters:
     interChannels (int|None): Number of channels for the internal projections. If None it defaults to max(1, C//8) where C is input channels.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.TFAttentionBlocks import PositionAttentionModule
+
+    # Position Attention Module (PAM) used in DANet as a spatial attention block.
+    instance = PositionAttentionModule(interChannels=1)
+
+    instance.build(inputShape=(1, 2))
+
   '''
 
   def __init__(self, interChannels=None, **kwargs):
@@ -1159,6 +1763,16 @@ class PositionAttentionModule(Layer):
 
     Parameters:
       interChannels (int|None): Number of channels for internal projections.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TFAttentionBlocks import PositionAttentionModule
+
+      # Initialize PositionAttentionModule.
+      instance = PositionAttentionModule(interChannels=1)
+
     '''
 
     super(PositionAttentionModule, self).__init__(**kwargs)
@@ -1170,8 +1784,18 @@ class PositionAttentionModule(Layer):
 
     Parameters:
       inputShape (tuple): Shape of the input tensor.
-    Returns:
-      None.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TFAttentionBlocks import PositionAttentionModule
+
+      # Build 1x1 conv projections for query, key and value, and an output conv.
+      instance = PositionAttentionModule(interChannels=1)
+
+      instance.build(inputShape=(1, 2))
+
     '''
 
     channel = int(inputShape[-1])
@@ -1200,13 +1824,25 @@ class PositionAttentionModule(Layer):
 
     Returns:
       tensorflow.Tensor: Output feature map of shape (b, H, W, C) after position attention.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.TFAttentionBlocks import PositionAttentionModule
+
+      # Forward pass for PAM.
+      instance = PositionAttentionModule(interChannels=1)
+
+      result = instance.call(inputs=torch.zeros(2, 4))
+      print(result)
+
     '''
 
     b = tf.shape(inputs)[0]
     h = tf.shape(inputs)[1]
     w = tf.shape(inputs)[2]
-    c = tf.shape(inputs)[3]
-    n = h * w  # number of positions.
 
     # Project inputs to query, key and value spaces.
     projQuery = self.queryConv(inputs)  # (b, H, W, inter).
@@ -1240,11 +1876,33 @@ class ChannelAttentionModule(Layer):
 
   This module computes inter-channel affinities by treating spatial locations
   as the feature dimension and produces channel-wise context.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.TFAttentionBlocks import ChannelAttentionModule
+
+    # Channel Attention Module (CAM) used in DANet as a channel-wise attention block.
+    instance = ChannelAttentionModule()
+
+    instance.build(inputShape=(1, 2))
+
   '''
 
   def __init__(self, **kwargs):
     r'''
     Initialize ChannelAttentionModule.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TFAttentionBlocks import ChannelAttentionModule
+
+      # Initialize ChannelAttentionModule.
+      instance = ChannelAttentionModule()
+
     '''
 
     super(ChannelAttentionModule, self).__init__(**kwargs)
@@ -1255,11 +1913,20 @@ class ChannelAttentionModule(Layer):
 
     Parameters:
       inputShape (tuple): Shape of the input tensor.
-    Returns:
-      None.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TFAttentionBlocks import ChannelAttentionModule
+
+      # Nothing heavy to build for CAM besides a learnable scale parameter.
+      instance = ChannelAttentionModule()
+
+      instance.build(inputShape=(1, 2))
+
     '''
 
-    channel = int(inputShape[-1])
     self.gamma = self.add_weight(name="cam_gamma", shape=(), initializer="zeros", trainable=True)
     super(ChannelAttentionModule, self).build(inputShape)
 
@@ -1272,13 +1939,26 @@ class ChannelAttentionModule(Layer):
 
     Returns:
       tensorflow.Tensor: Output feature map of shape (b, H, W, C) after channel attention.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.TFAttentionBlocks import ChannelAttentionModule
+
+      # Forward pass for CAM.
+      instance = ChannelAttentionModule()
+
+      result = instance.call(inputs=torch.zeros(2, 4))
+      print(result)
+
     '''
 
     b = tf.shape(inputs)[0]
     h = tf.shape(inputs)[1]
     w = tf.shape(inputs)[2]
     c = tf.shape(inputs)[3]
-    n = h * w  # number of positions.
 
     # Reshape to (b, N, C) where N = H*W.
     projQuery = tf.reshape(inputs, (b, -1, c))  # (b, N, C).
@@ -1309,6 +1989,18 @@ class DANetBlock(Layer):
 
   Parameters:
     interChannels (int|None): Optional internal channel size for PAM.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.TFAttentionBlocks import DANetBlock
+
+    # Dual Attention Network (DANet) block combining position and channel attention.
+    instance = DANetBlock(interChannels=1)
+
+    instance.build(inputShape=(1, 2))
+
   '''
 
   def __init__(self, interChannels=None, **kwargs):
@@ -1317,6 +2009,16 @@ class DANetBlock(Layer):
 
     Parameters:
       interChannels (int|None): Internal channel size for PAM.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TFAttentionBlocks import DANetBlock
+
+      # Initialize DANetBlock.
+      instance = DANetBlock(interChannels=1)
+
     '''
 
     super(DANetBlock, self).__init__(**kwargs)
@@ -1328,8 +2030,18 @@ class DANetBlock(Layer):
 
     Parameters:
       inputShape (tuple): Shape of the input tensor.
-    Returns:
-      None.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TFAttentionBlocks import DANetBlock
+
+      # Build internal PAM and CAM modules and small convs for feature transforms.
+      instance = DANetBlock(interChannels=1)
+
+      instance.build(inputShape=(1, 2))
+
     '''
 
     channel = int(inputShape[-1])
@@ -1354,6 +2066,20 @@ class DANetBlock(Layer):
       inputs (tensorflow.Tensor): Input feature map of shape (b, H, W, C).
     Returns:
       See the description above for the returned value(s).
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.TFAttentionBlocks import DANetBlock
+
+      # Forward pass: apply branch transforms, attention modules and fuse outputs.
+      instance = DANetBlock(interChannels=1)
+
+      result = instance.call(inputs=torch.zeros(2, 4))
+      print(result)
+
     '''
 
     # Prepare features for each branch.
@@ -1381,6 +2107,18 @@ class CrissCrossAttention(Layer):
 
   Parameters:
     interChannels (int|None): Internal projection channels. If None it defaults to max(1, C//8) where C is the input channels.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.TFAttentionBlocks import CrissCrossAttention
+
+    # Criss-Cross Attention (CCNet) layer implementation as a Keras Layer.
+    instance = CrissCrossAttention(interChannels=1)
+
+    instance.build(inputShape=(1, 2))
+
   '''
 
   def __init__(self, interChannels=None, **kwargs):
@@ -1389,6 +2127,16 @@ class CrissCrossAttention(Layer):
 
     Parameters:
       interChannels (int|None): Number of channels for internal projections.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TFAttentionBlocks import CrissCrossAttention
+
+      # Initialize CrissCrossAttention.
+      instance = CrissCrossAttention(interChannels=1)
+
     '''
 
     super(CrissCrossAttention, self).__init__(**kwargs)
@@ -1400,8 +2148,18 @@ class CrissCrossAttention(Layer):
 
     Parameters:
       inputShape (tuple): Shape of the input tensor.
-    Returns:
-      None.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TFAttentionBlocks import CrissCrossAttention
+
+      # Build 1x1 conv projections for query, key and value and an output conv.
+      instance = CrissCrossAttention(interChannels=1)
+
+      instance.build(inputShape=(1, 2))
+
     '''
 
     channel = int(inputShape[-1])
@@ -1430,6 +2188,20 @@ class CrissCrossAttention(Layer):
 
     Returns:
       tensorflow.Tensor: Output feature map of shape (b, H, W, C) after criss-cross attention.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.TFAttentionBlocks import CrissCrossAttention
+
+      # Forward pass for criss-cross attention.
+      instance = CrissCrossAttention(interChannels=1)
+
+      result = instance.call(inputs=torch.zeros(2, 4))
+      print(result)
+
     '''
 
     b = tf.shape(inputs)[0]
@@ -1482,6 +2254,18 @@ class CrissCrossWrapperBlock(Layer):
 
   Parameters:
     repeats (int): Number of criss-cross attention passes to apply. Default is 1.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.TFAttentionBlocks import CrissCrossWrapperBlock
+
+    # Wrapper block that applies CrissCrossAttention one or more times.
+    instance = CrissCrossWrapperBlock(repeats=1)
+
+    instance.build(inputShape=(1, 2))
+
   '''
 
   def __init__(self, repeats=1, interChannels=None, **kwargs):
@@ -1491,6 +2275,16 @@ class CrissCrossWrapperBlock(Layer):
     Parameters:
       repeats (int): Number of times to apply CrissCrossAttention.
       interChannels (int|None): Internal projection channels passed to attention.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TFAttentionBlocks import CrissCrossWrapperBlock
+
+      # Initialize CrissCrossWrapperBlock.
+      instance = CrissCrossWrapperBlock(repeats=1)
+
     '''
 
     super(CrissCrossWrapperBlock, self).__init__(**kwargs)
@@ -1503,8 +2297,18 @@ class CrissCrossWrapperBlock(Layer):
 
     Parameters:
       inputShape (tuple): Shape of the input tensor.
-    Returns:
-      None.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TFAttentionBlocks import CrissCrossWrapperBlock
+
+      # Instantiate the repeated CrissCrossAttention layers.
+      instance = CrissCrossWrapperBlock(repeats=1)
+
+      instance.build(inputShape=(1, 2))
+
     '''
 
     self.blocks = [CrissCrossAttention(self.interChannels) for _ in range(self.repeats)]
@@ -1519,6 +2323,20 @@ class CrissCrossWrapperBlock(Layer):
 
     Returns:
       tensorflow.Tensor: Output feature map of shape (b, H, W, C) after applying the repeated criss-cross attention blocks.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.TFAttentionBlocks import CrissCrossWrapperBlock
+
+      # Forward pass: sequentially apply the CrissCrossAttention blocks.
+      instance = CrissCrossWrapperBlock(repeats=1)
+
+      result = instance.call(inputs=torch.zeros(2, 4))
+      print(result)
+
     '''
 
     x = inputs
@@ -1548,7 +2366,7 @@ if __name__ == "__main__":
     AxialAttention(numHeads=4, keyDim=32),
     AttentionAugmentedConv(filters=256, kernelSize=3, numHeads=4, keyDim=32),
     SKBlock(filters=128, M=2, G=1, r=16),
-    SKBlock(filters=256, M=2, G=1, r=16),  # <- changed from 128 to 256
+    SKBlock(filters=256, M=2, G=1, r=16),  # <- changed from 128 to 256.
     TripletAttention(kernelSize=7),
     CoordAttention(reduction=32),
     SCSEBlock(ratio=16),

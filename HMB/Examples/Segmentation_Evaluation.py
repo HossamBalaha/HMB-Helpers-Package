@@ -8,10 +8,12 @@ the ground truth with the segmentation metrics table. The point of the
 example: identical Dice scores can hide very different failure modes; the
 boundary-distance and surface metrics expose them. Run:
 python -m HMB.Examples.Segmentation_Evaluation
+
 '''
 
 # Import the numpy library.
 import numpy as np
+
 # Import the segmentation metric helpers.
 from HMB.ImageSegmentationMetrics import (
   ComputeSegmentationMetricsTable,
@@ -61,9 +63,9 @@ def Main():
 
   # Evaluate every prediction with the metrics table.
   predictions = {
-    "eroded": predEroded,
+    "eroded"  : predEroded,
     "jittered": predJittered,
-    "holed": predHoled,
+    "holed"   : predHoled,
   }
   # Print the header of the evaluation table.
   print(f"Stage 1 - evaluation table:")

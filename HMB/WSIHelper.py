@@ -1,20 +1,30 @@
-import PIL, cv2, os, tqdm, torch
-import torchvision.transforms as transforms
-import numpy as np
-import numpy  # Bare `numpy.` references in stain-normalization code.
-from pathlib import Path
+r'''
+Helper module of the HMB Helpers Package covering wsi helper.
+
+'''
+
+import PIL
+import cv2
 import matplotlib.pyplot as plt
+import numpy  # Bare `numpy.` references in stain-normalization code.
+import numpy as np
+import os
+import torch
+import torchvision.transforms as transforms
+import tqdm
 import xml.etree.ElementTree as ET
+from pathlib import Path
 from typing import List, Dict, Any
-from HMB.Utils import fprint, IsPointInsideContour
+
 from HMB.ImagesHelper import (
-  ColorJitter,
   ExtractLargestContour,
   FreeFormDeformationImproved,
   GetEmptyPercentage,
+  IsPointInsideContour,
   MatchTwoImagesViaORB,
   MatchTwoImagesViaSIFT,
 )
+from HMB.LoggingHelper import fprint
 
 
 def ReadWSIViaOpenSlide(slidePath):
@@ -29,6 +39,17 @@ def ReadWSIViaOpenSlide(slidePath):
 
   Raises:
     AssertionError: If the slide path does not exist.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.WSIHelper import ReadWSIViaOpenSlide
+
+    # Reads a whole slide image (WSI) using OpenSlide and returns an OpenSlide object.
+    result = ReadWSIViaOpenSlide(slidePath="path/to/input")
+    print(result)
+
   '''
 
   import openslide
@@ -61,6 +82,17 @@ def ReadGeoJSONAnnotations(annotationFile):
 
   Graceful behavior: a missing file or invalid JSON logs via fprint and
   returns [] (documented policy; callers get an empty list, never an exception).
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.WSIHelper import ReadGeoJSONAnnotations
+
+    # Read a GeoJSON annotation file and return a list of annotations.
+    result = ReadGeoJSONAnnotations(annotationFile="path/to/input")
+    print(result)
+
   '''
 
   p = Path(annotationFile)
@@ -104,7 +136,7 @@ def ReadGeoJSONAnnotations(annotationFile):
 
     fid = feat.get("id", idx)
     props = feat.get("properties", {}) or {}
-    geom = feat.get("geometry") or feat  # sometimes the feature itself may be a geometry
+    geom = feat.get("geometry") or feat  # sometimes the feature itself may be a geometry.
 
     if (not isinstance(geom, dict) or "type" not in geom or "coordinates" not in geom):
       fprint(f"WARNING: feature {fid} missing valid geometry; skipping")
@@ -139,6 +171,21 @@ def DrawPolygonOnImage(imageArr, coords, outlineColor=(255, 0, 0), fillColor=Non
 
   Returns:
     numpy.ndarray: Modified image in same format as input (RGB assumed).
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.WSIHelper import DrawPolygonOnImage
+
+    # Draw a polygon with optional filled semi-transparent interior.
+    result = DrawPolygonOnImage(
+      imageArr=np.zeros((4, 4)),
+      coords=[1, 2, 3],
+    )
+    print(result)
+
   '''
 
   # Work on a copy to avoid modifying original.
@@ -199,7 +246,7 @@ def ExtractPatchesFromWSI(
   overlap=(0, 0),
   maxNumPatchesPerAnnotation=100,
   label=None,
-  tissueThreshold=0.3,  # Fraction of non-background pixels required
+  tissueThreshold=0.3,  # Fraction of non-background pixels required.
 ):
   r'''
   Extract patches from WSI within annotated regions, skipping background tiles.
@@ -214,12 +261,24 @@ def ExtractPatchesFromWSI(
     maxNumPatchesPerAnnotation (int): Max patches to extract per annotation.
     label: Optional label to embed in patch filenames.
     tissueThreshold (float): Minimum fraction of tissue pixels required.
-  
 
-  Returns:
-    None. This function performs its operation (print/save/configure) and returns nothing.'''
 
-  import cv2
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.WSIHelper import ExtractPatchesFromWSI
+
+    # Extract patches from WSI within annotated regions, skipping background tiles.
+    ExtractPatchesFromWSI(
+      wsi=None,
+      wsiFile="path/to/input",
+      annotations=[1, 2, 3],
+      outputDir="output",
+    )
+
+  '''
+
   from PIL import Image
   from shapely.geometry import Point, Polygon
 
@@ -277,7 +336,7 @@ def ExtractPatchesFromWSI(
           backgroundFraction = np.mean(backgroundMask)
 
           if (backgroundFraction > (1.0 - tissueThreshold)):
-            continue  # Skip background-dominant patch
+            continue  # Skip background-dominant patch.
 
           # Save patch with embedded label and coordinates.
           safeLabel = (
@@ -351,10 +410,22 @@ def TileExtractionAlignmentHandler(
 
   Raises:
     AssertionError: If the HE or MT slide paths do not exist.
-  
 
-  Returns:
-    None. This function performs its operation (print/save/configure) and returns nothing.'''
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.WSIHelper import TileExtractionAlignmentHandler
+
+    # Extracts and aligns patches from HE (Hematoxylin-Eosin) and MT (Masson's Trichrome) slides, proc...
+    TileExtractionAlignmentHandler(
+      heSlidePath="path/to/input",
+      mtSlidePath="path/to/input",
+      storageDir="path/to/input",
+    )
+
+  '''
 
   import openslide
   from HMB.ImagesComparisonMetrics import IsSimilarityAccepted
@@ -401,7 +472,7 @@ def TileExtractionAlignmentHandler(
 
   # Plot the results if doPlotting is True.
   if (doPlotting):
-    fig = plt.figure()
+    plt.figure()
     ax1 = plt.subplot2grid((2, 4), (0, 0), colspan=1)
     ax1.imshow(heDraw)
     ax1.set_title("HE w/ Contour")
@@ -524,43 +595,43 @@ def TileExtractionAlignmentHandler(
         mtRegionOrig.save(mtRegionOrigPath)
 
         # # Convert the HE and MT regions to NumPy arrays for further analysis.
-        # heRegion = np.array(heRegionOrig)
-        # mtRegion = np.array(mtRegionOrig)
+        # heRegion = np.array(heRegionOrig).
+        # mtRegion = np.array(mtRegionOrig).
 
         # # Optionally plot the HE and MT regions and their processed versions if doPlotting is True.
         # if (doPlotting):
-        # plt.figure
-        # plt.subplot(2, 3, 1)
-        # plt.imshow(heRegion)
-        # plt.tight_layout
-        # plt.axis("off")
-        # plt.subplot(2, 3, 2)
-        # plt.imshow(mtRegion)
-        # plt.tight_layout
-        # plt.axis("off")
-        # plt.subplot(2, 3, 3)
-        # plt.imshow(weighted, cmap="gray")
-        # plt.tight_layout
-        # plt.axis("off")
-        # plt.subplot(2, 3, 4)
-        # plt.imshow(heRegionBW, cmap="gray")
-        # plt.tight_layout
-        # plt.axis("off")
-        # plt.subplot(2, 3, 5)
-        # plt.imshow(mtRegionBW, cmap="gray")
-        # plt.tight_layout
-        # plt.axis("off")
-        # plt.subplot(2, 3, 6)
-        # plt.imshow(diff, cmap="gray")
-        # plt.tight_layout
-        # plt.axis("off")
+        # plt.figure.
+        # plt.subplot(2, 3, 1).
+        # plt.imshow(heRegion).
+        # plt.tight_layout.
+        # plt.axis("off").
+        # plt.subplot(2, 3, 2).
+        # plt.imshow(mtRegion).
+        # plt.tight_layout.
+        # plt.axis("off").
+        # plt.subplot(2, 3, 3).
+        # plt.imshow(weighted, cmap="gray").
+        # plt.tight_layout.
+        # plt.axis("off").
+        # plt.subplot(2, 3, 4).
+        # plt.imshow(heRegionBW, cmap="gray").
+        # plt.tight_layout.
+        # plt.axis("off").
+        # plt.subplot(2, 3, 5).
+        # plt.imshow(mtRegionBW, cmap="gray").
+        # plt.tight_layout.
+        # plt.axis("off").
+        # plt.subplot(2, 3, 6).
+        # plt.imshow(diff, cmap="gray").
+        # plt.tight_layout.
+        # plt.axis("off").
         # # Save the plot as PNG.
         # plt.savefig(
         # os.path.join(mtTilesStoragePath, f"Tile_{topLeftPoint}.png"),
         # dpi=dpi,
         # bbox_inches="tight",
-        # )
-        # plt.close
+        # ).
+        # plt.close.
 
       except Exception as e:
         # Handle any exceptions that occur during patch extraction or processing.
@@ -607,6 +678,27 @@ def ExtractPatch(
       - diff (numpy.ndarray): Absolute difference between the binary masks.
       - weighted (numpy.ndarray): Weighted combination of the HE and MT regions.
       - topLeftFlag (bool): Flag indicating if the top-left point is inside both contours.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.WSIHelper import ExtractPatch
+
+    # Extracts and processes patches from HE (Hematoxylin & Eosin) and MT (Trichrome) slides.
+    result = ExtractPatch(
+      topLeftRegion=(1, 2),
+      heSlide=None,
+      mtSlide=None,
+      mtContour=[1, 2, 3],
+      heContour=[1, 2, 3],
+      regionSize=(1, 2),
+      targetSize=256,
+      homography=np.zeros((4, 4)),
+    )
+    print(result)
+
   '''
 
   # Calculate the maximum downsampling factor for the HE slide.
@@ -747,9 +839,9 @@ def FreeFormDeformationHandler(
 ):
   r'''
   Apply Free Form Deformation (FFD) to HE images and save the deformed results.
-  This function applies B-spline based Free Form Deformation to each HE image, 
-  optimizing the deformation to align with the corresponding MT image. 
-  The optimization is performed using a metric computed from sampled pixels and histogram bins, 
+  This function applies B-spline based Free Form Deformation to each HE image,
+  optimizing the deformation to align with the corresponding MT image.
+  The optimization is performed using a metric computed from sampled pixels and histogram bins,
   and the process is controlled by a learning rate and convergence criteria.
 
   .. math::
@@ -776,10 +868,22 @@ def FreeFormDeformationHandler(
 
   Raises:
     AssertionError: If the HE or MT folder paths do not exist.
-  
 
-  Returns:
-    None. This function performs its operation (print/save/configure) and returns nothing.'''
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.WSIHelper import FreeFormDeformationHandler
+
+    # Apply Free Form Deformation (FFD) to HE images and save the deformed results.
+    FreeFormDeformationHandler(
+      heFolderPath="path/to/input",
+      mtFolderPath="path/to/input",
+      heDeformedFolderPath="path/to/input",
+    )
+
+  '''
   # Avoid a shared mutable default; copy per call.
   gridSize = list(gridSize) if (gridSize is not None) else [10, 10]
 
@@ -940,6 +1044,18 @@ def ExtractRandomTilesFromImages(
 
   Returns:
     dict: A dictionary containing the results of the tile extraction process.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import pandas as pd
+    from HMB.WSIHelper import ExtractRandomTilesFromImages
+
+    # Extract random tiles from a set of large images using Pillow for efficient IO and OpenCV for sim...
+    result = ExtractRandomTilesFromImages(labelsFile=pd.DataFrame({"colA": [1, 2], "colB": [3.0, 4.0]}))
+    print(result)
+
   '''
 
   import pandas as pd
@@ -1147,6 +1263,17 @@ def ExtractBACHAnnotationsFromXML(xmlFile, verbose=True):
 
   Returns:
     list: A list of dictionaries, each containing "Text" and "Coords" keys.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.WSIHelper import ExtractBACHAnnotationsFromXML
+
+    # Extract annotations from a BACH XML file.
+    result = ExtractBACHAnnotationsFromXML(xmlFile="path/to/input")
+    print(result)
+
   '''
 
   if (not os.path.exists(xmlFile)):
@@ -1222,6 +1349,20 @@ def ExtractWSIRegion(slide, region):
       - regionImage (numpy.ndarray): The extracted region image as a NumPy RGB array (H,W,3) uint8.
       - regionMask (numpy.ndarray): The binary mask for the region as a NumPy uint8 array (H,W) with 0/255 values.
       - roi (numpy.ndarray): The extracted region of interest (ROI) as a NumPy RGB array (H,W,3) uint8.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.WSIHelper import ExtractWSIRegion
+
+    # Extract a region of interest (ROI) from a whole-slide image (WSI) using OpenSlide.
+    result = ExtractWSIRegion(
+      slide=None,
+      region={"key": "value"},
+    )
+    print(result)
+
   '''
 
   import openslide
@@ -1370,6 +1511,7 @@ def ExtractPyramidalWSITiles(
       magLevel = magLevels[i]
       tilePath = os.path.join(storagePath, f"{caseNum}_L{key}_M{magLevel}.png")
       plt.imsave(tilePath, tile)
+
   '''
 
   # Get the number of pyramid levels in the slide.
@@ -1470,6 +1612,17 @@ def PrepareAnnotationsForLevel(annotation, dFactor=1.0):
 
   Returns:
     dict: A new annotation dictionary with the same "Text" and scaled "Coords".
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.WSIHelper import PrepareAnnotationsForLevel
+
+    # Map annotation coordinates from one pyramid level to another by applying a downsample factor.
+    result = PrepareAnnotationsForLevel(annotation={"key": "value"})
+    print(result)
+
   '''
 
   if (annotation is None):
@@ -1587,6 +1740,7 @@ def ExtractWSITissueContour(
     fprint(f"Tissue Contour Coords: {tissueInfo['Coords']}")
     fprint(f"Tissue Bounding Box: {tissueInfo['BoundingBox']}")
     fprint(f"Tissue Area: {tissueInfo['Area']} pixels")
+
   '''
 
   # Determine the level index to use for extraction.
@@ -1785,6 +1939,7 @@ def ExtractRegionTiles(
       convertBlackToWhite=True,
       dpi=300
     )
+
   '''
 
   from shapely.geometry import Polygon
@@ -1873,7 +2028,7 @@ def ExtractRegionTiles(
       ])
       # Skip this tile if it does not intersect with the annotation polygon.
       if (not baseCoordsPolygon.intersects(tileRegion)):
-        # fprint(f"Tile at x: {x}, y: {y} does not intersect with annotation region. Skipping.")
+        # fprint(f"Tile at x: {x}, y: {y} does not intersect with annotation region. Skipping.").
         continue
 
       # Prepare a plotting figure if storage is enabled so we can visualize results.
@@ -2005,7 +2160,7 @@ def ExtractRegionTiles(
             plt.title("ROI (Masked Tile)")
             plt.axis("off")
       else:
-        # fprint(f"Tile at x: {x}, y: {y} has invalid mask or ROI. Skipping storage and plotting.")
+        # fprint(f"Tile at x: {x}, y: {y} has invalid mask or ROI. Skipping storage and plotting.").
         continue
 
       # When storage is enabled, finalize and save the plotted figure for the current tile.
@@ -2116,10 +2271,9 @@ def ExtractRegionTilesFromBoundingBox(
     )
 
     fprint("Tile extraction from bounding box completed. Check the storage directory for results.")
-  
 
-  Returns:
-    None. This function performs its operation (print/save/configure) and returns nothing.'''
+
+  '''
 
   # Create output directories when a storage directory is provided.
   if (storageDir is not None):
@@ -2445,14 +2599,14 @@ def ExtractRegionTilesFromBoundingBox(
 def IsBackgroundTile(
   imagePath,  # Path to the tile image to analyze for background detection.
   image=None,  # Optional pre-loaded image as a NumPy array (H,W,3) uint8. If provided, imagePath will be ignored.
-# Threshold for Shannon entropy to detect uniformity. Adjust based on the expected variability in tissue tiles.
+  # Threshold for Shannon entropy to detect uniformity. Adjust based on the expected variability in tissue tiles.
   entropyThreshold=5.5,
-# Threshold for color variance to detect lack of color diversity. Adjust based on the expected variability in tissue tiles.
+  # Threshold for color variance to detect lack of color diversity. Adjust based on the expected variability in tissue tiles.
   colorVarianceThreshold=1500,
   tissueAreaThreshold=0.20,  # Minimum ratio of tissue area to total area to consider the tile as non-background.
   convertBlackToWhite=True,  # Convert black pixels to white before analysis to avoid skewing the metrics.
 ):
-  '''
+  r'''
   Detect background tiles using multiple criteria suitable for non-black backgrounds.
 
   Parameters:
@@ -2466,6 +2620,17 @@ def IsBackgroundTile(
   Returns:
     bool: True if the tile is considered background, False otherwise.
     dict: A dictionary containing the computed metrics for debugging and analysis.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.WSIHelper import IsBackgroundTile
+
+    # Detect background tiles using multiple criteria suitable for non-black backgrounds.
+    result = IsBackgroundTile(imagePath="path/to/input")
+    print(result)
+
   '''
 
   import cv2
@@ -2488,7 +2653,6 @@ def IsBackgroundTile(
   # Convert to different color spaces for analysis.
   gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
   hsv = cv2.cvtColor(image, cv2.COLOR_BGR2HSV)
-  lab = cv2.cvtColor(image, cv2.COLOR_BGR2LAB)
 
   # 1. ENTROPY ANALYSIS (detects uniformity).
   entropyValue = shannon_entropy(gray)
@@ -2578,10 +2742,9 @@ def BatchNormalizeHistopathologyImages(
       method=normalizationMethod,
       targetImage=referenceImagePath  # Optional: can be None for automatic selection.
     )
-  
 
-  Returns:
-    None. This function performs its operation (print/save/configure) and returns nothing.'''
+
+  '''
 
   import glob, random, pickle
   from HMB.ImagesNormalization import (
@@ -2602,9 +2765,8 @@ def BatchNormalizeHistopathologyImages(
 
   fprint(f"Found {len(imageFiles)} images in {inputFolder}.")
 
-  # Create the output folder if it does not exist.
-  if (not os.path.exists(outputFolder)):
-    os.makedirs(outputFolder)
+  # Create the output folder when missing (exist_ok guards the check/create race).
+  os.makedirs(outputFolder, exist_ok=True)
 
   # Check if the fitted model already exists to support train/test split workflows.
   if (os.path.exists(modelPath)):
@@ -2735,10 +2897,9 @@ def NormalizeHistopathologyDatasetSplits(
       normMethod=normalizationMethod,
       storeExtension=storeExtension
     )
-  
 
-  Returns:
-    None. This function performs its operation (print/save/configure) and returns nothing.'''
+
+  '''
 
   import pickle
   import imageio
@@ -3129,6 +3290,18 @@ def ColorDeconvolution(imgArray):
 
   Returns:
     numpy.ndarray: A NumPy array of shape (H, W, 3) containing the separated stain channels in normalized intensity space.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.WSIHelper import ColorDeconvolution
+
+    # Perform color deconvolution on an RGB image to separate Hematoxylin and Eosin stains.
+    result = ColorDeconvolution(imgArray=np.zeros((4, 4)))
+    print(result)
+
   '''
 
   # Check if image is grayscale or has wrong dimensions.
@@ -3185,6 +3358,20 @@ class StainJitter(torch.nn.Module):
     contrast (float): Maximum contrast jitter factor (default: 0.2).
     saturation (float): Maximum saturation jitter factor (default: 0.2).
     hue (float): Maximum hue jitter factor (default: 0.1).
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.WSIHelper import StainJitter
+
+    # Applies random jittering to H&E stain channels to simulate lab variations.
+    instance = StainJitter(brightness=0.2)
+
+    result = instance(img=torch.zeros(2, 4))
+    print(result)
+
   '''
 
   def __init__(self, brightness=0.2, contrast=0.2, saturation=0.2, hue=0.1):
@@ -3196,6 +3383,16 @@ class StainJitter(torch.nn.Module):
       contrast (float): Maximum contrast jitter factor (default: 0.2).
       saturation (float): Maximum saturation jitter factor (default: 0.2).
       hue (float): Maximum hue jitter factor (default: 0.1).
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.WSIHelper import StainJitter
+
+      # Initialize the StainJitter module with specified jitter parameters.
+      instance = StainJitter(brightness=0.2)
+
     '''
 
     # Call parent constructor.
@@ -3215,6 +3412,20 @@ class StainJitter(torch.nn.Module):
 
     Returns:
       PIL.Image: Augmented image after applying color jittering. The output remains a PIL Image to allow for further transformations in the pipeline.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.WSIHelper import StainJitter
+
+      # Forward pass to apply color jittering to the input image.
+      instance = StainJitter(brightness=0.2)
+
+      result = instance(img=torch.zeros(2, 4))
+      print(result)
+
     '''
 
     # Check if input is a Tensor.
@@ -3250,6 +3461,17 @@ def ReadWSIThumbnail(slidePath, outputSize=(1024, 1024), level=-1):
   Raises:
     ImportError: If neither OpenSlide nor pyvips is available.
     FileNotFoundError: If the slide path does not exist.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.WSIHelper import ReadWSIThumbnail
+
+    # Read a whole-slide image and return a downscaled RGB thumbnail.
+    result = ReadWSIThumbnail(slidePath="path/to/input")
+    print(result)
+
   '''
 
   # Verify the slide exists before attempting any backend.
@@ -3262,10 +3484,17 @@ def ReadWSIThumbnail(slidePath, outputSize=(1024, 1024), level=-1):
     # Open the slide and pick the requested pyramid level.
     slide = openslide.OpenSlide(slidePath)
     try:
-      # Resolve -1 to the smallest available level.
+      # Resolve -1 to the smallest available level and validate it.
       levelToUse = level if (level >= 0) else (slide.level_count - 1)
-      # Let OpenSlide produce the thumbnail at the requested size.
-      thumbnail = slide.get_thumbnail(outputSize)
+      if (not (0 <= levelToUse < slide.level_count)):
+        raise ValueError(f"Level {level} is out of range; the slide has {slide.level_count} levels.")
+      if (levelToUse == 0):
+        # Level 0 keeps OpenSlide's optimized thumbnail path.
+        thumbnail = slide.get_thumbnail(outputSize)
+      else:
+        # Read the whole requested pyramid level and fit it into the output size.
+        levelRegion = slide.read_region((0, 0), levelToUse, slide.level_dimensions[levelToUse])
+        thumbnail = levelRegion.convert("RGB").resize(outputSize)
     finally:
       # Always release the slide handle.
       slide.close()
@@ -3311,8 +3540,13 @@ def GetWSIMetadata(slidePath):
     FileNotFoundError: If the file does not exist.
     ValueError: If the slide cannot be opened by either backend.
 
-  Examples:
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.WSIHelper import GetWSIMetadata
     meta = GetWSIMetadata("slide.svs")
+
   '''
 
   # Validate the file first.
@@ -3325,15 +3559,15 @@ def GetWSIMetadata(slidePath):
     slide = openslide.OpenSlide(str(slidePath))
     try:
       return {
-        "width": slide.dimensions[0],
-        "height": slide.dimensions[1],
-        "levelCount": slide.level_count,
+        "width"          : slide.dimensions[0],
+        "height"         : slide.dimensions[1],
+        "levelCount"     : slide.level_count,
         "levelDimensions": [tuple(dim) for dim in slide.level_dimensions],
-        "magnification": slide.properties.get(openslide.PROPERTY_NAME_OBJECTIVE_POWER),
-        "mppX": slide.properties.get(openslide.PROPERTY_NAME_MPP_X),
-        "mppY": slide.properties.get(openslide.PROPERTY_NAME_MPP_Y),
-        "vendor": slide.properties.get(openslide.PROPERTY_NAME_VENDOR),
-        "format": slidePath.suffix.lower().lstrip("."),
+        "magnification"  : slide.properties.get(openslide.PROPERTY_NAME_OBJECTIVE_POWER),
+        "mppX"           : slide.properties.get(openslide.PROPERTY_NAME_MPP_X),
+        "mppY"           : slide.properties.get(openslide.PROPERTY_NAME_MPP_Y),
+        "vendor"         : slide.properties.get(openslide.PROPERTY_NAME_VENDOR),
+        "format"         : slidePath.suffix.lower().lstrip("."),
       }
     finally:
       slide.close()
@@ -3344,15 +3578,16 @@ def GetWSIMetadata(slidePath):
     import pyvips
     image = pyvips.Image.new_from_file(str(slidePath), access="sequential")
     return {
-      "width": image.width,
-      "height": image.height,
-      "levelCount": 1,
+      "width"          : image.width,
+      "height"         : image.height,
+      "levelCount"     : 1,
       "levelDimensions": [(image.width, image.height)],
-      "magnification": image.get("openslide.objective-power") if (image.get_typeof("openslide.objective-power") != 0) else None,
-      "mppX": float(image.get("openslide.mpp-x")) if (image.get_typeof("openslide.mpp-x") != 0) else None,
-      "mppY": float(image.get("openslide.mpp-y")) if (image.get_typeof("openslide.mpp-y") != 0) else None,
-      "vendor": image.get("openslide.vendor") if (image.get_typeof("openslide.vendor") != 0) else None,
-      "format": slidePath.suffix.lower().lstrip("."),
+      "magnification"  : image.get("openslide.objective-power") if (
+        image.get_typeof("openslide.objective-power") != 0) else None,
+      "mppX"           : float(image.get("openslide.mpp-x")) if (image.get_typeof("openslide.mpp-x") != 0) else None,
+      "mppY"           : float(image.get("openslide.mpp-y")) if (image.get_typeof("openslide.mpp-y") != 0) else None,
+      "vendor"         : image.get("openslide.vendor") if (image.get_typeof("openslide.vendor") != 0) else None,
+      "format"         : slidePath.suffix.lower().lstrip("."),
     }
   except Exception as error:
     raise ValueError(f"Could not open slide {slidePath} with OpenSlide or pyvips: {error}") from error
@@ -3381,8 +3616,13 @@ def ReadDicomSeries(directoryPath, sortSlicesBy="InstanceNumber", pixelValueOnly
     present), "patientID", and "seriesDescription". Only the volume is
     returned when pixelValueOnly is True.
 
-  Examples:
-    >>> result = ReadDicomSeries("/nonexistent/path")  # doctest: +SKIP
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.WSIHelper import ReadDicomSeries
+    result = ReadDicomSeries("/nonexistent/path")
+
   '''
   import glob
   import pydicom
@@ -3426,7 +3666,6 @@ def ReadDicomSeries(directoryPath, sortSlicesBy="InstanceNumber", pixelValueOnly
   }
 
 
-
 def ParseTileCoordinatesFromFilenames(tileDir, outputCsvPath=None, imageSuffixes=None):
   r'''
   Parse spatial coordinates from extracted tile filenames into a metadata frame.
@@ -3463,6 +3702,7 @@ def ParseTileCoordinatesFromFilenames(tileDir, outputCsvPath=None, imageSuffixes
       open(os.path.join(tmp, name), "wb").write(b"")
     metadata = ParseTileCoordinatesFromFilenames(tmp)
     print(metadata[["CoordX", "CoordY"]].values.tolist)  # [[0, 0], [0, 1], [1, 0]].
+
   '''
 
   # Import the pathlib helper.
@@ -3470,7 +3710,8 @@ def ParseTileCoordinatesFromFilenames(tileDir, outputCsvPath=None, imageSuffixes
   # Import pandas for the metadata frame.
   import pandas as pd
   # Resolve the suffix allow-list.
-  suffixes = set(s.lower() if (s.startswith(".")) else f".{s.lower()}" for s in (imageSuffixes if (imageSuffixes is not None) else {".png", ".jpg", ".jpeg", ".tif", ".tiff", ".bmp", ".webp"}))
+  suffixes = set(s.lower() if (s.startswith(".")) else f".{s.lower()}" for s in (
+    imageSuffixes if (imageSuffixes is not None) else {".png", ".jpg", ".jpeg", ".tif", ".tiff", ".bmp", ".webp"}))
   # Convert the source directory to a Path object.
   sourcePath = Path(tileDir)
   # Initialise the metadata rows.

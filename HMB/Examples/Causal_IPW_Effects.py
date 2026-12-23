@@ -10,10 +10,12 @@ weighted outcome means per feature to estimate the treatment effect. It
 audits that the IPW estimate recovers the planted true effect while the
 naive unadjusted difference is biased toward the confounder. Run:
 python -m HMB.Examples.Causal_IPW_Effects
+
 '''
 
 # Import the numpy library.
 import numpy as np
+
 # Import the causal IPW scanner.
 from HMB.MachineLearningHelper import EstimatePerFeatureIPWEffects
 
@@ -49,7 +51,8 @@ def Main():
   # Split the cohort at the severity median.
   naiveDiff = float(outcome[severity >= med].mean() - outcome[severity < med].mean())
   # Print the naive estimate.
-  print(f"Stage 1 - naive high-vs-low contrast of severity: {naiveDiff:+.4f} (confounded: high severity correlates with treatment)")
+  print(
+    f"Stage 1 - naive high-vs-low contrast of severity: {naiveDiff:+.4f} (confounded: high severity correlates with treatment)")
 
   # Run the IPW causal scan: every column is scanned as a candidate binary treatment.
   report = EstimatePerFeatureIPWEffects(X, treatment, outcome)
@@ -58,7 +61,8 @@ def Main():
   # Read the severity column's IPW effect.
   ipwEffect = float(report["Feature_0"])
   # Print the IPW estimate against the planted severity coefficient.
-  print(f"Stage 3 - IPW effect of severity: {ipwEffect:+.4f} (true planted severity coefficient: {trueSeverityCoef:+.2f})")
+  print(
+    f"Stage 3 - IPW effect of severity: {ipwEffect:+.4f} (true planted severity coefficient: {trueSeverityCoef:+.2f})")
 
   # Audit: the IPW effect of severity must recover the planted 1.5 coefficient
   # better than the naive median-split contrast.
@@ -76,7 +80,8 @@ def Main():
   print(f"Causal IPW audit: {'PASS' if (ok) else 'FAIL'} (IPW error {ipwError:.4f} vs naive error {naiveError:.4f})")
 
   # Return the artifacts for inspection.
-  return {"naiveDiff": naiveDiff, "ipwEffect": ipwEffect, "trueEffect": trueEffect, "trueSeverityCoef": trueSeverityCoef}
+  return {"naiveDiff"       : naiveDiff, "ipwEffect": ipwEffect, "trueEffect": trueEffect,
+          "trueSeverityCoef": trueSeverityCoef}
 
 
 if (__name__ == "__main__"):

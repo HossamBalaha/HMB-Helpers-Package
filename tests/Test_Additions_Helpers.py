@@ -8,20 +8,24 @@ import unittest
 
 import numpy as np
 
-from HMB.Utils import (
+from HMB.SerializationHelper import (
+  GetFileHash,
+  GenerateRandomString,
+  GetUUID,
+)
+from HMB.FileSystemHelper import (
   SanitizeFileName,
   EnsureDirectory,
   ListFiles,
-  GetFileHash,
   GetDirectorySize,
-  GenerateRandomString,
-  GetUUID,
+)
+from HMB.NumericHelper import (
   SafeDivide,
   IsClose,
   RoundToSignificantFigures,
   MovingAverage,
-  TimerContext,
 )
+from HMB.TimingHelper import TimerContext
 from HMB.StringsHelper import StringsHelper
 from HMB.ImagesHelper import (
   ResizeKeepAspectRatio,
@@ -208,10 +212,15 @@ class TestUtilsIdentifiersAndMath(unittest.TestCase):
       MovingAverage([1, 2, 3], window=0)
 
   def test_timer_context_measures_elapsed(self):
-    # The context manager records a positive duration.
+    # The context manager records a duration consistent with the observed wall time.
+    start = time.perf_counter()
     with TimerContext("sleep") as timer:
-      time.sleep(0.01)
-    self.assertGreaterEqual(timer.elapsed, 0.01)
+      time.sleep(0.05)
+    observed = time.perf_counter() - start
+    # Windows may wake the sleep marginally early, so allow a scheduling tolerance of 5 ms.
+    self.assertGreaterEqual(timer.elapsed, observed - 0.005)
+    # The timer must capture essentially the whole measured block.
+    self.assertGreater(timer.elapsed, 0.0)
 
   def test_timer_context_repr(self):
     # The repr exposes the label for readable logs.

@@ -1,21 +1,26 @@
-import os, random, warnings, builtins, cv2, os
+import builtins
+import cv2
 import numpy as np
+import os
+import os
 import pandas as pd
+import random
 import tensorflow as tf
-from tensorflow.keras.metrics import *
+import warnings
 from tensorflow.keras.callbacks import *
+from tensorflow.keras.metrics import *
 from tensorflow.keras.optimizers import *
-from HMB.Utils import fprint
-from HMB.TFUNetHelper import VNet, SegNet
-from HMB.TFHelper import CompileTrainTFUNetModel
-from HMB.TFSegmentationLosses import *
+
 from HMB.Initializations import (
   IMAGE_SUFFIXES,
-  DoRandomSeeding,
-  UpdateMatplotlibSettings
+  DoRandomSeeding
 )
+from HMB.LoggingHelper import fprint
+from HMB.PlotsHelper import UpdateMatplotlibSettings
+from HMB.TFHelper import CompileTrainTFUNetModel
+from HMB.TFSegmentationLosses import *
+from HMB.TFUNetHelper import VNet, SegNet
 
-# ============================================================================================ #
 # Enable eager execution for TensorFlow 2.x (if not already enabled).
 tf.config.run_functions_eagerly(True)
 warnings.filterwarnings("ignore")
@@ -30,9 +35,6 @@ if (gpus):
     fprint("Using GPU:", gpus[gpuIndex])
   except RuntimeError as e:
     fprint("Error setting visible devices:", e)
-
-# ============================================================================================ #
-
 
 if __name__ == "__main__":
   DoRandomSeeding()

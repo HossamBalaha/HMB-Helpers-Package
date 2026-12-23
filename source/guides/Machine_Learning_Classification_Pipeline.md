@@ -1,7 +1,7 @@
 # Machine Learning Classification Pipeline (`Machine_Learning_Classification_Pipeline.py`)
 
 > **Companion example:** [`HMB/Examples/Machine_Learning_Classification_Pipeline.py`](https://github.com/HossamBalaha/HMB-Helpers-Package/blob/main/HMB/Examples/Machine_Learning_Classification_Pipeline.py)
-> **Modules used:** `HMB.MachineLearningHelper`, `HMB.ExplainabilityHelper`, `HMB.StatisticalAnalysisHelper`, `HMB.Initializations`, `HMB.Utils`
+> **Modules used:** `HMB.MachineLearningHelper`, `HMB.ExplainabilityHelper`, `HMB.StatisticalAnalysisHelper`, `HMB.Initializations`, `HMB.LoggingHelper`
 > **Audience:** classical-ML researchers running Optuna benchmark grids over many feature-set CSVs — the full tune → test → trials → statistics → report → explain loop.
 
 ---

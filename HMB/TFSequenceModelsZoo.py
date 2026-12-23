@@ -1,7 +1,12 @@
+r'''
+Helper module of the HMB Helpers Package covering tf sequence models zoo.
+
+'''
+
 import numpy as np
-import tensorflow as tf
 from tensorflow.keras import Model, Input
 from tensorflow.keras.layers import LSTM, GRU, SimpleRNN, Bidirectional, BatchNormalization, Dense, Dropout
+
 
 def CreateOptimizerByName(optimizerName, learningRate=0.001):
   r'''
@@ -31,6 +36,7 @@ def CreateOptimizerByName(optimizerName, learningRate=0.001):
     # Build optimizers from configuration strings.
     print(CreateOptimizerByName("adam").__class__.__name__)     # Adam.
     print(CreateOptimizerByName("RMSprop", 0.01).__class__.__name__)  # RMSprop.
+
   '''
 
   # Delegate to the canonical factory of TFHelper.
@@ -39,7 +45,8 @@ def CreateOptimizerByName(optimizerName, learningRate=0.001):
   return _CanonicalFactory(optimizerName, learningRate=learningRate)
 
 
-def CreateSequenceModel(inputShape, numClasses, cellType="BiLSTM", units=64, dropout=0.5, denseUnits=128, activation="relu", optimizer="adam", learningRate=0.001, bidirectional=True):
+def CreateSequenceModel(inputShape, numClasses, cellType="BiLSTM", units=64, dropout=0.5, denseUnits=128,
+                        activation="relu", optimizer="adam", learningRate=0.001, bidirectional=True):
   r'''
   Build a recurrent (LSTM/GRU/BiLSTM/SimpleRNN) sequence classifier.
 
@@ -84,6 +91,7 @@ def CreateSequenceModel(inputShape, numClasses, cellType="BiLSTM", units=64, dro
     model = CreateSequenceModel(inputShape=(30, 6), numClasses=3, cellType="BiLSTM")
     print(model.output_shape)  # (None, 3).
     print(model.predict(np.zeros((2, 30, 6)), verbose=0).shape)  # (2, 3).
+
   '''
 
   # Resolve the recurrent cell class.
@@ -148,6 +156,17 @@ def ListAvailableSequenceCells():
 
   Returns:
     list: Sorted cell-type names.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.TFSequenceModelsZoo import ListAvailableSequenceCells
+
+    # List the recurrent cell types accepted by :func:`CreateSequenceModel`.
+    result = ListAvailableSequenceCells()
+    print(result)
+
   '''
 
   # Keep in sync with CreateSequenceModel's cell dispatch.

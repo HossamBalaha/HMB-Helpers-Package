@@ -1,3 +1,8 @@
+r'''
+Helper module of the HMB Helpers Package covering spatial analysis helper.
+
+'''
+
 import numpy as np
 
 
@@ -33,6 +38,7 @@ def BuildSpatialGraph(coordinates, radius=None, maxNeighbors=16):
     coords = np.array([[x, y] for y in range(3) for x in range(3)])
     graph = BuildSpatialGraph(coords, radius=1.01)
     print(graph["NumTiles"], len(graph["Edges"]))  # 9 tiles, 12 grid edges.
+
   '''
 
   # Import the spatial index.
@@ -42,13 +48,15 @@ def BuildSpatialGraph(coordinates, radius=None, maxNeighbors=16):
   # Guard against degenerate inputs.
   if (coords.ndim != 2 or coords.shape[0] < 2):
     # Return an empty graph.
-    return {"Edges": [], "Neighbors": [[] for _ in range(max(int(coords.shape[0]), 0))], "NumTiles": int(max(coords.shape[0], 0))}
+    return {"Edges"   : [], "Neighbors": [[] for _ in range(max(int(coords.shape[0]), 0))],
+            "NumTiles": int(max(coords.shape[0], 0))}
   # Build the KD-tree index over the coordinates.
   tree = cKDTree(coords)
   # Resolve the neighbor lists by connectivity mode.
   if (radius is not None):
     # Query every tile's neighbors inside the radius, then drop the self-match.
-    neighborLists = [[int(j) for j in lst if (j != i)] for i, lst in enumerate(tree.query_ball_point(coords, r=float(radius)))]
+    neighborLists = [[int(j) for j in lst if (j != i)] for i, lst in
+                     enumerate(tree.query_ball_point(coords, r=float(radius)))]
   else:
     # Query the nearest neighbors of every tile (excluding self).
     _, neighborIdx = tree.query(coords, k=min(int(maxNeighbors) + 1, coords.shape[0]))
@@ -106,6 +114,7 @@ def CalculateMoransI(values, coordinates, radius=None, maxNeighbors=16):
     coords = np.array([[x, y] for y in range(6) for x in range(6)])
     values = np.array([float((x + y) > 5) for x, y in coords])
     print(round(CalculateMoransI(values, coords, radius=1.01), 3))  # Near +1.
+
   '''
 
   # Coerce the values to a float array.
@@ -177,6 +186,7 @@ def IdentifyHighRiskFoci(coordinates, values, threshold, radius=None, maxNeighbo
     values = np.zeros(16); values[[0, 1, 4, 5]] = 0.9
     foci = IdentifyHighRiskFoci(coords, values, threshold=0.5, radius=1.01)
     print(foci[0]["Size"], foci[0]["Centroid"])  # 4 tiles at (0.5, 0.5).
+
   '''
 
   # Coerce the values to a float array.
@@ -229,7 +239,8 @@ def IdentifyHighRiskFoci(coordinates, values, threshold, radius=None, maxNeighbo
   return components
 
 
-def SimulateTemporalEvolution(values, coordinates, growthRate=0.1, diffusionRate=0.1, numSteps=10, radius=None, maxNeighbors=16):
+def SimulateTemporalEvolution(values, coordinates, growthRate=0.1, diffusionRate=0.1, numSteps=10, radius=None,
+                              maxNeighbors=16):
   r'''
   Simulate reaction-diffusion growth of a scalar field over a spatial tile graph.
 
@@ -269,6 +280,7 @@ def SimulateTemporalEvolution(values, coordinates, growthRate=0.1, diffusionRate
     trajectory = SimulateTemporalEvolution(values, coords, growthRate=0.0, diffusionRate=0.2, numSteps=5, radius=1.01)
     print(trajectory.shape)          # (6, 9).
     print(trajectory[0, 4] > trajectory[5, 4])  # The seed diffuses away.
+
   '''
 
   # Coerce the initial field to a float array.

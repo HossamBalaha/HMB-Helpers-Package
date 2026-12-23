@@ -1,8 +1,14 @@
-import tqdm
+r'''
+Helper module of the HMB Helpers Package covering images to embeddings.
+
+'''
+
+import numpy as np
 import os
 import pickle
 import torch
-import numpy as np
+import tqdm
+
 from HMB.Initializations import IMAGE_SUFFIXES
 
 
@@ -29,7 +35,7 @@ class TransformersEmbeddingModel(object):
 
     # Example 1: Phikon-v2 (Standard CLS token extraction).
     modelName = "owkin/phikon-v2"
-    targetDevice = "cuda" if torch.cuda.is_available else "cpu"
+    targetDevice = "cuda" if torch.cuda.is_available() else "cpu"
     embeddingModel = TransformersEmbeddingModel(modelName, targetDevice)
     embedding = embeddingModel.GetEmbedding("path/to/image.jpg", normalizeEmbedding=True)
     print(embedding.shape)
@@ -45,6 +51,7 @@ class TransformersEmbeddingModel(object):
     embeddingModel = TransformersEmbeddingModel(modelName, targetDevice)
     embedding = embeddingModel.GetEmbedding("path/to/image.jpg", normalizeEmbedding=True)
     print(embedding.shape)
+
   '''
 
   def __init__(self, modelName, targetDevice):
@@ -54,6 +61,19 @@ class TransformersEmbeddingModel(object):
     Parameters:
       modelName (str): Name of the pre-trained model to load from Hugging Face.
       targetDevice (str or torch.device): Device to run the model on (e.g., "cuda", "cpu").
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.ImagesToEmbeddings import TransformersEmbeddingModel
+
+      # Initialize the TransformersEmbeddingModel with a specified model name and device.
+      instance = TransformersEmbeddingModel(
+      modelName="resnet18",
+      targetDevice="example",
+      )
+
     '''
 
     # Assign the model name to the instance variable.
@@ -73,6 +93,22 @@ class TransformersEmbeddingModel(object):
     Returns:
       model (torch.nn.Module): The loaded pre-trained model.
       processor (transformers.AutoImageProcessor): The loaded image processor.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.ImagesToEmbeddings import TransformersEmbeddingModel
+
+      # Load the pre-trained model and processor from the specified model name.
+      instance = TransformersEmbeddingModel(
+      modelName="resnet18",
+      targetDevice="example",
+      )
+
+      result = instance.LoadModel()
+      print(result)
+
     '''
 
     # Import the AutoImageProcessor and AutoModel from transformers.
@@ -100,6 +136,22 @@ class TransformersEmbeddingModel(object):
 
     Returns:
       embedding (numpy.ndarray): The extracted embedding as a numpy array.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.ImagesToEmbeddings import TransformersEmbeddingModel
+
+      # Extract embedding from an image using the loaded model and processor.
+      instance = TransformersEmbeddingModel(
+      modelName="resnet18",
+      targetDevice="example",
+      )
+
+      result = instance.GetEmbedding(imagePath="path/to/input")
+      print(result)
+
     '''
 
     # Import the Image module from the PIL library.
@@ -231,7 +283,9 @@ def ExtractEmbeddingsTimm(
     e = [class_token ; mean(patch_tokens)]
 
   Returns:
-    None. This function prints/saves its results and returns nothing.'''
+    None. This function prints/saves its results and returns nothing.
+
+  '''
 
   # Import the timm library for image models.
   import timm
@@ -388,14 +442,15 @@ def ExtractEmbeddingsTransformers(
       outputPickle,
       modelName="microsoft/rad-dino-maira-2",
       normalizeEmbedding=False,
+    )
 
   Returns:
-    None. This function prints/saves its results and returns nothing.'''
+    None. This function prints/saves its results and returns nothing.
+
+  '''
 
   # Import the garbage collection module.
   import gc
-  # Import the Image module from the PIL library.
-  from PIL import Image
   # Set the target device to CUDA if available, otherwise use CPU.
   targetDevice = device or ("cuda" if torch.cuda.is_available() else "cpu")
   # Initialize the Transformers embedding model with the specified name and device.
@@ -473,8 +528,8 @@ if __name__ == "__main__":
 # modelName="microsoft/rad-dino-maira-2",
 # device=None,
 # normalizeEmbedding=False,
-# usePatchTokens=True
-# )
+# usePatchTokens=True.
+# ).
 # Example 3: Phikon-v2 using Transformers.
 # Set the output pickle file path variable with the timestamp.
 # outputPicklePath = f"Data/PhikonV2_LUT_{timeStamp}.p"
@@ -485,8 +540,8 @@ if __name__ == "__main__":
 # modelName="owkin/phikon-v2",
 # device=None,
 # normalizeEmbedding=True,
-# usePatchTokens=False
-# )
+# usePatchTokens=False.
+# ).
 # Example 4: Nomic using Transformers.
 # Set the output pickle file path variable with the timestamp.
 # outputPicklePath = f"Data/Nomic_LUT_{timeStamp}.p"
@@ -497,19 +552,19 @@ if __name__ == "__main__":
 # modelName="nomic-ai/nomic-embed-vision-v1.5",
 # device=None,
 # normalizeEmbedding=True,
-# usePatchTokens=False
-# )
+# usePatchTokens=False.
+# ).
 # Example 5: H-optimus-0 using Timm.
 # Set the output pickle file path variable with the timestamp.
 # outputPicklePath = f"Data/Hoptimus0_LUT_{timeStamp}.p"
 # Import the transforms module from torchvision.
-# from torchvision import transforms
+# from torchvision import transforms.
 # Define the custom transform pipeline for H-optimus-0.
 # customTransformPipeline = transforms.Compose([
 # transforms.Resize((224, 224)),
 # transforms.ToTensor,
 # transforms.Normalize(mean=(0.707223, 0.578729, 0.703617), std=(0.211883, 0.230117, 0.177517)),
-# ])
+# ]).
 # Run the embedding extraction function for H-optimus-0.
 # ExtractEmbeddingsTimm(
 # datasetFolder,
@@ -518,5 +573,5 @@ if __name__ == "__main__":
 # device=None,
 # modelKwargs={"init_values": 1e-5, "dynamic_img_size": False},
 # customTransform=customTransformPipeline,
-# isPooledOutput=True
-# )
+# isPooledOutput=True.
+# ).

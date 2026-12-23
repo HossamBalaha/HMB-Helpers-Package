@@ -9,12 +9,14 @@ multiclass Brier score, and the reliability-diagram plot. It audits that
 temperature scaling reduces ECE and Brier on held-out data while Platt
 scaling stays in range, i.e. the calibrators measurably fix the planted
 over-confidence. Run: python -m HMB.Examples.Probability_Calibration
+
 '''
 
 # Import the numpy library.
 import numpy as np
 # Import the operating-system interface for output paths.
 import os
+
 # Import the calibration stack.
 from HMB.PerformanceMetrics import (
   PlattCalibrator,
@@ -54,22 +56,56 @@ def Main():
 
   # Stage 0: the uncalibrated baseline (plain softmax of the raw logits).
   def Softmax(z):
+    r'''
+    Stabilize by the row max.
+
+    Parameters:
+      z (Any): Value supplied by the caller.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      # Stabilize by the row max (called inside its enclosing scope).
+      result = Softmax(z=None)
+      print(result)
+
+    '''
     # Stabilize by the row max.
     z = z - z.max(axis=1, keepdims=True)
     # Exponentiate.
     e = np.exp(z)
     # Normalize.
     return e / e.sum(axis=1, keepdims=True)
+
   # Compute the baseline probabilities.
   baseProba = Softmax(tstLogits)
+
   # Compute the baseline region-wise ECE (headline = population-weighted mean of regions).
   def RegionEce(probas, labels):
+    r'''
+    Query the per-region report.
+
+    Parameters:
+      probas (Any): Value supplied by the caller.
+      labels (Any): Value supplied by the caller.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      # Query the per-region report (called inside its enclosing scope).
+      result = RegionEce(probas=None, labels="value")
+      print(result)
+
+    '''
     # Query the per-region report.
     report = ComputeRegionWiseEce(probas, labels, numBins=10)
     # Weighted mean over the populated regions.
     total = sum(r["NumRows"] for r in report.values())
     # Aggregate the region ECEs.
     return sum(r["Ece"] * r["NumRows"] for r in report.values()) / max(total, 1)
+
   # Resolve the baseline ECE.
   baseEce = RegionEce(baseProba, tstY)
   # Compute the baseline Brier score.
@@ -140,10 +176,12 @@ def Main():
   # Audit: temperature scaling must reduce BOTH ECE and Brier on held-out data.
   ok = (tempEce < baseEce) and (tempBrier < baseBrier)
   # Print the final verdict.
-  print(f"Calibration audit: {'PASS' if (ok) else 'FAIL'} (ECE {baseEce:.4f} -> {tempEce:.4f}, Brier {baseBrier:.4f} -> {tempBrier:.4f})")
+  print(
+    f"Calibration audit: {'PASS' if (ok) else 'FAIL'} (ECE {baseEce:.4f} -> {tempEce:.4f}, Brier {baseBrier:.4f} -> {tempBrier:.4f})")
 
   # Return the artifacts for inspection.
-  return {"baseEce": baseEce, "tempEce": tempEce, "plattEce": plattEce, "baseBrier": baseBrier, "tempBrier": tempBrier, "T": temp.temperature}
+  return {"baseEce": baseEce, "tempEce": tempEce, "plattEce": plattEce, "baseBrier": baseBrier, "tempBrier": tempBrier,
+          "T"      : temp.temperature}
 
 
 if (__name__ == "__main__"):

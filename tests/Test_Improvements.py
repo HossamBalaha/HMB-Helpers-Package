@@ -1,9 +1,8 @@
 # Consolidated improvement tests for the HMB Helpers Package.
 #
-# One suite for every post-0.6.0 helper addition: statistics, metrics, image
+# One suite covering the helper additions: statistics, metrics, image
 # quality, comparison, segmentation, ML hygiene, text, utils, plots, and the
-# domain write paths. The previous per-batch split was an artifact of how the
-# work was staged; the tests themselves are unchanged.
+# domain write paths.
 #
 # Run with: pytest -q tests/Test_Improvements.py
 
@@ -11,9 +10,12 @@ import os
 import tempfile
 import unittest
 import numpy as np
+import pytest
 from PIL import Image
 
-from HMB.Utils import DownloadFile, ReadExcelFile, GetEnvVariable
+from HMB.SerializationHelper import ReadExcelFile
+from HMB.FileSystemHelper import DownloadFile
+from HMB.Initializations import GetEnvVariable
 from HMB.StringsHelper import StringsHelper
 from HMB.TextHelper import ExtractDates, GetNGrams, CalculateReadability, DetectLanguageScript
 from HMB.ImagesHelper import (
@@ -44,7 +46,8 @@ from HMB.MetaheuristicsHelper import PlotConvergenceCurve
 from HMB.HandCraftedFeatures import NGTDMFeatures
 from HMB.CompressionsHelper import CompressionsHelper
 from HMB.DataAugmentationHelper import ListSupportedAugmentations
-from HMB.Initializations import GetSystemInfo, GetGPUInfo
+from HMB.GPUHelper import GetGPUInfo
+from HMB.Initializations import GetSystemInfo
 
 from HMB.StatisticalAnalysisHelper import (
   ChiSquareTest, ANOVATest, NormalityTests, PostHocTests, EffectSize,
@@ -64,31 +67,49 @@ from HMB.MachineLearningHelper import (
   StratifiedSplit, DetectDataLeakage, CrossValidate, FeatureSelection, PlotConfusionMatrixGrid,
 )
 from HMB.TextHelper import ExtractKeywords, SummarizeText, SentenceSimilarity, ExtractEntities, TextStats
-from HMB.Utils import FindDuplicates, Retry, TimeIt, WriteYamlFile, Flatten
-from HMB.PlotsHelper import PlotRocCurves, PlotConfusionMatrix, PlotLearningCurvesComparison, SaveFigureBundle
+from HMB.SerializationHelper import WriteYamlFile
+from HMB.FileSystemHelper import FindDuplicates
+from HMB.TimingHelper import Retry, TimeIt
+from HMB.CollectionsHelper import Flatten
+from HMB.PlotsHelper import PlotRocCurves, PlotLearningCurvesComparison, SaveFigureBundle
+from HMB.PerformanceMetrics import PlotConfusionMatrix  # The single canonical implementation of the plot.
 from HMB.VideosHelper import ExtractFrames, GetFrameAtTime, CreateVideoFromImages
 from HMB.AudioHelper import SplitAudio, ComputeSpectrogram, AudioFileInfo
 from HMB.PDFHelper import ExtractText, AddWatermark
 
 
-class TestUtilsAdditions(unittest.TestCase):
-  ''' Utils: DownloadFile / ReadExcelFile / GetEnvVariable. '''
+class TestUtilityAdditions(unittest.TestCase):
+  r'''General utilities: DownloadFile / ReadExcelFile / GetEnvVariable.'''
 
   def test_download_file_rejects_bad_scheme(self):
     with self.assertRaises(ValueError):
       DownloadFile("ftp://example.com/file.bin", "/tmp/should-not-exist.bin")
 
   def test_download_file_writes_and_retries(self):
-    # Spin a local HTTP server; serve a payload once, 404 the first attempt to prove retry.
+    # Spin a local HTTP server; serve a payload once, 503 the first attempt to prove retry.
     import http.server, threading, socketserver
     payload = b"HMB-DOWNLOAD-TEST"
     attempts = {"count": 0}
 
     class Handler(http.server.BaseHTTPRequestHandler):
+      r'''
+      Represent the handler component.
+
+      Examples
+      --------
+      .. code-block:: python
+
+        from HMB.Test_Improvements import Handler
+
+        # Construct the handler component.
+        instance = Handler()
+        print(instance)
+
+      '''
       def do_GET(self):
         attempts["count"] += 1
         if (attempts["count"] == 1):
-          self.send_response(404); self.end_headers(); return
+          self.send_response(503); self.end_headers(); return
         self.send_response(200)
         self.send_header("Content-Length", str(len(payload)))
         self.end_headers()
@@ -597,9 +618,6 @@ if (__name__ == "__main__"):
   unittest.main()
 
 
-# ---------------------------------------------------------------------------
-# helper additions: statistics.
-# ---------------------------------------------------------------------------
 class TestStatisticalAdditions(unittest.TestCase):
   r'''StatisticalAnalysisHelper: chi-square, ANOVA, normality, effect sizes.'''
 
@@ -678,9 +696,6 @@ class TestStatisticalAdditions(unittest.TestCase):
       DescriptiveTable([1, 2])
 
 
-# ---------------------------------------------------------------------------
-# helper additions: performance metrics.
-# ---------------------------------------------------------------------------
 class TestMetricsAdditions(unittest.TestCase):
   r'''PerformanceMetrics: kappa, calibration, top-k, detection, ROC data.'''
 
@@ -725,9 +740,6 @@ class TestMetricsAdditions(unittest.TestCase):
       RocCurveData([0, 0], [0.1, 0.2])
 
 
-# ---------------------------------------------------------------------------
-# helper additions: image quality and processing.
-# ---------------------------------------------------------------------------
 class TestImageQualityAdditions(unittest.TestCase):
   r'''ImagesHelper: quality metrics, thresholding, padding, cropping.'''
 
@@ -786,9 +798,6 @@ def _HasOpenCVFlag():
     return False
 
 
-# ---------------------------------------------------------------------------
-# helper additions: comparison and segmentation metrics.
-# ---------------------------------------------------------------------------
 class TestComparisonAdditions(unittest.TestCase):
   r'''ImagesComparisonMetrics: keypoints, histograms, FSIM, all-metrics.'''
 
@@ -847,9 +856,6 @@ class TestSegmentationAdditions(unittest.TestCase):
     self.assertEqual(result["overallPixelAccuracy"], 1.0)
 
 
-# ---------------------------------------------------------------------------
-# helper additions: ML hygiene.
-# ---------------------------------------------------------------------------
 class TestMLAdditions(unittest.TestCase):
   r'''MachineLearningHelper: stratified split, leakage, CV, selection.'''
 
@@ -885,9 +891,6 @@ class TestMLAdditions(unittest.TestCase):
       FeatureSelection(X, y, method="nope")
 
 
-# ---------------------------------------------------------------------------
-# helper additions: text and utils.
-# ---------------------------------------------------------------------------
 class TestTextAdditions(unittest.TestCase):
   r'''TextHelper: keywords, summarization, similarity, entities, stats.'''
 
@@ -963,7 +966,7 @@ class TestUtilsLegacyAdditions(unittest.TestCase):
 
   def testWriteYamlFile(self):
     import tempfile, os
-    from HMB.Utils import LoadYaml
+    from HMB.SerializationHelper import LoadYaml
     with tempfile.TemporaryDirectory() as d:
       p = os.path.join(d, "x.yaml")
       WriteYamlFile(p, {"a": 1, "b": [True, None]})
@@ -975,9 +978,6 @@ class TestUtilsLegacyAdditions(unittest.TestCase):
     self.assertEqual(Flatten("notiterable"), ["notiterable"])
 
 
-# ---------------------------------------------------------------------------
-# helper additions: plots and domain modules.
-# ---------------------------------------------------------------------------
 class TestPlotAdditions(unittest.TestCase):
   r'''PlotsHelper: ROC curves, CM, learning curves, bundle saves.'''
 
@@ -986,7 +986,8 @@ class TestPlotAdditions(unittest.TestCase):
     self.assertIsNotNone(fig)
 
   def testPlotConfusionMatrix(self):
-    fig = PlotConfusionMatrix([[5, 1], [2, 7]], classNames=["cat", "dog"], returnFig=True)
+    import numpy as _np
+    fig = PlotConfusionMatrix(_np.array([[5, 1], [2, 7]]), classes=["cat", "dog"], display=False, save=False, returnFig=True)
     self.assertIsNotNone(fig)
 
   def testPlotLearningCurvesComparison(self):
@@ -1057,12 +1058,12 @@ class TestDomainAdditions(unittest.TestCase):
         AddWatermark("missing.pdf", "out.pdf", "DRAFT")
 
 class TestCompletionAdditions(unittest.TestCase):
-  r'''The final completion additions: utils, optimizers, stats, metrics, and write paths.'''
+  r'''The final completion additions: general utilities, optimizers, stats, metrics, and write paths.'''
 
-  # ---------- Utils additions ----------
+  # ---------- General-utility additions ----------
 
   def testNormalizeUnicode(self):
-    from HMB.Utils import NormalizeUnicode
+    from HMB.StringsHelper import NormalizeUnicode
     # Full-width ASCII collapses to ASCII under NFKC.
     self.assertEqual(NormalizeUnicode("ａｂｃ"), "abc")
     # NFD decomposes the composed accent.
@@ -1071,7 +1072,7 @@ class TestCompletionAdditions(unittest.TestCase):
       NormalizeUnicode("x", form="Nonsense")
 
   def testFormatTimeDelta(self):
-    from HMB.Utils import FormatTimeDelta
+    from HMB.TimingHelper import FormatTimeDelta
     self.assertEqual(FormatTimeDelta(45.123), "45.12s")
     self.assertEqual(FormatTimeDelta(90), "1m 30.00s")
     self.assertEqual(FormatTimeDelta(3725.5), "0d 01:02:05.50")
@@ -1079,7 +1080,7 @@ class TestCompletionAdditions(unittest.TestCase):
     self.assertEqual(FormatTimeDelta(-5), "0.00s")
 
   def testGetGitInfoAndEnvironmentReport(self):
-    from HMB.Utils import GetGitInfo, GetEnvironmentReport
+    from HMB.Initializations import GetGitInfo, GetEnvironmentReport
     info = GetGitInfo(".")
     self.assertEqual(sorted(info.keys()), ["branch", "commit", "dirty", "gitVersion", "tag"])
     report = GetEnvironmentReport()
@@ -1235,3 +1236,67 @@ class TestCompletionAdditions(unittest.TestCase):
 
 # ---------- DICOM series (guarded by pydicom availability) ----------
 
+
+
+# ---------- Safe attribute-path resolver and process-liveness guards ----------
+
+class TestSafeAttributePathResolver(unittest.TestCase):
+  r'''Tests for the eval-free model attribute path resolver.'''
+
+  def test_resolver_supports_dotted_and_bracket_paths(self):
+    pytest.importorskip("torch")
+    from HMB.AttentionMapsHelper import ResolveModelAttributePath
+
+    class Layer:
+      norm1 = "layerNorm"
+
+    class Model:
+      def __init__(self):
+        self.blocks = [Layer(), Layer(), Layer()]
+        self.stages = {"a": [1, 2, 3]}
+
+    model = Model()
+    self.assertIs(ResolveModelAttributePath(model, "blocks[-1]"), model.blocks[2])
+    self.assertIs(ResolveModelAttributePath(model, "blocks[0]"), model.blocks[0])
+    self.assertEqual(ResolveModelAttributePath(model, 'stages["a"][1]'), 2)
+    self.assertEqual(ResolveModelAttributePath(model, "stages[a][2]"), 3)
+    self.assertEqual(ResolveModelAttributePath(model, "blocks[-1].norm1"), "layerNorm")
+
+  def test_resolver_rejects_code_injection(self):
+    pytest.importorskip("torch")
+    from HMB.AttentionMapsHelper import ResolveModelAttributePath
+
+    class Model:
+      blocks = [1, 2, 3]
+
+    with self.assertRaises(ValueError):
+      ResolveModelAttributePath(Model(), "blocks[0] or __import__('os').system('true')")
+
+  def test_resolver_rejects_unsupported_segments(self):
+    pytest.importorskip("torch")
+    from HMB.AttentionMapsHelper import ResolveModelAttributePath
+
+    class Model:
+      pass
+
+    with self.assertRaises(ValueError):
+      ResolveModelAttributePath(Model(), "blocks; import os")
+
+
+class TestProcessLivenessGuards(unittest.TestCase):
+  r'''Tests for the malformed-record guards of the process liveness probe.'''
+
+  def test_liveness_rejects_malformed_identifiers(self):
+    from HMB.GPUHelper import IsProcessAlive
+
+    self.assertFalse(IsProcessAlive("not-a-pid"))
+    self.assertFalse(IsProcessAlive(None))
+    self.assertFalse(IsProcessAlive(-5))
+    self.assertFalse(IsProcessAlive(0))
+
+  def test_liveness_accepts_numeric_strings_and_current_process(self):
+    import os as _os
+    from HMB.GPUHelper import IsProcessAlive
+
+    self.assertTrue(IsProcessAlive(str(_os.getpid())))
+    self.assertTrue(IsProcessAlive(float(_os.getpid())))

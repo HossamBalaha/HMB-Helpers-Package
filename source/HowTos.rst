@@ -5,6 +5,57 @@ Short, focused answers to specific questions — the recipes you keep coming
 back to. Each one is a complete snippet; none needs more than the core
 install unless marked otherwise.
 
+Recipe index
+-------------
+
+.. list-table::
+   :header-rows: 1
+   :widths: 34 26 40
+
+   * - Recipe
+     - Module(s)
+     - Optional extra needed
+   * - Reproducible pipeline (seeds + determinism)
+     - ``HMB.Initializations``
+     - none (frameworks seed themselves when present)
+   * - SSIM / PSNR / mutual information
+     - ``HMB.ImagesComparisonMetrics``
+     - ``[cv]`` for the ORB/FSIM extras
+   * - Segmentation evaluation (IoU, Dice)
+     - ``HMB.ImageSegmentationMetrics``
+     - none
+   * - Confusion matrix to full metrics
+     - ``HMB.PerformanceMetrics``
+     - none
+   * - Picking a statistical test
+     - ``HMB.StatisticalAnalysisHelper``
+     - ``[scientific]``
+   * - Safe archive extraction
+     - ``HMB.CompressionsHelper``
+     - ``[utils]`` (7z support)
+   * - Arabic text normalization
+     - ``HMB.ArabicTextHelper``
+     - ``[nlp]``
+   * - PDF page to text
+     - ``HMB.PDFHelper``
+     - ``[pdf]``
+   * - LR scheduler with warmup
+     - ``HMB.PyTorchTrainingPipeline``
+     - ``[pytorch]``
+
+Which comparison helper fits your problem?
+-------------------------------------------
+
+.. mermaid::
+
+   flowchart TD
+     Q{"What are you<br/>comparing?"}
+     Q -->|"Two images,<br/>perceptual quality"| A["ImagesComparisonMetrics<br/>SSIM / PSNR / FSIM"]
+     Q -->|"Two masks or<br/>segmentations"| B["ImageSegmentationMetrics<br/>IoU / Dice / boundary"]
+     Q -->|"Model outputs<br/>against ground truth"| C["PerformanceMetrics<br/>precision / recall / kappa"]
+     Q -->|"Groups of numbers,<br/>distributions"| D["StatisticalAnalysisHelper<br/>parametric + nonparametric tests"]
+     Q -->|"Feature importance"| E["ExplainabilityHelper<br/>SHAP / permutation"]
+
 How do I make my whole pipeline reproducible?
 ---------------------------------------------
 

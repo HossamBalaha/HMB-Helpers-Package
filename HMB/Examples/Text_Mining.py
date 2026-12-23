@@ -8,11 +8,11 @@ recognition, and sentence-simity clustering. It shows how the TextHelper
 class threads one corpus through the whole chain in a few calls, and audits
 that the recovered keywords and entities match the ground truth planted in
 the synthetic corpus. Run: python -m HMB.Examples.Text_Mining
+
 '''
 
 # Import the text helper class and the module-level mining functions.
 from HMB.TextHelper import TextHelper, ExtractKeywords, SummarizeText
-
 
 # A tiny synthetic news corpus: 6 paragraphs over 3 topics with planted entities.
 CORPUS = [
@@ -61,7 +61,8 @@ def Main():
   # Read the assembled summary string.
   summary = summaryRecord["summary"]
   # Print the extracted summary.
-  print(f"Stage 3 - summary ({summaryRecord['keptSentences']}/{summaryRecord['totalSentences']} sentences kept): {summary[:150]}...")
+  print(
+    f"Stage 3 - summary ({summaryRecord['keptSentences']}/{summaryRecord['totalSentences']} sentences kept): {summary[:150]}...")
 
   # Stage 4: named-entity recognition over the entity-rich document.
   entities = helper.NER(CORPUS[4])
@@ -89,7 +90,8 @@ def Main():
   print(f"Text-mining audit: {'PASS' if (kwOk and simOk) else 'FAIL'}")
 
   # Return the artifacts for inspection.
-  return {"keywords": keywordTokens, "entities": entNames, "summary": summary, "sameScore": sameScore, "crossScore": crossScore}
+  return {"keywords"  : keywordTokens, "entities": entNames, "summary": summary, "sameScore": sameScore,
+          "crossScore": crossScore}
 
 
 if (__name__ == "__main__"):

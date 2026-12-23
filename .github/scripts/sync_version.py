@@ -44,7 +44,7 @@ def rewrite(path, pattern, repl, label):
     CHANGES.append((label, f"updated -> v{version}"))
 
 
-# FAQ.rst: "- **Package version**: 0.7.0 (`Changelog <...>`_)."
+# FAQ.rst: "- **Package version**: 0.8.0 (`Changelog <...>`_)."
 rewrite(
     REPO / "source" / "FAQ.rst",
     r"(\*\*Package version\*\*: )[\d.]+",

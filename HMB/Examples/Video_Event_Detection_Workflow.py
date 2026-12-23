@@ -11,18 +11,20 @@ window's motion with StatisticalAnalysisHelper. The audit: the detected
 event window must overlap the object's true passage, and the event-frame
 count must match the object's on-screen span. Run:
 python -m HMB.Examples.Video_Event_Detection_Workflow
+
 '''
 
 # Import the numpy library.
 import numpy as np
 # Import the operating-system interface for temporary paths.
 import os
-# Import the video writer and frame sampler.
-from HMB.VideosHelper import VideosHelper, ExtractFrames
+
 # Import the structural similarity metric.
 from HMB.ImagesComparisonMetrics import StructuralSimilarity
 # Import the descriptive statistics helper.
 from HMB.StatisticalAnalysisHelper import DescriptiveTable
+# Import the video writer and frame sampler.
+from HMB.VideosHelper import VideosHelper, ExtractFrames
 
 
 def Main():
@@ -122,7 +124,8 @@ def Main():
   # Aggregate the verdict.
   ok = overlap and countOk and quietOk
   # Print the final verdict.
-  print(f"Video event detection audit: {'PASS' if (ok) else 'FAIL'} (window overlap={overlap}, event samples={len(eventSamples)}, quiet frames clean={quietOk})")
+  print(
+    f"Video event detection audit: {'PASS' if (ok) else 'FAIL'} (window overlap={overlap}, event samples={len(eventSamples)}, quiet frames clean={quietOk})")
 
   # Return the artifacts for inspection.
   return {"window": window, "eventSamples": len(eventSamples), "meanSsim": meanSsim, "minSsim": minSsim}

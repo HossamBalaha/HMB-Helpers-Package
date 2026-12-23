@@ -1,3 +1,8 @@
+r'''
+Helper module of the HMB Helpers Package covering py torch classification losses.
+
+'''
+
 import numpy as np
 import torch
 import torch.nn as nn
@@ -10,11 +15,46 @@ class CrossEntropyLossWrapper(nn.Module):
   Thin wrapper around torch.nn.CrossEntropyLoss to keep a consistent API.
 
   Parameters:
-    weight (Tensor, optional): a manual rescaling weight given to each class.
-    reduction (str): "mean" (default), "sum" or "none".
+    classWeight (Tensor, optional): a manual rescaling weight given to each class.
+    reductionMode (str): "mean" (default), "sum" or "none".
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchClassificationLosses import CrossEntropyLossWrapper
+
+    # Thin wrapper around torch.nn.CrossEntropyLoss to keep a consistent API.
+    instance = CrossEntropyLossWrapper(classWeight=None)
+
+    result = instance(
+      inputTensor=torch.zeros(2, 4),
+      targetTensor=torch.zeros(2, 4),
+    )
+    print(result)
+
   '''
 
   def __init__(self, classWeight=None, reductionMode="mean"):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      classWeight (Any, Optional): Value supplied by the caller. Default is None.
+      reductionMode (Any, Optional): Value supplied by the caller. Default is 'mean'.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchClassificationLosses import CrossEntropyLossWrapper
+
+      # Initialize the cross entropy loss wrapper instance.
+      instance = CrossEntropyLossWrapper()
+      print(instance)
+
+    '''
     super(CrossEntropyLossWrapper, self).__init__()
     # Store the reduction mode.
     self.reductionMode = reductionMode
@@ -31,6 +71,23 @@ class CrossEntropyLossWrapper(nn.Module):
 
     Returns:
       torch.Tensor: computed loss.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchClassificationLosses import CrossEntropyLossWrapper
+
+      # Compute cross-entropy loss for multi-class classification.
+      instance = CrossEntropyLossWrapper(classWeight=None)
+
+      result = instance(
+      inputTensor=torch.zeros(2, 4),
+      targetTensor=torch.zeros(2, 4),
+      )
+      print(result)
+
     '''
 
     # Delegate to the internal loss function.
@@ -44,11 +101,46 @@ class LabelSmoothingCrossEntropy(nn.Module):
   The loss is computed on raw logits for numerical stability.
 
   Parameters:
-    smoothing (float): label smoothing factor in [0, 1). Typical values 0.0 - 0.2.
-    reduction (str): "mean", "sum" or "none".
+    labelSmoothing (float): label smoothing factor in [0, 1). Typical values 0.0 - 0.2.
+    reductionMode (str): "mean", "sum" or "none".
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchClassificationLosses import LabelSmoothingCrossEntropy
+
+    # Cross entropy with label smoothing.
+    instance = LabelSmoothingCrossEntropy(labelSmoothing=0.1)
+
+    result = instance(
+      inputTensor=torch.zeros(2, 4),
+      targetTensor=torch.zeros(2, 4),
+    )
+    print(result)
+
   '''
 
   def __init__(self, labelSmoothing: float = 0.1, reductionMode: str = "mean"):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      labelSmoothing (float, Optional): Value supplied by the caller. Default is 0.1.
+      reductionMode (str, Optional): Value supplied by the caller. Default is 'mean'.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchClassificationLosses import LabelSmoothingCrossEntropy
+
+      # Initialize the label smoothing cross entropy instance.
+      instance = LabelSmoothingCrossEntropy()
+      print(instance)
+
+    '''
     super(LabelSmoothingCrossEntropy, self).__init__()
     # Validate smoothing value.
     assert (0.0 <= labelSmoothing < 1.0)
@@ -65,6 +157,23 @@ class LabelSmoothingCrossEntropy(nn.Module):
 
     Returns:
       torch.Tensor: computed loss.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchClassificationLosses import LabelSmoothingCrossEntropy
+
+      # Compute label-smoothed cross-entropy loss.
+      instance = LabelSmoothingCrossEntropy(labelSmoothing=0.1)
+
+      result = instance(
+      inputTensor=torch.zeros(2, 4),
+      targetTensor=torch.zeros(2, 4),
+      )
+      print(result)
+
     '''
 
     # Compute log probabilities for numerical stability.
@@ -102,10 +211,46 @@ class BinaryFocalLoss(nn.Module):
   Parameters:
     alpha (float): balancing factor for the positive class (default 0.25).
     gamma (float): focusing parameter (default 2.0).
-    reduction (str): "mean", "sum" or "none".
+    reductionMode (str): "mean", "sum" or "none".
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchClassificationLosses import BinaryFocalLoss
+
+    # Focal loss for binary classification (uses logits for numerical stability).
+    instance = BinaryFocalLoss(alpha=0.25)
+
+    result = instance(
+      inputTensor=torch.zeros(2, 4),
+      targetTensor=torch.zeros(2, 4),
+    )
+    print(result)
+
   '''
 
   def __init__(self, alpha: float = 0.25, gamma: float = 2.0, reductionMode: str = "mean"):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      alpha (float, Optional): Value supplied by the caller. Default is 0.25.
+      gamma (float, Optional): Value supplied by the caller. Default is 2.0.
+      reductionMode (str, Optional): Value supplied by the caller. Default is 'mean'.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchClassificationLosses import BinaryFocalLoss
+
+      # Initialize the binary focal loss instance.
+      instance = BinaryFocalLoss()
+      print(instance)
+
+    '''
     super(BinaryFocalLoss, self).__init__()
     # Store focal parameters.
     self.alpha = alpha
@@ -122,6 +267,23 @@ class BinaryFocalLoss(nn.Module):
 
     Returns:
       torch.Tensor: computed loss.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchClassificationLosses import BinaryFocalLoss
+
+      # Compute binary focal loss.
+      instance = BinaryFocalLoss(alpha=0.25)
+
+      result = instance(
+      inputTensor=torch.zeros(2, 4),
+      targetTensor=torch.zeros(2, 4),
+      )
+      print(result)
+
     '''
 
     # Compute element-wise binary cross entropy with logits.
@@ -165,10 +327,46 @@ class FocalLoss(nn.Module):
     alpha (None|float|list|Tensor): balancing factor. If None no class weighting is used.
       If float is provided it is assumed to be the weight for the class 1 in binary case.
       For multi-class you can pass a list/torch.Tensor of length C with class weights.
-    reduction (str): "mean", "sum" or "none".
+    reductionMode (str): "mean", "sum" or "none".
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchClassificationLosses import FocalLoss
+
+    # Multi-class focal loss (works with logits).
+    instance = FocalLoss(gamma=2.0)
+
+    result = instance(
+      inputTensor=torch.zeros(2, 4),
+      targetTensor=torch.zeros(2, 4),
+    )
+    print(result)
+
   '''
 
   def __init__(self, gamma: float = 2.0, alpha=None, reductionMode: str = "mean"):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      gamma (float, Optional): Value supplied by the caller. Default is 2.0.
+      alpha (Any, Optional): Value supplied by the caller. Default is None.
+      reductionMode (str, Optional): Value supplied by the caller. Default is 'mean'.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchClassificationLosses import FocalLoss
+
+      # Initialize the focal loss instance.
+      instance = FocalLoss()
+      print(instance)
+
+    '''
     super(FocalLoss, self).__init__()
     # Store parameters.
     self.gamma = gamma
@@ -180,7 +378,7 @@ class FocalLoss(nn.Module):
       if (isinstance(alpha, (float, int))):
         self.alpha = float(alpha)
       else:
-        # Use as_tensor to avoid copying from existing tensors and suppress UserWarning
+        # Use as_tensor to avoid copying from existing tensors and suppress UserWarning.
         self.alpha = torch.as_tensor(alpha, dtype=torch.float)
 
   def forward(self, inputTensor, targetTensor):
@@ -193,6 +391,23 @@ class FocalLoss(nn.Module):
 
     Returns:
       torch.Tensor: computed loss.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchClassificationLosses import FocalLoss
+
+      # Compute multi-class focal loss.
+      instance = FocalLoss(gamma=2.0)
+
+      result = instance(
+      inputTensor=torch.zeros(2, 4),
+      targetTensor=torch.zeros(2, 4),
+      )
+      print(result)
+
     '''
 
     # Compute log-probabilities and probabilities.
@@ -251,9 +466,45 @@ class FocalLossAlt(nn.Module):
     gamma (float): Focusing parameter that down-weights easy examples (typical: 2.0).
     weight (torch.Tensor or None): Optional per-class weights for imbalance handling.
     reduction (str): Reduction method: "mean", "sum", or "none".
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchClassificationLosses import FocalLossAlt
+
+    # Focal loss for handling class imbalance in binary/multi-class classification.
+    instance = FocalLossAlt(gamma=2.0)
+
+    result = instance(
+      inputs=torch.zeros(2, 4),
+      targets=torch.zeros(2, 4),
+    )
+    print(result)
+
   '''
 
   def __init__(self, gamma: float = 2.0, weight=None, reduction: str = "mean"):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      gamma (float, Optional): Value supplied by the caller. Default is 2.0.
+      weight (Any, Optional): Value supplied by the caller. Default is None.
+      reduction (str, Optional): Value supplied by the caller. Default is 'mean'.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchClassificationLosses import FocalLossAlt
+
+      # Initialize the focal loss alt instance.
+      instance = FocalLossAlt()
+      print(instance)
+
+    '''
     # Call superclass constructor.
     super(FocalLossAlt, self).__init__()
     # Store focal loss hyperparameters.
@@ -273,6 +524,23 @@ class FocalLossAlt(nn.Module):
 
     Returns:
       one of: the result of `mean(...)`; the result of `sum(...)`; the value of `loss`.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchClassificationLosses import FocalLossAlt
+
+      # Execute ``forward``.
+      instance = FocalLossAlt(gamma=2.0)
+
+      result = instance(
+      inputs=torch.zeros(2, 4),
+      targets=torch.zeros(2, 4),
+      )
+      print(result)
+
     '''
 
     # Expects inputs: Logits tensor of shape (batch_size, numClasses).
@@ -314,10 +582,48 @@ class FocalLossRobust(torch.nn.Module):
     reduction (str): "mean", "sum" or "none".
     numClasses (int|None): number of classes for automatic alpha calculation.
     classCounts (list|None): list of class counts for automatic alpha calculation.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchClassificationLosses import FocalLossRobust
+
+    # Focal Loss implementation with class-balanced alpha for histopathology.
+    instance = FocalLossRobust(gamma=2.0)
+
+    result = instance(
+      inputs=torch.zeros(2, 4),
+      targets=torch.zeros(2, 4),
+    )
+    print(result)
+
   '''
 
   # Initialize the loss function.
   def __init__(self, gamma=2.0, alpha=None, reduction="mean", numClasses=None, classCounts=None):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      gamma (Any, Optional): Value supplied by the caller. Default is 2.0.
+      alpha (Any, Optional): Value supplied by the caller. Default is None.
+      reduction (Any, Optional): Value supplied by the caller. Default is 'mean'.
+      numClasses (Any, Optional): Value supplied by the caller. Default is None.
+      classCounts (Any, Optional): Value supplied by the caller. Default is None.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchClassificationLosses import FocalLossRobust
+
+      # Initialize the focal loss robust instance.
+      instance = FocalLossRobust()
+      print(instance)
+
+    '''
     # Call parent constructor.
     super(FocalLossRobust, self).__init__()
     # Store gamma.
@@ -359,6 +665,23 @@ class FocalLossRobust(torch.nn.Module):
 
     Returns:
       torch.Tensor: computed loss.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchClassificationLosses import FocalLossRobust
+
+      # Compute focal loss with support for soft and hard labels.
+      instance = FocalLossRobust(gamma=2.0)
+
+      result = instance(
+      inputs=torch.zeros(2, 4),
+      targets=torch.zeros(2, 4),
+      )
+      print(result)
+
     '''
 
     # Ensure alpha is on the same device as inputs.
@@ -426,10 +749,52 @@ class WassersteinTopologicalLoss(torch.nn.Module):
     epsilon (float): entropic regularization parameter for Sinkhorn.
     lambdaTopo (float): weighting factor for the topological penalty.
     lambdaContrastive (float): weighting factor for the contrastive Wasserstein loss.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchClassificationLosses import WassersteinTopologicalLoss
+
+    # Composite loss combining Wasserstein contrastive loss and topological regularization.
+    instance = WassersteinTopologicalLoss(
+      numClasses=2,
+      featureDim=None,
+    )
+
+    result = instance(
+      featureMaps=torch.zeros(2, 4),
+      targetLabels=torch.zeros(2, 4),
+      spatialPriors=torch.zeros(2, 4),
+    )
+    print(result)
+
   '''
 
   # Initialize the Wasserstein and Topological loss module.
   def __init__(self, numClasses, featureDim, epsilon=0.1, lambdaTopo=0.1, lambdaContrastive=0.1):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      numClasses (Any): Value supplied by the caller.
+      featureDim (Any): Value supplied by the caller.
+      epsilon (Any, Optional): Value supplied by the caller. Default is 0.1.
+      lambdaTopo (Any, Optional): Value supplied by the caller. Default is 0.1.
+      lambdaContrastive (Any, Optional): Value supplied by the caller. Default is 0.1.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchClassificationLosses import WassersteinTopologicalLoss
+
+      # Initialize the wasserstein topological loss instance.
+      instance = WassersteinTopologicalLoss(numClasses=1, featureDim=None)
+      print(instance)
+
+    '''
     # Call the parent neural network module constructor.
     super(WassersteinTopologicalLoss, self).__init__()
     # Store the number of classes for prototype initialization.
@@ -459,6 +824,27 @@ class WassersteinTopologicalLoss(torch.nn.Module):
 
     Returns:
       dict: dictionary containing "TotalLoss", "ContrastiveLoss", and "TopologicalLoss".
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchClassificationLosses import WassersteinTopologicalLoss
+
+      # Compute the composite Wasserstein and topological loss.
+      instance = WassersteinTopologicalLoss(
+      numClasses=2,
+      featureDim=None,
+      )
+
+      result = instance(
+      featureMaps=torch.zeros(2, 4),
+      targetLabels=torch.zeros(2, 4),
+      spatialPriors=torch.zeros(2, 4),
+      )
+      print(result)
+
     '''
 
     # Check if the prototypes have been initialized with the correct feature dimension.
@@ -491,6 +877,26 @@ class WassersteinTopologicalLoss(torch.nn.Module):
 
     Returns:
       torch.Tensor: normalized contrastive loss value.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchClassificationLosses import WassersteinTopologicalLoss
+
+      # Compute the Wasserstein contrastive loss for the given features and labels.
+      instance = WassersteinTopologicalLoss(
+      numClasses=2,
+      featureDim=None,
+      )
+
+      result = instance.ComputeWassersteinContrastiveLoss(
+      featureMaps=torch.zeros(2, 4),
+      targetLabels=torch.zeros(2, 4),
+      )
+      print(result)
+
     '''
 
     # Initialize a list to collect losses for each class to avoid inplace accumulation issues.
@@ -565,8 +971,25 @@ class WassersteinTopologicalLoss(torch.nn.Module):
     Parameters:
       classIndex (int): index of the class to update.
       classFeatures (Tensor): feature maps of the current class batch.
-    Returns:
-      None.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchClassificationLosses import WassersteinTopologicalLoss
+
+      # Update the class prototype using exponential moving average.
+      instance = WassersteinTopologicalLoss(
+      numClasses=2,
+      featureDim=None,
+      )
+
+      instance.UpdatePrototype(
+      classIndex=1,
+      classFeatures=torch.zeros(2, 4),
+      )
+
     '''
 
     # Compute the mean feature vector for the current class batch.
@@ -588,6 +1011,26 @@ class WassersteinTopologicalLoss(torch.nn.Module):
 
     Returns:
       torch.Tensor: regularized optimal transport plan.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchClassificationLosses import WassersteinTopologicalLoss
+
+      # Compute the regularized optimal transport plan using Sinkhorn iterations.
+      instance = WassersteinTopologicalLoss(
+      numClasses=2,
+      featureDim=None,
+      )
+
+      result = instance.SinkhornIteration(
+      costMatrix=torch.zeros(2, 4),
+      epsilon=0.1,
+      )
+      print(result)
+
     '''
 
     # Compute the Gibbs kernel matrix from the cost matrix and regularization parameter.
@@ -620,6 +1063,26 @@ class WassersteinTopologicalLoss(torch.nn.Module):
 
     Returns:
       torch.Tensor: computed topological penalty.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchClassificationLosses import WassersteinTopologicalLoss
+
+      # Compute the topological regularization penalty from spatial priors.
+      instance = WassersteinTopologicalLoss(
+      numClasses=2,
+      featureDim=None,
+      )
+
+      result = instance.ComputeTopologicalPenalty(
+      featureMaps=torch.zeros(2, 4),
+      spatialPriors=torch.zeros(2, 4),
+      )
+      print(result)
+
     '''
 
     # Compute the L2 norm of the feature maps to represent activation intensity.
@@ -688,7 +1151,9 @@ def ClassBalancedSupervisedContrastiveLoss(
     embeddings = torch.randn(8, 128)
     labels = torch.randint(0, 4, (8,))
     # Compute the class-balanced supervised contrastive loss.
-    loss = ClassBalancedSupervisedContrastiveLoss(embeddings, labels, temperature=0.07, beta=0.999, reduction="mean")'''
+    loss = ClassBalancedSupervisedContrastiveLoss(embeddings, labels, temperature=0.07, beta=0.999, reduction="mean")
+
+  '''
 
   # Compute the batch size.
   batchSize = embeddings.size(0)
@@ -787,7 +1252,14 @@ def OrthogonalityRegularizer(weightMatrices: list[torch.Tensor], reduction: str 
     import torch
     from HMB.PyTorchClassificationLosses import OrthogonalityRegularizer
 
-  # Create two random weight matrices.'''
+    # Create two random weight matrices.
+    weightMatrices = [torch.randn(4, 8), torch.randn(4, 8)]
+
+    # Measure the orthogonality penalty between them.
+    penalty = OrthogonalityRegularizer(weightMatrices, reduction="mean")
+    print(penalty)
+
+  '''
 
   # Initialize the penalty.
   totalPenalty = torch.zeros(1, device=weightMatrices[0].device)
@@ -835,20 +1307,25 @@ def GetLossByName(lossName, **kwargs):
   Returns:
     nn.Module: A fresh, unconfigured loss instance.
   Raises:
-  Examples:
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.PyTorchClassificationLosses import GetLossByName
     criterion = GetLossByName("focal", gamma=2.0)
+
   '''
 
   # Name registry: friendly lowercase key -> class.
   registry = {
-    "crossentropy": CrossEntropyLossWrapper,
-    "labelsmoothing": LabelSmoothingCrossEntropy,
-    "binaryfocal": BinaryFocalLoss,
-    "focal": FocalLoss,
-    "focalalt": FocalLossAlt,
-    "focalrobust": FocalLossRobust,
-    "wassertopological": WassersteinTopologicalLoss,
-    "wassereinertopological": WassersteinTopologicalLoss,
+    "crossentropy"             : CrossEntropyLossWrapper,
+    "labelsmoothing"           : LabelSmoothingCrossEntropy,
+    "binaryfocal"              : BinaryFocalLoss,
+    "focal"                    : FocalLoss,
+    "focalalt"                 : FocalLossAlt,
+    "focalrobust"              : FocalLossRobust,
+    "wassertopological"        : WassersteinTopologicalLoss,
+    "wassereinertopological"   : WassersteinTopologicalLoss,
     "classbalancedcrossentropy": ClassBalancedCrossEntropyLoss,
   }
   # Also accept the exact class name.
@@ -866,8 +1343,13 @@ def ListAvailableLosses():
   Returns:
     Any: The computed result (type depends on the inputs).
   List the names accepted by :func:`GetLossByName`.
-  Examples:
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.PyTorchClassificationLosses import ListAvailableLosses
     ListAvailableLosses
+
   '''
 
   # Keep in sync with GetLossByName's registry.
@@ -875,16 +1357,6 @@ def ListAvailableLosses():
     "crossentropy", "labelsmoothing", "binaryfocal", "focal",
     "focalalt", "focalrobust", "wassertopological", "classbalancedcrossentropy",
   ])
-
-
-# ======================================================================================================================
-# Class-Balanced Cross-Entropy.
-# The effective-number weighting of Cui et al. (2019): the per-class weight is
-# the inverse effective number of samples (1 - beta^n) / (1 - beta), which
-# re-weights the loss against the class prior without the overshoot of plain
-# inverse-frequency weighting on extreme imbalances. The supervised-contrastive
-# sibling already lives in this module; this fills the cross-entropy slot.
-# ======================================================================================================================
 
 
 def ComputeEffectiveNumberOfSamples(classCounts, beta=0.9999):
@@ -914,10 +1386,11 @@ def ComputeEffectiveNumberOfSamples(classCounts, beta=0.9999):
     # The effective number of a huge class saturates far below its raw count.
     eff = ComputeEffectiveNumberOfSamples(np.array([100000.0, 10.0]))
     print(eff)  # ~[9999.5, 9.99]: the raw 10000:1 imbalance is compressed.
+
   '''
 
   # Delegate to the canonical Utils implementation (single source of the formula).
-  from HMB.Utils import ComputeEffectiveNumberOfSamples as _ComputeEffectiveNumberOfSamples
+  from HMB.MachineLearningHelper import ComputeEffectiveNumberOfSamples as _ComputeEffectiveNumberOfSamples
   # Return the effective counts computed by the shared helper.
   return _ComputeEffectiveNumberOfSamples(classCounts, beta=beta)
 
@@ -948,9 +1421,28 @@ class ClassBalancedCrossEntropyLoss(nn.Module):
     logits = torch.randn(8, 2)
     labels = torch.randint(0, 2, (8,))
     print(criterion(logits, labels))
+
   '''
 
   def __init__(self, classCounts, beta=0.9999):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      classCounts (Any): Value supplied by the caller.
+      beta (Any, Optional): Value supplied by the caller. Default is 0.9999.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchClassificationLosses import ClassBalancedCrossEntropyLoss
+
+      # Initialize the class balanced cross entropy loss instance.
+      instance = ClassBalancedCrossEntropyLoss(classCounts=1)
+      print(instance)
+
+    '''
     # Call the parent constructor.
     super().__init__()
     # Store the class counts.
@@ -976,6 +1468,23 @@ class ClassBalancedCrossEntropyLoss(nn.Module):
 
     Returns:
       torch.Tensor or float: The weighted mean cross-entropy loss.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchClassificationLosses import ClassBalancedCrossEntropyLoss
+
+      # Compute the class-balanced cross-entropy loss.
+      instance = ClassBalancedCrossEntropyLoss(classCounts=None)
+
+      result = instance(
+      logits=torch.zeros(2, 4),
+      labels=torch.zeros(2, 4),
+      )
+      print(result)
+
     '''
 
     # Build the weight tensor on the logits device.
@@ -993,6 +1502,23 @@ class ClassBalancedCrossEntropyLoss(nn.Module):
 
     Returns:
       float: The weighted mean cross-entropy loss.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.PyTorchClassificationLosses import ClassBalancedCrossEntropyLoss
+
+      # Compute the class-balanced cross-entropy loss in pure NumPy (no torch required).
+      instance = ClassBalancedCrossEntropyLoss(classCounts=None)
+
+      result = instance.ForwardNumpy(
+      logits=np.zeros((4, 4)),
+      labels=np.zeros((4, 4)),
+      )
+      print(result)
+
     '''
 
     # Coerce the inputs to numpy arrays.
@@ -1019,3 +1545,392 @@ class ClassBalancedCrossEntropyLoss(nn.Module):
       weightSum += float(self.weights[cls])
     # Return the weighted-mean loss (identical to torch's weighted cross_entropy).
     return float(batchLoss / max(weightSum, 1e-12))
+
+
+class UncertaintyWeightedMultiTaskLoss(torch.nn.Module):
+  r'''
+  Homoscedastic-uncertainty weighting of several task losses with a clamped log-variance.
+
+  L = sum_t [ exp(-s_t) * L_t + 0.5 * s_t ] with s_t = log(sigma_t^2). The
+  clamp keeps the automatic weights inside a numerically safe band and prevents
+  one task from silently switching itself off.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.PyTorchClassificationLosses import UncertaintyWeightedMultiTaskLoss
+
+    # Homoscedastic-uncertainty weighting of several task losses with a clamped log-variance.
+    instance = UncertaintyWeightedMultiTaskLoss(numTasks=None)
+
+  '''
+
+  def __init__(self, numTasks, clampMin=-2.0, clampMax=2.0):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      numTasks (Any): Value supplied by the caller.
+      clampMin (Any, Optional): Value supplied by the caller. Default is -2.0.
+      clampMax (Any, Optional): Value supplied by the caller. Default is 2.0.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchClassificationLosses import UncertaintyWeightedMultiTaskLoss
+
+      # Initialize the uncertainty weighted multi task loss instance.
+      instance = UncertaintyWeightedMultiTaskLoss(numTasks=1)
+      print(instance)
+
+    '''
+    # Call the parent constructor.
+    super().__init__()
+    # Define the learnable log-variances of every task.
+    self.logVar = torch.nn.Parameter(torch.zeros(numTasks))
+    # Store the clamp bounds.
+    self.clampMin = clampMin
+    self.clampMax = clampMax
+
+  def forward(self, losses):
+    r'''
+    Clamp the log-variances into the safe band.
+
+    Parameters:
+      losses (Any): Value supplied by the caller.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchClassificationLosses import UncertaintyWeightedMultiTaskLoss
+
+      # Clamp the log-variances into the safe band.
+      instance = UncertaintyWeightedMultiTaskLoss()
+      result = instance.forward(losses=None)
+      print(result)
+
+    '''
+    # Clamp the log-variances into the safe band.
+    s = torch.clamp(self.logVar, self.clampMin, self.clampMax)
+    # Initialize the weighted total.
+    total = 0.0
+    # Accumulate the uncertainty-weighted loss of every task.
+    for taskIndex, taskLoss in enumerate(losses):
+      # Add the weighted loss and the variance regularizer.
+      total = total + torch.exp(-s[taskIndex]) * taskLoss + 0.5 * s[taskIndex]
+    # Return the weighted total.
+    return total
+
+  def GetTaskWeights(self):
+    r'''
+    Resolve the current task weights from the clamped log-variances.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchClassificationLosses import UncertaintyWeightedMultiTaskLoss
+
+      # Resolve the current task weights from the clamped log-variances.
+      instance = UncertaintyWeightedMultiTaskLoss()
+      result = instance.GetTaskWeights()
+      print(result)
+
+    '''
+    # Resolve the current task weights from the clamped log-variances.
+    s = torch.clamp(self.logVar, self.clampMin, self.clampMax)
+    # Return the detached weights as a numpy array.
+    return torch.exp(-s).detach().cpu().numpy()
+
+
+def MonotonicityPenalty(predictionCurve):
+  r'''
+  Penalize negative first differences along the last axis of a prediction curve.
+
+  Use when the domain dictates that a predicted profile must increase
+  (loading branches, cumulative incidence, dose-response curves).
+
+  Parameters:
+    predictionCurve (torch.Tensor): Predicted curve of shape (..., steps).
+
+  Returns:
+    torch.Tensor: The scalar penalty.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchClassificationLosses import MonotonicityPenalty
+
+    # Penalize negative first differences along the last axis of a prediction curve.
+    result = MonotonicityPenalty(predictionCurve=torch.zeros(2, 4))
+    print(result)
+
+  '''
+
+  # Compute the first differences along the last axis.
+  differences = predictionCurve[..., 1:] - predictionCurve[..., :-1]
+  # Penalize the negative differences.
+  return torch.relu(-differences).mean()
+
+
+def RangePenalty(prediction, low, high):
+  r'''
+  Penalize predictions leaving a physically admissible interval.
+
+  Parameters:
+    prediction (torch.Tensor): Predicted values.
+    low (float): Admissible lower bound.
+    high (float): Admissible upper bound.
+
+  Returns:
+    torch.Tensor: The scalar penalty.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchClassificationLosses import RangePenalty
+
+    # Penalize predictions leaving a physically admissible interval.
+    result = RangePenalty(
+      prediction=torch.zeros(2, 4),
+      low=0.5,
+      high=0.5,
+    )
+    print(result)
+
+  '''
+
+  # Penalize the excursions below the lower bound and above the upper bound.
+  return (torch.relu(low - prediction) + torch.relu(prediction - high)).mean()
+
+
+def OrthogonalityPenalty(representations):
+  r'''
+  Penalize the pairwise cosine similarity between task representations.
+
+  Parameters:
+    representations (list[torch.Tensor]): One representation tensor per task, aligned on the batch axis.
+
+  Returns:
+    torch.Tensor: The scalar penalty (zero when fewer than two representations are given).
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchClassificationLosses import OrthogonalityPenalty
+
+    # Penalize the pairwise cosine similarity between task representations.
+    result = OrthogonalityPenalty(representations=torch.zeros(2, 4))
+    print(result)
+
+  '''
+
+  # Import the functional module.
+  import torch.nn.functional as F
+  # Return a zero penalty when fewer than two representations exist.
+  if (len(representations) < 2):
+    # Return the zero scalar on the first representation device.
+    return torch.zeros((), device=representations[0].device)
+  # Initialize the pairwise similarity list.
+  similarities = []
+  # Iterate the representation pairs.
+  for i in range(len(representations)):
+    # Iterate the later representations.
+    for j in range(i + 1, len(representations)):
+      # Normalize both representations.
+      a = F.normalize(representations[i], dim=-1)
+      b = F.normalize(representations[j], dim=-1)
+      # Accumulate the mean absolute cosine similarity.
+      similarities.append((a * b).sum(dim=-1).abs().mean())
+  # Return the mean pairwise similarity.
+  return torch.stack(similarities).mean() if (similarities) else torch.zeros(())
+
+
+def MixupBatch(x, y, alpha=0.3, secondaryX=None):
+  r'''
+  Mix a batch with a shuffled copy of itself (convex combination, mixup).
+
+  Parameters:
+    x (torch.Tensor): Primary inputs of shape (batch, features).
+    y (torch.Tensor): Targets aligned with x (numeric or one-hot).
+    alpha (float): Beta distribution parameter of the mixing coefficient. Default: 0.3.
+    secondaryX (torch.Tensor | None): Optional second modality mixed with the same coefficient.
+
+  Returns:
+    tuple: (mixedX, mixedY, mixedSecondaryX).
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchClassificationLosses import MixupBatch
+
+    # Mix a batch with a shuffled copy of itself (convex combination, mixup).
+    result = MixupBatch(
+      x=torch.zeros(2, 4),
+      y=torch.zeros(2, 4),
+    )
+    print(result)
+
+  '''
+
+  # Import numpy lazily.
+  import numpy as np
+  # Return the inputs unchanged when the strength is disabled.
+  if (alpha <= 0):
+    # Pass the batch through unmodified.
+    return x, y, secondaryX
+  # Draw the mixing coefficient from the symmetric Beta distribution.
+  lam = float(np.random.beta(alpha, alpha))
+  # Resolve the shuffled row indices on the input device.
+  indices = torch.randperm(x.shape[0], device=x.device)
+  # Mix the primary inputs.
+  mixedX = lam * x + (1.0 - lam) * x[indices]
+  # Mix the targets.
+  mixedY = lam * y + (1.0 - lam) * y[indices]
+  # Mix the secondary modality when provided.
+  mixedSecondaryX = None if (secondaryX is None) else lam * secondaryX + (1.0 - lam) * secondaryX[indices]
+  # Return the mixed triple.
+  return mixedX, mixedY, mixedSecondaryX
+
+
+def SharpnessAwareMinimizationPerturb(model, rho):
+  r'''
+  Apply the first (ascent) step of Sharpness-Aware Minimization to the weights.
+
+  Parameters:
+    model (torch.nn.Module): Model whose weights are perturbed in place.
+    rho (float): Perturbation radius.
+
+  Returns:
+    None. The parameters are modified in place.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchClassificationLosses import SharpnessAwareMinimizationPerturb
+
+    model = torch.nn.Linear(8, 2)
+
+    # Apply the first (ascent) step of Sharpness-Aware Minimization to the weights.
+    SharpnessAwareMinimizationPerturb(
+      model=model,
+      rho=0.5,
+    )
+
+  '''
+
+  # Perform the ascent step without tracking gradients.
+  with torch.no_grad():
+    # Iterate the model parameters.
+    for parameter in model.parameters():
+      # Skip parameters without a gradient.
+      if (parameter.grad is None):
+        # Continue to the next parameter.
+        continue
+      # Resolve the gradient norm with a numerical floor.
+      norm = parameter.grad.norm().clamp_min(1e-12)
+      # Apply the normalized ascent step.
+      parameter.add_(rho * parameter.grad / norm)
+
+
+def ExponentialMovingAverageUpdate(emaParameters, modelParameters, decay):
+  r'''
+  Update tracking parameters in place: ema = decay * ema + (1 - decay) * current.
+
+  Parameters:
+    emaParameters (iterable): The tracked parameter tensors.
+    modelParameters (iterable): The live parameter tensors aligned with emaParameters.
+    decay (float): The decay coefficient (for example 0.999).
+
+  Returns:
+    None. The tracked parameters are modified in place.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.PyTorchClassificationLosses import ExponentialMovingAverageUpdate
+
+    # Update tracking parameters in place: ema = decay * ema + (1 - decay) * current.
+    ExponentialMovingAverageUpdate(
+      emaParameters=[1, 2, 3],
+      modelParameters=[1, 2, 3],
+      decay=0.5,
+    )
+
+  '''
+
+  # Perform the update without tracking gradients.
+  with torch.no_grad():
+    # Iterate the parameter pairs.
+    for emaParameter, currentParameter in zip(emaParameters, modelParameters):
+      # Apply the exponential moving average update.
+      emaParameter.mul_(decay).add_(currentParameter, alpha=1.0 - decay)
+
+
+def RDropConsistencyLoss(outputsA, outputsB, isClassification=True):
+  r'''
+  Compute the symmetrized R-Drop consistency term between two forward passes of the same batch.
+
+  Parameters:
+    outputsA (list[torch.Tensor] | torch.Tensor): Logits of the first pass (one tensor per task or a single tensor).
+    outputsB (list[torch.Tensor] | torch.Tensor): Logits of the second pass aligned with outputsA.
+    isClassification (bool): Use the KL divergence for classification and MSE for regression. Default: True.
+
+  Returns:
+    torch.Tensor: The scalar consistency loss averaged over tasks.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchClassificationLosses import RDropConsistencyLoss
+
+    # Compute the symmetrized R-Drop consistency term between two forward passes of the same batch.
+    result = RDropConsistencyLoss(
+      outputsA=torch.zeros(2, 4),
+      outputsB=torch.zeros(2, 4),
+    )
+    print(result)
+
+  '''
+
+  # Import the functional module.
+  import torch.nn.functional as F
+  # Normalize a single tensor into a one-element list.
+  outputsAList = outputsA if (isinstance(outputsA, (list, tuple))) else [outputsA]
+  # Normalize the second output the same way.
+  outputsBList = outputsB if (isinstance(outputsB, (list, tuple))) else [outputsB]
+  # Initialize the consistency terms.
+  terms = []
+  # Iterate the aligned output pairs.
+  for a, b in zip(outputsAList, outputsBList):
+    # Append the MSE consistency for regression outputs.
+    if (not isClassification):
+      # Accumulate the MSE term.
+      terms.append(F.mse_loss(a, b))
+    else:
+      # Compute both directed KL divergences.
+      logProbsA = F.log_softmax(a, dim=-1)
+      probsB = F.softmax(b, dim=-1)
+      logProbsB = F.log_softmax(b, dim=-1)
+      probsA = F.softmax(a, dim=-1)
+      # Accumulate the symmetrized KL term.
+      terms.append(
+        (F.kl_div(logProbsA, probsB, reduction="batchmean") + F.kl_div(logProbsB, probsA, reduction="batchmean")) / 2.0)
+  # Return the mean consistency term.
+  return torch.stack(terms).mean()

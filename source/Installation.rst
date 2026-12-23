@@ -6,7 +6,7 @@ This section describes how to install the HMB Helpers Package and its dependenci
 Prerequisites
 -------------
 
-- Python 3.8 or higher
+- Python 3.10 or higher
 - pip package manager
 - Optional: CUDA-compatible GPU for GPU acceleration
 

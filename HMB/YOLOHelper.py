@@ -1,10 +1,16 @@
-import os
+r'''
+Helper module of the HMB Helpers Package covering yolo helper.
+
+'''
+
 import numpy as np
+import os
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
-from HMB.Utils import DumpJsonFile
+
 from HMB.Initializations import IgnoreWarnings, SeedEverything
 from HMB.PerformanceMetrics import CalculatePerformanceMetrics
+from HMB.SerializationHelper import DumpJsonFile
 
 
 def ExtractYOLOModelSize(modelName: str) -> str:
@@ -18,6 +24,17 @@ def ExtractYOLOModelSize(modelName: str) -> str:
 
   Returns:
     str: Human-readable model size or original model name if no match.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.YOLOHelper import ExtractYOLOModelSize
+
+    # Extract model size from YOLO model name.
+    result = ExtractYOLOModelSize(modelName="resnet18")
+    print(result)
+
   '''
 
   # Normalize model name and map abbreviation to human-readable size.
@@ -75,10 +92,22 @@ def TrainMultipleYoloClassifiers(
     overwriteExisting (bool, Optional): Whether to overwrite existing runs. Defaults to False.
     enablePlots (bool, Optional): Whether to enable training plots. Defaults to True.
     enableSave (bool, Optional): Whether to save the best model. Defaults to True.
-  
 
-  Returns:
-    None. This function performs its operation (print/save/configure) and returns nothing.'''
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.YOLOHelper import TrainMultipleYoloClassifiers
+
+    # High-level function to train multiple YOLO classification models on a given dataset.
+    TrainMultipleYoloClassifiers(
+      datasetPath="path/to/input",
+      baseDir="output",
+      runsDir="path/to/input",
+    )
+
+  '''
 
   from ultralytics import YOLO
 
@@ -98,7 +127,7 @@ def TrainMultipleYoloClassifiers(
 
   # Apply the environment variables to the current process.
   for envKey, envVal in deviceEnvVars.items():
-  # Convert CamelCase keys to the underscore-separated uppercase form that
+    # Convert CamelCase keys to the underscore-separated uppercase form that.
     # the underlying libraries actually read (e.g. CudaVisibleDevices ->
     # CUDA_VISIBLE_DEVICES). A plain .upper produced CUDAVISIBLEDEVICES,
     # which silently no-ops.
@@ -137,9 +166,6 @@ def TrainMultipleYoloClassifiers(
         exist_ok=overwriteExisting,  # Overwrite existing runs if specified.
       )
 
-      # Retrieve class names from the trained model.
-      classes = model.names
-
       # Validate the model on the splits folder.
       metrics = model.val(
         data=datasetPath,  # Path to dataset splits.
@@ -155,17 +181,17 @@ def TrainMultipleYoloClassifiers(
       os.makedirs(expOutputDir, exist_ok=True)
 
       # Save top-1 metrics to a text file.
-      with open(os.path.join(expOutputDir, "Top1-Metrics.txt"), "w") as f:
+      with open(os.path.join(expOutputDir, "Top1-Metrics.txt"), "w", encoding="utf-8") as f:
         f.write(str(metrics.top1))
       # Save top-5 metrics to a text file.
-      with open(os.path.join(expOutputDir, "Top5-Metrics.txt"), "w") as f:
+      with open(os.path.join(expOutputDir, "Top5-Metrics.txt"), "w", encoding="utf-8") as f:
         f.write(str(metrics.top5))
 
       print("Top-1 Metrics:", metrics.top1)
       print("Top-5 Metrics:", metrics.top5)
 
       # Save the trained model in Keras format if supported.
-      # model.save(os.path.join(expOutputDir, "model.keras"))
+      # model.save(os.path.join(expOutputDir, "model.keras")).
       try:
         model.export(format="keras", name="model", project=expOutputDir)
       except Exception as e:
@@ -220,10 +246,26 @@ def EvaluateAndSaveYoloClassifications(
 
   Returns.
     dict: Mapping of model->{category->csvPath, metrics} for quick programmatic access.
-  
+
 
   Returns:
-    Any: The computed result (type depends on the inputs).'''
+    Any: The computed result (type depends on the inputs).
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.YOLOHelper import EvaluateAndSaveYoloClassifications
+
+    # Evaluate trained YOLO classification models on dataset splits and save CSV results.
+    result = EvaluateAndSaveYoloClassifications(
+      baseDir="output",
+      datasetPath="path/to/input",
+      runsDir="path/to/input",
+    )
+    print(result)
+
+  '''
 
   import pandas as pd
   from tqdm import tqdm
@@ -331,11 +373,11 @@ def EvaluateAndSaveYoloClassifications(
 
             # Determine predicted top1 index in a robust way.
             try:
-              # predictedIndex = int(pred[0].probs.top1)
-              # predictedProb = float(pred[0].probs.values[0])
+              # predictedIndex = int(pred[0].probs.top1).
+              # predictedProb = float(pred[0].probs.values[0]).
               # Fix: Use the correct attributes.
               predictedIndex = int(pred[0].probs.top1)
-              predictedProb = float(pred[0].probs.data[predictedIndex])  # or float(toValues[predictedIndex])
+              predictedProb = float(pred[0].probs.data[predictedIndex])  # or float(toValues[predictedIndex]).
             except Exception:
               try:
                 predictedIndex = int(np.argmax(toValues)) if (toValues is not None) else -1
@@ -411,7 +453,7 @@ def EvaluateAndSaveYoloClassifications(
       # Compute confusion matrix for the set.
       try:
         from sklearn.metrics import confusion_matrix
-        # cm = confusion_matrix(references, predictions)
+        # cm = confusion_matrix(references, predictions).
         # Fix: Explicitly define all possible class labels.
         numClasses = len(model.names)
         cm = confusion_matrix(references, predictions, labels=range(numClasses))
@@ -503,6 +545,20 @@ def EvaluatePredictPlotSubset(
       - List[Dict[str, Any]]: List of prediction records for each sample.
       - List[str]: List of class names.
       - numpy.ndarray|None: Confusion matrix as a 2D numpy array, or None if not computable.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.YOLOHelper import EvaluatePredictPlotSubset
+
+    # Evaluate a trained Ultralytics YOLO classification model on a specified dataset subset (train/va...
+    result = EvaluatePredictPlotSubset(
+      datasetDir="path/to/input",
+      model=None,
+    )
+    print(result)
+
   '''
 
   from HMB.PyTorchTrainingPipeline import GenericImageryEvaluatePredictPlotSubset
@@ -513,7 +569,7 @@ def EvaluatePredictPlotSubset(
     imgPath: Optional[str] = None,
     cls: Optional[int | str] = None,
   ) -> np.ndarray:
-    '''
+    r'''
     Adapter to convert YOLO model output into a 1D probability array.
 
     Parameters:
@@ -523,11 +579,23 @@ def EvaluatePredictPlotSubset(
 
     Returns:
       numpy.ndarray: 1D array of class probabilities.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.YOLOHelper import YoloPredictFn
+
+      # Adapter to convert YOLO model output into a 1D probability array.
+      result = YoloPredictFn(image=np.zeros((4, 4)))
+      print(result)
+
     '''
 
     import torch
 
-    # Run YOLO prediction (expects BGR or RGB? YOLO handles internally)
+    # Run YOLO prediction (expects BGR or RGB? YOLO handles internally).
     results = model.predict(image, verbose=False)
 
     if (len(results) == 0):
@@ -537,7 +605,7 @@ def EvaluatePredictPlotSubset(
     if (not hasattr(result, "probs") or result.probs is None):
       raise RuntimeError("YOLO result missing 'probs' attribute.")
 
-    probsAttr = result.probs.data  # This should be a tensor or array
+    probsAttr = result.probs.data  # This should be a tensor or array.
 
     if (isinstance(probsAttr, torch.Tensor)):
       probs = probsAttr.detach().cpu().numpy()
@@ -598,6 +666,17 @@ def MeasureLatencyWithUltralytics(
 
   Returns:
     float | None: Average latency in milliseconds on success, or None on failure.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.YOLOHelper import MeasureLatencyWithUltralytics
+
+    # Measure average inference latency (in milliseconds) for an Ultralytics YOLO model or other suppo...
+    result = MeasureLatencyWithUltralytics(modelPath="path/to/input")
+    print(result)
+
   '''
 
   import torch, time
@@ -610,6 +689,23 @@ def MeasureLatencyWithUltralytics(
 
     # Helper to build a synthetic numpy image in HWC uint8 format.
     def _CreateNumpyRandomImage(h, w, backendName="ultralytics"):
+      r'''
+      ONNX expects NCHW float32 input; create accordingly.
+
+      Parameters:
+        h (Any): Value supplied by the caller.
+        w (Any): Value supplied by the caller.
+        backendName (Any, Optional): Value supplied by the caller. Default is 'ultralytics'.
+
+      Examples
+      --------
+      .. code-block:: python
+
+        # ONNX expects NCHW float32 input; create accordingly (called inside its enclosing scope).
+        result = _CreateNumpyRandomImage(h=None, w=None)
+        print(result)
+
+      '''
       if (backendName == "onnx"):
         # ONNX expects NCHW float32 input; create accordingly.
         return (np.random.rand(1, 3, h, w) * 255).astype("float32")
@@ -777,6 +873,20 @@ def ExportYOLO2TorchScript(
 
   Returns:
     str | None: Returns the output path on success, otherwise None.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.YOLOHelper import ExportYOLO2TorchScript
+
+    # Export a classification model to a TorchScript file.
+    result = ExportYOLO2TorchScript(
+      weightsPath="path/to/input",
+      outPath="output",
+    )
+    print(result)
+
   '''
 
   import torch
@@ -816,10 +926,9 @@ def ExportYOLO2TorchScript(
 # Import the Optional type for type hinting.
 from typing import Optional
 
-# Import the os module for path operations.
-import os
-# NOTE: export/eval paths return None on failure (never silently raise); callers
-# should check for None. Documented per the review round (B14).
+
+# NOTE: export/eval paths return None on failure (never silently raise); callers.
+# should check for None.
 
 
 def ExportYOLO2ONNX(
@@ -849,6 +958,20 @@ def ExportYOLO2ONNX(
 
   Returns:
     str | None: Returns the output path on success, otherwise None.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.YOLOHelper import ExportYOLO2ONNX
+
+    # Export model to ONNX using Ultralytics export helper when available.
+    result = ExportYOLO2ONNX(
+      weightsPath="path/to/input",
+      outPath="output",
+    )
+    print(result)
+
   '''
 
   # Import the YOLO class from the ultralytics package.
@@ -942,6 +1065,20 @@ def ExportToOpenVino(
 
   Returns:
     str | None: Returns the output path on success, otherwise None.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.YOLOHelper import ExportToOpenVino
+
+    # Export a trained YOLO model to the OpenVINO Intermediate Representation format.
+    result = ExportToOpenVino(
+      modelPath="path/to/input",
+      irPath="path/to/input",
+    )
+    print(result)
+
   '''
 
   # Import the YOLO class from the ultralytics package.
@@ -1039,6 +1176,20 @@ def ExportToTensorRt(
 
   Returns:
     str | None: Returns the output path on success, otherwise None.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.YOLOHelper import ExportToTensorRt
+
+    # Export a trained YOLO model to the TensorRT engine format for NVIDIA deployment.
+    result = ExportToTensorRt(
+      modelPath="path/to/input",
+      enginePath="path/to/input",
+    )
+    print(result)
+
   '''
 
   # Import the YOLO class from the ultralytics package.
@@ -1128,6 +1279,20 @@ def ApplyYOLOPruning(weightsPath: str, outPath: str, sparsity: float = 0.5) -> O
 
   Returns:
     str | None: Returns the output path on success, otherwise None.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.YOLOHelper import ApplyYOLOPruning
+
+    # Apply global unstructured pruning to Conv2d and Linear weights and save state_dict.
+    result = ApplyYOLOPruning(
+      weightsPath="path/to/input",
+      outPath="output",
+    )
+    print(result)
+
   '''
 
   import torch
@@ -1236,10 +1401,22 @@ def TrainMultipleYoloDetectors(
     overwriteExisting (bool): Whether to overwrite existing runs with the same name. Defaults to False.
     enablePlots (bool): Whether to generate and save plots during training and validation. Defaults to True.
     enableSave (bool): Whether to save model weights and artifacts. Defaults to True.
-  
 
-  Returns:
-    None. This function performs its operation (print/save/configure) and returns nothing.'''
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.YOLOHelper import TrainMultipleYoloDetectors
+
+    # Train multiple YOLO detection models on a specified dataset and save results.
+    TrainMultipleYoloDetectors(
+      datasetPath="path/to/input",
+      baseDir="output",
+      runsDir="path/to/input",
+    )
+
+  '''
 
   from ultralytics import YOLO
 
@@ -1258,7 +1435,7 @@ def TrainMultipleYoloDetectors(
 
   # Apply environment variables to the current process.
   for envKey, envVal in deviceEnvVars.items():
-    # Convert CamelCase keys to the underscore-separated uppercase form that
+    # Convert CamelCase keys to the underscore-separated uppercase form that.
     # the underlying libraries actually read (e.g. CudaVisibleDevices ->
     # CUDA_VISIBLE_DEVICES).
     envKeySnake = "".join(
@@ -1326,7 +1503,7 @@ def TrainMultipleYoloDetectors(
       os.makedirs(expOutputDir, exist_ok=True)
 
       # Save mean average precision metrics to a text file.
-      with open(os.path.join(expOutputDir, "MapMetrics.txt"), "w") as fileObject:
+      with open(os.path.join(expOutputDir, "MapMetrics.txt"), "w", encoding="utf-8") as fileObject:
         fileObject.write(f"Map50: {validationMetrics.box.map50}\nMap50-95: {validationMetrics.box.map}")
 
       # Print the derived metrics to standard output.
@@ -1375,10 +1552,26 @@ def EvaluateAndSaveYoloDetections(
     trialNum (int): Trial number to distinguish different runs. Defaults to 1.
     inputShape (Tuple[int, int]): Input image shape (height, width) for evaluation. Defaults to (512, 512).
     loadPt (bool): Whether to load .pt weights (True) or .onnx weights (False). Defaults to True.
-  
+
 
   Returns:
-    Dict[str, Any]: The computed result.'''
+    Dict[str, Any]: The computed result.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.YOLOHelper import EvaluateAndSaveYoloDetections
+
+    # Evaluate trained YOLO detection models on specified dataset categories and save metrics.
+    result = EvaluateAndSaveYoloDetections(
+      baseDir="output",
+      datasetPath="path/to/input",
+      runsDir="path/to/input",
+    )
+    print(result)
+
+  '''
 
   from ultralytics import YOLO
 
@@ -1404,7 +1597,7 @@ def EvaluateAndSaveYoloDetections(
       # baseDir, "runs", "detect",
       # f"{modelKeyword}-det-{trialNum}",
       # "weights", "best.pt"
-      # )
+      # ).
       # Find all weights folders that start with the expected prefix to handle potential variations in naming.
       weightsDir = os.path.join(baseDir, "runs", "detect")
       candidateWeightsPath = []
@@ -1525,10 +1718,22 @@ def GenerateYoloDetectionExplainability(
     outputDir (str): Directory where explainability artifacts (plots) will be saved.
     inputShape (Tuple[int, int]): Input image shape (height, width) for inference. Defaults to (512, 512).
     maxSamples (int): Maximum number of images to process for explainability. Defaults to 10.
-  
 
-  Returns:
-    None. This function performs its operation (print/save/configure) and returns nothing.'''
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.YOLOHelper import GenerateYoloDetectionExplainability
+
+    # Generate explainability artifacts for a YOLO detection model by running inference on a subset of...
+    GenerateYoloDetectionExplainability(
+      datasetPath="path/to/input",
+      modelPath="path/to/input",
+      outputDir="output",
+    )
+
+  '''
 
   import cv2
   from ultralytics import YOLO
@@ -1685,8 +1890,13 @@ def ConvertBoundingBoxFormat(boundingBox, fromFormat="xyxy", toFormat="xywh", no
   Raises:
     ValueError: If a format name is unknown.
 
-  Examples:
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.YOLOHelper import ConvertBoundingBoxFormat
     ConvertBoundingBoxFormat([10, 20, 50, 80], "xyxy", "cxcywh")
+
   '''
 
   # Validate both format names.
@@ -1727,8 +1937,13 @@ def ValidateYoloLabels(labelsDirectory, classCount=None, extensions=(".txt",)):
   Raises:
     FileNotFoundError: If the directory does not exist.
 
-  Examples:
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.YOLOHelper import ValidateYoloLabels
     report = ValidateYoloLabels("dataset/labels/")
+
   '''
 
   # Validate the directory.
@@ -1753,7 +1968,8 @@ def ValidateYoloLabels(labelsDirectory, classCount=None, extensions=(".txt",)):
         parts = stripped.split()
         # YOLO rows are exactly five fields.
         if (len(parts) != 5):
-          issues.append({"file": str(labelPath), "line": lineNumber, "reason": f"expected 5 fields, found {len(parts)}"})
+          issues.append(
+            {"file": str(labelPath), "line": lineNumber, "reason": f"expected 5 fields, found {len(parts)}"})
           fileIsClean = False
           continue
         try:

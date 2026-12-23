@@ -6,6 +6,7 @@ from HMB.MetaheuristicsHelper import MantaRayForagingOptimizer
 class TestMetaheuristicsHelper(unittest.TestCase):
   '''
   Unit test for MantaRayForagingOptimizer on a simple sphere function.
+
   '''
 
   def setUp(self):

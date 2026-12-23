@@ -1,7 +1,15 @@
-import os, random, torch
-import numpy as np
-from PIL import Image
+r'''
+Helper module of the HMB Helpers Package covering attention maps helper.
+
+'''
+
 import matplotlib.pyplot as plt
+import numpy as np
+import os
+import random
+import re  # Regular expressions for the safe attribute-path resolver.
+import torch
+from PIL import Image
 
 
 class LogitsModelWrapper(torch.nn.Module):
@@ -13,9 +21,40 @@ class LogitsModelWrapper(torch.nn.Module):
 
   Returns:
     torch.Tensor: Logits output from the model.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.AttentionMapsHelper import LogitsModelWrapper
+
+    # Wrapper for a model to return only logits from the forward pass.
+    instance = LogitsModelWrapper(model=None)
+
+    result = instance(x=np.zeros((4, 4)))
+    print(result)
+
   '''
 
   def __init__(self, model):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      model (Any): Value supplied by the caller.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.AttentionMapsHelper import LogitsModelWrapper
+
+      # Initialize the logits model wrapper instance.
+      instance = LogitsModelWrapper(model=None)
+      print(instance)
+
+    '''
     super().__init__()
     self.model = model
 
@@ -30,6 +69,20 @@ class LogitsModelWrapper(torch.nn.Module):
 
     Returns:
       a computed value.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.AttentionMapsHelper import LogitsModelWrapper
+
+      # Execute ``forward``.
+      instance = LogitsModelWrapper(model=None)
+
+      result = instance(x=np.zeros((4, 4)))
+      print(result)
+
     '''
 
     return self.model(x).logits
@@ -80,7 +133,10 @@ def HuggingFaceModel(
       size=224,
       device="cuda",
       meanValues=[0.485, 0.456, 0.406],
-      stdValues=[0.229, 0.224, 0.225]'''
+      stdValues=[0.229, 0.224, 0.225],
+    )
+
+  '''
   # Avoid shared mutable defaults; copy per call (ImageNet statistics).
   meanValues = list(meanValues) if (meanValues is not None) else [0.485, 0.456, 0.406]
   stdValues = list(stdValues) if (stdValues is not None) else [0.229, 0.224, 0.225]
@@ -119,6 +175,85 @@ def HuggingFaceModel(
   return model, vitTargetLayer, transform
 
 
+def _ParseBracketTokens(bracketText):
+  # Return the raw token of every bracket group in the segment suffix.
+  return re.findall(r"\[([^\]]*)\]", bracketText)
+
+
+def _NormalizeBracketKey(token):
+  # Convert a bracket token into an int index or a stripped string key.
+  token = token.strip()
+  if (re.fullmatch(r"-?\d+", token)):
+    return int(token)
+  # Quoted keys address mapping members (for example stages["a"]).
+  if ((len(token) >= 2) and (token[0] == token[-1]) and (token[0] in ("\"", "'"))):
+    return token[1:-1]
+  # Unquoted non-numeric keys are also accepted as mapping keys.
+  return token
+
+
+def ResolveModelAttributePath(rootObject, attributePath):
+  r'''
+  Resolve a dotted attribute path (with optional ``[index]`` segments) without ``eval``.
+
+  The path format matches the layer specifications accepted by the CAM helpers,
+  for example ``"blocks[-1].norm1"`` or ``"stages.2.blocks.0"``; each segment is
+  walked with ``getattr``/``getitem`` so untrusted strings can never execute code.
+
+  Parameters:
+    rootObject (object): The object the path is resolved against (usually a model).
+    attributePath (str): Dotted path with optional bracketed integer indices.
+
+  Returns:
+    object: The resolved attribute.
+
+  Raises:
+    AttributeError: When a path segment does not exist.
+    ValueError: When a bracket segment is not an integer index.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.AttentionMapsHelper import ResolveModelAttributePath
+
+    # Resolve a nested attribute path safely (no eval).
+    result = ResolveModelAttributePath(rootObject=model, attributePath="blocks[-1].norm1")
+    print(result)
+
+  '''
+
+  # Import the regular expression helpers for path parsing.
+  import re
+  # Start the walk at the root object.
+  current = rootObject
+  # Split the path into dotted segments (bracket indices ride along each segment).
+  for rawSegment in attributePath.split("."):
+    # Skip empty segments produced by leading/trailing dots.
+    if (not rawSegment):
+      continue
+    # Separate the attribute name from any bracket suffixes.
+    bracketMatch = re.match(r"^([A-Za-z_]\w*)((\[[^\]]*\])*)$", rawSegment.strip())
+    if (bracketMatch):
+      # Resolve the attribute name first.
+      current = getattr(current, bracketMatch.group(1))
+      # Apply every bracket suffix in order.
+      for token in _ParseBracketTokens(bracketMatch.group(2)):
+        current = current[_NormalizeBracketKey(token)]
+    elif (rawSegment.strip().startswith("[")):
+      # A bracket segment chained right after a previous bracket group.
+      for token in _ParseBracketTokens(rawSegment.strip()):
+        current = current[_NormalizeBracketKey(token)]
+    elif (rawSegment.strip().isdigit()):
+      # A bare numeric segment addresses a sequence member.
+      current = current[int(rawSegment.strip())]
+    else:
+      # Reject anything that is not a plain attribute or index path.
+      raise ValueError("Unsupported attribute path segment: {!r}".format(rawSegment))
+  # Return the resolved attribute.
+  return current
+
+
 def GetDefaultVitTargetLayer(model):
   r'''
   Dynamically select a suitable target layer for CAM from a timm model.
@@ -129,7 +264,18 @@ def GetDefaultVitTargetLayer(model):
     model (torch.nn.Module): The model to inspect.
   Returns:
     Any: The computed result (type depends on the inputs).
-'''
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.AttentionMapsHelper import GetDefaultVitTargetLayer
+
+    # Dynamically select a suitable target layer for CAM from a timm model.
+    result = GetDefaultVitTargetLayer(model=None)
+    print(result)
+
+  '''
 
   def IsContainer(x):
     r'''
@@ -142,6 +288,18 @@ def GetDefaultVitTargetLayer(model):
 
     Returns:
       the result of `isinstance(...)`.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.AttentionMapsHelper import IsContainer
+
+      # Execute ``IsContainer``.
+      result = IsContainer(x=np.zeros((4, 4)))
+      print(result)
+
     '''
 
     return isinstance(x, (list, torch.nn.ModuleList, torch.nn.Sequential))
@@ -157,9 +315,20 @@ def GetDefaultVitTargetLayer(model):
 
     Returns:
       the result of `isinstance(...)`.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.AttentionMapsHelper import IsCAMLayer
+
+      # Execute ``IsCAMLayer``.
+      result = IsCAMLayer(module=None)
+      print(result)
+
     '''
 
-    # return isinstance(module, (torch.nn.LayerNorm, torch.nn.BatchNorm2d, torch.nn.GroupNorm, torch.nn.Identity))
+    # return isinstance(module, (torch.nn.LayerNorm, torch.nn.BatchNorm2d, torch.nn.GroupNorm, torch.nn.Identity)).
     return isinstance(module, (torch.nn.Identity))
 
   def IsIdentity(module):
@@ -173,6 +342,17 @@ def GetDefaultVitTargetLayer(model):
 
     Returns:
       the result of `isinstance(...)`.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.AttentionMapsHelper import IsIdentity
+
+      # Execute ``IsIdentity``.
+      result = IsIdentity(module=None)
+      print(result)
+
     '''
 
     return isinstance(module, torch.nn.Identity)
@@ -189,6 +369,17 @@ def GetDefaultVitTargetLayer(model):
 
     Returns:
       one of: None; the value of `submodule`.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.AttentionMapsHelper import FindLastCAMLayer
+
+      # Execute ``FindLastCAMLayer``.
+      result = FindLastCAMLayer(module=None)
+      print(result)
+
     '''
 
     for name, submodule in reversed(list(module.named_modules())):
@@ -207,16 +398,16 @@ def GetDefaultVitTargetLayer(model):
       return norm
 
   if (hasattr(model, "stages") and IsContainer(model.stages)):
-    # print("Model has stages.")
+    # print("Model has stages.").
     lastStage = list(model.stages)[-1]
     if (hasattr(lastStage, "norm")):
       norm = lastStage.norm
       if (IsCAMLayer(norm)):
         return norm
     if (hasattr(lastStage, "blocks") and IsContainer(lastStage.blocks)):
-      # print("Last stage has blocks.")
+      # print("Last stage has blocks.").
       lastBlock = list(lastStage.blocks)[-1]
-      # print("Last stage last block:", lastBlock)
+      # print("Last stage last block:", lastBlock).
       if (hasattr(lastBlock, "norm")):
         norm = lastBlock.norm
         if (IsCAMLayer(norm)):
@@ -226,14 +417,14 @@ def GetDefaultVitTargetLayer(model):
         if (IsCAMLayer(norm1)):
           return norm1
       found = FindLastCAMLayer(lastBlock)
-      # print("Found in last block:", found)
+      # print("Found in last block:", found).
       if (found is not None):
         return found
-    # return lastBlock
+    # return lastBlock.
     found = FindLastCAMLayer(lastStage)
     if ((found is not None)):
       return found
-  # return lastStage
+  # return lastStage.
 
   if (hasattr(model, "blocks") and IsContainer(model.blocks)):
     lastBlock = list(model.blocks)[-1]
@@ -248,7 +439,7 @@ def GetDefaultVitTargetLayer(model):
     found = FindLastCAMLayer(lastBlock)
     if (found is not None):
       return found
-  # return lastBlock
+  # return lastBlock.
 
   if (hasattr(model, "layers") and IsContainer(model.layers)):
     lastLayer = list(model.layers)[-1]
@@ -265,11 +456,11 @@ def GetDefaultVitTargetLayer(model):
       found = FindLastCAMLayer(lastBlock)
       if (found is not None):
         return found
-    # return lastBlock
+    # return lastBlock.
     found = FindLastCAMLayer(lastLayer)
     if (found is not None):
       return found
-  # return lastLayer
+  # return lastLayer.
 
   # Top-level norm.
   if (hasattr(model, "norm")):
@@ -290,7 +481,7 @@ def TimmModel(
   numClasses,
   modelCheckpointPath,
   device,
-  targetLayer=None,  # Optional: allow user to specify target layer
+  targetLayer=None,  # Optional: allow user to specify target layer.
 ):
   r'''
   Load a timm Vision Transformer model and its checkpoint, and prepare preprocessing transforms.
@@ -317,7 +508,18 @@ def TimmModel(
 
   Examples
   --------
-  .. code-block:: python'''
+  .. code-block:: python
+
+    import HMB.AttentionMapsHelper as amh
+
+    model, vitTargetLayer, transform = amh.TimmModel(
+      modelName="timm/eva02_large_patch14_448.mim_m38m_ft_in22k_in1k",
+      numClasses=3,
+      modelCheckpointPath="/path/to/checkpoint.pth",
+      device="cuda",
+    )
+
+  '''
 
   import timm
   from HMB.PyTorchHelper import LoadPyTorchDict
@@ -339,9 +541,9 @@ def TimmModel(
   # Set model to evaluation mode.
   model.eval()
   # Set target layer for CAM.
-  # vitTargetLayer = model.blocks[-1].norm1
+  # vitTargetLayer = model.blocks[-1].norm1.
   if (targetLayer is not None):
-    vitTargetLayer = targetLayer if not isinstance(targetLayer, str) else eval(f"model.{targetLayer}")
+    vitTargetLayer = targetLayer if not isinstance(targetLayer, str) else ResolveModelAttributePath(model, targetLayer)
   else:
     vitTargetLayer = GetDefaultVitTargetLayer(model)
   # Return model, target layer, and transform.
@@ -403,6 +605,7 @@ class AttentionMapsVisualizer(object):
       selectImages=None,
       allowedExtensions=(".jpg", ".jpeg", ".png", ".bmp")
     )
+
   '''
 
   def __init__(
@@ -416,6 +619,30 @@ class AttentionMapsVisualizer(object):
     doReshape=False,
     device=None,
   ):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      baseFolder (Any): Value supplied by the caller.
+      dataFolder (Any): Value supplied by the caller.
+      modelName (Any): Value supplied by the caller.
+      modelCheckpointPath (Any): Value supplied by the caller.
+      modelType (Any, Optional): Value supplied by the caller. Default is 'Timm'.
+      size (Any, Optional): Value supplied by the caller. Default is 448.
+      doReshape (Any, Optional): Value supplied by the caller. Default is False.
+      device (Any, Optional): Value supplied by the caller. Default is None.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.AttentionMapsHelper import AttentionMapsVisualizer
+
+      # Initialize the attention maps visualizer instance.
+      instance = AttentionMapsVisualizer(baseFolder=None, dataFolder=None, modelName="value", modelCheckpointPath="path/to/input")
+      print(instance)
+
+    '''
     # Set device.
     self.device = device or ("cuda" if torch.cuda.is_available() else "cpu")
     # Set image size.
@@ -482,6 +709,29 @@ class AttentionMapsVisualizer(object):
 
     Returns:
       torch.Tensor: Reshaped tensor of shape (batch_size, channels, height, width).
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.AttentionMapsHelper import AttentionMapsVisualizer
+
+      # Reshape the transformer outputs to a 4D tensor suitable for CAM extraction.
+      instance = AttentionMapsVisualizer(
+      baseFolder="path/to/input",
+      dataFolder="path/to/input",
+      modelName="resnet18",
+      modelCheckpointPath="path/to/input",
+      )
+
+      result = instance.ReshapeTransform(
+      outputs=torch.zeros(2, 4),
+      height=256,
+      width=256,
+      )
+      print(result)
+
     '''
 
     # Reshape transformer outputs for CAM.
@@ -516,8 +766,16 @@ class AttentionMapsVisualizer(object):
     Returns:
       list: The paths of the written PNG files.
 
-    Examples:
-      paths = visualizer.SaveAttentionMaps(maps, "outputs/attention/")
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.AttentionMapsHelper import SaveAttentionMaps
+
+      # maps holds the attention tensors produced by an attention-map extractor.
+      paths = SaveAttentionMaps(maps, "outputs/attention/")
+      print(paths)
+
     '''
 
     # Import the writing machinery lazily.
@@ -531,7 +789,8 @@ class AttentionMapsVisualizer(object):
       # Normalize each map to the full display range.
       array = np.asarray(singleMap, dtype=float).squeeze()
       minimum, maximum = array.min(), array.max()
-      normalized = ((array - minimum) / (maximum - minimum + 1e-12) * 255).astype(np.uint8) if (maximum > minimum) else np.zeros_like(array, dtype=np.uint8)
+      normalized = ((array - minimum) / (maximum - minimum + 1e-12) * 255).astype(np.uint8) if (
+        maximum > minimum) else np.zeros_like(array, dtype=np.uint8)
       path = outDir / f"{fileNamePrefix}_L{index}.png"
       plt.imsave(str(path), normalized, cmap="jet")
       written.append(str(path))
@@ -577,8 +836,23 @@ class AttentionMapsVisualizer(object):
     Raises:
       AssertionError: If no image files are found in the data folder.
       ValueError: If an unsupported CAM method is specified.
-    Returns:
-      None.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.AttentionMapsHelper import AttentionMapsVisualizer
+
+      # Visualize and save attention maps for images using specified CAM methods.
+      instance = AttentionMapsVisualizer(
+      baseFolder="path/to/input",
+      dataFolder="path/to/input",
+      modelName="resnet18",
+      modelCheckpointPath="path/to/input",
+      )
+
+      instance.VisualizeAttentionMaps(cams=[1, 2, 3])
+
     '''
 
     import cv2
@@ -769,7 +1043,7 @@ if __name__ == "__main__":
 
   modelName = "maxvit_xlarge_tf_512.in21k_ft_in1k"
   model = timm.create_model(modelName, pretrained=True)
-  # print(model)
+  # print(model).
   print("Getting default target layer for CAM...")
   print("Model:", modelName)
   targetLayer = GetDefaultVitTargetLayer(model)
@@ -777,7 +1051,7 @@ if __name__ == "__main__":
 
   modelName = "convnextv2_huge.fcmae_ft_in22k_in1k_512"
   model = timm.create_model(modelName, pretrained=True)
-  # print(model)
+  # print(model).
   print("Getting default target layer for CAM...")
   print("Model:", modelName)
   targetLayer = GetDefaultVitTargetLayer(model)

@@ -10,6 +10,7 @@ from HMB.HandCraftedFeatures import (
 class TestHandCraftedFeatures(unittest.TestCase):
   '''
   Unit tests for handcrafted feature extractors on small synthetic images.
+
   '''
 
   def setUp(self):

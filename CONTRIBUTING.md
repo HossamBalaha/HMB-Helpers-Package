@@ -76,6 +76,38 @@ Notes:
 - The project `setup.py` defines extras groups like `pytorch`, `pdf`, `nlp`, `dev`, and `all`.
 - Many optional dependencies are large (PyTorch, TensorFlow, etc.) — install only what you need.
 
+## Development workflow at a glance
+
+Every routine task has a single command. On Windows use `make.bat <target>` (or copy the command from the table); on macOS/Linux use `make <target>`.
+
+| Command | What it runs | When to use it |
+|---|---|---|
+| `make test` | Full main suite (`python -m pytest -q`) | Before every push |
+| `make fast-test` | The CI core subset (pinned file list) | Quick feedback while editing |
+| `make heavy-test` | The framework lane (`HeavyTests/`) | After touching PyTorch/TF modules |
+| `make lint` | Pyflakes undefined-name gate + warning budget | After any import or symbol change |
+| `make type` | mypy typing pilot (five annotated modules) | After editing the utility modules |
+| `make check` | Repository structure checks (counts, freshness gates) | After touching docs, tests, or site files |
+| `make smoke` | Import every framework-free module | After adding or moving modules |
+| `make coverage` | Main suite with branch coverage gate | Before a release |
+| `make docs` | Sphinx build into `build/html` | After docstring or guide changes |
+| `make build` | sdist + wheel into `dist/` | Before publishing |
+| `make sync-version` | Propagate `HMB/version.py` into every embedded literal | After bumping the version |
+
+```mermaid
+flowchart LR
+    A["Edit code"] --> B["make fast-test"]
+    B --> C{"Framework code touched?"}
+    C -- Yes --> D["make heavy-test"]
+    C -- No --> E["make lint"]
+    D --> E
+    E --> F["make check + make smoke"]
+    F --> G["make docs still builds"]
+    G --> H["Open pull request"]
+    H --> I["CI runs the same gates"]
+    I --> J["Merge"]
+```
+
 ## Running tests
 
 Unit tests live under `tests/`. There are two supported ways to run tests:
@@ -260,20 +292,25 @@ guards like the torch-gated classes in `tests/Test_Module_Coverage.py`.
 
 ### Typing pilot (`mypy`)
 
-`HMB/Utils.py` is fully annotated and must stay mypy-clean:
-`python -m mypy HMB/Utils.py` reports no issues. New code in `Utils.py` requires type
-hints; other modules stay unchecked until they are migrated (see `mypy.ini`).
+The core utility modules
+(`LoggingHelper`, `FileSystemHelper`, `NumericHelper`, `CollectionsHelper`, and
+`TimingHelper`) are fully annotated and must stay mypy-clean:
+`python -m mypy HMB/LoggingHelper.py HMB/FileSystemHelper.py HMB/NumericHelper.py HMB/CollectionsHelper.py HMB/TimingHelper.py` reports no issues. New code in these
+modules requires type hints; other modules stay unchecked until they are migrated
+(see `mypy.ini`).
 
 ### Verbosity API
 
-`HMB.Utils.SetVerbosity(0|1|2)` controls all package console output routed through
+`HMB.LoggingHelper.SetVerbosity(0|1|2)` controls all package console output routed through
 `fprint`. The default (1) matches the historical behavior exactly; tests that assert
 on output can silence the package with `SetVerbosity(0)`.
 
 ## Typing pilot (mypy)
 
-`HMB/Utils.py` is the typing pilot: it is fully annotated and passes
-`mypy HMB/Utils.py` with zero findings (`mypy.ini` pins the configuration).
-New code in `Utils.py` must keep that bar — annotate new functions and run
+The utility modules (`LoggingHelper`, `FileSystemHelper`, `NumericHelper`,
+`CollectionsHelper`, `TimingHelper`) are the typing pilot: they are fully
+annotated and pass mypy with zero findings (`mypy.ini` pins the configuration).
+New code in the
+pilot modules must keep that bar — annotate new functions and run
 `make type` before pushing. Other modules are annotated opportunistically;
 `mypy` findings there do not block CI yet, but do not introduce new ones.

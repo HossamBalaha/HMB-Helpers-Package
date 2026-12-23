@@ -1,3 +1,8 @@
+r'''
+Helper module of the HMB Helpers Package covering inference server helper.
+
+'''
+
 import numpy as np
 # Import the pathlib Path class for object-oriented filesystem paths.
 from pathlib import Path
@@ -46,6 +51,7 @@ def ValidateAndLoadImage(imagePath, imageSize=224, allowedExtensions=None):
     Image.fromarray(np.zeros((50, 50, 3), dtype=np.uint8)).save(path)
     img = ValidateAndLoadImage(path, imageSize=64)
     print(img.shape)  # (64, 64, 3).
+
   '''
 
   # Import the image processing library lazily so the module imports anywhere.
@@ -106,6 +112,7 @@ def PreprocessImageToTensor(imageArray, device="cpu"):
     # Convert a dummy RGB image to a model-ready tensor.
     tensor = PreprocessImageToTensor(np.full((64, 64, 3), 255, dtype=np.uint8))
     print(tensor.shape, float(tensor.max))  # (1, 3, 64, 64) 1.0.
+
   '''
 
   # Import torch lazily so the module imports without the heavy dependency.
@@ -148,6 +155,7 @@ def PredictImage(model, inputTensor):
     tensor = torch.zeros(1, 4)
     result = PredictImage(model, tensor)
     print(result["Prediction"], len(result["Probabilities"]))  # label, 3.
+
   '''
 
   # Import torch lazily.
@@ -166,8 +174,8 @@ def PredictImage(model, inputTensor):
     confScore, classPred = torch.max(probDistribution, dim=1)
   # Return the prediction record for the first row.
   return {
-    "Prediction": int(classPred[0].item()),
-    "Confidence": float(confScore[0].item()),
+    "Prediction"   : int(classPred[0].item()),
+    "Confidence"   : float(confScore[0].item()),
     "Probabilities": probDistribution[0].tolist(),
   }
 
@@ -209,6 +217,7 @@ def ExtractImageFeatures(model, inputTensor):
       def forward_features(self, x): return self.proj(x).unsqueeze(1)  # (B, 1, 8).
     feats = ExtractImageFeatures(Tiny, torch.zeros(1, 4))
     print(feats["FeatureDimension"])  # 8.
+
   '''
 
   # Import torch lazily.
@@ -278,6 +287,7 @@ def BuildInferenceApp(model, device="cpu", imageSize=224, title="HMB Inference A
     # Serve any logits model in three lines (run: uvicorn main:app).
     model = torch.nn.Linear(3 * 224 * 224, 2)
     app = BuildInferenceApp(model, device="cpu", imageSize=224, title="Demo API")
+
   '''
 
   # Import the web framework lazily so the module imports without it.
@@ -286,9 +296,6 @@ def BuildInferenceApp(model, device="cpu", imageSize=224, title="HMB Inference A
   from pydantic import BaseModel
   # Import the typing helpers.
   from typing import List, Optional
-  # Import torch lazily.
-  import torch
-
   # Switch the model to evaluation mode and move it to the device.
   model.to(device)
   # Set the model to evaluation mode for inference.
@@ -299,16 +306,58 @@ def BuildInferenceApp(model, device="cpu", imageSize=224, title="HMB Inference A
 
   # Define the schema for the single image request.
   class ImageRequest(BaseModel):
+    r'''
+    Represent the image request component.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.InferenceServerHelper import ImageRequest
+
+      # Construct the image request component.
+      instance = ImageRequest()
+      print(instance)
+
+    '''
     # Define the image path field.
     ImagePath: str
 
   # Define the schema for the batch image request.
   class BatchImageRequest(BaseModel):
+    r'''
+    Represent the batch image request component.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.InferenceServerHelper import BatchImageRequest
+
+      # Construct the batch image request component.
+      instance = BatchImageRequest()
+      print(instance)
+
+    '''
     # Define the list of image paths.
     ImagePaths: List[str]
 
   # Define the schema for the prediction response.
   class PredictionResponse(BaseModel):
+    r'''
+    Represent the prediction response component.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.InferenceServerHelper import PredictionResponse
+
+      # Construct the prediction response component.
+      instance = PredictionResponse()
+      print(instance)
+
+    '''
     # Define the predicted class index.
     Prediction: int
     # Define the confidence score of the prediction.
@@ -318,6 +367,20 @@ def BuildInferenceApp(model, device="cpu", imageSize=224, title="HMB Inference A
 
   # Define the schema for the batch prediction response.
   class BatchPredictionResponse(BaseModel):
+    r'''
+    Represent the batch prediction response component.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.InferenceServerHelper import BatchPredictionResponse
+
+      # Construct the batch prediction response component.
+      instance = BatchPredictionResponse()
+      print(instance)
+
+    '''
     # Define the list of predictions.
     Predictions: List[int]
     # Define the list of probability vectors.
@@ -327,6 +390,20 @@ def BuildInferenceApp(model, device="cpu", imageSize=224, title="HMB Inference A
 
   # Define the schema for the feature extraction response.
   class FeatureResponse(BaseModel):
+    r'''
+    Represent the feature response component.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.InferenceServerHelper import FeatureResponse
+
+      # Construct the feature response component.
+      instance = FeatureResponse()
+      print(instance)
+
+    '''
     # Define the extracted feature vector.
     Embeddings: List[float]
     # Define the dimensionality of the feature vector.
@@ -334,11 +411,39 @@ def BuildInferenceApp(model, device="cpu", imageSize=224, title="HMB Inference A
 
   # Define the schema for the ONNX export request.
   class OnnxExportRequest(BaseModel):
+    r'''
+    Represent the onnx export request component.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.InferenceServerHelper import OnnxExportRequest
+
+      # Construct the onnx export request component.
+      instance = OnnxExportRequest()
+      print(instance)
+
+    '''
     # Define the optional output path for the ONNX model.
     OutputPath: Optional[str] = "deployed_model.onnx"
 
   # Define the schema for the health check response.
   class HealthResponse(BaseModel):
+    r'''
+    Represent the health response component.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.InferenceServerHelper import HealthResponse
+
+      # Construct the health response component.
+      instance = HealthResponse()
+      print(instance)
+
+    '''
     # Define the status of the API.
     Status: str
     # Define the computation device being used.
@@ -348,6 +453,21 @@ def BuildInferenceApp(model, device="cpu", imageSize=224, title="HMB Inference A
 
   # Define the single-image scoring helper shared by the endpoints.
   def ScoreImage(imagePath):
+    r'''
+    Validate the file and load the image into memory.
+
+    Parameters:
+      imagePath (Any): Value supplied by the caller.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      # Validate the file and load the image into memory (called inside its enclosing scope).
+      result = ScoreImage(imagePath="path/to/input")
+      print(result)
+
+    '''
     # Validate the file and load the image into memory.
     imgResized = ValidateAndLoadImage(imagePath, imageSize=imageSize)
     # Preprocess the image array into a model-ready tensor.
@@ -358,12 +478,45 @@ def BuildInferenceApp(model, device="cpu", imageSize=224, title="HMB Inference A
   # Define the health check endpoint to monitor API status.
   @app.get("/health", response_model=HealthResponse)
   def HealthCheck() -> dict:
+    r'''
+    Return the health status dictionary with CamelCase keys.
+
+    Returns:
+      dict: The value produced by this callable.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      # Return the health status dictionary with CamelCase keys (called inside its enclosing scope).
+      result = HealthCheck()
+      print(result)
+
+    '''
     # Return the health status dictionary with CamelCase keys.
     return {"Status": "Healthy", "Device": str(device), "ModelLoaded": True}
 
   # Define the prediction endpoint for single image inference.
   @app.post("/predict", response_model=PredictionResponse)
   def PredictResult(request: ImageRequest) -> dict:
+    r'''
+    Attempt the typed validation and scoring.
+
+    Parameters:
+      request (ImageRequest): Value supplied by the caller.
+
+    Returns:
+      dict: The value produced by this callable.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      # Attempt the typed validation and scoring (called inside its enclosing scope).
+      result = PredictResult(request=None)
+      print(result)
+
+    '''
     # Attempt the typed validation and scoring.
     try:
       # Score the requested image.
@@ -380,6 +533,24 @@ def BuildInferenceApp(model, device="cpu", imageSize=224, title="HMB Inference A
   # Define the batch prediction endpoint.
   @app.post("/predict_batch", response_model=BatchPredictionResponse)
   def PredictBatch(request: BatchImageRequest) -> dict:
+    r'''
+    Initialize the result accumulators.
+
+    Parameters:
+      request (BatchImageRequest): Value supplied by the caller.
+
+    Returns:
+      dict: The value produced by this callable.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      # Initialize the result accumulators (called inside its enclosing scope).
+      result = PredictBatch(request=None)
+      print(result)
+
+    '''
     # Initialize the result accumulators.
     allPreds, allProbs, allConfs = [], [], []
     # Iterate through each image path in the batch.
@@ -406,6 +577,24 @@ def BuildInferenceApp(model, device="cpu", imageSize=224, title="HMB Inference A
   # Define the image bytes prediction endpoint for direct uploads.
   @app.post("/predict_image_bytes", response_model=PredictionResponse)
   async def PredictImageBytes(file: UploadFile) -> dict:
+    r'''
+    Import the numpy decoder.
+
+    Parameters:
+      file (UploadFile): Value supplied by the caller.
+
+    Returns:
+      dict: The value produced by this callable.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      # Import the numpy decoder (called inside its enclosing scope).
+      result = PredictImageBytes(file="path/to/input")
+      print(result)
+
+    '''
     # Import the numpy decoder.
     import numpy as np
     # Import the PIL decoder.
@@ -428,6 +617,24 @@ def BuildInferenceApp(model, device="cpu", imageSize=224, title="HMB Inference A
   # Define the feature extraction endpoint for downstream tasks.
   @app.post("/extract_features", response_model=FeatureResponse)
   def ExtractFeatures(request: ImageRequest) -> dict:
+    r'''
+    Attempt the typed validation and preprocessing.
+
+    Parameters:
+      request (ImageRequest): Value supplied by the caller.
+
+    Returns:
+      dict: The value produced by this callable.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      # Attempt the typed validation and preprocessing (called inside its enclosing scope).
+      result = ExtractFeatures(request=None)
+      print(result)
+
+    '''
     # Attempt the typed validation and preprocessing.
     try:
       # Validate and load the image.
@@ -451,6 +658,24 @@ def BuildInferenceApp(model, device="cpu", imageSize=224, title="HMB Inference A
   # Define the ONNX export endpoint for edge deployment.
   @app.post("/export_onnx")
   def ExportToOnnx(request: OnnxExportRequest) -> dict:
+    r'''
+    Import the package ONNX exporter (wrap, never reimplement).
+
+    Parameters:
+      request (OnnxExportRequest): Value supplied by the caller.
+
+    Returns:
+      dict: The value produced by this callable.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      # Import the package ONNX exporter (wrap, never reimplement) (called inside its enclosing scope).
+      result = ExportToOnnx(request=None)
+      print(result)
+
+    '''
     # Import the package ONNX exporter (wrap, never reimplement).
     from HMB.PyTorchHelper import ExportModelToONNX
     # Attempt the export through the package helper.

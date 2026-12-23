@@ -3,8 +3,6 @@ from HMB.Initializations import CheckInstalledModules
 if __name__ == "__main__":
   CheckInstalledModules(["pandas", "numpy", "matplotlib", "tensorflow", "sklearn"])
 
-# ------------------------------------------------------------------------- #
-
 import os
 import pandas as pd
 from sklearn.preprocessing import LabelEncoder
@@ -14,7 +12,7 @@ from HMB.TFHelper import (
   StatisticsPretrainedAttentionModelFromDataFrame
 )
 from HMB.DatasetsHelper import RawImageFolder
-from HMB.Utils import fprint
+from HMB.LoggingHelper import fprint
 
 if (__name__ == "__main__"):
   # Set to "TRAINING", "TESTING", "STATISTICS", "REPORTING", "EXPLAINABILITY", or "ALL"

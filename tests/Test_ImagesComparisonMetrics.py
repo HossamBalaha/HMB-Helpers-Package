@@ -22,6 +22,7 @@ class TestImagesComparisonMetrics(unittest.TestCase):
   '''
   Unit tests for ImagesComparisonMetrics using small synthetic arrays.
   Covers core metrics that are deterministic and fast.
+
   '''
 
   def setUp(self):

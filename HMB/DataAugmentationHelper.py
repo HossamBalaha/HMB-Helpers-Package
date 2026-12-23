@@ -1,8 +1,16 @@
-import os, cv2, random
+r'''
+Helper module of the HMB Helpers Package covering data augmentation helper.
+
+'''
+
+import cv2
 import numpy as np
-from typing import Dict, List, Any, Tuple
+import os
+import random
 from PIL import Image, ImageEnhance, ImageFilter, ImageOps
 from scipy.ndimage import gaussian_filter, map_coordinates
+from typing import Dict, List, Any, Tuple
+
 from HMB.Initializations import SeedEverything
 
 
@@ -36,6 +44,9 @@ def PerformDataAugmentation(
   Examples
   --------
   .. code-block:: python
+
+    import os
+    from HMB.DataAugmentationHelper import PerformDataAugmentation, SaveAugmentedImages
 
     configs = {
       "rotation"            : {"enabled": True, "range": (-30, 30)},
@@ -92,7 +103,10 @@ def PerformDataAugmentation(
     SaveAugmentedImages(
       augmentedImages,
       outputFolder,
-      baseFilename="augmented_image",'''
+      baseFilename="augmented_image",
+    )
+
+  '''
 
   # Loading the original image from the provided path.
   originalImage = Image.open(imagePath).convert("RGB")
@@ -160,7 +174,23 @@ def ApplyAugmentation(
     extensions (Tuple[str, ...]): Tuple of valid image file extensions for auxiliary images. Default includes common formats.
   Returns:
       Image.Image: The computed result.
-'''
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.DataAugmentationHelper import ApplyAugmentation
+
+    # Applies a specific augmentation technique to an image.
+    result = ApplyAugmentation(
+      image=np.zeros((4, 4)),
+      augmentationType="example",
+      augmentationParams={"key": "value"},
+    )
+    print(result)
+
+  '''
 
   # Creating a copy of the original image to avoid modifying it.
   augmentedImage = image.copy()
@@ -967,7 +997,19 @@ def LoadAuxiliaryImages(
     extensions (Tuple[str, ...]): Tuple of acceptable image file extensions. Default includes common formats.
 
   Returns:
-    list: The loaded auxiliary image paths (capped at ``maxImages``).'''
+    list: The loaded auxiliary image paths (capped at ``maxImages``).
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.DataAugmentationHelper import LoadAuxiliaryImages
+
+    # Loads auxiliary image paths from a directory for advanced augmentations.
+    result = LoadAuxiliaryImages(directory="example")
+    print(result)
+
+  '''
 
   # Checking if the directory exists.
   if (not os.path.exists(directory)):
@@ -1017,6 +1059,20 @@ def SaveAugmentedImages(
     baseFilename (str): Base name for the output files (without extension).
     outputExtension (str): File extension for the saved images (default is ".png").
     verbose (bool): If True, prints the path of each saved image (default is True).
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.DataAugmentationHelper import SaveAugmentedImages
+
+    # Saves augmented images to the specified output directory.
+    SaveAugmentedImages(
+      augmentedImages=[1, 2, 3],
+      outputDir="output",
+      baseFilename="path/to/input",
+    )
+
   '''
 
   if (verbose):
@@ -1053,49 +1109,54 @@ def ListSupportedAugmentations(withParameters=False):
   Returns:
     Any: The computed result (type depends on the inputs).
   Parameters:
-  Examples:
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.DataAugmentationHelper import ListSupportedAugmentations
     ListSupportedAugmentations
     ListSupportedAugmentations(withParameters=True)
+
   '''
 
   # Registry: operation -> parameter keys read from its config dict.
   registry = {
-    "affineTransform": ["matrix", "fillValue"],
-    "bilateralFilter": ["d", "sigmaColor", "sigmaSpace"],
-    "blur": ["kernelSize"],
-    "brightness": ["factor"],
-    "channelShuffle": [],
-    "clahe": ["clipLimit", "gridSize"],
-    "coarseDropout": ["numHoles", "holeSize", "fillValue"],
-    "colorJitter": ["brightness", "contrast", "saturation", "hueShift"],
-    "contrast": ["factor"],
-    "cutmix": ["alpha"],
-    "cutout": ["numHoles", "holeSize", "fillValue"],
-    "edgeEnhance": [],
-    "elasticDeformation": ["alpha", "sigma"],
-    "emboss": ["intensity"],
-    "equalize": [],
-    "flip": ["horizontal", "vertical"],
-    "gridmask": ["hideProb"],
-    "hideAndSeek": ["hideProb"],
-    "invert": [],
-    "medianBlur": ["kernelSize"],
-    "mixup": ["alpha"],
-    "mosaic": ["scale", "aspectRatio"],
-    "motionBlur": ["kernelSize", "angle"],
-    "noise": ["intensity"],
+    "affineTransform"     : ["matrix", "fillValue"],
+    "bilateralFilter"     : ["d", "sigmaColor", "sigmaSpace"],
+    "blur"                : ["kernelSize"],
+    "brightness"          : ["factor"],
+    "channelShuffle"      : [],
+    "clahe"               : ["clipLimit", "gridSize"],
+    "coarseDropout"       : ["numHoles", "holeSize", "fillValue"],
+    "colorJitter"         : ["brightness", "contrast", "saturation", "hueShift"],
+    "contrast"            : ["factor"],
+    "cutmix"              : ["alpha"],
+    "cutout"              : ["numHoles", "holeSize", "fillValue"],
+    "edgeEnhance"         : [],
+    "elasticDeformation"  : ["alpha", "sigma"],
+    "emboss"              : ["intensity"],
+    "equalize"            : [],
+    "flip"                : ["horizontal", "vertical"],
+    "gridmask"            : ["hideProb"],
+    "hideAndSeek"         : ["hideProb"],
+    "invert"              : [],
+    "medianBlur"          : ["kernelSize"],
+    "mixup"               : ["alpha"],
+    "mosaic"              : ["scale", "aspectRatio"],
+    "motionBlur"          : ["kernelSize", "angle"],
+    "noise"               : ["intensity"],
     "perspectiveTransform": ["perspectiveTransform"],
-    "poissonNoise": ["intensity"],
-    "posterize": ["bits"],
-    "randomErasing": ["probability", "area", "fillValue"],
-    "rotate": ["angle", "fillValue"],
-    "saltPepperNoise": ["amount", "saltVsPepper"],
-    "saturation": ["factor"],
-    "sharpness": ["factor"],
-    "solarize": ["threshold"],
-    "speckleNoise": ["intensity"],
-    "translation": ["rRange", "fillValue"],
-    "zoom": ["scale"],
+    "poissonNoise"        : ["intensity"],
+    "posterize"           : ["bits"],
+    "randomErasing"       : ["probability", "area", "fillValue"],
+    "rotate"              : ["angle", "fillValue"],
+    "saltPepperNoise"     : ["amount", "saltVsPepper"],
+    "saturation"          : ["factor"],
+    "sharpness"           : ["factor"],
+    "solarize"            : ["threshold"],
+    "speckleNoise"        : ["intensity"],
+    "translation"         : ["rRange", "fillValue"],
+    "zoom"                : ["scale"],
   }
   if (withParameters):
     return {name: sorted(keys) for name, keys in sorted(registry.items())}

@@ -1,6 +1,11 @@
+r'''
+Helper module of the HMB Helpers Package covering text helper.
+
+'''
+
 # Import the required libraries.
 import re
-from typing import List, Dict, Tuple, Any, Optional, Set
+from typing import List, Dict, Tuple
 
 
 class HuggingFaceTextSummarizer(object):
@@ -49,6 +54,7 @@ class HuggingFaceTextSummarizer(object):
     )
     summary = summarizer.Summarize(text)
     print(summary)
+
   '''
 
   def __init__(
@@ -70,6 +76,16 @@ class HuggingFaceTextSummarizer(object):
     Notes:
       - The model is loaded once and reused for all summarization calls.
       - Device selection is automatic: uses GPU if available, otherwise CPU.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TextHelper import HuggingFaceTextSummarizer
+
+      # Initialize the Summarizer with the specified model and parameters.
+      instance = HuggingFaceTextSummarizer(modelName="facebook/bart-large-cnn")
+
     '''
 
     import torch
@@ -102,11 +118,14 @@ class HuggingFaceTextSummarizer(object):
       - If a chunk is too short, it is returned as-is without summarization.
       - The final output is a single string containing all chunk summaries.
 
-    Example:
+    Examples
+    --------
     --------
     .. code-block:: python
 
-        summarizer = HuggingFaceTextSummarizer
+        from HMB.TextHelper import HuggingFaceTextSummarizer
+
+        summarizer = HuggingFaceTextSummarizer(modelName="facebook/bart-large-cnn")
         summary = summarizer.Summarize("Very long text ...")
         print(summary)
 
@@ -114,6 +133,7 @@ class HuggingFaceTextSummarizer(object):
       - For best results, clean your input text before summarization.
       - You can customize summary length by changing maxLength and minLength.
       - The method is robust to empty or very short inputs.
+
     '''
 
     from transformers import AutoTokenizer
@@ -195,6 +215,19 @@ class TextHelper:
     - Methods are convenience wrappers and try to preserve original behavior.
     - Many methods assume NLTK corpora (punkt, stopwords) are available.
     - You need to pip install nltk, gensim, wordcloud, gtts, and scikit-learn to use this class.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.TextHelper import TextHelper
+
+    # TextHelper: Small collection of common text-processing utilities.
+    instance = TextHelper()
+
+    result = instance.SentenceTokenize(document="Example document content.")
+    print(result)
+
   '''
 
   def SentenceTokenize(self, document):
@@ -206,6 +239,19 @@ class TextHelper:
 
     Returns:
       list: Word tokens.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TextHelper import TextHelper
+
+      # Tokenize a document into word tokens using NLTK's word_tokenize.
+      instance = TextHelper()
+
+      result = instance.SentenceTokenize(document="Example document content.")
+      print(result)
+
     '''
 
     from nltk.tokenize import word_tokenize
@@ -227,6 +273,19 @@ class TextHelper:
 
     Returns:
       list: Sentence strings.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TextHelper import TextHelper
+
+      # Split a document into sentences using NLTK's sent_tokenize.
+      instance = TextHelper()
+
+      result = instance.WordTokenize(document="Example document content.")
+      print(result)
+
     '''
 
     from nltk.tokenize import sent_tokenize
@@ -243,6 +302,19 @@ class TextHelper:
 
     Returns:
       list: Tokens with stopwords removed.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TextHelper import TextHelper
+
+      # Remove English stopwords from an iterable of tokens.
+      instance = TextHelper()
+
+      result = instance.RemoveStopWords(document="Example document content.")
+      print(result)
+
     '''
 
     from nltk.corpus import stopwords
@@ -261,6 +333,19 @@ class TextHelper:
 
     Returns:
       list of tuple: Each tuple is (token, stem).
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TextHelper import TextHelper
+
+      # Return Porter stems for each token in the input.
+      instance = TextHelper()
+
+      result = instance.Stemming(document="Example document content.")
+      print(result)
+
     '''
 
     from nltk.stem import PorterStemmer
@@ -277,6 +362,19 @@ class TextHelper:
 
     Returns:
       list of tuple: Each tuple is (token, lemma).
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TextHelper import TextHelper
+
+      # Return WordNet lemma for each token.
+      instance = TextHelper()
+
+      result = instance.Lemmatization(document="Example document content.")
+      print(result)
+
     '''
 
     from nltk.stem import WordNetLemmatizer
@@ -293,6 +391,19 @@ class TextHelper:
 
     Returns:
       list of tuple: POS tags as returned by nltk.pos_tag.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TextHelper import TextHelper
+
+      # Part-of-speech tagging using NLTK's averaged perceptron tagger.
+      instance = TextHelper()
+
+      result = instance.POS(document="Example document content.")
+      print(result)
+
     '''
 
     import nltk
@@ -310,6 +421,19 @@ class TextHelper:
 
     Returns:
       nltk.Tree: Chunked parse tree produced by ne_chunk.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TextHelper import TextHelper
+
+      # Named-entity chunking helper using NLTK's ne_chunk.
+      instance = TextHelper()
+
+      result = instance.Chunking(document="Example document content.")
+      print(result)
+
     '''
 
     import nltk
@@ -343,6 +467,19 @@ class TextHelper:
 
     Returns:
       (vectorizer, numpy.ndarray): The fitted CountVectorizer instance and the dense array.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TextHelper import TextHelper
+
+      # Vectorize documents using CountVectorizer and return the vectorizer and dense matrix.
+      instance = TextHelper()
+
+      result = instance.BagOfWords(document="Example document content.")
+      print(result)
+
     '''
 
     from sklearn.feature_extraction.text import CountVectorizer
@@ -360,6 +497,19 @@ class TextHelper:
 
     Returns:
       (vectorizer, numpy.ndarray): The fitted TfidfVectorizer instance and the dense array.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TextHelper import TextHelper
+
+      # Vectorize documents using TfidfVectorizer and return the vectorizer and dense matrix.
+      instance = TextHelper()
+
+      result = instance.TFIDF(document="Example document content.")
+      print(result)
+
     '''
 
     from sklearn.feature_extraction.text import TfidfVectorizer
@@ -377,6 +527,19 @@ class TextHelper:
 
     Returns:
       (model, list): Trained gensim Word2Vec model and list of vocabulary words.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TextHelper import TextHelper
+
+      # Train a Word2Vec model and return the model and vocabulary list.
+      instance = TextHelper()
+
+      result = instance.Word2Vec(document="Example document content.")
+      print(result)
+
     '''
 
     from gensim.models import Word2Vec
@@ -388,10 +551,10 @@ class TextHelper:
       try:
         words = list(model.wv.index_to_key)
       except Exception:
-        # Older gensim: fallback to vocab attribute
+        # Older gensim: fallback to vocab attribute.
         words = list(model.wv.vocab)
-    except Exception as e:
-      # Fallback: create an untrained model and attempt to build vocab/train safely
+    except Exception:
+      # Fallback: create an untrained model and attempt to build vocab/train safely.
       model = Word2Vec(vector_size=20, min_count=1)
       model.build_vocab(document)
       model.train(document, total_examples=model.corpus_count, epochs=50)
@@ -411,6 +574,19 @@ class TextHelper:
 
     Returns:
       model: Trained gensim Doc2Vec model.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TextHelper import TextHelper
+
+      # Train a Doc2Vec model on provided documents and return the model.
+      instance = TextHelper()
+
+      result = instance.Doc2Vec(document="Example document content.")
+      print(result)
+
     '''
 
     from nltk.tokenize import word_tokenize
@@ -420,7 +596,7 @@ class TextHelper:
       TaggedDocument(words=word_tokenize(_d.lower()), tags=[str(i)])
       for i, _d in enumerate(document)
     ]
-    # Use modern gensim parameter names (vector_size instead of size)
+    # Use modern gensim parameter names (vector_size instead of size).
     model = Doc2Vec(vector_size=vecSize, alpha=alpha, min_alpha=0.00025, min_count=1, dm=1)
     model.build_vocab(tagged_data)
 
@@ -431,7 +607,7 @@ class TextHelper:
         model.alpha -= 0.0002
         model.min_alpha = model.alpha
     except Exception:
-      # Fallback: single train call
+      # Fallback: single train call.
       model.train(tagged_data, total_examples=model.corpus_count, epochs=epochs)
 
     if (saveModel):
@@ -447,6 +623,19 @@ class TextHelper:
 
     Returns:
       (model, list): LdaModel instance and printed topics list.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TextHelper import TextHelper
+
+      # Fit a simple LDA model using gensim's LdaModel and return the model and topics.
+      instance = TextHelper()
+
+      result = instance.LDA(document="Example document content.")
+      print(result)
+
     '''
 
     from gensim import corpora
@@ -469,6 +658,19 @@ class TextHelper:
 
     Returns:
       (model, list): LsiModel instance and printed topics list.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TextHelper import TextHelper
+
+      # Fit a simple LSI model using gensim and return the model and topics.
+      instance = TextHelper()
+
+      result = instance.LSA(document="Example document content.")
+      print(result)
+
     '''
 
     from gensim import corpora, models
@@ -488,6 +690,19 @@ class TextHelper:
 
     Returns:
       str: Summary string.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TextHelper import TextHelper
+
+      # Extractive summarization wrapper using gensim.summarization.summarize.
+      instance = TextHelper()
+
+      result = instance.TextSummarization(document="Example document content.")
+      print(result)
+
     '''
 
     try:
@@ -511,13 +726,26 @@ class TextHelper:
 
     Returns:
       str: Summary string.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TextHelper import TextHelper
+
+      # Alias for TextSummarization (uses gensim.summarization.summarize).
+      instance = TextHelper()
+
+      result = instance.TextRank(document="Example document content.")
+      print(result)
+
     '''
 
     try:
       from gensim.summarization import summarize
       return summarize(document)
     except Exception:
-      # Fallback to first sentence
+      # Fallback to first sentence.
       try:
         from nltk.tokenize import sent_tokenize
         sents = sent_tokenize(document)
@@ -534,6 +762,19 @@ class TextHelper:
 
     Returns:
       str: Keywords extracted from the document.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TextHelper import TextHelper
+
+      # Extract keywords from a document using gensim's keywords function.
+      instance = TextHelper()
+
+      result = instance.TopicModeling(document="Example document content.")
+      print(result)
+
     '''
 
     try:
@@ -561,6 +802,22 @@ class TextHelper:
 
     Returns:
       numpy.ndarray: Cosine similarity matrix.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TextHelper import TextHelper
+
+      # Demonstrate cosine similarity between two example texts and return the matrix.
+      instance = TextHelper()
+
+      result = instance.CosineSimilarity(
+      text1="example",
+      text2="example",
+      )
+      print(result)
+
     '''
     from sklearn.feature_extraction.text import CountVectorizer
     from sklearn.metrics.pairwise import cosine_similarity
@@ -580,6 +837,22 @@ class TextHelper:
 
     Returns:
       float: Jaccard similarity score between example texts (binary presence).
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TextHelper import TextHelper
+
+      # Demonstrate Jaccard similarity between two example texts and return the score.
+      instance = TextHelper()
+
+      result = instance.JaccardSimilarity(
+      text1="example",
+      text2="example",
+      )
+      print(result)
+
     '''
 
     from sklearn.feature_extraction.text import CountVectorizer
@@ -612,6 +885,22 @@ class TextHelper:
 
     Returns:
       numpy.ndarray: Euclidean distance matrix.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TextHelper import TextHelper
+
+      # Demonstrate Euclidean distance between two example texts and return the matrix.
+      instance = TextHelper()
+
+      result = instance.EuclideanDistance(
+      text1="example",
+      text2="example",
+      )
+      print(result)
+
     '''
 
     from sklearn.metrics.pairwise import euclidean_distances
@@ -632,6 +921,22 @@ class TextHelper:
 
     Returns:
       numpy.ndarray: Manhattan distance matrix.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TextHelper import TextHelper
+
+      # Demonstrate Manhattan (L1) distance between two example texts and return the matrix.
+      instance = TextHelper()
+
+      result = instance.ManhattanDistance(
+      text1="example",
+      text2="example",
+      )
+      print(result)
+
     '''
 
     from sklearn.metrics.pairwise import manhattan_distances
@@ -651,6 +956,19 @@ class TextHelper:
 
     Returns:
       WordCloud: The generated WordCloud instance (from wordcloud package).
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TextHelper import TextHelper
+
+      # Generate a word cloud object for the given text and return it.
+      instance = TextHelper()
+
+      result = instance.WordCloud(document="Example document content.")
+      print(result)
+
     '''
 
     from wordcloud import WordCloud
@@ -668,6 +986,19 @@ class TextHelper:
 
     Returns:
       str: Path to the saved MP3 file.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TextHelper import TextHelper
+
+      # Convert text to speech using gTTS, save to an MP3 file, and return filename.
+      instance = TextHelper()
+
+      result = instance.TextToSpeech(document="Example document content.")
+      print(result)
+
     '''
 
     from gtts import gTTS
@@ -684,6 +1015,19 @@ class TextHelper:
 
     Returns:
       object: TextBlob sentiment result (polarity, subjectivity).
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TextHelper import TextHelper
+
+      # Perform sentiment analysis using TextBlob and return the sentiment object.
+      instance = TextHelper()
+
+      result = instance.SentimentAnalysis(document="Example document content.")
+      print(result)
+
     '''
 
     from textblob import TextBlob
@@ -700,6 +1044,19 @@ class TextHelper:
 
     Returns:
       str: Detected language code.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TextHelper import TextHelper
+
+      # Detect the language of the input text using langdetect.
+      instance = TextHelper()
+
+      result = instance.LanguageDetection(document="Example document content.")
+      print(result)
+
     '''
 
     from langdetect import detect
@@ -714,6 +1071,19 @@ class TextHelper:
 
     Returns:
       str: Corrected text.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TextHelper import TextHelper
+
+      # Perform spelling correction using TextBlob and return corrected string.
+      instance = TextHelper()
+
+      result = instance.SpellingCorrection(document="Example document content.")
+      print(result)
+
     '''
 
     from textblob import TextBlob
@@ -730,6 +1100,19 @@ class TextHelper:
 
     Returns:
       str: Translated text.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TextHelper import TextHelper
+
+      # Translate text using TextBlob's translation wrapper and return the result.
+      instance = TextHelper()
+
+      result = instance.LanguageTranslation(document="Example document content.")
+      print(result)
+
     '''
 
     from textblob import TextBlob
@@ -738,7 +1121,7 @@ class TextHelper:
       # TextBlob.translate may not be available or may require extra dependencies; attempt and fallback.
       return str(TextBlob(document).translate(to=to))
     except Exception:
-      # Fallback: return original text (no translation available in environment)
+      # Fallback: return original text (no translation available in environment).
       return document
 
   def Tokenization(self, document):
@@ -750,6 +1133,19 @@ class TextHelper:
 
     Returns:
       (list, list): Tuple of (sentences, words).
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TextHelper import TextHelper
+
+      # Return sentence and word tokenization using NLTK utilities.
+      instance = TextHelper()
+
+      result = instance.Tokenization(document="Example document content.")
+      print(result)
+
     '''
 
     from nltk.tokenize import sent_tokenize, word_tokenize
@@ -764,18 +1160,36 @@ class TextHelper:
 
     Returns:
       list of tuple: Each tuple is (text, start_char, end_char, label).
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TextHelper import TextHelper
+
+      # Named-entity recognition using spaCy's small English model; returns list of entities.
+      instance = TextHelper()
+
+      result = instance.NER(document="Example document content.")
+      print(result)
+
     '''
 
     import spacy
 
-    nlp = spacy.load("en_core_web_sm")
+    # Load the small English model with an actionable error when absent.
+    try:
+      nlp = spacy.load("en_core_web_sm")
+    except OSError:
+      raise ImportError(
+        "The spaCy English model 'en_core_web_sm' is required for NER. "
+        "Install it with: python -m spacy download en_core_web_sm"
+      ) from None
     doc = nlp(document)
     return [
       (ent.text, ent.start_char, ent.end_char, ent.label_)
       for ent in doc.ents
     ]
-
-
 
   def CountWords(self, document, caseSensitive=False):
     r'''
@@ -787,6 +1201,19 @@ class TextHelper:
 
     Returns:
       int: Number of whitespace-separated tokens.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TextHelper import TextHelper
+
+      # Count the number of words (whitespace-separated tokens) in a document.
+      instance = TextHelper()
+
+      result = instance.CountWords(document="Example document content.")
+      print(result)
+
     '''
 
     # Split on any whitespace runs.
@@ -807,6 +1234,19 @@ class TextHelper:
 
     Returns:
       list: URLs found in the document, in order of appearance (unless sorted).
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TextHelper import TextHelper
+
+      # Extract all http/https URLs from a document.
+      instance = TextHelper()
+
+      result = instance.ExtractURLs(document="Example document content.")
+      print(result)
+
     '''
 
     import re
@@ -835,6 +1275,19 @@ class TextHelper:
 
     Returns:
       list: Email addresses found in the document, in order of appearance (unless sorted).
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TextHelper import TextHelper
+
+      # Extract all email addresses from a document.
+      instance = TextHelper()
+
+      result = instance.ExtractEmails(document="Example document content.")
+      print(result)
+
     '''
 
     import re
@@ -860,12 +1313,27 @@ class TextHelper:
 
     Returns:
       str: The wrapped text with preserved paragraph breaks.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TextHelper import TextHelper
+
+      # Wrap text to a maximum line width using the standard library textwrap.
+      instance = TextHelper()
+
+      result = instance.WrapText(text="A short example text.")
+      print(result)
+
     '''
 
     import textwrap
 
     # Wrap with long-word breaking for safety.
     return "\n".join(textwrap.wrap(str(text), width=width, break_long_words=True))
+
+
 class TextSemanticShield:
   r'''
   Extracts named entities, domain-specific terms, and noun chunks via spaCy, then replaces them with high-entropy
@@ -883,6 +1351,7 @@ class TextSemanticShield:
     print(maskedText)  # e.g., "«K_1a2b3c4d» works at «K_5e6f7g8h» in «K_9i0j1k2l»."
     restoredText = shield.RestoreEntities(maskedText, entityMap)
     print(restoredText)  # "Alice works at OpenAI in San Francisco."
+
   '''
 
   def __init__(self, nlpModelName: str = "en_core_web_sm"):
@@ -891,6 +1360,16 @@ class TextSemanticShield:
 
     Parameters:
       nlpModelName (str): The name of the spaCy language model to load. Defaults to "en_core_web_sm".
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TextHelper import TextSemanticShield
+
+      # Initialize the SemanticShield with a spaCy language model for entity extraction and masking.
+      instance = TextSemanticShield(nlpModelName="en_core_web_sm")
+
     '''
 
     import spacy
@@ -927,6 +1406,19 @@ class TextSemanticShield:
 
     Returns:
       Tuple[str, Dict[str, str]]: A tuple containing the masked text and a dictionary mapping cryptographic tokens to their corresponding original entities.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TextHelper import TextSemanticShield
+
+      # Apply cryptographic masking to named entities, technical terms, and noun chunks in the input tex...
+      instance = TextSemanticShield(nlpModelName="en_core_web_sm")
+
+      result = instance.ApplyCryptographicMask(text="A short example text.")
+      print(result)
+
     '''
 
     import re
@@ -995,6 +1487,22 @@ class TextSemanticShield:
 
     Returns:
       str: The fully restored text with all original entities intact.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TextHelper import TextSemanticShield
+
+      # Restore the original entities in the text by replacing cryptographic placeholders with their cor...
+      instance = TextSemanticShield(nlpModelName="en_core_web_sm")
+
+      result = instance.RestoreEntities(
+      text="A short example text.",
+      entityMap={"key": "value"},
+      )
+      print(result)
+
     '''
 
     # Initialize the restored text variable with the masked text input.
@@ -1066,6 +1574,7 @@ def CleanText(
       removeNonEnglishWords=False,
     )
     print(cleaned)
+
   '''
 
   # Remove empty lines and replace newlines with spaces.
@@ -1090,14 +1599,14 @@ def CleanText(
 
   # Remove special characters and punctuation if specified.
   if (removeSpecialChars):
-    # Preserve basic sentence punctuation .,!? while removing others
+    # Preserve basic sentence punctuation .,!? while removing others.
     cleanedText = re.sub(r"[^a-zA-Z0-9\s\.!?,]", "", cleanedText)
 
-  # If not removing non-ASCII, restore original non-ASCII from input best-effort
-  # This block ensures that when removeNonAscii=False, non-ASCII characters like 'é' are preserved
+  # If not removing non-ASCII, restore original non-ASCII from input best-effort.
+  # This block ensures that when removeNonAscii=False, non-ASCII characters like 'é' are preserved.
   if (not removeNonAscii):
-    # Rebuild cleanedText from original by filtering only removed categories
-    # Keep letters, digits, spaces, and common punctuation
+    # Rebuild cleanedText from original by filtering only removed categories.
+    # Keep letters, digits, spaces, and common punctuation.
     cleanedText = "".join([ch for ch in text if re.match(r"[\w\s\.!?,]", ch) or ord(ch) > 127])
     if lowercase:
       cleanedText = cleanedText.lower()
@@ -1124,7 +1633,7 @@ def CleanText(
     # Normalize whitespace.
     cleanedText = " ".join(cleanedText.split())
 
-  # Ensure terminal punctuation remains if originally present
+  # Ensure terminal punctuation remains if originally present.
   cleanedText = re.sub(r"\s+([\.!?,])", r"\1", cleanedText)
 
   # Remove common words if specified.
@@ -1205,6 +1714,7 @@ def IsSyntacticallyValid(nlpModel, text: str) -> bool:
     print(f"Is the text syntactically valid? {isValid}")  # Expected output: False.
     isValid = IsSyntacticallyValid(nlp, "The cat sat on the mat..")
     print(f"Is the text syntactically valid? {isValid}")  # Expected output: False.
+
   '''
 
   # Validate that the provided NLP model is not None.
@@ -1366,6 +1876,7 @@ def CalculateDynamicTemperature(nlpModel, text, baseTemp=1.0):
     text = "Once upon a time, in a land far away, there lived a brave knight."
     dynamicTemp = CalculateDynamicTemperature(nlp, text, baseTemp=1.0)
     print(f"Dynamic temperature: {dynamicTemp:.2f}")  # Expected output: > 1.0 for descriptive content.
+
   '''
 
   # Validate that the input text is a non-empty string.
@@ -1545,6 +2056,7 @@ def CalculateContextualSimilarity(
     similarityScore = CalculateContextualSimilarity(model, originalToken, synonym, context)
     # Expected output: A float value between 0.0 and 1.0 indicating the semantic similarity.
     print(f"Contextual similarity score: {similarityScore:.4f}")
+
   '''
 
   import torch
@@ -1582,7 +2094,7 @@ def CalculateContextualSimilarity(
       # Construct a neutral fallback sentence for the synonym.
       synonymContext = f"The {synonym} is relevant here."
     # Print a warning message for debugging purposes.
-    # print("⚠️ No placeholder '_____' found in context. Using fallback construction.")
+    # print("⚠️ No placeholder '_____' found in context. Using fallback construction.").
 
     # Encode the original context into a tensor embedding.
     originalEmbedding = semanticModel.encode(originalContext, convert_to_tensor=True)
@@ -1658,6 +2170,7 @@ def GetContextualSynonym(nlpModel, maskPipeline, stemmer, word: str, context: st
     # Retrieve a contextual synonym for the target word.
     synonym = GetContextualSynonym(nlp, maskPipeline, stemmer, targetWord, contextSentence)
     print(f"Contextual synonym for '{targetWord}': {synonym}")
+
   '''
 
   from nltk.corpus import wordnet
@@ -1901,6 +2414,7 @@ def BackTranslateDeepRestructure(
     # Print the back-translated text, which may have a different structure and word choice.
     # Example output: Back-translated text: The fast brown fox jumps on the lazy dog.
     print("Back-translated text:", backTranslatedText)
+
   '''
 
   import torch
@@ -2027,6 +2541,7 @@ def CalculateMaskedLikelihoodDelta(maskPipeline, context, originalWord, replacem
     # Calculate the likelihood delta for the replacement.
     delta = CalculateMaskedLikelihoodDelta(maskPipeline, context, originalWord, replacementWord, offset, errorLength)
     print(f"Likelihood delta for replacement: {delta:.6f}")
+
   '''
 
   # Check if the context is empty.
@@ -2072,6 +2587,21 @@ def CalculateMaskedLikelihoodDelta(maskPipeline, context, originalWord, replacem
 
     # Define a helper to calculate the aggregate probability of a multi-token word.
     def _calculateWordProbability(word):
+      r'''
+      Encode the word using the tokenizer to get its BPE token IDs.
+
+      Parameters:
+        word (Any): Value supplied by the caller.
+
+      Examples
+      --------
+      .. code-block:: python
+
+        # Encode the word using the tokenizer to get its BPE token IDs (called inside its enclosing scope).
+        result = _calculateWordProbability(word=None)
+        print(result)
+
+      '''
       # Encode the word using the tokenizer to get its BPE token IDs.
       # Prepend a space to simulate mid-sentence tokenization behavior.
       encodedTokens = maskPipeline.tokenizer.encode(" " + word.strip(), add_special_tokens=False)
@@ -2128,15 +2658,29 @@ def GetInflectedForm(token, targetTag):
 
   Returns:
     str: The inflected word, or the original word if inflection fails.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.TextHelper import GetInflectedForm
+
+    # Retrieves a dynamically inflected morphological form of a given spaCy token.
+    result = GetInflectedForm(
+      token=None,
+      targetTag="example",
+    )
+    print(result)
+
   '''
 
   # Define a fallback dictionary for common irregular verbs in case pyinflect fails.
   irregularFallbacks = {
-    "VBD": {  # Simple Past
+    "VBD": {  # Simple Past.
       "go": "went", "buy": "bought", "do": "did", "have": "had",
       "is": "was", "are": "were", "goes": "went", "has": "had"
     },
-    "VBN": {  # Past Participle
+    "VBN": {  # Past Participle.
       "go": "gone", "buy": "bought", "do": "done", "have": "had",
       "is": "been", "are": "been", "goes": "gone", "has": "had"
     }
@@ -2159,7 +2703,7 @@ def GetInflectedForm(token, targetTag):
   lemma = token.lemma_.lower()
   if (targetTag in irregularFallbacks and lemma in irregularFallbacks[targetTag]):
     fallbackWord = irregularFallbacks[targetTag][lemma]
-    # Preserve capitalization
+    # Preserve capitalization.
     if (token.text[0].isupper()):
       fallbackWord = fallbackWord[0].upper() + fallbackWord[1:]
     return fallbackWord
@@ -2177,6 +2721,17 @@ def GetPastParticipleForm(token):
 
   Returns:
     str: The past participle form of the word.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.TextHelper import GetPastParticipleForm
+
+    # Retrieves the past participle form (VBN) of a given spaCy token.
+    result = GetPastParticipleForm(token=None)
+    print(result)
+
   '''
 
   # Retrieve the past participle form by delegating to the generic inflection function.
@@ -2192,6 +2747,17 @@ def GetPastTenseForm(token):
 
   Returns:
     str: The simple past tense form of the word.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.TextHelper import GetPastTenseForm
+
+    # Retrieves the simple past tense form (VBD) of a given spaCy token.
+    result = GetPastTenseForm(token=None)
+    print(result)
+
   '''
 
   # Retrieve the simple past tense form by delegating to the generic inflection function.
@@ -2212,6 +2778,21 @@ def CalculateEnglishCorrectnessScore(match, currentText, maskPipeline):
 
   Returns:
     float: The calculated correctness score.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.TextHelper import CalculateEnglishCorrectnessScore
+
+    # Calculates a robust correctness score for a specific grammar match.
+    result = CalculateEnglishCorrectnessScore(
+      match=None,
+      currentText="example",
+      maskPipeline=None,
+    )
+    print(result)
+
   '''
 
   # Initialize the base correctness score using LanguageTool metadata.
@@ -2318,6 +2899,7 @@ def ApplyLanguageToolCorrections(inputText, languageToolInstance, maskPipeline):
     correctedText = ApplyLanguageToolCorrections(inputText, languageToolInstance, maskPipeline)
     # Print the fully corrected text.
     print("Corrected text:", correctedText)
+
   '''
 
   # Retrieve the initial list of grammar matches from the LanguageTool instance.
@@ -2356,6 +2938,20 @@ def EnforceTemporalConsistency(inputText, nlpModel):
 
   Returns:
     str: The temporally corrected text.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.TextHelper import EnforceTemporalConsistency
+
+    # Dynamically enforces past tense for verbs when past time markers are detected.
+    result = EnforceTemporalConsistency(
+      inputText="example",
+      nlpModel=None,
+    )
+    print(result)
+
   '''
 
   import re
@@ -2460,6 +3056,7 @@ def CorrectGrammar(text, maskPipeline=None):
     # Execute the correct grammar function to fix the text.
     correction = CorrectGrammar(text, maskPipeline)
     print(f"Corrected text: {correction}")
+
   '''
 
   # Import the language tool python library for comprehensive grammar checking.
@@ -2499,6 +3096,116 @@ def CorrectGrammar(text, maskPipeline=None):
   return correctedText
 
 
+def NLTKFindDownload(resource):
+  r'''
+  Find and download the specified NLTK resource if it is not already available.
+
+  Parameters:
+    resource (str): The name of the NLTK resource to find and download (e.g., "punkt", "stopwords", "wordnet").
+
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.TextHelper import NLTKFindDownload
+
+    # Find and download the specified NLTK resource if it is not already available.
+    NLTKFindDownload(resource="example")
+
+  '''
+
+  import nltk
+
+  mapping = {
+    "punkt"                         : "tokenizers/punkt",
+    "stopwords"                     : "corpora/stopwords",
+    "wordnet"                       : "corpora/wordnet",
+    "averaged_perceptron_tagger"    : "taggers/averaged_perceptron_tagger",
+    "omw-1.4"                       : "corpora/omw-1.4",
+    "punkt_tab"                     : "tokenizers/punkt_tab",
+    "words"                         : "corpora/words",
+    "averaged_perceptron_tagger_eng": "taggers/averaged_perceptron_tagger_eng",
+  }
+
+  if (resource not in mapping):
+    print(f"Resource '{resource}' is not recognized. Please check the resource name.")
+    return
+
+  try:
+    nltk.data.find(mapping[resource])
+    print(f"NLTK resource '{resource}' is already available.")
+  except LookupError:
+    print(f"NLTK resource '{resource}' not found. Downloading...")
+    nltk.download(resource)
+    print(f"NLTK resource '{resource}' downloaded successfully.")
+
+
+def DownloadNLTKPackages():
+  r'''
+  Download necessary NLTK packages for text processing.
+  This function ensures that the required NLTK resources are available for natural language processing tasks.
+
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.TextHelper import DownloadNLTKPackages
+
+    # Download necessary NLTK packages for text processing.
+    DownloadNLTKPackages()
+
+  '''
+
+  # Download necessary NLTK resources for tokenization and POS tagging.
+  # This is useful for natural language processing tasks.
+  NLTKFindDownload("punkt")  # Tokenizer for splitting text into sentences and words.
+  NLTKFindDownload("stopwords")  # List of common stop words in various languages.
+  NLTKFindDownload("wordnet")  # WordNet lexical database for English.
+  NLTKFindDownload("averaged_perceptron_tagger")  # Part-of-speech tagger.
+  NLTKFindDownload("omw-1.4")  # Open Multilingual WordNet.
+  NLTKFindDownload("punkt_tab")  # For tokenization.
+  NLTKFindDownload("words")  # For tokenization.
+  NLTKFindDownload("averaged_perceptron_tagger_eng")  # For POS tagging.
+  print("NLTK packages downloaded successfully.")
+
+
+def LoadEnglishModelSpacy(modelName="en_core_web_sm"):
+  r'''
+  Load the specified English model for spaCy.
+  This function loads the specified spaCy model for natural language processing tasks.
+
+  Parameters:
+    modelName (str): The name of the spaCy model to load (e.g., "en_core_web_sm", "en_core_web_md", "en_core_web_lg").
+
+
+  Returns:
+    Any: The computed result (type depends on the inputs).
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.TextHelper import LoadEnglishModelSpacy
+
+    # Load the specified English model for spaCy.
+    result = LoadEnglishModelSpacy(modelName="en_core_web_sm")
+    print(result)
+
+  '''
+
+  import spacy
+
+  try:
+    nlp = spacy.load(modelName)
+    print(f"spaCy model '{modelName}' loaded successfully.")
+    return nlp
+  except OSError:
+    print(f"spaCy model '{modelName}' not found. Please download it using 'python -m spacy download {modelName}'.")
+    return None
+
+
 if __name__ == "__main__":
   # Lightweight demo and tests for TextHelper and CleanText.
   sampleText = '''
@@ -2530,11 +3237,27 @@ if __name__ == "__main__":
   # Print the cleaned text after processing.
   print("\nCleaned Text:\n", cleaned)
 
+  # Use the shared SafeCall from HMB.LoggingHelper (single canonical implementation).
+  from HMB.LoggingHelper import SafeCall as _SafeCallDemo
 
-  # Use the shared SafeCall from HMB.Utils (fixes the duplicated placeholder copy).
-  from HMB.Utils import SafeCall as _SafeCallDemo
+
   def SafeCall(name, fn, *args, **kwargs):
-    '''Demo wrapper delegating to HMB.Utils.SafeCall.'''
+    r'''
+    Demo wrapper delegating to HMB.LoggingHelper.SafeCall.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TextHelper import SafeCall
+
+      # Demo wrapper delegating to HMB.LoggingHelper.SafeCall.
+      SafeCall(
+      name=None,
+      fn=lambda x: x,
+      )
+
+    '''
     return _SafeCallDemo(name, fn, *args, **kwargs)
 
 
@@ -2578,7 +3301,7 @@ if __name__ == "__main__":
   SafeCall("RemoveStopWords", th.RemoveStopWords, tokens)
 
   # N-grams demo (bigrams).
-  # SafeCall("Ngrams (bigrams)", th.Ngrams, ["this", "is", "a", "test"])
+  # SafeCall("Ngrams (bigrams)", th.Ngrams, ["this", "is", "a", "test"]).
 
   # Stemming and Lemmatization.
   SafeCall("Stemming", th.Stemming, ["running", "jumps", "easily"])
@@ -2651,9 +3374,15 @@ def StripAccents(text):
   Returns:
     str: The text with accents stripped (e.g. "café" -> "cafe").
 
-  Examples:
-    StripAccents("café") -> "cafe"
-    StripAccents("über") -> "uber"
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.TextHelper import StripAccents
+
+    print(StripAccents("café"))  # cafe
+    print(StripAccents("über"))  # uber
+
   '''
 
   # Import the Unicode normalization helpers locally.
@@ -2678,10 +3407,16 @@ def IsBlankString(text, considerWhitespace=True):
   Returns:
     bool: True when the string is considered blank.
 
-  Examples:
-    IsBlankString("   ") -> True
-    IsBlankString("x") -> False
-    IsBlankString("   ", considerWhitespace=False) -> False
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.TextHelper import IsBlankString
+
+    print(IsBlankString("   "))  # True
+    print(IsBlankString("x"))  # False
+    print(IsBlankString("   ", considerWhitespace=False))  # False
+
   '''
 
   # Guard against None the same way the empty string is treated.
@@ -2711,8 +3446,13 @@ def ExtractDates(text, dayFirst=False):
     list: ISO-formatted date strings (YYYY-MM-DD) in order of appearance; unparseable
     candidates are skipped.
 
-  Examples:
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.TextHelper import ExtractDates
     ExtractDates("Meeting on 2024-03-15 and 16 Mar 2024.")
+
   '''
 
   # Import the date machinery lazily.
@@ -2724,7 +3464,19 @@ def ExtractDates(text, dayFirst=False):
   seen = set()
 
   def AddDate(dateStr):
-    r'''Normalize an ISO date string for readability scoring.'''
+    r'''
+    Normalize an ISO date string for readability scoring.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TextHelper import AddDate
+
+      # Normalize an ISO date string for readability scoring.
+      AddDate(dateStr=None)
+
+    '''
     # Deduplicate while preserving order of appearance.
     if (dateStr and dateStr not in seen):
       seen.add(dateStr)
@@ -2790,9 +3542,14 @@ def GetNGrams(tokens, n, joinSeparator=" "):
   Raises:
     ValueError: If n is not a positive integer.
 
-  Examples:
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.TextHelper import GetNGrams
     GetNGrams(["to", "be", "or", "not"], 2)
     GetNGrams("to be or not", 2)
+
   '''
 
   # Validate the n-gram size.
@@ -2827,15 +3584,32 @@ def CalculateReadability(text):
     "gunningFog", and "automatedReadabilityIndex" (higher = harder). Texts with
     no sentences or words get NaN values.
 
-  Examples:
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.TextHelper import CalculateReadability
     CalculateReadability("The cat sat on the mat. It was happy.")
+
   '''
 
   # Normalize the input once.
   text = str(text)
 
   def CountSyllables(word):
-    r'''Count vowel groups as a syllable proxy for English words.'''
+    r'''
+    Count vowel groups as a syllable proxy for English words.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TextHelper import CountSyllables
+
+      # Count vowel groups as a syllable proxy for English words.
+      CountSyllables(word="A short example text.")
+
+    '''
     # Vowel-group heuristic with a silent-e adjustment.
     word = word.lower().strip("!.,;:?\"'()")
     groups = re.findall(r"[aeiouy]+", word)
@@ -2865,9 +3639,9 @@ def CalculateReadability(text):
   fog = 0.4 * (wordsPerSentence + 100 * complexWords / wordCount)
   ari = 4.71 * (sum(len(w) for w in words) / wordCount) + 0.5 * wordsPerSentence - 21.43
   return {
-    "fleschReadingEase": round(flesch, 2),
-    "fleschKincaidGrade": round(fkGrade, 2),
-    "gunningFog": round(fog, 2),
+    "fleschReadingEase"        : round(flesch, 2),
+    "fleschKincaidGrade"       : round(fkGrade, 2),
+    "gunningFog"               : round(fog, 2),
     "automatedReadabilityIndex": round(ari, 2),
   }
 
@@ -2887,9 +3661,14 @@ def DetectLanguageScript(text):
   Returns:
     dict: {"script": dominant block name or "unknown", "counts": per-block letter counts}.
 
-  Examples:
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.TextHelper import DetectLanguageScript
     DetectLanguageScript("مرحبا بالعالم")["script"]  # -> "Arabic"
     DetectLanguageScript("Hello world")["script"]    # -> "Latin"
+
   '''
 
   # Define the block boundaries once: (name, low, high).
@@ -2920,10 +3699,6 @@ def DetectLanguageScript(text):
   return {"script": best, "counts": counts}
 
 
-# ---------------------------------------------------------------------------
-# additions: keyword extraction, summarization, similarity, entity
-# extraction, and text statistics — all regex/numpy based, framework-free.
-# ---------------------------------------------------------------------------
 def ExtractKeywords(text, k=10, method="frequency"):
   r'''
   Extract the top-k keywords by frequency or YAKE score.
@@ -2940,10 +3715,15 @@ def ExtractKeywords(text, k=10, method="frequency"):
   Raises:
     ValueError: If ``text`` is empty.
 
-  Examples:
-    >>> result = ExtractKeywords("apple apple banana cherry apple", k=2)
-    >>> result["keywords"][0]["keyword"]
-    'apple'
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.TextHelper import ExtractKeywords
+    result = ExtractKeywords("apple apple banana cherry apple", k=2)
+    result["keywords"][0]["keyword"]
+    # 'apple'
+
   '''
   import re
   from collections import Counter
@@ -2982,10 +3762,15 @@ def SummarizeText(text, ratio=0.3):
   Raises:
     ValueError: If ``text`` is empty.
 
-  Examples:
-    >>> result = SummarizeText("One. Two. Three.", ratio=0.34)
-    >>> result["totalSentences"]
-    3
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.TextHelper import SummarizeText
+    result = SummarizeText("One. Two. Three.", ratio=0.34)
+    result["totalSentences"]
+    # 3
+
   '''
   import re
   if (not text or not str(text).strip()):
@@ -3007,8 +3792,8 @@ def SummarizeText(text, ratio=0.3):
   order = sorted(range(len(sentences)), key=lambda i: -scores[i])[:keep]
   kept = sorted(order)
   return {
-    "summary"      : " ".join(sentences[i] for i in kept),
-    "keptSentences": len(kept),
+    "summary"       : " ".join(sentences[i] for i in kept),
+    "keptSentences" : len(kept),
     "totalSentences": len(sentences),
   }
 
@@ -3027,10 +3812,15 @@ def SentenceSimilarity(sentenceA, sentenceB):
   Raises:
     ValueError: If either sentence is empty.
 
-  Examples:
-    >>> result = SentenceSimilarity("the cat sat", "the cat sat")
-    >>> result["cosine"]
-    1.0
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.TextHelper import SentenceSimilarity
+    result = SentenceSimilarity("the cat sat", "the cat sat")
+    result["cosine"]
+    # 1.0
+
   '''
   import re
   import numpy as np
@@ -3063,22 +3853,27 @@ def ExtractEntities(text):
   Raises:
     ValueError: If ``text`` is empty.
 
-  Examples:
-    >>> result = ExtractEntities("Contact me at a@b.com.")
-    >>> result["emails"][0]["value"]
-    'a@b.com'
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.TextHelper import ExtractEntities
+    result = ExtractEntities("Contact me at a@b.com.")
+    result["emails"][0]["value"]
+    # 'a@b.com'
+
   '''
   import re
   if (not text or not str(text).strip()):
     raise ValueError("ExtractEntities needs non-empty text.")
   s = str(text)
   patterns = {
-    "emails"    : r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}",
-    "urls"      : r"https?://[^\s)>\]]+|www\.[^\s)>\]]+",
-    "dates"     : r"\d{4}-\d{2}-\d{2}|\d{1,2}/\d{1,2}/\d{2,4}",
-    "times"     : r"\d{1,2}:\d{2}(?::\d{2})?\s*(?:AM|PM|am|pm)?",
-    "phones"    : r"\+?\d[\d\s().-]{7,}\d",
-    "numbers"   : r"\d+(?:\.\d+)?",
+    "emails" : r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}",
+    "urls"   : r"https?://[^\s)>\]]+|www\.[^\s)>\]]+",
+    "dates"  : r"\d{4}-\d{2}-\d{2}|\d{1,2}/\d{1,2}/\d{2,4}",
+    "times"  : r"\d{1,2}:\d{2}(?::\d{2})?\s*(?:AM|PM|am|pm)?",
+    "phones" : r"\+?\d[\d\s().-]{7,}\d",
+    "numbers": r"\d+(?:\.\d+)?",
   }
   out = {}
   for name, pattern in patterns.items():
@@ -3106,10 +3901,15 @@ def TextStats(text):
   Raises:
     ValueError: If ``text`` is empty.
 
-  Examples:
-    >>> result = TextStats("Hello there. General Kenobi!")
-    >>> result["sentences"]
-    2
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.TextHelper import TextStats
+    result = TextStats("Hello there. General Kenobi!")
+    result["sentences"]
+    # 2
+
   '''
   import re
   if (not text or not str(text).strip()):
@@ -3120,11 +3920,11 @@ def TextStats(text):
   paragraphs = [p for p in s.split("\n\n") if p.strip()]
   nWords = len(words) or 1
   return {
-    "words"              : len(words),
-    "characters"         : len(s),
-    "charactersNoSpaces" : len(s) - s.count(" "),
-    "sentences"          : len(sentences),
-    "paragraphs"         : len(paragraphs),
-    "avgWordsPerSentence": round(len(words) / max(len(sentences), 1), 3),
+    "words"               : len(words),
+    "characters"          : len(s),
+    "charactersNoSpaces"  : len(s) - s.count(" "),
+    "sentences"           : len(sentences),
+    "paragraphs"          : len(paragraphs),
+    "avgWordsPerSentence" : round(len(words) / max(len(sentences), 1), 3),
     "avgCharactersPerWord": round(sum(len(w) for w in words) / nWords, 3),
   }

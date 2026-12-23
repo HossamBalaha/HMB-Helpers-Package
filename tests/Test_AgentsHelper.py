@@ -23,6 +23,7 @@ def make_env(n_states=5, n_actions=3):
 class TestAgentsHelper(unittest.TestCase):
   '''
   Unit tests for core tabular agents using a tiny environment.
+
   '''
 
   def setUp(self):

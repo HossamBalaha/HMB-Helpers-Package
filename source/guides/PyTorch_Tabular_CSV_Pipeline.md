@@ -1,7 +1,7 @@
 # PyTorch Tabular CSV Pipeline (`PyTorch_Tabular_CSV_Pipeline.py`)
 
 > **Companion example:** [`HMB/Examples/PyTorch_Tabular_CSV_Pipeline.py`](https://github.com/HossamBalaha/HMB-Helpers-Package/blob/main/HMB/Examples/PyTorch_Tabular_CSV_Pipeline.py) · config: [`PyTorch_Tabular_CSV_Pipeline.json`](https://github.com/HossamBalaha/HMB-Helpers-Package/blob/main/HMB/Examples/PyTorch_Tabular_CSV_Pipeline.json)
-> **Modules used:** `HMB.PyTorchTabularModelsZoo`, `HMB.DatasetsHelper`, `HMB.PyTorchTrainingPipeline`, `HMB.PyTorchClassificationLosses`, `HMB.ExplainabilityHelper`, `HMB.StatisticalAnalysisHelper`, `HMB.PerformanceMetrics`, `HMB.Utils`
+> **Modules used:** `HMB.PyTorchTabularModelsZoo`, `HMB.DatasetsHelper`, `HMB.PyTorchTrainingPipeline`, `HMB.PyTorchClassificationLosses`, `HMB.ExplainabilityHelper`, `HMB.StatisticalAnalysisHelper`, `HMB.PerformanceMetrics`, `HMB.LoggingHelper`
 > **Audience:** tabular-ML researchers benchmarking deep tabular models with statistics and SHAP.
 
 ---

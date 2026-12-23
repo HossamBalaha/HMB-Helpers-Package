@@ -5,8 +5,8 @@ Every public symbol in the package, alphabetically, with the module that
 provides it. Use this page when you know a function name but not its home
 module; the linked module page carries the full signature and examples.
 
-The glossary currently covers **868 public symbols** across the
-49 helper modules.
+The glossary currently covers **1019 public symbols** across the
+55 helper modules.
 
 .. list-table::
    :header-rows: 1
@@ -16,26 +16,10 @@ The glossary currently covers **868 public symbols** across the
      - Module
      - Kind
      - Page
-   * - ``ANOVATest``
-     - ``HMB.StatisticalAnalysisHelper``
+   * - ``AcquireGpuLease``
+     - ``HMB.GPUHelper``
      - function
-     - :doc:`StatisticalAnalysisHelper <StatisticalAnalysisHelper>`
-   * - ``ASPP``
-     - ``HMB.PyTorchUNetModelsZoo``
-     - class
-     - :doc:`PyTorchUNetModelsZoo <PyTorchUNetModelsZoo>`
-   * - ``ASPP``
-     - ``HMB.TFUNetHelper``
-     - class
-     - :doc:`TFUNetHelper <TFUNetHelper>`
-   * - ``ASPPUNet``
-     - ``HMB.PyTorchUNetModelsZoo``
-     - class
-     - :doc:`PyTorchUNetModelsZoo <PyTorchUNetModelsZoo>`
-   * - ``ASPPUNet``
-     - ``HMB.TFUNetHelper``
-     - class
-     - :doc:`TFUNetHelper <TFUNetHelper>`
+     - :doc:`GPUHelper <GPUHelper>`
    * - ``AdaptiveThreshold``
      - ``HMB.ImagesHelper``
      - function
@@ -48,6 +32,10 @@ The glossary currently covers **868 public symbols** across the
      - ``HMB.PDFHelper``
      - function
      - :doc:`PDFHelper <PDFHelper>`
+   * - ``AddPanelLabel``
+     - ``HMB.PlotsHelper``
+     - function
+     - :doc:`PlotsHelper <PlotsHelper>`
    * - ``AddPDFBookmark``
      - ``HMB.PDFHelper``
      - function
@@ -76,14 +64,34 @@ The glossary currently covers **868 public symbols** across the
      - ``HMB.TFHelper``
      - function
      - :doc:`TFHelper <TFHelper>`
+   * - ``ALLOWED_IMAGE_EXTENSIONS``
+     - ``HMB.InferenceServerHelper``
+     - constant
+     - :doc:`InferenceServerHelper <InferenceServerHelper>`
+   * - ``AnnotateSignificanceBracket``
+     - ``HMB.PlotsHelper``
+     - function
+     - :doc:`PlotsHelper <PlotsHelper>`
+   * - ``ANOVATest``
+     - ``HMB.StatisticalAnalysisHelper``
+     - function
+     - :doc:`StatisticalAnalysisHelper <StatisticalAnalysisHelper>`
+   * - ``AppendHeartbeat``
+     - ``HMB.SerializationHelper``
+     - function
+     - :doc:`SerializationHelper <SerializationHelper>`
    * - ``AppendOrCreateNewCSV``
-     - ``HMB.Utils``
+     - ``HMB.SerializationHelper``
      - function
-     - :doc:`Utils <Utils>`
+     - :doc:`SerializationHelper <SerializationHelper>`
    * - ``AppendOrCreateNewDataFrameCSV``
-     - ``HMB.Utils``
+     - ``HMB.SerializationHelper``
      - function
-     - :doc:`Utils <Utils>`
+     - :doc:`SerializationHelper <SerializationHelper>`
+   * - ``AppendRowsCsvSafe``
+     - ``HMB.SerializationHelper``
+     - function
+     - :doc:`SerializationHelper <SerializationHelper>`
    * - ``ApplyAugmentation``
      - ``HMB.DataAugmentationHelper``
      - function
@@ -92,6 +100,10 @@ The glossary currently covers **868 public symbols** across the
      - ``HMB.ImagesHelper``
      - function
      - :doc:`ImagesHelper <ImagesHelper>`
+   * - ``ApplyColumnScreen``
+     - ``HMB.DatasetsHelper``
+     - function
+     - :doc:`DatasetsHelper <DatasetsHelper>`
    * - ``ApplyDynamicQuantizationTorch``
      - ``HMB.PyTorchHelper``
      - function
@@ -100,14 +112,26 @@ The glossary currently covers **868 public symbols** across the
      - ``HMB.ImagesHelper``
      - function
      - :doc:`ImagesHelper <ImagesHelper>`
-   * - ``ApplyLUT``
-     - ``HMB.ImagesNormalization``
-     - function
-     - :doc:`ImagesNormalization <ImagesNormalization>`
    * - ``ApplyLanguageToolCorrections``
      - ``HMB.TextHelper``
      - function
      - :doc:`TextHelper <TextHelper>`
+   * - ``ApplyLUT``
+     - ``HMB.ImagesNormalization``
+     - function
+     - :doc:`ImagesNormalization <ImagesNormalization>`
+   * - ``ApplyMedianImputer``
+     - ``HMB.DatasetsHelper``
+     - function
+     - :doc:`DatasetsHelper <DatasetsHelper>`
+   * - ``ApplyNormalizer``
+     - ``HMB.DatasetsHelper``
+     - function
+     - :doc:`DatasetsHelper <DatasetsHelper>`
+   * - ``ApplyPublicationStyle``
+     - ``HMB.PlotsHelper``
+     - function
+     - :doc:`PlotsHelper <PlotsHelper>`
    * - ``ApplyReinhard``
      - ``HMB.ImagesNormalization``
      - function
@@ -120,18 +144,42 @@ The glossary currently covers **868 public symbols** across the
      - ``HMB.ArabicTextHelper``
      - class
      - :doc:`ArabicTextHelper <ArabicTextHelper>`
+   * - ``ASPP``
+     - ``HMB.PyTorchUNetModelsZoo``
+     - class
+     - :doc:`PyTorchUNetModelsZoo <PyTorchUNetModelsZoo>`
+   * - ``ASPP``
+     - ``HMB.TFUNetHelper``
+     - class
+     - :doc:`TFUNetHelper <TFUNetHelper>`
+   * - ``ASPPUNet``
+     - ``HMB.PyTorchUNetModelsZoo``
+     - class
+     - :doc:`PyTorchUNetModelsZoo <PyTorchUNetModelsZoo>`
+   * - ``ASPPUNet``
+     - ``HMB.TFUNetHelper``
+     - class
+     - :doc:`TFUNetHelper <TFUNetHelper>`
+   * - ``AtomicWriteBytes``
+     - ``HMB.SerializationHelper``
+     - function
+     - :doc:`SerializationHelper <SerializationHelper>`
    * - ``AtomicWriteJson``
-     - ``HMB.Utils``
+     - ``HMB.SerializationHelper``
      - function
-     - :doc:`Utils <Utils>`
+     - :doc:`SerializationHelper <SerializationHelper>`
    * - ``AtomicWriteText``
-     - ``HMB.Utils``
+     - ``HMB.SerializationHelper``
      - function
-     - :doc:`Utils <Utils>`
+     - :doc:`SerializationHelper <SerializationHelper>`
+   * - ``AtomicWriteTextFile``
+     - ``HMB.SerializationHelper``
+     - function
+     - :doc:`SerializationHelper <SerializationHelper>`
    * - ``AtomicWriteYaml``
-     - ``HMB.Utils``
+     - ``HMB.SerializationHelper``
      - function
-     - :doc:`Utils <Utils>`
+     - :doc:`SerializationHelper <SerializationHelper>`
    * - ``AttentionAugmentedConv``
      - ``HMB.TFAttentionBlocks``
      - class
@@ -176,6 +224,14 @@ The glossary currently covers **868 public symbols** across the
      - ``HMB.AudioHelper``
      - class
      - :doc:`AudioHelper <AudioHelper>`
+   * - ``AuditCrossSetOverlap``
+     - ``HMB.DatasetsHelper``
+     - function
+     - :doc:`DatasetsHelper <DatasetsHelper>`
+   * - ``AuditGroup``
+     - ``HMB.ExplainabilityHelper``
+     - function
+     - :doc:`ExplainabilityHelper <ExplainabilityHelper>`
    * - ``AutoCropBorders``
      - ``HMB.ImagesHelper``
      - function
@@ -188,18 +244,22 @@ The glossary currently covers **868 public symbols** across the
      - ``HMB.PyTorchTabularModelsZoo``
      - class
      - :doc:`PyTorchTabularModelsZoo <PyTorchTabularModelsZoo>`
+   * - ``AVAILABLE_MODELS``
+     - ``HMB.PyTorchTabularModelsZoo``
+     - constant
+     - :doc:`PyTorchTabularModelsZoo <PyTorchTabularModelsZoo>`
+   * - ``AVAILABLE_UNETS``
+     - ``HMB.PyTorchUNetModelsZoo``
+     - constant
+     - :doc:`PyTorchUNetModelsZoo <PyTorchUNetModelsZoo>`
+   * - ``AVAILABLE_UNETS``
+     - ``HMB.TFUNetHelper``
+     - constant
+     - :doc:`TFUNetHelper <TFUNetHelper>`
    * - ``AxialAttention``
      - ``HMB.TFAttentionBlocks``
      - class
      - :doc:`TFAttentionBlocks <TFAttentionBlocks>`
-   * - ``BAMBlock``
-     - ``HMB.TFAttentionBlocks``
-     - class
-     - :doc:`TFAttentionBlocks <TFAttentionBlocks>`
-   * - ``BRISQUE``
-     - ``HMB.ImagesComparisonMetrics``
-     - function
-     - :doc:`ImagesComparisonMetrics <ImagesComparisonMetrics>`
    * - ``BackTranslateDeepRestructure``
      - ``HMB.TextHelper``
      - function
@@ -212,6 +272,10 @@ The glossary currently covers **868 public symbols** across the
      - ``HMB.PerformanceMetrics``
      - function
      - :doc:`PerformanceMetrics <PerformanceMetrics>`
+   * - ``BAMBlock``
+     - ``HMB.TFAttentionBlocks``
+     - class
+     - :doc:`TFAttentionBlocks <TFAttentionBlocks>`
    * - ``BatchCompareImages``
      - ``HMB.ImagesComparisonMetrics``
      - function
@@ -256,10 +320,22 @@ The glossary currently covers **868 public symbols** across the
      - ``HMB.ImageSegmentationMetrics``
      - function
      - :doc:`ImageSegmentationMetrics <ImageSegmentationMetrics>`
+   * - ``BRISQUE``
+     - ``HMB.ImagesComparisonMetrics``
+     - function
+     - :doc:`ImagesComparisonMetrics <ImagesComparisonMetrics>`
+   * - ``BuildCacheKey``
+     - ``HMB.SerializationHelper``
+     - function
+     - :doc:`SerializationHelper <SerializationHelper>`
    * - ``BuildCLIPModel``
      - ``HMB.PyTorchClassificationModelsZoo``
      - function
      - :doc:`PyTorchClassificationModelsZoo <PyTorchClassificationModelsZoo>`
+   * - ``BuildInferenceApp``
+     - ``HMB.InferenceServerHelper``
+     - function
+     - :doc:`InferenceServerHelper <InferenceServerHelper>`
    * - ``BuildLBPKernel``
      - ``HMB.HandCraftedFeatures``
      - function
@@ -276,41 +352,13 @@ The glossary currently covers **868 public symbols** across the
      - ``HMB.PyTorchClassificationModelsZoo``
      - function
      - :doc:`PyTorchClassificationModelsZoo <PyTorchClassificationModelsZoo>`
+   * - ``BuildSpatialGraph``
+     - ``HMB.SpatialAnalysisHelper``
+     - function
+     - :doc:`SpatialAnalysisHelper <SpatialAnalysisHelper>`
    * - ``BuildViTModel``
      - ``HMB.PyTorchClassificationModelsZoo``
      - function
-     - :doc:`PyTorchClassificationModelsZoo <PyTorchClassificationModelsZoo>`
-   * - ``CAMExplainerPyTorch``
-     - ``HMB.ExplainabilityHelper``
-     - class
-     - :doc:`ExplainabilityHelper <ExplainabilityHelper>`
-   * - ``CAMExplainerTensorFlow``
-     - ``HMB.ExplainabilityHelper``
-     - class
-     - :doc:`ExplainabilityHelper <ExplainabilityHelper>`
-   * - ``CBAM``
-     - ``HMB.PyTorchUNetModelsZoo``
-     - class
-     - :doc:`PyTorchUNetModelsZoo <PyTorchUNetModelsZoo>`
-   * - ``CBAM``
-     - ``HMB.TFUNetHelper``
-     - class
-     - :doc:`TFUNetHelper <TFUNetHelper>`
-   * - ``CBAMBlock``
-     - ``HMB.TFAttentionBlocks``
-     - class
-     - :doc:`TFAttentionBlocks <TFAttentionBlocks>`
-   * - ``CBAMUNet``
-     - ``HMB.PyTorchUNetModelsZoo``
-     - class
-     - :doc:`PyTorchUNetModelsZoo <PyTorchUNetModelsZoo>`
-   * - ``CBAMUNet``
-     - ``HMB.TFUNetHelper``
-     - class
-     - :doc:`TFUNetHelper <TFUNetHelper>`
-   * - ``CLIPClassifier``
-     - ``HMB.PyTorchClassificationModelsZoo``
-     - class
      - :doc:`PyTorchClassificationModelsZoo <PyTorchClassificationModelsZoo>`
    * - ``CalculateAverageCDFs``
      - ``HMB.ImagesHelper``
@@ -384,6 +432,10 @@ The glossary currently covers **868 public symbols** across the
      - ``HMB.TextHelper``
      - function
      - :doc:`TextHelper <TextHelper>`
+   * - ``CalculateMoransI``
+     - ``HMB.SpatialAnalysisHelper``
+     - function
+     - :doc:`SpatialAnalysisHelper <SpatialAnalysisHelper>`
    * - ``CalculatePairwiseDistances``
      - ``HMB.ImagesHelper``
      - function
@@ -396,6 +448,34 @@ The glossary currently covers **868 public symbols** across the
      - ``HMB.TextHelper``
      - function
      - :doc:`TextHelper <TextHelper>`
+   * - ``CAMExplainerPyTorch``
+     - ``HMB.ExplainabilityHelper``
+     - class
+     - :doc:`ExplainabilityHelper <ExplainabilityHelper>`
+   * - ``CAMExplainerTensorFlow``
+     - ``HMB.ExplainabilityHelper``
+     - class
+     - :doc:`ExplainabilityHelper <ExplainabilityHelper>`
+   * - ``CBAM``
+     - ``HMB.PyTorchUNetModelsZoo``
+     - class
+     - :doc:`PyTorchUNetModelsZoo <PyTorchUNetModelsZoo>`
+   * - ``CBAM``
+     - ``HMB.TFUNetHelper``
+     - class
+     - :doc:`TFUNetHelper <TFUNetHelper>`
+   * - ``CBAMBlock``
+     - ``HMB.TFAttentionBlocks``
+     - class
+     - :doc:`TFAttentionBlocks <TFAttentionBlocks>`
+   * - ``CBAMUNet``
+     - ``HMB.PyTorchUNetModelsZoo``
+     - class
+     - :doc:`PyTorchUNetModelsZoo <PyTorchUNetModelsZoo>`
+   * - ``CBAMUNet``
+     - ``HMB.TFUNetHelper``
+     - class
+     - :doc:`TFUNetHelper <TFUNetHelper>`
    * - ``ChangeBrightness``
      - ``HMB.ImagesHelper``
      - function
@@ -428,18 +508,30 @@ The glossary currently covers **868 public symbols** across the
      - ``HMB.PyTorchHelper``
      - class
      - :doc:`PyTorchHelper <PyTorchHelper>`
+   * - ``CheckStageDone``
+     - ``HMB.SerializationHelper``
+     - function
+     - :doc:`SerializationHelper <SerializationHelper>`
    * - ``ChiSquareTest``
      - ``HMB.StatisticalAnalysisHelper``
      - function
      - :doc:`StatisticalAnalysisHelper <StatisticalAnalysisHelper>`
+   * - ``ChronologicalSplit``
+     - ``HMB.DatasetsHelper``
+     - function
+     - :doc:`DatasetsHelper <DatasetsHelper>`
    * - ``ChunkIterable``
-     - ``HMB.Utils``
+     - ``HMB.CollectionsHelper``
      - function
-     - :doc:`Utils <Utils>`
+     - :doc:`CollectionsHelper <CollectionsHelper>`
    * - ``Clamp``
-     - ``HMB.Utils``
+     - ``HMB.NumericHelper``
      - function
-     - :doc:`Utils <Utils>`
+     - :doc:`NumericHelper <NumericHelper>`
+   * - ``ClassBalancedCrossEntropyLoss``
+     - ``HMB.PyTorchClassificationLosses``
+     - class
+     - :doc:`PyTorchClassificationLosses <PyTorchClassificationLosses>`
    * - ``ClassBalancedSupervisedContrastiveLoss``
      - ``HMB.PyTorchClassificationLosses``
      - function
@@ -449,17 +541,21 @@ The glossary currently covers **868 public symbols** across the
      - function
      - :doc:`TextHelper <TextHelper>`
    * - ``ClearTensorFlowSession``
-     - ``HMB.Initializations``
+     - ``HMB.GPUHelper``
      - function
-     - :doc:`Initializations <Initializations>`
+     - :doc:`GPUHelper <GPUHelper>`
+   * - ``CLIPClassifier``
+     - ``HMB.PyTorchClassificationModelsZoo``
+     - class
+     - :doc:`PyTorchClassificationModelsZoo <PyTorchClassificationModelsZoo>`
    * - ``ClusteringImageKMeans``
      - ``HMB.ImagesHelper``
      - function
      - :doc:`ImagesHelper <ImagesHelper>`
    * - ``CodeCarbonCodeEstimation``
-     - ``HMB.Utils``
+     - ``HMB.ResourceMonitorHelper``
      - function
-     - :doc:`Utils <Utils>`
+     - :doc:`ResourceMonitorHelper <ResourceMonitorHelper>`
    * - ``CohenKappaScore``
      - ``HMB.PerformanceMetrics``
      - function
@@ -488,6 +584,10 @@ The glossary currently covers **868 public symbols** across the
      - ``HMB.ImagesHelper``
      - function
      - :doc:`ImagesHelper <ImagesHelper>`
+   * - ``COLORS``
+     - ``HMB.PlotsHelper``
+     - constant
+     - :doc:`PlotsHelper <PlotsHelper>`
    * - ``CombineEmbeddingsLUTs``
      - ``HMB.DatasetsHelper``
      - function
@@ -496,18 +596,22 @@ The glossary currently covers **868 public symbols** across the
      - ``HMB.TFHelper``
      - function
      - :doc:`TFHelper <TFHelper>`
-   * - ``CompressPDF``
-     - ``HMB.PDFHelper``
-     - function
-     - :doc:`PDFHelper <PDFHelper>`
    * - ``CompressionsHelper``
      - ``HMB.CompressionsHelper``
      - class
      - :doc:`CompressionsHelper <CompressionsHelper>`
-   * - ``ComputeAUROCMultiClass``
-     - ``HMB.PerformanceMetrics``
+   * - ``CompressPDF``
+     - ``HMB.PDFHelper``
      - function
-     - :doc:`PerformanceMetrics <PerformanceMetrics>`
+     - :doc:`PDFHelper <PDFHelper>`
+   * - ``ComputeAchievedPowerMcNemar``
+     - ``HMB.StatisticalAnalysisHelper``
+     - function
+     - :doc:`StatisticalAnalysisHelper <StatisticalAnalysisHelper>`
+   * - ``ComputeAchievedPowerT``
+     - ``HMB.StatisticalAnalysisHelper``
+     - function
+     - :doc:`StatisticalAnalysisHelper <StatisticalAnalysisHelper>`
    * - ``ComputeAllMetrics``
      - ``HMB.ImagesComparisonMetrics``
      - function
@@ -516,11 +620,19 @@ The glossary currently covers **868 public symbols** across the
      - ``HMB.ImagesHelper``
      - function
      - :doc:`ImagesHelper <ImagesHelper>`
-   * - ``ComputeAverageSymmetricSurfaceDistance``
-     - ``HMB.ImageSegmentationMetrics``
+   * - ``ComputeArrayDigest``
+     - ``HMB.SerializationHelper``
      - function
-     - :doc:`ImageSegmentationMetrics <ImageSegmentationMetrics>`
-   * - ``ComputeBCELoss``
+     - :doc:`SerializationHelper <SerializationHelper>`
+   * - ``ComputeAUCPR``
+     - ``HMB.PerformanceMetrics``
+     - function
+     - :doc:`PerformanceMetrics <PerformanceMetrics>`
+   * - ``ComputeAUROCMultiClass``
+     - ``HMB.PerformanceMetrics``
+     - function
+     - :doc:`PerformanceMetrics <PerformanceMetrics>`
+   * - ``ComputeAverageSymmetricSurfaceDistance``
      - ``HMB.ImageSegmentationMetrics``
      - function
      - :doc:`ImageSegmentationMetrics <ImageSegmentationMetrics>`
@@ -528,6 +640,14 @@ The glossary currently covers **868 public symbols** across the
      - ``HMB.ImageSegmentationMetrics``
      - function
      - :doc:`ImageSegmentationMetrics <ImageSegmentationMetrics>`
+   * - ``ComputeBCELoss``
+     - ``HMB.ImageSegmentationMetrics``
+     - function
+     - :doc:`ImageSegmentationMetrics <ImageSegmentationMetrics>`
+   * - ``ComputeBinnedMutualInformation``
+     - ``HMB.ExplainabilityHelper``
+     - function
+     - :doc:`ExplainabilityHelper <ExplainabilityHelper>`
    * - ``ComputeBoundaryF1Score``
      - ``HMB.ImageSegmentationMetrics``
      - function
@@ -536,10 +656,6 @@ The glossary currently covers **868 public symbols** across the
      - ``HMB.PerformanceMetrics``
      - function
      - :doc:`PerformanceMetrics <PerformanceMetrics>`
-   * - ``ComputeCLAHE``
-     - ``HMB.HandCraftedFeatures``
-     - function
-     - :doc:`HandCraftedFeatures <HandCraftedFeatures>`
    * - ``ComputeCalibrationMetrics``
      - ``HMB.PerformanceMetrics``
      - function
@@ -548,14 +664,22 @@ The glossary currently covers **868 public symbols** across the
      - ``HMB.HandCraftedFeatures``
      - function
      - :doc:`HandCraftedFeatures <HandCraftedFeatures>`
-   * - ``ComputeClassWeights``
-     - ``HMB.MachineLearningHelper``
+   * - ``ComputeCLAHE``
+     - ``HMB.HandCraftedFeatures``
      - function
-     - :doc:`MachineLearningHelper <MachineLearningHelper>`
+     - :doc:`HandCraftedFeatures <HandCraftedFeatures>`
    * - ``ComputeClassificationReport``
      - ``HMB.PerformanceMetrics``
      - function
      - :doc:`PerformanceMetrics <PerformanceMetrics>`
+   * - ``ComputeClassWeights``
+     - ``HMB.MachineLearningHelper``
+     - function
+     - :doc:`MachineLearningHelper <MachineLearningHelper>`
+   * - ``ComputeClusterLevelPairedTest``
+     - ``HMB.StatisticalAnalysisHelper``
+     - function
+     - :doc:`StatisticalAnalysisHelper <StatisticalAnalysisHelper>`
    * - ``ComputeCohensKappa``
      - ``HMB.ImageSegmentationMetrics``
      - function
@@ -564,6 +688,10 @@ The glossary currently covers **868 public symbols** across the
      - ``HMB.ImageSegmentationMetrics``
      - function
      - :doc:`ImageSegmentationMetrics <ImageSegmentationMetrics>`
+   * - ``ComputeCovariateShiftAudit``
+     - ``HMB.StatisticalAnalysisHelper``
+     - function
+     - :doc:`StatisticalAnalysisHelper <StatisticalAnalysisHelper>`
    * - ``ComputeDetectionMetrics``
      - ``HMB.PerformanceMetrics``
      - function
@@ -588,19 +716,31 @@ The glossary currently covers **868 public symbols** across the
      - ``HMB.PerformanceMetrics``
      - function
      - :doc:`PerformanceMetrics <PerformanceMetrics>`
+   * - ``ComputeEffectiveNumberOfSamples``
+     - ``HMB.MachineLearningHelper``
+     - function
+     - :doc:`MachineLearningHelper <MachineLearningHelper>`
+   * - ``ComputeEffectiveNumberOfSamples``
+     - ``HMB.PyTorchClassificationLosses``
+     - function
+     - :doc:`PyTorchClassificationLosses <PyTorchClassificationLosses>`
    * - ``ComputeEnergyScore``
      - ``HMB.TFHelper``
      - function
      - :doc:`TFHelper <TFHelper>`
+   * - ``ComputeEqualWidthEce``
+     - ``HMB.PerformanceMetrics``
+     - function
+     - :doc:`PerformanceMetrics <PerformanceMetrics>`
    * - ``ComputeF1Score``
      - ``HMB.ImageSegmentationMetrics``
      - function
      - :doc:`ImageSegmentationMetrics <ImageSegmentationMetrics>`
-   * - ``ComputeFNR``
-     - ``HMB.ImageSegmentationMetrics``
+   * - ``ComputeFeatureStatisticsTable``
+     - ``HMB.DatasetsHelper``
      - function
-     - :doc:`ImageSegmentationMetrics <ImageSegmentationMetrics>`
-   * - ``ComputeFPR``
+     - :doc:`DatasetsHelper <DatasetsHelper>`
+   * - ``ComputeFNR``
      - ``HMB.ImageSegmentationMetrics``
      - function
      - :doc:`ImageSegmentationMetrics <ImageSegmentationMetrics>`
@@ -612,15 +752,15 @@ The glossary currently covers **868 public symbols** across the
      - ``HMB.ImageSegmentationMetrics``
      - function
      - :doc:`ImageSegmentationMetrics <ImageSegmentationMetrics>`
+   * - ``ComputeFPR``
+     - ``HMB.ImageSegmentationMetrics``
+     - function
+     - :doc:`ImageSegmentationMetrics <ImageSegmentationMetrics>`
    * - ``ComputeGaborResponses``
      - ``HMB.HandCraftedFeatures``
      - function
      - :doc:`HandCraftedFeatures <HandCraftedFeatures>`
    * - ``ComputeGlobalConsistencyError``
-     - ``HMB.ImageSegmentationMetrics``
-     - function
-     - :doc:`ImageSegmentationMetrics <ImageSegmentationMetrics>`
-   * - ``ComputeHMBLoss``
      - ``HMB.ImageSegmentationMetrics``
      - function
      - :doc:`ImageSegmentationMetrics <ImageSegmentationMetrics>`
@@ -636,6 +776,10 @@ The glossary currently covers **868 public symbols** across the
      - ``HMB.ImagesHelper``
      - function
      - :doc:`ImagesHelper <ImagesHelper>`
+   * - ``ComputeHMBLoss``
+     - ``HMB.ImageSegmentationMetrics``
+     - function
+     - :doc:`ImageSegmentationMetrics <ImageSegmentationMetrics>`
    * - ``ComputeHogImage``
      - ``HMB.HandCraftedFeatures``
      - function
@@ -652,18 +796,14 @@ The glossary currently covers **868 public symbols** across the
      - ``HMB.ImageSegmentationMetrics``
      - function
      - :doc:`ImageSegmentationMetrics <ImageSegmentationMetrics>`
-   * - ``ComputeLPQImage``
-     - ``HMB.HandCraftedFeatures``
-     - function
-     - :doc:`HandCraftedFeatures <HandCraftedFeatures>`
    * - ``ComputeLocalEntropy``
      - ``HMB.HandCraftedFeatures``
      - function
      - :doc:`HandCraftedFeatures <HandCraftedFeatures>`
-   * - ``ComputeMSELoss``
-     - ``HMB.ImageSegmentationMetrics``
+   * - ``ComputeLPQImage``
+     - ``HMB.HandCraftedFeatures``
      - function
-     - :doc:`ImageSegmentationMetrics <ImageSegmentationMetrics>`
+     - :doc:`HandCraftedFeatures <HandCraftedFeatures>`
    * - ``ComputeMatthewsCorrelationCoefficient``
      - ``HMB.ImageSegmentationMetrics``
      - function
@@ -676,7 +816,19 @@ The glossary currently covers **868 public symbols** across the
      - ``HMB.ImageSegmentationMetrics``
      - function
      - :doc:`ImageSegmentationMetrics <ImageSegmentationMetrics>`
+   * - ``ComputeMinimumDetectableEffect``
+     - ``HMB.StatisticalAnalysisHelper``
+     - function
+     - :doc:`StatisticalAnalysisHelper <StatisticalAnalysisHelper>`
    * - ``ComputeMonteCarloUncertaintyMeasures``
+     - ``HMB.PerformanceMetrics``
+     - function
+     - :doc:`PerformanceMetrics <PerformanceMetrics>`
+   * - ``ComputeMSELoss``
+     - ``HMB.ImageSegmentationMetrics``
+     - function
+     - :doc:`ImageSegmentationMetrics <ImageSegmentationMetrics>`
+   * - ``ComputeMulticlassBrierScore``
      - ``HMB.PerformanceMetrics``
      - function
      - :doc:`PerformanceMetrics <PerformanceMetrics>`
@@ -688,6 +840,10 @@ The glossary currently covers **868 public symbols** across the
      - ``HMB.ImageSegmentationMetrics``
      - function
      - :doc:`ImageSegmentationMetrics <ImageSegmentationMetrics>`
+   * - ``ComputePerClassReliability``
+     - ``HMB.PerformanceMetrics``
+     - function
+     - :doc:`PerformanceMetrics <PerformanceMetrics>`
    * - ``ComputePermutationImportance``
      - ``HMB.ExplainabilityHelper``
      - function
@@ -708,18 +864,42 @@ The glossary currently covers **868 public symbols** across the
      - ``HMB.ImageSegmentationMetrics``
      - function
      - :doc:`ImageSegmentationMetrics <ImageSegmentationMetrics>`
+   * - ``ComputeRedundantShap``
+     - ``HMB.ExplainabilityHelper``
+     - function
+     - :doc:`ExplainabilityHelper <ExplainabilityHelper>`
+   * - ``ComputeRegionWiseEce``
+     - ``HMB.PerformanceMetrics``
+     - function
+     - :doc:`PerformanceMetrics <PerformanceMetrics>`
    * - ``ComputeRegressionMetrics``
      - ``HMB.PerformanceMetrics``
      - function
      - :doc:`PerformanceMetrics <PerformanceMetrics>`
+   * - ``ComputeRowDigest``
+     - ``HMB.DatasetsHelper``
+     - function
+     - :doc:`DatasetsHelper <DatasetsHelper>`
    * - ``ComputeSegmentationMetricsTable``
      - ``HMB.ImageSegmentationMetrics``
      - function
      - :doc:`ImageSegmentationMetrics <ImageSegmentationMetrics>`
+   * - ``ComputeSha256Hash``
+     - ``HMB.SerializationHelper``
+     - function
+     - :doc:`SerializationHelper <SerializationHelper>`
+   * - ``ComputeSHAPImportance``
+     - ``HMB.ExplainabilityHelper``
+     - function
+     - :doc:`ExplainabilityHelper <ExplainabilityHelper>`
    * - ``ComputeShapValues``
      - ``HMB.ExplainabilityHelper``
      - function
      - :doc:`ExplainabilityHelper <ExplainabilityHelper>`
+   * - ``ComputeSignalWindowFeatures``
+     - ``HMB.HandCraftedFeatures``
+     - function
+     - :doc:`HandCraftedFeatures <HandCraftedFeatures>`
    * - ``ComputeSobelMaps``
      - ``HMB.HandCraftedFeatures``
      - function
@@ -740,6 +920,10 @@ The glossary currently covers **868 public symbols** across the
      - ``HMB.ImageSegmentationMetrics``
      - function
      - :doc:`ImageSegmentationMetrics <ImageSegmentationMetrics>`
+   * - ``ComputeTostEquivalence``
+     - ``HMB.StatisticalAnalysisHelper``
+     - function
+     - :doc:`StatisticalAnalysisHelper <StatisticalAnalysisHelper>`
    * - ``ComputeTversky``
      - ``HMB.ImageSegmentationMetrics``
      - function
@@ -748,6 +932,10 @@ The glossary currently covers **868 public symbols** across the
      - ``HMB.TFHelper``
      - function
      - :doc:`TFHelper <TFHelper>`
+   * - ``ComputeUnivariateAssociations``
+     - ``HMB.StatisticalAnalysisHelper``
+     - function
+     - :doc:`StatisticalAnalysisHelper <StatisticalAnalysisHelper>`
    * - ``ComputeVolumetricOverlapError``
      - ``HMB.ImageSegmentationMetrics``
      - function
@@ -797,17 +985,21 @@ The glossary currently covers **868 public symbols** across the
      - function
      - :doc:`PDFHelper <PDFHelper>`
    * - ``ConvertToCamelCase``
-     - ``HMB.Utils``
+     - ``HMB.StringsHelper``
      - function
-     - :doc:`Utils <Utils>`
+     - :doc:`StringsHelper <StringsHelper>`
    * - ``ConvertToJsonSerializable``
-     - ``HMB.Utils``
+     - ``HMB.SerializationHelper``
      - function
-     - :doc:`Utils <Utils>`
+     - :doc:`SerializationHelper <SerializationHelper>`
    * - ``CoordAttention``
      - ``HMB.TFAttentionBlocks``
      - class
      - :doc:`TFAttentionBlocks <TFAttentionBlocks>`
+   * - ``CorrectedResampledTTest``
+     - ``HMB.StatisticalAnalysisHelper``
+     - function
+     - :doc:`StatisticalAnalysisHelper <StatisticalAnalysisHelper>`
    * - ``CorrectGrammar``
      - ``HMB.TextHelper``
      - function
@@ -828,6 +1020,10 @@ The glossary currently covers **868 public symbols** across the
      - ``HMB.AgentsHelper``
      - class
      - :doc:`AgentsHelper <AgentsHelper>`
+   * - ``CountDuplicateRows``
+     - ``HMB.DatasetsHelper``
+     - function
+     - :doc:`DatasetsHelper <DatasetsHelper>`
    * - ``CreateAverageHistogram``
      - ``HMB.ImagesNormalization``
      - function
@@ -844,11 +1040,27 @@ The glossary currently covers **868 public symbols** across the
      - ``HMB.ImagesNormalization``
      - function
      - :doc:`ImagesNormalization <ImagesNormalization>`
+   * - ``CreateOptimizerByName``
+     - ``HMB.TFHelper``
+     - function
+     - :doc:`TFHelper <TFHelper>`
+   * - ``CreateOptimizerByName``
+     - ``HMB.TFSequenceModelsZoo``
+     - function
+     - :doc:`TFSequenceModelsZoo <TFSequenceModelsZoo>`
    * - ``CreatePDF``
      - ``HMB.PDFHelper``
      - function
      - :doc:`PDFHelper <PDFHelper>`
    * - ``CreateSegmentationDataLoaders``
+     - ``HMB.DatasetsHelper``
+     - function
+     - :doc:`DatasetsHelper <DatasetsHelper>`
+   * - ``CreateSequenceModel``
+     - ``HMB.TFSequenceModelsZoo``
+     - function
+     - :doc:`TFSequenceModelsZoo <TFSequenceModelsZoo>`
+   * - ``CreateSequenceWindows``
      - ``HMB.DatasetsHelper``
      - function
      - :doc:`DatasetsHelper <DatasetsHelper>`
@@ -880,6 +1092,10 @@ The glossary currently covers **868 public symbols** across the
      - ``HMB.ImagesHelper``
      - function
      - :doc:`ImagesHelper <ImagesHelper>`
+   * - ``CrossAttentionFusion``
+     - ``HMB.PyTorchTabularModelsZoo``
+     - class
+     - :doc:`PyTorchTabularModelsZoo <PyTorchTabularModelsZoo>`
    * - ``CrossEntropyLossWrapper``
      - ``HMB.PyTorchClassificationLosses``
      - class
@@ -913,9 +1129,9 @@ The glossary currently covers **868 public symbols** across the
      - class
      - :doc:`PyTorchTabularModelsZoo <PyTorchTabularModelsZoo>`
    * - ``DeepMergeDicts``
-     - ``HMB.Utils``
+     - ``HMB.CollectionsHelper``
      - function
-     - :doc:`Utils <Utils>`
+     - :doc:`CollectionsHelper <CollectionsHelper>`
    * - ``DeletePDFPages``
      - ``HMB.PDFHelper``
      - function
@@ -924,6 +1140,10 @@ The glossary currently covers **868 public symbols** across the
      - ``HMB.ExplainabilityHelper``
      - function
      - :doc:`ExplainabilityHelper <ExplainabilityHelper>`
+   * - ``DelongTest``
+     - ``HMB.StatisticalAnalysisHelper``
+     - function
+     - :doc:`StatisticalAnalysisHelper <StatisticalAnalysisHelper>`
    * - ``DenseBlock``
      - ``HMB.PyTorchUNetModelsZoo``
      - class
@@ -952,6 +1172,10 @@ The glossary currently covers **868 public symbols** across the
      - ``HMB.StatisticalAnalysisHelper``
      - function
      - :doc:`StatisticalAnalysisHelper <StatisticalAnalysisHelper>`
+   * - ``DespineAxis``
+     - ``HMB.PlotsHelper``
+     - function
+     - :doc:`PlotsHelper <PlotsHelper>`
    * - ``DetectBlur``
      - ``HMB.ImagesHelper``
      - function
@@ -1000,6 +1224,10 @@ The glossary currently covers **868 public symbols** across the
      - ``HMB.Initializations``
      - function
      - :doc:`Initializations <Initializations>`
+   * - ``DOUBLE_COLUMN_INCHES``
+     - ``HMB.PlotsHelper``
+     - constant
+     - :doc:`PlotsHelper <PlotsHelper>`
    * - ``DoubleConv``
      - ``HMB.PyTorchUNetModelsZoo``
      - class
@@ -1012,6 +1240,14 @@ The glossary currently covers **868 public symbols** across the
      - ``HMB.AgentsHelper``
      - class
      - :doc:`AgentsHelper <AgentsHelper>`
+   * - ``DownloadFile``
+     - ``HMB.FileSystemHelper``
+     - function
+     - :doc:`FileSystemHelper <FileSystemHelper>`
+   * - ``DownloadNLTKPackages``
+     - ``HMB.TextHelper``
+     - function
+     - :doc:`TextHelper <TextHelper>`
    * - ``DownResidualBlock``
      - ``HMB.TFHelper``
      - function
@@ -1020,14 +1256,6 @@ The glossary currently covers **868 public symbols** across the
      - ``HMB.TFHelper``
      - function
      - :doc:`TFHelper <TFHelper>`
-   * - ``DownloadFile``
-     - ``HMB.Utils``
-     - function
-     - :doc:`Utils <Utils>`
-   * - ``DownloadNLTKPackages``
-     - ``HMB.Initializations``
-     - function
-     - :doc:`Initializations <Initializations>`
    * - ``DownscaleImage``
      - ``HMB.ImagesHelper``
      - function
@@ -1036,6 +1264,14 @@ The glossary currently covers **868 public symbols** across the
      - ``HMB.WSIHelper``
      - function
      - :doc:`WSIHelper <WSIHelper>`
+   * - ``DrawSchematicArrow``
+     - ``HMB.PlotsHelper``
+     - function
+     - :doc:`PlotsHelper <PlotsHelper>`
+   * - ``DrawSchematicBox``
+     - ``HMB.PlotsHelper``
+     - function
+     - :doc:`PlotsHelper <PlotsHelper>`
    * - ``DressedQuantumNet``
      - ``HMB.PyTorchClassificationModelsZoo``
      - class
@@ -1045,13 +1281,9 @@ The glossary currently covers **868 public symbols** across the
      - function
      - :doc:`TFHelper <TFHelper>`
    * - ``DumpJsonFile``
-     - ``HMB.Utils``
+     - ``HMB.SerializationHelper``
      - function
-     - :doc:`Utils <Utils>`
-   * - ``DynaQAgent``
-     - ``HMB.AgentsHelper``
-     - class
-     - :doc:`AgentsHelper <AgentsHelper>`
+     - :doc:`SerializationHelper <SerializationHelper>`
    * - ``DynamicUNet``
      - ``HMB.PyTorchUNetModelsZoo``
      - class
@@ -1060,10 +1292,10 @@ The glossary currently covers **868 public symbols** across the
      - ``HMB.TFUNetHelper``
      - class
      - :doc:`TFUNetHelper <TFUNetHelper>`
-   * - ``ECABlock``
-     - ``HMB.TFAttentionBlocks``
+   * - ``DynaQAgent``
+     - ``HMB.AgentsHelper``
      - class
-     - :doc:`TFAttentionBlocks <TFAttentionBlocks>`
+     - :doc:`AgentsHelper <AgentsHelper>`
    * - ``EarlyStopping``
      - ``HMB.PyTorchHelper``
      - class
@@ -1072,6 +1304,10 @@ The glossary currently covers **868 public symbols** across the
      - ``HMB.ImagesComparisonMetrics``
      - function
      - :doc:`ImagesComparisonMetrics <ImagesComparisonMetrics>`
+   * - ``ECABlock``
+     - ``HMB.TFAttentionBlocks``
+     - class
+     - :doc:`TFAttentionBlocks <TFAttentionBlocks>`
    * - ``EffectSize``
      - ``HMB.StatisticalAnalysisHelper``
      - function
@@ -1105,13 +1341,17 @@ The glossary currently covers **868 public symbols** across the
      - function
      - :doc:`TextHelper <TextHelper>`
    * - ``EnsureCUDAAvailable``
-     - ``HMB.Initializations``
+     - ``HMB.GPUHelper``
      - function
-     - :doc:`Initializations <Initializations>`
+     - :doc:`GPUHelper <GPUHelper>`
    * - ``EnsureDirectory``
-     - ``HMB.Utils``
+     - ``HMB.FileSystemHelper``
      - function
-     - :doc:`Utils <Utils>`
+     - :doc:`FileSystemHelper <FileSystemHelper>`
+   * - ``EnsureGpuWindow``
+     - ``HMB.GPUHelper``
+     - function
+     - :doc:`GPUHelper <GPUHelper>`
    * - ``EnsureGrayscale``
      - ``HMB.ImagesHelper``
      - function
@@ -1120,6 +1360,10 @@ The glossary currently covers **868 public symbols** across the
      - ``HMB.AgentsHelper``
      - class
      - :doc:`AgentsHelper <AgentsHelper>`
+   * - ``EstimatePerFeatureIPWEffects``
+     - ``HMB.MachineLearningHelper``
+     - function
+     - :doc:`MachineLearningHelper <MachineLearningHelper>`
    * - ``EvaluateAndSaveYoloClassifications``
      - ``HMB.YOLOHelper``
      - function
@@ -1164,10 +1408,18 @@ The glossary currently covers **868 public symbols** across the
      - ``HMB.PyTorchHelper``
      - class
      - :doc:`PyTorchHelper <PyTorchHelper>`
+   * - ``ExponentialMovingAverageUpdate``
+     - ``HMB.PyTorchClassificationLosses``
+     - function
+     - :doc:`PyTorchClassificationLosses <PyTorchClassificationLosses>`
    * - ``ExportModelToONNX``
      - ``HMB.PyTorchHelper``
      - function
      - :doc:`PyTorchHelper <PyTorchHelper>`
+   * - ``ExportTableBundle``
+     - ``HMB.SerializationHelper``
+     - function
+     - :doc:`SerializationHelper <SerializationHelper>`
    * - ``ExportToOpenVino``
      - ``HMB.YOLOHelper``
      - function
@@ -1184,10 +1436,6 @@ The glossary currently covers **868 public symbols** across the
      - ``HMB.YOLOHelper``
      - function
      - :doc:`YOLOHelper <YOLOHelper>`
-   * - ``ExtractArchive``
-     - ``HMB.CompressionsHelper``
-     - method
-     - :doc:`CompressionsHelper <CompressionsHelper>`
    * - ``ExtractAttentionWeights``
      - ``HMB.ExplainabilityHelper``
      - function
@@ -1196,6 +1444,10 @@ The glossary currently covers **868 public symbols** across the
      - ``HMB.WSIHelper``
      - function
      - :doc:`WSIHelper <WSIHelper>`
+   * - ``ExtractCiBoundsFromCell``
+     - ``HMB.StatisticalAnalysisHelper``
+     - function
+     - :doc:`StatisticalAnalysisHelper <StatisticalAnalysisHelper>`
    * - ``ExtractDataFromSummaryFile``
      - ``HMB.StatisticalAnalysisHelper``
      - function
@@ -1220,6 +1472,10 @@ The glossary currently covers **868 public symbols** across the
      - ``HMB.VideosHelper``
      - function
      - :doc:`VideosHelper <VideosHelper>`
+   * - ``ExtractImageFeatures``
+     - ``HMB.InferenceServerHelper``
+     - function
+     - :doc:`InferenceServerHelper <InferenceServerHelper>`
    * - ``ExtractKeywords``
      - ``HMB.TextHelper``
      - function
@@ -1232,6 +1488,14 @@ The glossary currently covers **868 public symbols** across the
      - ``HMB.ImagesHelper``
      - function
      - :doc:`ImagesHelper <ImagesHelper>`
+   * - ``ExtractPatch``
+     - ``HMB.WSIHelper``
+     - function
+     - :doc:`WSIHelper <WSIHelper>`
+   * - ``ExtractPatchesFromWSI``
+     - ``HMB.WSIHelper``
+     - function
+     - :doc:`WSIHelper <WSIHelper>`
    * - ``ExtractPDFAnnotations``
      - ``HMB.PDFHelper``
      - function
@@ -1264,14 +1528,10 @@ The glossary currently covers **868 public symbols** across the
      - ``HMB.PDFHelper``
      - function
      - :doc:`PDFHelper <PDFHelper>`
-   * - ``ExtractPatch``
-     - ``HMB.WSIHelper``
+   * - ``ExtractPValueFromCell``
+     - ``HMB.StatisticalAnalysisHelper``
      - function
-     - :doc:`WSIHelper <WSIHelper>`
-   * - ``ExtractPatchesFromWSI``
-     - ``HMB.WSIHelper``
-     - function
-     - :doc:`WSIHelper <WSIHelper>`
+     - :doc:`StatisticalAnalysisHelper <StatisticalAnalysisHelper>`
    * - ``ExtractPyramidalWSITiles``
      - ``HMB.WSIHelper``
      - function
@@ -1308,18 +1568,14 @@ The glossary currently covers **868 public symbols** across the
      - ``HMB.PerformanceMetrics``
      - function
      - :doc:`PerformanceMetrics <PerformanceMetrics>`
-   * - ``FSIM``
-     - ``HMB.ImagesComparisonMetrics``
-     - function
-     - :doc:`ImagesComparisonMetrics <ImagesComparisonMetrics>`
-   * - ``FTTransformerModel``
-     - ``HMB.PyTorchTabularModelsZoo``
-     - class
-     - :doc:`PyTorchTabularModelsZoo <PyTorchTabularModelsZoo>`
    * - ``FeatureBasedSimilarity``
      - ``HMB.ImagesComparisonMetrics``
      - function
      - :doc:`ImagesComparisonMetrics <ImagesComparisonMetrics>`
+   * - ``FeatureBlockTokenizer``
+     - ``HMB.PyTorchTabularModelsZoo``
+     - class
+     - :doc:`PyTorchTabularModelsZoo <PyTorchTabularModelsZoo>`
    * - ``FeatureSelection``
      - ``HMB.MachineLearningHelper``
      - function
@@ -1328,6 +1584,10 @@ The glossary currently covers **868 public symbols** across the
      - ``HMB.ImagesComparisonMetrics``
      - function
      - :doc:`ImagesComparisonMetrics <ImagesComparisonMetrics>`
+   * - ``FiLMConditioning``
+     - ``HMB.PyTorchTabularModelsZoo``
+     - class
+     - :doc:`PyTorchTabularModelsZoo <PyTorchTabularModelsZoo>`
    * - ``FindConnectedRegions``
      - ``HMB.HandCraftedFeatures``
      - function
@@ -1345,13 +1605,17 @@ The glossary currently covers **868 public symbols** across the
      - function
      - :doc:`DatasetsHelper <DatasetsHelper>`
    * - ``FindDuplicates``
-     - ``HMB.Utils``
+     - ``HMB.FileSystemHelper``
      - function
-     - :doc:`Utils <Utils>`
+     - :doc:`FileSystemHelper <FileSystemHelper>`
    * - ``FindGlobalPoolingLayer``
      - ``HMB.TFHelper``
      - function
      - :doc:`TFHelper <TFHelper>`
+   * - ``FindLatestDirWith``
+     - ``HMB.SerializationHelper``
+     - function
+     - :doc:`SerializationHelper <SerializationHelper>`
    * - ``FindStainMatrixMacenko``
      - ``HMB.ImagesNormalization``
      - function
@@ -1372,18 +1636,38 @@ The glossary currently covers **868 public symbols** across the
      - ``HMB.StatisticalAnalysisHelper``
      - function
      - :doc:`StatisticalAnalysisHelper <StatisticalAnalysisHelper>`
+   * - ``FitBaselineWithSearch``
+     - ``HMB.MachineLearningHelper``
+     - function
+     - :doc:`MachineLearningHelper <MachineLearningHelper>`
+   * - ``FitColumnScreen``
+     - ``HMB.DatasetsHelper``
+     - function
+     - :doc:`DatasetsHelper <DatasetsHelper>`
    * - ``FitGlobalKMeans``
      - ``HMB.ImagesHelper``
      - function
      - :doc:`ImagesHelper <ImagesHelper>`
+   * - ``FitMedianImputer``
+     - ``HMB.DatasetsHelper``
+     - function
+     - :doc:`DatasetsHelper <DatasetsHelper>`
+   * - ``FitNormalizer``
+     - ``HMB.DatasetsHelper``
+     - function
+     - :doc:`DatasetsHelper <DatasetsHelper>`
    * - ``FixTruncatedPNGImage``
      - ``HMB.ImagesHelper``
      - function
      - :doc:`ImagesHelper <ImagesHelper>`
    * - ``Flatten``
-     - ``HMB.Utils``
+     - ``HMB.CollectionsHelper``
      - function
-     - :doc:`Utils <Utils>`
+     - :doc:`CollectionsHelper <CollectionsHelper>`
+   * - ``FlattenLatexRows``
+     - ``HMB.LaTeXHelper``
+     - function
+     - :doc:`LaTeXHelper <LaTeXHelper>`
    * - ``FlipImage``
      - ``HMB.ImagesHelper``
      - function
@@ -1413,17 +1697,33 @@ The glossary currently covers **868 public symbols** across the
      - function
      - :doc:`ImagesHelper <ImagesHelper>`
    * - ``FormatBytes``
-     - ``HMB.Utils``
+     - ``HMB.FileSystemHelper``
      - function
-     - :doc:`Utils <Utils>`
+     - :doc:`FileSystemHelper <FileSystemHelper>`
+   * - ``FormatLatexNumber``
+     - ``HMB.LaTeXHelper``
+     - function
+     - :doc:`LaTeXHelper <LaTeXHelper>`
+   * - ``FormatMeanStdTable``
+     - ``HMB.StatisticalAnalysisHelper``
+     - function
+     - :doc:`StatisticalAnalysisHelper <StatisticalAnalysisHelper>`
    * - ``FormatNumericWithDelta``
-     - ``HMB.Utils``
+     - ``HMB.StatisticalAnalysisHelper``
      - function
-     - :doc:`Utils <Utils>`
+     - :doc:`StatisticalAnalysisHelper <StatisticalAnalysisHelper>`
    * - ``FormatTimeDelta``
-     - ``HMB.Utils``
+     - ``HMB.TimingHelper``
      - function
-     - :doc:`Utils <Utils>`
+     - :doc:`TimingHelper <TimingHelper>`
+   * - ``ResolveModelAttributePath``
+     - ``HMB.AttentionMapsHelper``
+     - function
+     - :doc:`AttentionMapsHelper <AttentionMapsHelper>`
+   * - ``fprint``
+     - ``HMB.LoggingHelper``
+     - function
+     - :doc:`LoggingHelper <LoggingHelper>`
    * - ``FractalResonanceBlock``
      - ``HMB.PyTorchClassificationModelsZoo``
      - class
@@ -1440,15 +1740,19 @@ The glossary currently covers **868 public symbols** across the
      - ``HMB.ImagesHelper``
      - function
      - :doc:`ImagesHelper <ImagesHelper>`
+   * - ``FSIM``
+     - ``HMB.ImagesComparisonMetrics``
+     - function
+     - :doc:`ImagesComparisonMetrics <ImagesComparisonMetrics>`
+   * - ``FTTransformerModel``
+     - ``HMB.PyTorchTabularModelsZoo``
+     - class
+     - :doc:`PyTorchTabularModelsZoo <PyTorchTabularModelsZoo>`
    * - ``GANDALFModel``
      - ``HMB.PyTorchTabularModelsZoo``
      - class
      - :doc:`PyTorchTabularModelsZoo <PyTorchTabularModelsZoo>`
-   * - ``GCBlock``
-     - ``HMB.TFAttentionBlocks``
-     - class
-     - :doc:`TFAttentionBlocks <TFAttentionBlocks>`
-   * - ``GNNModel``
+   * - ``GatedFusion``
      - ``HMB.PyTorchTabularModelsZoo``
      - class
      - :doc:`PyTorchTabularModelsZoo <PyTorchTabularModelsZoo>`
@@ -1456,10 +1760,10 @@ The glossary currently covers **868 public symbols** across the
      - ``HMB.DatasetsHelper``
      - function
      - :doc:`DatasetsHelper <DatasetsHelper>`
-   * - ``GeneralStatisticsHelper``
-     - ``HMB.StatisticalAnalysisHelper``
+   * - ``GCBlock``
+     - ``HMB.TFAttentionBlocks``
      - class
-     - :doc:`StatisticalAnalysisHelper <StatisticalAnalysisHelper>`
+     - :doc:`TFAttentionBlocks <TFAttentionBlocks>`
    * - ``GeneralizedDiceLoss``
      - ``HMB.PyTorchSegmentationLosses``
      - class
@@ -1468,18 +1772,26 @@ The glossary currently covers **868 public symbols** across the
      - ``HMB.TFSegmentationLosses``
      - class
      - :doc:`TFSegmentationLosses <TFSegmentationLosses>`
+   * - ``GeneralStatisticsHelper``
+     - ``HMB.StatisticalAnalysisHelper``
+     - class
+     - :doc:`StatisticalAnalysisHelper <StatisticalAnalysisHelper>`
    * - ``GenerateDistributionCountFigure``
      - ``HMB.PlotsHelper``
      - function
      - :doc:`PlotsHelper <PlotsHelper>`
+   * - ``GenerateExperimentTag``
+     - ``HMB.SerializationHelper``
+     - function
+     - :doc:`SerializationHelper <SerializationHelper>`
    * - ``GenerateGenericBubblePlot``
      - ``HMB.PlotsHelper``
      - function
      - :doc:`PlotsHelper <PlotsHelper>`
    * - ``GenerateRandomString``
-     - ``HMB.Utils``
+     - ``HMB.SerializationHelper``
      - function
-     - :doc:`Utils <Utils>`
+     - :doc:`SerializationHelper <SerializationHelper>`
    * - ``GenerateYoloDetectionExplainability``
      - ``HMB.YOLOHelper``
      - function
@@ -1508,6 +1820,10 @@ The glossary currently covers **868 public symbols** across the
      - ``HMB.DatasetsHelper``
      - function
      - :doc:`DatasetsHelper <DatasetsHelper>`
+   * - ``GetBaselineModelZoo``
+     - ``HMB.MachineLearningHelper``
+     - function
+     - :doc:`MachineLearningHelper <MachineLearningHelper>`
    * - ``GetClassifierClassByName``
      - ``HMB.MachineLearningHelper``
      - function
@@ -1524,14 +1840,22 @@ The glossary currently covers **868 public symbols** across the
      - ``HMB.TextHelper``
      - function
      - :doc:`TextHelper <TextHelper>`
+   * - ``GetCSVTrainTestData``
+     - ``HMB.DatasetsHelper``
+     - function
+     - :doc:`DatasetsHelper <DatasetsHelper>`
    * - ``GetDefaultVitTargetLayer``
      - ``HMB.AttentionMapsHelper``
      - function
      - :doc:`AttentionMapsHelper <AttentionMapsHelper>`
    * - ``GetDirectorySize``
-     - ``HMB.Utils``
+     - ``HMB.FileSystemHelper``
      - function
-     - :doc:`Utils <Utils>`
+     - :doc:`FileSystemHelper <FileSystemHelper>`
+   * - ``GetEmbeddingsTrainTestData``
+     - ``HMB.DatasetsHelper``
+     - function
+     - :doc:`DatasetsHelper <DatasetsHelper>`
    * - ``GetEmptyPercentage``
      - ``HMB.ImagesHelper``
      - function
@@ -1540,22 +1864,22 @@ The glossary currently covers **868 public symbols** across the
      - ``HMB.ImagesHelper``
      - function
      - :doc:`ImagesHelper <ImagesHelper>`
-   * - ``GetEnvVariable``
-     - ``HMB.Utils``
-     - function
-     - :doc:`Utils <Utils>`
    * - ``GetEnvironmentReport``
-     - ``HMB.Utils``
+     - ``HMB.Initializations``
      - function
-     - :doc:`Utils <Utils>`
+     - :doc:`Initializations <Initializations>`
+   * - ``GetEnvVariable``
+     - ``HMB.Initializations``
+     - function
+     - :doc:`Initializations <Initializations>`
    * - ``GetFeatureImportances``
      - ``HMB.MachineLearningHelper``
      - function
      - :doc:`MachineLearningHelper <MachineLearningHelper>`
    * - ``GetFileHash``
-     - ``HMB.Utils``
+     - ``HMB.SerializationHelper``
      - function
-     - :doc:`Utils <Utils>`
+     - :doc:`SerializationHelper <SerializationHelper>`
    * - ``GetFilteredClassifiers``
      - ``HMB.MachineLearningHelper``
      - function
@@ -1572,14 +1896,14 @@ The glossary currently covers **868 public symbols** across the
      - ``HMB.VideosHelper``
      - function
      - :doc:`VideosHelper <VideosHelper>`
-   * - ``GetGPUInfo``
+   * - ``GetGitInfo``
      - ``HMB.Initializations``
      - function
      - :doc:`Initializations <Initializations>`
-   * - ``GetGitInfo``
-     - ``HMB.Utils``
+   * - ``GetGPUInfo``
+     - ``HMB.GPUHelper``
      - function
-     - :doc:`Utils <Utils>`
+     - :doc:`GPUHelper <GPUHelper>`
    * - ``GetInflectedForm``
      - ``HMB.TextHelper``
      - function
@@ -1616,14 +1940,6 @@ The glossary currently covers **868 public symbols** across the
      - ``HMB.PyTorchHelper``
      - function
      - :doc:`PyTorchHelper <PyTorchHelper>`
-   * - ``GetPDFMetadataSummary``
-     - ``HMB.PDFHelper``
-     - function
-     - :doc:`PDFHelper <PDFHelper>`
-   * - ``GetPDFPageCount``
-     - ``HMB.PDFHelper``
-     - function
-     - :doc:`PDFHelper <PDFHelper>`
    * - ``GetParamCount``
      - ``HMB.PyTorchHelper``
      - function
@@ -1636,6 +1952,14 @@ The glossary currently covers **868 public symbols** across the
      - ``HMB.TextHelper``
      - function
      - :doc:`TextHelper <TextHelper>`
+   * - ``GetPDFMetadataSummary``
+     - ``HMB.PDFHelper``
+     - function
+     - :doc:`PDFHelper <PDFHelper>`
+   * - ``GetPDFPageCount``
+     - ``HMB.PDFHelper``
+     - function
+     - :doc:`PDFHelper <PDFHelper>`
    * - ``GetPyTorchDeviceName``
      - ``HMB.PyTorchHelper``
      - function
@@ -1656,6 +1980,10 @@ The glossary currently covers **868 public symbols** across the
      - ``HMB.PyTorchHelper``
      - function
      - :doc:`PyTorchHelper <PyTorchHelper>`
+   * - ``GetSignificanceStars``
+     - ``HMB.PlotsHelper``
+     - function
+     - :doc:`PlotsHelper <PlotsHelper>`
    * - ``GetSystemInfo``
      - ``HMB.Initializations``
      - function
@@ -1665,9 +1993,9 @@ The glossary currently covers **868 public symbols** across the
      - function
      - :doc:`TFHelper <TFHelper>`
    * - ``GetTimestamp``
-     - ``HMB.Utils``
+     - ``HMB.TimingHelper``
      - function
-     - :doc:`Utils <Utils>`
+     - :doc:`TimingHelper <TimingHelper>`
    * - ``GetTissueMask``
      - ``HMB.ImagesHelper``
      - function
@@ -1680,18 +2008,18 @@ The glossary currently covers **868 public symbols** across the
      - ``HMB.TFUNetHelper``
      - function
      - :doc:`TFUNetHelper <TFUNetHelper>`
-   * - ``GetUUID``
-     - ``HMB.Utils``
-     - function
-     - :doc:`Utils <Utils>`
    * - ``GetUniquePath``
-     - ``HMB.Utils``
+     - ``HMB.FileSystemHelper``
      - function
-     - :doc:`Utils <Utils>`
+     - :doc:`FileSystemHelper <FileSystemHelper>`
+   * - ``GetUUID``
+     - ``HMB.SerializationHelper``
+     - function
+     - :doc:`SerializationHelper <SerializationHelper>`
    * - ``GetVerbosity``
-     - ``HMB.Utils``
+     - ``HMB.LoggingHelper``
      - function
-     - :doc:`Utils <Utils>`
+     - :doc:`LoggingHelper <LoggingHelper>`
    * - ``GetWSIMetadata``
      - ``HMB.WSIHelper``
      - function
@@ -1700,6 +2028,14 @@ The glossary currently covers **868 public symbols** across the
      - ``HMB.ExplainabilityHelper``
      - function
      - :doc:`ExplainabilityHelper <ExplainabilityHelper>`
+   * - ``GNNModel``
+     - ``HMB.PyTorchTabularModelsZoo``
+     - class
+     - :doc:`PyTorchTabularModelsZoo <PyTorchTabularModelsZoo>`
+   * - ``GPU_LEASE_STATE``
+     - ``HMB.GPUHelper``
+     - constant
+     - :doc:`GPUHelper <GPUHelper>`
    * - ``GradCam1D``
      - ``HMB.ExplainabilityHelper``
      - function
@@ -1732,10 +2068,14 @@ The glossary currently covers **868 public symbols** across the
      - ``HMB.MetaheuristicsHelper``
      - function
      - :doc:`MetaheuristicsHelper <MetaheuristicsHelper>`
-   * - ``GroupImagesByClass``
-     - ``HMB.Utils``
+   * - ``GroupBootstrapConfidenceInterval``
+     - ``HMB.StatisticalAnalysisHelper``
      - function
-     - :doc:`Utils <Utils>`
+     - :doc:`StatisticalAnalysisHelper <StatisticalAnalysisHelper>`
+   * - ``GroupImagesByClass``
+     - ``HMB.ImagesHelper``
+     - function
+     - :doc:`ImagesHelper <ImagesHelper>`
    * - ``HammingHashDistance``
      - ``HMB.ImagesComparisonMetrics``
      - function
@@ -1749,9 +2089,9 @@ The glossary currently covers **868 public symbols** across the
      - function
      - :doc:`ImagesComparisonMetrics <ImagesComparisonMetrics>`
    * - ``Hex2RGB``
-     - ``HMB.Utils``
+     - ``HMB.PlotsHelper``
      - function
-     - :doc:`Utils <Utils>`
+     - :doc:`PlotsHelper <PlotsHelper>`
    * - ``HierarchicalBlock``
      - ``HMB.PyTorchClassificationModelsZoo``
      - class
@@ -1808,6 +2148,10 @@ The glossary currently covers **868 public symbols** across the
      - ``HMB.PyTorchClassificationModelsZoo``
      - class
      - :doc:`PyTorchClassificationModelsZoo <PyTorchClassificationModelsZoo>`
+   * - ``IdentifyHighRiskFoci``
+     - ``HMB.SpatialAnalysisHelper``
+     - function
+     - :doc:`SpatialAnalysisHelper <SpatialAnalysisHelper>`
    * - ``IgnoreICCFile``
      - ``HMB.ImagesHelper``
      - function
@@ -1816,14 +2160,18 @@ The glossary currently covers **868 public symbols** across the
      - ``HMB.Initializations``
      - function
      - :doc:`Initializations <Initializations>`
-   * - ``ImageToViTPatches``
-     - ``HMB.TFHelper``
-     - function
-     - :doc:`TFHelper <TFHelper>`
+   * - ``IMAGE_SUFFIXES``
+     - ``HMB.Initializations``
+     - constant
+     - :doc:`Initializations <Initializations>`
    * - ``ImageryInferenceWithPlots``
      - ``HMB.PyTorchTrainingPipeline``
      - function
      - :doc:`PyTorchTrainingPipeline <PyTorchTrainingPipeline>`
+   * - ``ImageToViTPatches``
+     - ``HMB.TFHelper``
+     - function
+     - :doc:`TFHelper <TFHelper>`
    * - ``IncreaseSysRecursionLimit``
      - ``HMB.Initializations``
      - function
@@ -1849,21 +2197,25 @@ The glossary currently covers **868 public symbols** across the
      - function
      - :doc:`TextHelper <TextHelper>`
    * - ``IsClose``
-     - ``HMB.Utils``
+     - ``HMB.NumericHelper``
      - function
-     - :doc:`Utils <Utils>`
+     - :doc:`NumericHelper <NumericHelper>`
    * - ``IsIntersectingWithOtherContours``
-     - ``HMB.Utils``
+     - ``HMB.ImagesHelper``
      - function
-     - :doc:`Utils <Utils>`
+     - :doc:`ImagesHelper <ImagesHelper>`
    * - ``IsIterable``
-     - ``HMB.Utils``
+     - ``HMB.CollectionsHelper``
      - function
-     - :doc:`Utils <Utils>`
+     - :doc:`CollectionsHelper <CollectionsHelper>`
    * - ``IsPointInsideContour``
-     - ``HMB.Utils``
+     - ``HMB.ImagesHelper``
      - function
-     - :doc:`Utils <Utils>`
+     - :doc:`ImagesHelper <ImagesHelper>`
+   * - ``IsProcessAlive``
+     - ``HMB.GPUHelper``
+     - function
+     - :doc:`GPUHelper <GPUHelper>`
    * - ``IsSimilarityAccepted``
      - ``HMB.ImagesComparisonMetrics``
      - function
@@ -1904,7 +2256,23 @@ The glossary currently covers **868 public symbols** across the
      - ``HMB.ImagesNormalization``
      - function
      - :doc:`ImagesNormalization <ImagesNormalization>`
+   * - ``LabelPanels``
+     - ``HMB.PlotsHelper``
+     - function
+     - :doc:`PlotsHelper <PlotsHelper>`
+   * - ``LabelPermutationTest``
+     - ``HMB.StatisticalAnalysisHelper``
+     - function
+     - :doc:`StatisticalAnalysisHelper <StatisticalAnalysisHelper>`
+   * - ``LabelSmoothingCrossEntropy``
+     - ``HMB.PyTorchClassificationLosses``
+     - class
+     - :doc:`PyTorchClassificationLosses <PyTorchClassificationLosses>`
    * - ``LABSplit2RGB``
+     - ``HMB.ImagesNormalization``
+     - function
+     - :doc:`ImagesNormalization <ImagesNormalization>`
+   * - ``LabSplitMeanStd``
      - ``HMB.ImagesNormalization``
      - function
      - :doc:`ImagesNormalization <ImagesNormalization>`
@@ -1912,14 +2280,10 @@ The glossary currently covers **868 public symbols** across the
      - ``HMB.PyTorchClassificationModelsZoo``
      - class
      - :doc:`PyTorchClassificationModelsZoo <PyTorchClassificationModelsZoo>`
-   * - ``LabSplitMeanStd``
-     - ``HMB.ImagesNormalization``
-     - function
-     - :doc:`ImagesNormalization <ImagesNormalization>`
-   * - ``LabelSmoothingCrossEntropy``
-     - ``HMB.PyTorchClassificationLosses``
+   * - ``LightGBMClassBalancedLearner``
+     - ``HMB.MachineLearningHelper``
      - class
-     - :doc:`PyTorchClassificationLosses <PyTorchClassificationLosses>`
+     - :doc:`MachineLearningHelper <MachineLearningHelper>`
    * - ``LiquidSSMBlock``
      - ``HMB.PyTorchClassificationModelsZoo``
      - class
@@ -1952,6 +2316,10 @@ The glossary currently covers **868 public symbols** across the
      - ``HMB.PyTorchHelper``
      - function
      - :doc:`PyTorchHelper <PyTorchHelper>`
+   * - ``ListAvailableSequenceCells``
+     - ``HMB.TFSequenceModelsZoo``
+     - function
+     - :doc:`TFSequenceModelsZoo <TFSequenceModelsZoo>`
    * - ``ListAvailableUNetModels``
      - ``HMB.PyTorchUNetModelsZoo``
      - function
@@ -1961,9 +2329,9 @@ The glossary currently covers **868 public symbols** across the
      - function
      - :doc:`TFUNetHelper <TFUNetHelper>`
    * - ``ListFiles``
-     - ``HMB.Utils``
+     - ``HMB.FileSystemHelper``
      - function
-     - :doc:`Utils <Utils>`
+     - :doc:`FileSystemHelper <FileSystemHelper>`
    * - ``ListScikitMachineLearningClassifiers``
      - ``HMB.MachineLearningHelper``
      - function
@@ -1988,6 +2356,10 @@ The glossary currently covers **868 public symbols** across the
      - ``HMB.DataAugmentationHelper``
      - function
      - :doc:`DataAugmentationHelper <DataAugmentationHelper>`
+   * - ``LoadCachedArray``
+     - ``HMB.SerializationHelper``
+     - function
+     - :doc:`SerializationHelper <SerializationHelper>`
    * - ``LoadCheckpoint``
      - ``HMB.PyTorchHelper``
      - function
@@ -2001,9 +2373,9 @@ The glossary currently covers **868 public symbols** across the
      - function
      - :doc:`DatasetsHelper <DatasetsHelper>`
    * - ``LoadEnglishModelSpacy``
-     - ``HMB.Initializations``
+     - ``HMB.TextHelper``
      - function
-     - :doc:`Initializations <Initializations>`
+     - :doc:`TextHelper <TextHelper>`
    * - ``LoadMLModel``
      - ``HMB.MachineLearningHelper``
      - function
@@ -2025,26 +2397,22 @@ The glossary currently covers **868 public symbols** across the
      - function
      - :doc:`PyTorchHelper <PyTorchHelper>`
    * - ``LoadYaml``
-     - ``HMB.Utils``
+     - ``HMB.SerializationHelper``
      - function
-     - :doc:`Utils <Utils>`
+     - :doc:`SerializationHelper <SerializationHelper>`
    * - ``LocalBinaryPattern2D``
      - ``HMB.HandCraftedFeatures``
      - function
      - :doc:`HandCraftedFeatures <HandCraftedFeatures>`
    * - ``Logger``
-     - ``HMB.Utils``
+     - ``HMB.LoggingHelper``
      - class
-     - :doc:`Utils <Utils>`
+     - :doc:`LoggingHelper <LoggingHelper>`
    * - ``LogitsModelWrapper``
      - ``HMB.AttentionMapsHelper``
      - class
      - :doc:`AttentionMapsHelper <AttentionMapsHelper>`
-   * - ``MCDropoutPredictions``
-     - ``HMB.TFHelper``
-     - function
-     - :doc:`TFHelper <TFHelper>`
-   * - ``MLPModel``
+   * - ``LSTMClassifierModel``
      - ``HMB.PyTorchTabularModelsZoo``
      - class
      - :doc:`PyTorchTabularModelsZoo <PyTorchTabularModelsZoo>`
@@ -2068,6 +2436,18 @@ The glossary currently covers **868 public symbols** across the
      - ``HMB.MetaheuristicsHelper``
      - function
      - :doc:`MetaheuristicsHelper <MetaheuristicsHelper>`
+   * - ``MaskedFeatureReconstructionHead``
+     - ``HMB.PyTorchTabularModelsZoo``
+     - class
+     - :doc:`PyTorchTabularModelsZoo <PyTorchTabularModelsZoo>`
+   * - ``MaskedReconstructionLoss``
+     - ``HMB.PyTorchTabularModelsZoo``
+     - function
+     - :doc:`PyTorchTabularModelsZoo <PyTorchTabularModelsZoo>`
+   * - ``MaskFeatureColumns``
+     - ``HMB.PyTorchTabularModelsZoo``
+     - function
+     - :doc:`PyTorchTabularModelsZoo <PyTorchTabularModelsZoo>`
    * - ``MatchTwoImagesViaORB``
      - ``HMB.ImagesHelper``
      - function
@@ -2084,6 +2464,14 @@ The glossary currently covers **868 public symbols** across the
      - ``HMB.Initializations``
      - function
      - :doc:`Initializations <Initializations>`
+   * - ``MCDropoutPredictions``
+     - ``HMB.TFHelper``
+     - function
+     - :doc:`TFHelper <TFHelper>`
+   * - ``McnemarTest``
+     - ``HMB.StatisticalAnalysisHelper``
+     - function
+     - :doc:`StatisticalAnalysisHelper <StatisticalAnalysisHelper>`
    * - ``MeanSquaredError``
      - ``HMB.ImagesComparisonMetrics``
      - function
@@ -2108,6 +2496,10 @@ The glossary currently covers **868 public symbols** across the
      - ``HMB.ImagesHelper``
      - function
      - :doc:`ImagesHelper <ImagesHelper>`
+   * - ``MixupBatch``
+     - ``HMB.PyTorchClassificationLosses``
+     - function
+     - :doc:`PyTorchClassificationLosses <PyTorchClassificationLosses>`
    * - ``MixupCriterion``
      - ``HMB.PyTorchHelper``
      - function
@@ -2116,6 +2508,10 @@ The glossary currently covers **868 public symbols** across the
      - ``HMB.PyTorchHelper``
      - function
      - :doc:`PyTorchHelper <PyTorchHelper>`
+   * - ``MLPModel``
+     - ``HMB.PyTorchTabularModelsZoo``
+     - class
+     - :doc:`PyTorchTabularModelsZoo <PyTorchTabularModelsZoo>`
    * - ``MobileUNet``
      - ``HMB.PyTorchUNetModelsZoo``
      - class
@@ -2124,6 +2520,10 @@ The glossary currently covers **868 public symbols** across the
      - ``HMB.TFUNetHelper``
      - class
      - :doc:`TFUNetHelper <TFUNetHelper>`
+   * - ``ModalityRelevanceGate``
+     - ``HMB.PyTorchTabularModelsZoo``
+     - class
+     - :doc:`PyTorchTabularModelsZoo <PyTorchTabularModelsZoo>`
    * - ``ModelPredictProba``
      - ``HMB.ExplainabilityHelper``
      - function
@@ -2132,14 +2532,18 @@ The glossary currently covers **868 public symbols** across the
      - ``HMB.PyTorchHelper``
      - function
      - :doc:`PyTorchHelper <PyTorchHelper>`
+   * - ``MonotonicityPenalty``
+     - ``HMB.PyTorchClassificationLosses``
+     - function
+     - :doc:`PyTorchClassificationLosses <PyTorchClassificationLosses>`
    * - ``MonteCarloAgent``
      - ``HMB.AgentsHelper``
      - class
      - :doc:`AgentsHelper <AgentsHelper>`
    * - ``MovingAverage``
-     - ``HMB.Utils``
+     - ``HMB.NumericHelper``
      - function
-     - :doc:`Utils <Utils>`
+     - :doc:`NumericHelper <NumericHelper>`
    * - ``MultiChannelFeatureExtractor``
      - ``HMB.ImagesHelper``
      - class
@@ -2148,6 +2552,10 @@ The glossary currently covers **868 public symbols** across the
      - ``HMB.TFAttentionBlocks``
      - class
      - :doc:`TFAttentionBlocks <TFAttentionBlocks>`
+   * - ``MultipleComparisonCorrection``
+     - ``HMB.StatisticalAnalysisHelper``
+     - function
+     - :doc:`StatisticalAnalysisHelper <StatisticalAnalysisHelper>`
    * - ``MultiResBlock``
      - ``HMB.PyTorchUNetModelsZoo``
      - class
@@ -2168,10 +2576,6 @@ The glossary currently covers **868 public symbols** across the
      - ``HMB.ImagesComparisonMetrics``
      - function
      - :doc:`ImagesComparisonMetrics <ImagesComparisonMetrics>`
-   * - ``MultipleComparisonCorrection``
-     - ``HMB.StatisticalAnalysisHelper``
-     - function
-     - :doc:`StatisticalAnalysisHelper <StatisticalAnalysisHelper>`
    * - ``MutualInformation``
      - ``HMB.ImagesComparisonMetrics``
      - function
@@ -2180,18 +2584,6 @@ The glossary currently covers **868 public symbols** across the
      - ``HMB.ImagesComparisonMetrics``
      - function
      - :doc:`ImagesComparisonMetrics <ImagesComparisonMetrics>`
-   * - ``NGTDMFeatures``
-     - ``HMB.HandCraftedFeatures``
-     - function
-     - :doc:`HandCraftedFeatures <HandCraftedFeatures>`
-   * - ``NLTKFindDownload``
-     - ``HMB.Initializations``
-     - function
-     - :doc:`Initializations <Initializations>`
-   * - ``NStepTDAgent``
-     - ``HMB.AgentsHelper``
-     - class
-     - :doc:`AgentsHelper <AgentsHelper>`
    * - ``NeuralAdditiveModel``
      - ``HMB.PyTorchTabularModelsZoo``
      - class
@@ -2212,6 +2604,14 @@ The glossary currently covers **868 public symbols** across the
      - ``HMB.PyTorchClassificationModelsZoo``
      - class
      - :doc:`PyTorchClassificationModelsZoo <PyTorchClassificationModelsZoo>`
+   * - ``NGTDMFeatures``
+     - ``HMB.HandCraftedFeatures``
+     - function
+     - :doc:`HandCraftedFeatures <HandCraftedFeatures>`
+   * - ``NLTKFindDownload``
+     - ``HMB.TextHelper``
+     - function
+     - :doc:`TextHelper <TextHelper>`
    * - ``NoiseQualityMeasure``
      - ``HMB.ImagesComparisonMetrics``
      - function
@@ -2224,22 +2624,6 @@ The glossary currently covers **868 public symbols** across the
      - ``HMB.StatisticalAnalysisHelper``
      - function
      - :doc:`StatisticalAnalysisHelper <StatisticalAnalysisHelper>`
-   * - ``NormalizeHistopathologyDatasetSplits``
-     - ``HMB.WSIHelper``
-     - function
-     - :doc:`WSIHelper <WSIHelper>`
-   * - ``NormalizeList``
-     - ``HMB.Utils``
-     - function
-     - :doc:`Utils <Utils>`
-   * - ``NormalizeRows``
-     - ``HMB.ImagesNormalization``
-     - function
-     - :doc:`ImagesNormalization <ImagesNormalization>`
-   * - ``NormalizeUnicode``
-     - ``HMB.Utils``
-     - function
-     - :doc:`Utils <Utils>`
    * - ``NormalizedCrossCorrelation``
      - ``HMB.ImagesComparisonMetrics``
      - function
@@ -2252,22 +2636,46 @@ The glossary currently covers **868 public symbols** across the
      - ``HMB.ImagesComparisonMetrics``
      - function
      - :doc:`ImagesComparisonMetrics <ImagesComparisonMetrics>`
-   * - ``NumpyEncoder``
-     - ``HMB.Utils``
-     - class
-     - :doc:`Utils <Utils>`
-   * - ``OD2RGB``
+   * - ``NormalizeHistopathologyDatasetSplits``
+     - ``HMB.WSIHelper``
+     - function
+     - :doc:`WSIHelper <WSIHelper>`
+   * - ``NormalizeList``
+     - ``HMB.NumericHelper``
+     - function
+     - :doc:`NumericHelper <NumericHelper>`
+   * - ``NormalizeRows``
      - ``HMB.ImagesNormalization``
      - function
      - :doc:`ImagesNormalization <ImagesNormalization>`
-   * - ``ORBFeatureMatchCount``
-     - ``HMB.ImagesComparisonMetrics``
+   * - ``NormalizeUnicode``
+     - ``HMB.StringsHelper``
      - function
-     - :doc:`ImagesComparisonMetrics <ImagesComparisonMetrics>`
+     - :doc:`StringsHelper <StringsHelper>`
+   * - ``NStepTDAgent``
+     - ``HMB.AgentsHelper``
+     - class
+     - :doc:`AgentsHelper <AgentsHelper>`
+   * - ``NumpyEncoder``
+     - ``HMB.SerializationHelper``
+     - class
+     - :doc:`SerializationHelper <SerializationHelper>`
    * - ``OccludeImage``
      - ``HMB.ImagesHelper``
      - function
      - :doc:`ImagesHelper <ImagesHelper>`
+   * - ``OD2RGB``
+     - ``HMB.ImagesNormalization``
+     - function
+     - :doc:`ImagesNormalization <ImagesNormalization>`
+   * - ``OKABE_ITO_PALETTE``
+     - ``HMB.PlotsHelper``
+     - constant
+     - :doc:`PlotsHelper <PlotsHelper>`
+   * - ``ONE_HALF_COLUMN_INCHES``
+     - ``HMB.PlotsHelper``
+     - constant
+     - :doc:`PlotsHelper <PlotsHelper>`
    * - ``OptunaMLPipelineSHAPExplainer``
      - ``HMB.ExplainabilityHelper``
      - class
@@ -2288,6 +2696,14 @@ The glossary currently covers **868 public symbols** across the
      - ``HMB.MachineLearningHelper``
      - function
      - :doc:`MachineLearningHelper <MachineLearningHelper>`
+   * - ``ORBFeatureMatchCount``
+     - ``HMB.ImagesComparisonMetrics``
+     - function
+     - :doc:`ImagesComparisonMetrics <ImagesComparisonMetrics>`
+   * - ``OrthogonalityPenalty``
+     - ``HMB.PyTorchClassificationLosses``
+     - function
+     - :doc:`PyTorchClassificationLosses <PyTorchClassificationLosses>`
    * - ``OrthogonalityRegularizer``
      - ``HMB.PyTorchClassificationLosses``
      - function
@@ -2300,10 +2716,6 @@ The glossary currently covers **868 public symbols** across the
      - ``HMB.ImagesHelper``
      - function
      - :doc:`ImagesHelper <ImagesHelper>`
-   * - ``PDFContainsText``
-     - ``HMB.PDFHelper``
-     - function
-     - :doc:`PDFHelper <PDFHelper>`
    * - ``PadToSize``
      - ``HMB.ImagesHelper``
      - function
@@ -2312,10 +2724,22 @@ The glossary currently covers **868 public symbols** across the
      - ``HMB.ImagesHelper``
      - function
      - :doc:`ImagesHelper <ImagesHelper>`
-   * - ``ParseSizeString``
-     - ``HMB.Utils``
+   * - ``PairedTTest``
+     - ``HMB.StatisticalAnalysisHelper``
      - function
-     - :doc:`Utils <Utils>`
+     - :doc:`StatisticalAnalysisHelper <StatisticalAnalysisHelper>`
+   * - ``ParseSizeString``
+     - ``HMB.FileSystemHelper``
+     - function
+     - :doc:`FileSystemHelper <FileSystemHelper>`
+   * - ``ParseTileCoordinatesFromFilenames``
+     - ``HMB.WSIHelper``
+     - function
+     - :doc:`WSIHelper <WSIHelper>`
+   * - ``ParseTrialArraysFromCell``
+     - ``HMB.StatisticalAnalysisHelper``
+     - function
+     - :doc:`StatisticalAnalysisHelper <StatisticalAnalysisHelper>`
    * - ``ParticleSwarmOptimizer``
      - ``HMB.MetaheuristicsHelper``
      - function
@@ -2336,6 +2760,10 @@ The glossary currently covers **868 public symbols** across the
      - ``HMB.PyTorchClassificationModelsZoo``
      - class
      - :doc:`PyTorchClassificationModelsZoo <PyTorchClassificationModelsZoo>`
+   * - ``PDFContainsText``
+     - ``HMB.PDFHelper``
+     - function
+     - :doc:`PDFHelper <PDFHelper>`
    * - ``PeakSignalToNoiseRatio``
      - ``HMB.ImagesComparisonMetrics``
      - function
@@ -2372,6 +2800,10 @@ The glossary currently covers **868 public symbols** across the
      - ``HMB.StatisticalAnalysisHelper``
      - function
      - :doc:`StatisticalAnalysisHelper <StatisticalAnalysisHelper>`
+   * - ``PeriodicTestMetricsCallback``
+     - ``HMB.TFHelper``
+     - class
+     - :doc:`TFHelper <TFHelper>`
    * - ``PhaseCongruency``
      - ``HMB.ImagesComparisonMetrics``
      - function
@@ -2384,6 +2816,10 @@ The glossary currently covers **868 public symbols** across the
      - ``HMB.ImagesHelper``
      - function
      - :doc:`ImagesHelper <ImagesHelper>`
+   * - ``PlattCalibrator``
+     - ``HMB.PerformanceMetrics``
+     - class
+     - :doc:`PerformanceMetrics <PerformanceMetrics>`
    * - ``PlotApproachesComplexityComparison``
      - ``HMB.PlotsHelper``
      - function
@@ -2424,10 +2860,6 @@ The glossary currently covers **868 public symbols** across the
      - ``HMB.PerformanceMetrics``
      - function
      - :doc:`PerformanceMetrics <PerformanceMetrics>`
-   * - ``PlotConfusionMatrix``
-     - ``HMB.PlotsHelper``
-     - function
-     - :doc:`PlotsHelper <PlotsHelper>`
    * - ``PlotConfusionMatrixGrid``
      - ``HMB.MachineLearningHelper``
      - function
@@ -2516,10 +2948,6 @@ The glossary currently covers **868 public symbols** across the
      - ``HMB.PerformanceMetrics``
      - function
      - :doc:`PerformanceMetrics <PerformanceMetrics>`
-   * - ``PlotPRCCurve``
-     - ``HMB.PerformanceMetrics``
-     - function
-     - :doc:`PerformanceMetrics <PerformanceMetrics>`
    * - ``PlotPartialDependence``
      - ``HMB.ExplainabilityHelper``
      - function
@@ -2528,6 +2956,10 @@ The glossary currently covers **868 public symbols** across the
      - ``HMB.PlotsHelper``
      - function
      - :doc:`PlotsHelper <PlotsHelper>`
+   * - ``PlotPRCCurve``
+     - ``HMB.PerformanceMetrics``
+     - function
+     - :doc:`PerformanceMetrics <PerformanceMetrics>`
    * - ``PlotPrecisionRecallMultiClass``
      - ``HMB.PerformanceMetrics``
      - function
@@ -2536,11 +2968,15 @@ The glossary currently covers **868 public symbols** across the
      - ``HMB.PerformanceMetrics``
      - function
      - :doc:`PerformanceMetrics <PerformanceMetrics>`
-   * - ``PlotROCAUCCurve``
+   * - ``PlotPredictionDistribution``
+     - ``HMB.TFHelper``
+     - function
+     - :doc:`TFHelper <TFHelper>`
+   * - ``PlotRegressionResults``
      - ``HMB.PerformanceMetrics``
      - function
      - :doc:`PerformanceMetrics <PerformanceMetrics>`
-   * - ``PlotRegressionResults``
+   * - ``PlotROCAUCCurve``
      - ``HMB.PerformanceMetrics``
      - function
      - :doc:`PerformanceMetrics <PerformanceMetrics>`
@@ -2548,14 +2984,14 @@ The glossary currently covers **868 public symbols** across the
      - ``HMB.PlotsHelper``
      - function
      - :doc:`PlotsHelper <PlotsHelper>`
-   * - ``PlotSHAPSummary``
-     - ``HMB.ExplainabilityHelper``
-     - function
-     - :doc:`ExplainabilityHelper <ExplainabilityHelper>`
    * - ``PlotScatterPlot``
      - ``HMB.PlotsHelper``
      - function
      - :doc:`PlotsHelper <PlotsHelper>`
+   * - ``PlotSHAPSummary``
+     - ``HMB.ExplainabilityHelper``
+     - function
+     - :doc:`ExplainabilityHelper <ExplainabilityHelper>`
    * - ``PlotTopKAccuracyCurve``
      - ``HMB.PerformanceMetrics``
      - function
@@ -2584,10 +3020,22 @@ The glossary currently covers **868 public symbols** across the
      - ``HMB.PerformanceMetrics``
      - function
      - :doc:`PerformanceMetrics <PerformanceMetrics>`
+   * - ``PredictImage``
+     - ``HMB.InferenceServerHelper``
+     - function
+     - :doc:`InferenceServerHelper <InferenceServerHelper>`
+   * - ``PredictLearnerProba``
+     - ``HMB.PyTorchTrainingPipeline``
+     - function
+     - :doc:`PyTorchTrainingPipeline <PyTorchTrainingPipeline>`
    * - ``PrepareAnnotationsForLevel``
      - ``HMB.WSIHelper``
      - function
      - :doc:`WSIHelper <WSIHelper>`
+   * - ``PrepareHardenedSplits``
+     - ``HMB.DatasetsHelper``
+     - function
+     - :doc:`DatasetsHelper <DatasetsHelper>`
    * - ``PreparePredTensorToNumpy``
      - ``HMB.PyTorchHelper``
      - function
@@ -2596,14 +3044,18 @@ The glossary currently covers **868 public symbols** across the
      - ``HMB.TFUNetHelper``
      - function
      - :doc:`TFUNetHelper <TFUNetHelper>`
+   * - ``PreprocessImageToTensor``
+     - ``HMB.InferenceServerHelper``
+     - function
+     - :doc:`InferenceServerHelper <InferenceServerHelper>`
    * - ``PrintGPUSpecs``
-     - ``HMB.Initializations``
+     - ``HMB.GPUHelper``
      - function
-     - :doc:`Initializations <Initializations>`
+     - :doc:`GPUHelper <GPUHelper>`
    * - ``PrintHyperParamsList``
-     - ``HMB.Utils``
+     - ``HMB.SerializationHelper``
      - function
-     - :doc:`Utils <Utils>`
+     - :doc:`SerializationHelper <SerializationHelper>`
    * - ``PriorInformationGeneric``
      - ``HMB.ImagesHelper``
      - function
@@ -2620,6 +3072,10 @@ The glossary currently covers **868 public symbols** across the
      - ``HMB.AgentsHelper``
      - class
      - :doc:`AgentsHelper <AgentsHelper>`
+   * - ``ProbeNvidiaGpus``
+     - ``HMB.GPUHelper``
+     - function
+     - :doc:`GPUHelper <GPUHelper>`
    * - ``PyTorchClassificationTrainingPipeline``
      - ``HMB.PyTorchTrainingPipeline``
      - class
@@ -2676,18 +3132,6 @@ The glossary currently covers **868 public symbols** across the
      - ``HMB.TFUNetHelper``
      - class
      - :doc:`TFUNetHelper <TFUNetHelper>`
-   * - ``RGB2LAB``
-     - ``HMB.ImagesNormalization``
-     - function
-     - :doc:`ImagesNormalization <ImagesNormalization>`
-   * - ``RGB2OD``
-     - ``HMB.ImagesNormalization``
-     - function
-     - :doc:`ImagesNormalization <ImagesNormalization>`
-   * - ``ROCAUCScore``
-     - ``HMB.PerformanceMetrics``
-     - function
-     - :doc:`PerformanceMetrics <PerformanceMetrics>`
    * - ``RandomAgent``
      - ``HMB.AgentsHelper``
      - class
@@ -2696,10 +3140,18 @@ The glossary currently covers **868 public symbols** across the
      - ``HMB.MetaheuristicsHelper``
      - function
      - :doc:`MetaheuristicsHelper <MetaheuristicsHelper>`
+   * - ``RangePenalty``
+     - ``HMB.PyTorchClassificationLosses``
+     - function
+     - :doc:`PyTorchClassificationLosses <PyTorchClassificationLosses>`
    * - ``RawImageFolder``
      - ``HMB.DatasetsHelper``
      - class
      - :doc:`DatasetsHelper <DatasetsHelper>`
+   * - ``RDropConsistencyLoss``
+     - ``HMB.PyTorchClassificationLosses``
+     - function
+     - :doc:`PyTorchClassificationLosses <PyTorchClassificationLosses>`
    * - ``ReadAndConcatCsv``
      - ``HMB.DatasetsHelper``
      - function
@@ -2709,13 +3161,13 @@ The glossary currently covers **868 public symbols** across the
      - function
      - :doc:`WSIHelper <WSIHelper>`
    * - ``ReadExcelFile``
-     - ``HMB.Utils``
+     - ``HMB.SerializationHelper``
      - function
-     - :doc:`Utils <Utils>`
+     - :doc:`SerializationHelper <SerializationHelper>`
    * - ``ReadFileWithFallbackEncodings``
-     - ``HMB.Utils``
+     - ``HMB.SerializationHelper``
      - function
-     - :doc:`Utils <Utils>`
+     - :doc:`SerializationHelper <SerializationHelper>`
    * - ``ReadFullPDF``
      - ``HMB.PDFHelper``
      - function
@@ -2729,9 +3181,13 @@ The glossary currently covers **868 public symbols** across the
      - function
      - :doc:`ImagesHelper <ImagesHelper>`
    * - ``ReadJsonFile``
-     - ``HMB.Utils``
+     - ``HMB.SerializationHelper``
      - function
-     - :doc:`Utils <Utils>`
+     - :doc:`SerializationHelper <SerializationHelper>`
+   * - ``ReadLatestPointer``
+     - ``HMB.SerializationHelper``
+     - function
+     - :doc:`SerializationHelper <SerializationHelper>`
    * - ``ReadMask``
      - ``HMB.ImagesHelper``
      - function
@@ -2741,21 +3197,21 @@ The glossary currently covers **868 public symbols** across the
      - function
      - :doc:`PDFHelper <PDFHelper>`
    * - ``ReadPickleFile``
-     - ``HMB.Utils``
+     - ``HMB.SerializationHelper``
      - function
-     - :doc:`Utils <Utils>`
+     - :doc:`SerializationHelper <SerializationHelper>`
    * - ``ReadProjectConfig``
-     - ``HMB.Utils``
+     - ``HMB.SerializationHelper``
      - function
-     - :doc:`Utils <Utils>`
+     - :doc:`SerializationHelper <SerializationHelper>`
    * - ``ReadRGBA``
      - ``HMB.ImagesHelper``
      - function
      - :doc:`ImagesHelper <ImagesHelper>`
    * - ``ReadTextFile``
-     - ``HMB.Utils``
+     - ``HMB.SerializationHelper``
      - function
-     - :doc:`Utils <Utils>`
+     - :doc:`SerializationHelper <SerializationHelper>`
    * - ``ReadVolume``
      - ``HMB.ImagesHelper``
      - function
@@ -2788,22 +3244,34 @@ The glossary currently covers **868 public symbols** across the
      - ``HMB.PDFHelper``
      - function
      - :doc:`PDFHelper <PDFHelper>`
+   * - ``ReduceShapToImportance``
+     - ``HMB.ExplainabilityHelper``
+     - function
+     - :doc:`ExplainabilityHelper <ExplainabilityHelper>`
    * - ``ReinhardColorNormalization``
      - ``HMB.ImagesNormalization``
      - class
      - :doc:`ImagesNormalization <ImagesNormalization>`
+   * - ``ReleaseGpuLease``
+     - ``HMB.GPUHelper``
+     - function
+     - :doc:`GPUHelper <GPUHelper>`
+   * - ``RenderMatplotlibExport``
+     - ``HMB.StreamlitHelper``
+     - function
+     - :doc:`StreamlitHelper <StreamlitHelper>`
+   * - ``RenderPlotlyExport``
+     - ``HMB.StreamlitHelper``
+     - function
+     - :doc:`StreamlitHelper <StreamlitHelper>`
    * - ``ReplayBuffer``
      - ``HMB.AgentsHelper``
      - class
      - :doc:`AgentsHelper <AgentsHelper>`
-   * - ``ResNetTabularModel``
-     - ``HMB.PyTorchTabularModelsZoo``
-     - class
-     - :doc:`PyTorchTabularModelsZoo <PyTorchTabularModelsZoo>`
    * - ``Rescale``
-     - ``HMB.Utils``
+     - ``HMB.NumericHelper``
      - function
-     - :doc:`Utils <Utils>`
+     - :doc:`NumericHelper <NumericHelper>`
    * - ``RescaleToMpp``
      - ``HMB.ImagesHelper``
      - function
@@ -2832,6 +3300,10 @@ The glossary currently covers **868 public symbols** across the
      - ``HMB.TFUNetHelper``
      - class
      - :doc:`TFUNetHelper <TFUNetHelper>`
+   * - ``ResidualCNN1DModel``
+     - ``HMB.PyTorchTabularModelsZoo``
+     - class
+     - :doc:`PyTorchTabularModelsZoo <PyTorchTabularModelsZoo>`
    * - ``ResidualUNet``
      - ``HMB.PyTorchUNetModelsZoo``
      - class
@@ -2844,19 +3316,47 @@ The glossary currently covers **868 public symbols** across the
      - ``HMB.ImagesHelper``
      - function
      - :doc:`ImagesHelper <ImagesHelper>`
+   * - ``ResNetTabularModel``
+     - ``HMB.PyTorchTabularModelsZoo``
+     - class
+     - :doc:`PyTorchTabularModelsZoo <PyTorchTabularModelsZoo>`
+   * - ``ResolvePath``
+     - ``HMB.SerializationHelper``
+     - function
+     - :doc:`SerializationHelper <SerializationHelper>`
+   * - ``ResolveViTModelName``
+     - ``HMB.PyTorchClassificationModelsZoo``
+     - function
+     - :doc:`PyTorchClassificationModelsZoo <PyTorchClassificationModelsZoo>`
    * - ``ResourceMonitor``
      - ``HMB.ResourceMonitorHelper``
      - class
      - :doc:`ResourceMonitorHelper <ResourceMonitorHelper>`
    * - ``Retry``
-     - ``HMB.Utils``
+     - ``HMB.TimingHelper``
      - function
-     - :doc:`Utils <Utils>`
+     - :doc:`TimingHelper <TimingHelper>`
    * - ``RetryCall``
-     - ``HMB.Utils``
+     - ``HMB.TimingHelper``
      - function
-     - :doc:`Utils <Utils>`
+     - :doc:`TimingHelper <TimingHelper>`
+   * - ``RGB2LAB``
+     - ``HMB.ImagesNormalization``
+     - function
+     - :doc:`ImagesNormalization <ImagesNormalization>`
+   * - ``RGB2OD``
+     - ``HMB.ImagesNormalization``
+     - function
+     - :doc:`ImagesNormalization <ImagesNormalization>`
+   * - ``RidgeStackingMetaLearner``
+     - ``HMB.VotingHelper``
+     - class
+     - :doc:`VotingHelper <VotingHelper>`
    * - ``RiskCoverageCurve``
+     - ``HMB.PerformanceMetrics``
+     - function
+     - :doc:`PerformanceMetrics <PerformanceMetrics>`
+   * - ``ROCAUCScore``
      - ``HMB.PerformanceMetrics``
      - function
      - :doc:`PerformanceMetrics <PerformanceMetrics>`
@@ -2873,9 +3373,29 @@ The glossary currently covers **868 public symbols** across the
      - function
      - :doc:`PDFHelper <PDFHelper>`
    * - ``RoundToSignificantFigures``
-     - ``HMB.Utils``
+     - ``HMB.NumericHelper``
      - function
-     - :doc:`Utils <Utils>`
+     - :doc:`NumericHelper <NumericHelper>`
+   * - ``SafeCall``
+     - ``HMB.LoggingHelper``
+     - function
+     - :doc:`LoggingHelper <LoggingHelper>`
+   * - ``SafeDivide``
+     - ``HMB.NumericHelper``
+     - function
+     - :doc:`NumericHelper <NumericHelper>`
+   * - ``SafeParseProbabilities``
+     - ``HMB.PerformanceMetrics``
+     - function
+     - :doc:`PerformanceMetrics <PerformanceMetrics>`
+   * - ``SafeReadCsv``
+     - ``HMB.DatasetsHelper``
+     - function
+     - :doc:`DatasetsHelper <DatasetsHelper>`
+   * - ``SafeTrapz``
+     - ``HMB.NumericHelper``
+     - function
+     - :doc:`NumericHelper <NumericHelper>`
    * - ``SAINTIntersampleAttention``
      - ``HMB.PyTorchTabularModelsZoo``
      - class
@@ -2884,62 +3404,6 @@ The glossary currently covers **868 public symbols** across the
      - ``HMB.PyTorchTabularModelsZoo``
      - class
      - :doc:`PyTorchTabularModelsZoo <PyTorchTabularModelsZoo>`
-   * - ``SARSAAgent``
-     - ``HMB.AgentsHelper``
-     - class
-     - :doc:`AgentsHelper <AgentsHelper>`
-   * - ``SARSALambdaAgent``
-     - ``HMB.AgentsHelper``
-     - class
-     - :doc:`AgentsHelper <AgentsHelper>`
-   * - ``SCSEBlock``
-     - ``HMB.TFAttentionBlocks``
-     - class
-     - :doc:`TFAttentionBlocks <TFAttentionBlocks>`
-   * - ``SEBlock``
-     - ``HMB.PyTorchUNetModelsZoo``
-     - class
-     - :doc:`PyTorchUNetModelsZoo <PyTorchUNetModelsZoo>`
-   * - ``SEBlock``
-     - ``HMB.TFAttentionBlocks``
-     - class
-     - :doc:`TFAttentionBlocks <TFAttentionBlocks>`
-   * - ``SEBlock``
-     - ``HMB.TFUNetHelper``
-     - class
-     - :doc:`TFUNetHelper <TFUNetHelper>`
-   * - ``SEUNet``
-     - ``HMB.PyTorchUNetModelsZoo``
-     - class
-     - :doc:`PyTorchUNetModelsZoo <PyTorchUNetModelsZoo>`
-   * - ``SEUNet``
-     - ``HMB.TFUNetHelper``
-     - class
-     - :doc:`TFUNetHelper <TFUNetHelper>`
-   * - ``SKBlock``
-     - ``HMB.TFAttentionBlocks``
-     - class
-     - :doc:`TFAttentionBlocks <TFAttentionBlocks>`
-   * - ``SafeCall``
-     - ``HMB.Utils``
-     - function
-     - :doc:`Utils <Utils>`
-   * - ``SafeDivide``
-     - ``HMB.Utils``
-     - function
-     - :doc:`Utils <Utils>`
-   * - ``SafeParseProbabilities``
-     - ``HMB.Utils``
-     - function
-     - :doc:`Utils <Utils>`
-   * - ``SafeReadCsv``
-     - ``HMB.DatasetsHelper``
-     - function
-     - :doc:`DatasetsHelper <DatasetsHelper>`
-   * - ``SafeTrapz``
-     - ``HMB.Utils``
-     - function
-     - :doc:`Utils <Utils>`
    * - ``SampleMonteCarloDirichletFromProbs``
      - ``HMB.PerformanceMetrics``
      - function
@@ -2949,9 +3413,21 @@ The glossary currently covers **868 public symbols** across the
      - function
      - :doc:`DatasetsHelper <DatasetsHelper>`
    * - ``SanitizeFileName``
-     - ``HMB.Utils``
+     - ``HMB.FileSystemHelper``
      - function
-     - :doc:`Utils <Utils>`
+     - :doc:`FileSystemHelper <FileSystemHelper>`
+   * - ``SanitizeProbabilityMatrix``
+     - ``HMB.PerformanceMetrics``
+     - function
+     - :doc:`PerformanceMetrics <PerformanceMetrics>`
+   * - ``SARSAAgent``
+     - ``HMB.AgentsHelper``
+     - class
+     - :doc:`AgentsHelper <AgentsHelper>`
+   * - ``SARSALambdaAgent``
+     - ``HMB.AgentsHelper``
+     - class
+     - :doc:`AgentsHelper <AgentsHelper>`
    * - ``SaturateImage``
      - ``HMB.ImagesHelper``
      - function
@@ -2960,10 +3436,18 @@ The glossary currently covers **868 public symbols** across the
      - ``HMB.AgentsHelper``
      - function
      - :doc:`AgentsHelper <AgentsHelper>`
+   * - ``SaveAsLatexTable``
+     - ``HMB.LaTeXHelper``
+     - function
+     - :doc:`LaTeXHelper <LaTeXHelper>`
    * - ``SaveAugmentedImages``
      - ``HMB.DataAugmentationHelper``
      - function
      - :doc:`DataAugmentationHelper <DataAugmentationHelper>`
+   * - ``SaveCachedArray``
+     - ``HMB.SerializationHelper``
+     - function
+     - :doc:`SerializationHelper <SerializationHelper>`
    * - ``SaveCheckpoint``
      - ``HMB.PyTorchHelper``
      - function
@@ -2980,18 +3464,22 @@ The glossary currently covers **868 public symbols** across the
      - ``HMB.ImagesHelper``
      - function
      - :doc:`ImagesHelper <ImagesHelper>`
-   * - ``SaveMLModel``
-     - ``HMB.MachineLearningHelper``
-     - function
-     - :doc:`MachineLearningHelper <MachineLearningHelper>`
    * - ``SaveMatplotlibFigure``
      - ``HMB.PlotsHelper``
      - function
      - :doc:`PlotsHelper <PlotsHelper>`
+   * - ``SaveMLModel``
+     - ``HMB.MachineLearningHelper``
+     - function
+     - :doc:`MachineLearningHelper <MachineLearningHelper>`
    * - ``SaveModel``
      - ``HMB.PyTorchHelper``
      - function
      - :doc:`PyTorchHelper <PyTorchHelper>`
+   * - ``SaveMultiMetricLatexTable``
+     - ``HMB.LaTeXHelper``
+     - function
+     - :doc:`LaTeXHelper <LaTeXHelper>`
    * - ``SaveNormalizer``
      - ``HMB.ImagesNormalization``
      - function
@@ -3009,9 +3497,25 @@ The glossary currently covers **868 public symbols** across the
      - function
      - :doc:`TFHelper <TFHelper>`
    * - ``SaveYaml``
-     - ``HMB.Utils``
+     - ``HMB.SerializationHelper``
      - function
-     - :doc:`Utils <Utils>`
+     - :doc:`SerializationHelper <SerializationHelper>`
+   * - ``SCSEBlock``
+     - ``HMB.TFAttentionBlocks``
+     - class
+     - :doc:`TFAttentionBlocks <TFAttentionBlocks>`
+   * - ``SEBlock``
+     - ``HMB.PyTorchUNetModelsZoo``
+     - class
+     - :doc:`PyTorchUNetModelsZoo <PyTorchUNetModelsZoo>`
+   * - ``SEBlock``
+     - ``HMB.TFAttentionBlocks``
+     - class
+     - :doc:`TFAttentionBlocks <TFAttentionBlocks>`
+   * - ``SEBlock``
+     - ``HMB.TFUNetHelper``
+     - class
+     - :doc:`TFUNetHelper <TFUNetHelper>`
    * - ``SeedEverything``
      - ``HMB.Initializations``
      - function
@@ -3021,9 +3525,9 @@ The glossary currently covers **868 public symbols** across the
      - class
      - :doc:`TFUNetHelper <TFUNetHelper>`
    * - ``SelectBalancedImages``
-     - ``HMB.Utils``
+     - ``HMB.ImagesHelper``
      - function
-     - :doc:`Utils <Utils>`
+     - :doc:`ImagesHelper <ImagesHelper>`
    * - ``SentenceSimilarity``
      - ``HMB.TextHelper``
      - function
@@ -3037,13 +3541,17 @@ The glossary currently covers **868 public symbols** across the
      - function
      - :doc:`Initializations <Initializations>`
    * - ``SetVerbosity``
-     - ``HMB.Utils``
+     - ``HMB.LoggingHelper``
      - function
-     - :doc:`Utils <Utils>`
-   * - ``ShapSummaryPlot``
-     - ``HMB.ExplainabilityHelper``
-     - function
-     - :doc:`ExplainabilityHelper <ExplainabilityHelper>`
+     - :doc:`LoggingHelper <LoggingHelper>`
+   * - ``SEUNet``
+     - ``HMB.PyTorchUNetModelsZoo``
+     - class
+     - :doc:`PyTorchUNetModelsZoo <PyTorchUNetModelsZoo>`
+   * - ``SEUNet``
+     - ``HMB.TFUNetHelper``
+     - class
+     - :doc:`TFUNetHelper <TFUNetHelper>`
    * - ``ShapeFeatures2D``
      - ``HMB.HandCraftedFeatures``
      - function
@@ -3056,42 +3564,62 @@ The glossary currently covers **868 public symbols** across the
      - ``HMB.PyTorchTabularModelsZoo``
      - class
      - :doc:`PyTorchTabularModelsZoo <PyTorchTabularModelsZoo>`
-   * - ``ShowGPUUtilization``
-     - ``HMB.Initializations``
+   * - ``ShapSummaryPlot``
+     - ``HMB.ExplainabilityHelper``
      - function
-     - :doc:`Initializations <Initializations>`
+     - :doc:`ExplainabilityHelper <ExplainabilityHelper>`
+   * - ``SharpnessAwareMinimizationPerturb``
+     - ``HMB.PyTorchClassificationLosses``
+     - function
+     - :doc:`PyTorchClassificationLosses <PyTorchClassificationLosses>`
+   * - ``ShowGPUUtilization``
+     - ``HMB.GPUHelper``
+     - function
+     - :doc:`GPUHelper <GPUHelper>`
    * - ``ShowGPUUtilizationThread``
-     - ``HMB.Initializations``
+     - ``HMB.GPUHelper``
      - class
-     - :doc:`Initializations <Initializations>`
+     - :doc:`GPUHelper <GPUHelper>`
    * - ``ShuffleColors``
      - ``HMB.PlotsHelper``
      - function
      - :doc:`PlotsHelper <PlotsHelper>`
    * - ``SimpleSerializeForJson``
-     - ``HMB.Utils``
+     - ``HMB.SerializationHelper``
      - function
-     - :doc:`Utils <Utils>`
+     - :doc:`SerializationHelper <SerializationHelper>`
    * - ``SimulatedAnnealingOptimizer``
      - ``HMB.MetaheuristicsHelper``
      - function
      - :doc:`MetaheuristicsHelper <MetaheuristicsHelper>`
-   * - ``Slugify``
-     - ``HMB.Utils``
+   * - ``SimulateTemporalEvolution``
+     - ``HMB.SpatialAnalysisHelper``
      - function
-     - :doc:`Utils <Utils>`
+     - :doc:`SpatialAnalysisHelper <SpatialAnalysisHelper>`
+   * - ``SINGLE_COLUMN_INCHES``
+     - ``HMB.PlotsHelper``
+     - constant
+     - :doc:`PlotsHelper <PlotsHelper>`
+   * - ``SKBlock``
+     - ``HMB.TFAttentionBlocks``
+     - class
+     - :doc:`TFAttentionBlocks <TFAttentionBlocks>`
+   * - ``Slugify``
+     - ``HMB.StringsHelper``
+     - function
+     - :doc:`StringsHelper <StringsHelper>`
    * - ``SmoothGrad``
      - ``HMB.ExplainabilityHelper``
      - function
      - :doc:`ExplainabilityHelper <ExplainabilityHelper>`
-   * - ``SoftSplit``
-     - ``HMB.PyTorchClassificationModelsZoo``
-     - class
-     - :doc:`PyTorchClassificationModelsZoo <PyTorchClassificationModelsZoo>`
    * - ``SoftmaxPolicyAgent``
      - ``HMB.AgentsHelper``
      - class
      - :doc:`AgentsHelper <AgentsHelper>`
+   * - ``SoftSplit``
+     - ``HMB.PyTorchClassificationModelsZoo``
+     - class
+     - :doc:`PyTorchClassificationModelsZoo <PyTorchClassificationModelsZoo>`
    * - ``SophiaG``
      - ``HMB.PyTorchHelper``
      - class
@@ -3124,6 +3652,10 @@ The glossary currently covers **868 public symbols** across the
      - ``HMB.AudioHelper``
      - function
      - :doc:`AudioHelper <AudioHelper>`
+   * - ``SplitIndices``
+     - ``HMB.DatasetsHelper``
+     - function
+     - :doc:`DatasetsHelper <DatasetsHelper>`
    * - ``SplitPDF``
      - ``HMB.PDFHelper``
      - function
@@ -3140,6 +3672,10 @@ The glossary currently covers **868 public symbols** across the
      - ``HMB.ImagesNormalization``
      - function
      - :doc:`ImagesNormalization <ImagesNormalization>`
+   * - ``STAT_METHODS``
+     - ``HMB.StatisticalAnalysisHelper``
+     - constant
+     - :doc:`StatisticalAnalysisHelper <StatisticalAnalysisHelper>`
    * - ``StatisticalAnalysis``
      - ``HMB.StatisticalAnalysisHelper``
      - function
@@ -3152,6 +3688,10 @@ The glossary currently covers **868 public symbols** across the
      - ``HMB.TFHelper``
      - function
      - :doc:`TFHelper <TFHelper>`
+   * - ``STATS_CATEGORIZATION``
+     - ``HMB.StatisticalAnalysisHelper``
+     - constant
+     - :doc:`StatisticalAnalysisHelper <StatisticalAnalysisHelper>`
    * - ``StratifiedSplit``
      - ``HMB.MachineLearningHelper``
      - function
@@ -3172,6 +3712,14 @@ The glossary currently covers **868 public symbols** across the
      - ``HMB.TFHelper``
      - class
      - :doc:`TFHelper <TFHelper>`
+   * - ``SubsampleMinority``
+     - ``HMB.DatasetsHelper``
+     - function
+     - :doc:`DatasetsHelper <DatasetsHelper>`
+   * - ``SummarizeMatrixDataset``
+     - ``HMB.DatasetsHelper``
+     - function
+     - :doc:`DatasetsHelper <DatasetsHelper>`
    * - ``SummarizeText``
      - ``HMB.TextHelper``
      - function
@@ -3180,6 +3728,10 @@ The glossary currently covers **868 public symbols** across the
      - ``HMB.ImagesComparisonMetrics``
      - function
      - :doc:`ImagesComparisonMetrics <ImagesComparisonMetrics>`
+   * - ``SwiGLUFeedForward``
+     - ``HMB.PyTorchTabularModelsZoo``
+     - class
+     - :doc:`PyTorchTabularModelsZoo <PyTorchTabularModelsZoo>`
    * - ``T2TModule``
      - ``HMB.PyTorchClassificationModelsZoo``
      - class
@@ -3188,26 +3740,6 @@ The glossary currently covers **868 public symbols** across the
      - ``HMB.PyTorchClassificationModelsZoo``
      - class
      - :doc:`PyTorchClassificationModelsZoo <PyTorchClassificationModelsZoo>`
-   * - ``TCNModel``
-     - ``HMB.PyTorchTabularModelsZoo``
-     - class
-     - :doc:`PyTorchTabularModelsZoo <PyTorchTabularModelsZoo>`
-   * - ``TFDataset``
-     - ``HMB.TFHelper``
-     - function
-     - :doc:`TFHelper <TFHelper>`
-   * - ``TFFolderBasedDataPipeline``
-     - ``HMB.DatasetsHelper``
-     - class
-     - :doc:`DatasetsHelper <DatasetsHelper>`
-   * - ``TFGradCam``
-     - ``HMB.ExplainabilityHelper``
-     - function
-     - :doc:`ExplainabilityHelper <ExplainabilityHelper>`
-   * - ``TSNEFeaturesExplainability``
-     - ``HMB.ExplainabilityHelper``
-     - function
-     - :doc:`ExplainabilityHelper <ExplainabilityHelper>`
    * - ``TabTransformerModel``
      - ``HMB.PyTorchTabularModelsZoo``
      - class
@@ -3216,6 +3748,14 @@ The glossary currently covers **868 public symbols** across the
      - ``HMB.DatasetsHelper``
      - class
      - :doc:`DatasetsHelper <DatasetsHelper>`
+   * - ``TCNModel``
+     - ``HMB.PyTorchTabularModelsZoo``
+     - class
+     - :doc:`PyTorchTabularModelsZoo <PyTorchTabularModelsZoo>`
+   * - ``TemperatureScaler``
+     - ``HMB.PerformanceMetrics``
+     - class
+     - :doc:`PerformanceMetrics <PerformanceMetrics>`
    * - ``TemperatureScaling``
      - ``HMB.PerformanceMetrics``
      - function
@@ -3260,6 +3800,18 @@ The glossary currently covers **868 public symbols** across the
      - ``HMB.TextHelper``
      - function
      - :doc:`TextHelper <TextHelper>`
+   * - ``TFDataset``
+     - ``HMB.TFHelper``
+     - function
+     - :doc:`TFHelper <TFHelper>`
+   * - ``TFFolderBasedDataPipeline``
+     - ``HMB.DatasetsHelper``
+     - class
+     - :doc:`DatasetsHelper <DatasetsHelper>`
+   * - ``TFGradCam``
+     - ``HMB.ExplainabilityHelper``
+     - function
+     - :doc:`ExplainabilityHelper <ExplainabilityHelper>`
    * - ``ThreeStageFeatureEliminationCascade``
      - ``HMB.MachineLearningHelper``
      - function
@@ -3269,17 +3821,21 @@ The glossary currently covers **868 public symbols** across the
      - function
      - :doc:`WSIHelper <WSIHelper>`
    * - ``TimeIt``
-     - ``HMB.Utils``
+     - ``HMB.TimingHelper``
      - function
-     - :doc:`Utils <Utils>`
+     - :doc:`TimingHelper <TimingHelper>`
    * - ``TimerContext``
-     - ``HMB.Utils``
+     - ``HMB.TimingHelper``
      - class
-     - :doc:`Utils <Utils>`
+     - :doc:`TimingHelper <TimingHelper>`
    * - ``TimmModel``
      - ``HMB.AttentionMapsHelper``
      - function
      - :doc:`AttentionMapsHelper <AttentionMapsHelper>`
+   * - ``ToFeatureMatrix``
+     - ``HMB.MachineLearningHelper``
+     - function
+     - :doc:`MachineLearningHelper <MachineLearningHelper>`
    * - ``TokenTransformerBlock``
      - ``HMB.PyTorchClassificationModelsZoo``
      - class
@@ -3304,6 +3860,10 @@ The glossary currently covers **868 public symbols** across the
      - ``HMB.AgentsHelper``
      - function
      - :doc:`AgentsHelper <AgentsHelper>`
+   * - ``TrainClassBalancedLearner``
+     - ``HMB.PyTorchTrainingPipeline``
+     - function
+     - :doc:`PyTorchTrainingPipeline <PyTorchTrainingPipeline>`
    * - ``TrainEvaluateClassificationModel``
      - ``HMB.PyTorchTrainingPipeline``
      - function
@@ -3332,14 +3892,6 @@ The glossary currently covers **868 public symbols** across the
      - ``HMB.ExplainabilityHelper``
      - function
      - :doc:`ExplainabilityHelper <ExplainabilityHelper>`
-   * - ``TransUNet``
-     - ``HMB.PyTorchUNetModelsZoo``
-     - class
-     - :doc:`PyTorchUNetModelsZoo <PyTorchUNetModelsZoo>`
-   * - ``TransUNet``
-     - ``HMB.TFUNetHelper``
-     - class
-     - :doc:`TFUNetHelper <TFUNetHelper>`
    * - ``TransformerBlock``
      - ``HMB.PyTorchUNetModelsZoo``
      - class
@@ -3356,14 +3908,26 @@ The glossary currently covers **868 public symbols** across the
      - ``HMB.ImagesToEmbeddings``
      - class
      - :doc:`ImagesToEmbeddings <ImagesToEmbeddings>`
+   * - ``TransUNet``
+     - ``HMB.PyTorchUNetModelsZoo``
+     - class
+     - :doc:`PyTorchUNetModelsZoo <PyTorchUNetModelsZoo>`
+   * - ``TransUNet``
+     - ``HMB.TFUNetHelper``
+     - class
+     - :doc:`TFUNetHelper <TFUNetHelper>`
    * - ``TripletAttention``
      - ``HMB.TFAttentionBlocks``
      - class
      - :doc:`TFAttentionBlocks <TFAttentionBlocks>`
    * - ``TruncateText``
-     - ``HMB.Utils``
+     - ``HMB.StringsHelper``
      - function
-     - :doc:`Utils <Utils>`
+     - :doc:`StringsHelper <StringsHelper>`
+   * - ``TSNEFeaturesExplainability``
+     - ``HMB.ExplainabilityHelper``
+     - function
+     - :doc:`ExplainabilityHelper <ExplainabilityHelper>`
    * - ``TverskyLoss``
      - ``HMB.PyTorchSegmentationLosses``
      - class
@@ -3380,6 +3944,10 @@ The glossary currently covers **868 public symbols** across the
      - ``HMB.ExplainabilityHelper``
      - function
      - :doc:`ExplainabilityHelper <ExplainabilityHelper>`
+   * - ``UncertaintyWeightedMultiTaskLoss``
+     - ``HMB.PyTorchClassificationLosses``
+     - class
+     - :doc:`PyTorchClassificationLosses <PyTorchClassificationLosses>`
    * - ``UNet``
      - ``HMB.PyTorchUNetModelsZoo``
      - class
@@ -3396,6 +3964,10 @@ The glossary currently covers **868 public symbols** across the
      - ``HMB.ImagesComparisonMetrics``
      - function
      - :doc:`ImagesComparisonMetrics <ImagesComparisonMetrics>`
+   * - ``UpdateMatplotlibSettings``
+     - ``HMB.PlotsHelper``
+     - function
+     - :doc:`PlotsHelper <PlotsHelper>`
    * - ``UpResidualBlock``
      - ``HMB.TFHelper``
      - function
@@ -3404,10 +3976,6 @@ The glossary currently covers **868 public symbols** across the
      - ``HMB.TFHelper``
      - function
      - :doc:`TFHelper <TFHelper>`
-   * - ``UpdateMatplotlibSettings``
-     - ``HMB.Initializations``
-     - function
-     - :doc:`Initializations <Initializations>`
    * - ``VAEAnomalyDetector``
      - ``HMB.PyTorchTabularModelsZoo``
      - class
@@ -3416,18 +3984,18 @@ The glossary currently covers **868 public symbols** across the
      - ``HMB.PyTorchTabularModelsZoo``
      - class
      - :doc:`PyTorchTabularModelsZoo <PyTorchTabularModelsZoo>`
-   * - ``VNet``
-     - ``HMB.PyTorchUNetModelsZoo``
-     - class
-     - :doc:`PyTorchUNetModelsZoo <PyTorchUNetModelsZoo>`
-   * - ``VNet``
-     - ``HMB.TFUNetHelper``
-     - class
-     - :doc:`TFUNetHelper <TFUNetHelper>`
    * - ``VahadaneColorNormalization``
      - ``HMB.ImagesNormalization``
      - class
      - :doc:`ImagesNormalization <ImagesNormalization>`
+   * - ``ValidateAndLoadImage``
+     - ``HMB.InferenceServerHelper``
+     - function
+     - :doc:`InferenceServerHelper <InferenceServerHelper>`
+   * - ``ValidateSchemaCompatibility``
+     - ``HMB.DatasetsHelper``
+     - function
+     - :doc:`DatasetsHelper <DatasetsHelper>`
    * - ``ValidateYoloLabels``
      - ``HMB.YOLOHelper``
      - function
@@ -3436,14 +4004,14 @@ The glossary currently covers **868 public symbols** across the
      - ``HMB.VectorsHelper``
      - class
      - :doc:`VectorsHelper <VectorsHelper>`
-   * - ``ViTPatchDataGeneratorFromDataFrame``
-     - ``HMB.TFHelper``
-     - class
-     - :doc:`TFHelper <TFHelper>`
-   * - ``ViTPatchDataGeneratorFromFolder``
-     - ``HMB.TFHelper``
-     - class
-     - :doc:`TFHelper <TFHelper>`
+   * - ``VerifyFileArtifact``
+     - ``HMB.SerializationHelper``
+     - function
+     - :doc:`SerializationHelper <SerializationHelper>`
+   * - ``VIDEO_SUFFIXES``
+     - ``HMB.Initializations``
+     - constant
+     - :doc:`Initializations <Initializations>`
    * - ``VideosHelper``
      - ``HMB.VideosHelper``
      - class
@@ -3456,6 +4024,26 @@ The glossary currently covers **868 public symbols** across the
      - ``HMB.PyTorchClassificationModelsZoo``
      - class
      - :doc:`PyTorchClassificationModelsZoo <PyTorchClassificationModelsZoo>`
+   * - ``VIT_MODEL_NAME_ALIASES``
+     - ``HMB.PyTorchClassificationModelsZoo``
+     - constant
+     - :doc:`PyTorchClassificationModelsZoo <PyTorchClassificationModelsZoo>`
+   * - ``ViTPatchDataGeneratorFromDataFrame``
+     - ``HMB.TFHelper``
+     - class
+     - :doc:`TFHelper <TFHelper>`
+   * - ``ViTPatchDataGeneratorFromFolder``
+     - ``HMB.TFHelper``
+     - class
+     - :doc:`TFHelper <TFHelper>`
+   * - ``VNet``
+     - ``HMB.PyTorchUNetModelsZoo``
+     - class
+     - :doc:`PyTorchUNetModelsZoo <PyTorchUNetModelsZoo>`
+   * - ``VNet``
+     - ``HMB.TFUNetHelper``
+     - class
+     - :doc:`TFUNetHelper <TFUNetHelper>`
    * - ``VotingHelper``
      - ``HMB.VotingHelper``
      - class
@@ -3464,6 +4052,10 @@ The glossary currently covers **868 public symbols** across the
      - ``HMB.PyTorchHelper``
      - class
      - :doc:`PyTorchHelper <PyTorchHelper>`
+   * - ``WarnIfDiskLow``
+     - ``HMB.SerializationHelper``
+     - function
+     - :doc:`SerializationHelper <SerializationHelper>`
    * - ``WassersteinTopologicalLoss``
      - ``HMB.PyTorchClassificationLosses``
      - class
@@ -3472,22 +4064,31 @@ The glossary currently covers **868 public symbols** across the
      - ``HMB.MetaheuristicsHelper``
      - function
      - :doc:`MetaheuristicsHelper <MetaheuristicsHelper>`
+   * - ``WilcoxonSignedRankTest``
+     - ``HMB.StatisticalAnalysisHelper``
+     - function
+     - :doc:`StatisticalAnalysisHelper <StatisticalAnalysisHelper>`
+   * - ``WriteGeneratedMacros``
+     - ``HMB.LaTeXHelper``
+     - function
+     - :doc:`LaTeXHelper <LaTeXHelper>`
+   * - ``WriteLatestPointer``
+     - ``HMB.SerializationHelper``
+     - function
+     - :doc:`SerializationHelper <SerializationHelper>`
    * - ``WritePickleFile``
-     - ``HMB.Utils``
+     - ``HMB.SerializationHelper``
      - function
-     - :doc:`Utils <Utils>`
+     - :doc:`SerializationHelper <SerializationHelper>`
+   * - ``WriteStageMarker``
+     - ``HMB.SerializationHelper``
+     - function
+     - :doc:`SerializationHelper <SerializationHelper>`
    * - ``WriteTextFile``
-     - ``HMB.Utils``
+     - ``HMB.SerializationHelper``
      - function
-     - :doc:`Utils <Utils>`
+     - :doc:`SerializationHelper <SerializationHelper>`
    * - ``WriteYamlFile``
-     - ``HMB.Utils``
+     - ``HMB.SerializationHelper``
      - function
-     - :doc:`Utils <Utils>`
-   * - ``fprint``
-     - ``HMB.Utils``
-     - function
-     - :doc:`Utils <Utils>`
-
-Private helpers (leading underscore) are deliberately excluded; they are
-implementation details and may change without notice between releases.
+     - :doc:`SerializationHelper <SerializationHelper>`

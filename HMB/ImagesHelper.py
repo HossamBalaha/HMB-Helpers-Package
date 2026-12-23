@@ -1,12 +1,20 @@
+r'''
+Helper module of the HMB Helpers Package covering images helper.
+
+'''
+
 # Import the required libraries.
-import math, os
-import cv2, PIL  # Import OpenCV and PIL for image processing.
-import numpy as np  # Import numpy for numerical operations.
-from PIL import Image  # Import Image module from PIL for image handling.
+import PIL  # Import OpenCV and PIL for image processing.
+import cv2
+import math
 import matplotlib.pyplot as plt  # Import matplotlib for plotting.
-# Import specific modules from PIL for image enhancements and drawing.
+import numpy as np  # Import numpy for numerical operations.
+import os
+# Import specific modules from PIL for image handling, enhancements, and drawing.
 from PIL import Image, ImageEnhance, ImageFilter, ImageDraw
-from HMB.Utils import fprint  # Import custom print function from HMB utilities.
+from typing import Any, Iterable, Optional
+
+from HMB.LoggingHelper import fprint  # Import custom print function from HMB utilities.
 
 
 def ReadImage(path, newSize=(256, 256)):
@@ -19,6 +27,17 @@ def ReadImage(path, newSize=(256, 256)):
 
   Returns:
     numpy.ndarray: The preprocessed image as a NumPy array.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.ImagesHelper import ReadImage
+
+    # Read and preprocess an image from a given path.
+    result = ReadImage(path="path/to/input")
+    print(result)
+
   '''
 
   # Decode the path.
@@ -47,6 +66,17 @@ def ReadMask(path, newSize=(256, 256)):
 
   Returns:
     numpy.ndarray: The preprocessed mask as a NumPy array.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.ImagesHelper import ReadMask
+
+    # Read and preprocess a mask from a given path.
+    result = ReadMask(path="path/to/input")
+    print(result)
+
   '''
 
   # Decode the path.
@@ -82,6 +112,20 @@ def ReadVolume(caseImgPaths, caseSegPaths, raiseErrors=True):
   Raises:
     FileNotFoundError: If any of the image or segmentation files are not found.
     ValueError: If a cropped image is empty and raiseErrors is set to True.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.ImagesHelper import ReadVolume
+
+    # Read and preprocess a 3D volume from a set of 2D slices and their corresponding segmentation mas...
+    result = ReadVolume(
+      caseImgPaths=[1, 2, 3],
+      caseSegPaths=[1, 2, 3],
+    )
+    print(result)
+
   '''
 
   # Initialize a list to store the cropped slices.
@@ -160,6 +204,20 @@ def ReadVolumeSpecificClasses(caseImgPaths, caseSegPaths, specificClasses=None):
   Raises:
     FileNotFoundError: If any of the image or segmentation files are not found.
     ValueError: If no slices were successfully processed.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.ImagesHelper import ReadVolumeSpecificClasses
+
+    # Read and preprocess a 3D volume from a set of 2D slices and their corresponding segmentation mas...
+    result = ReadVolumeSpecificClasses(
+      caseImgPaths=[1, 2, 3],
+      caseSegPaths=[1, 2, 3],
+    )
+    print(result)
+
   '''
   # Avoid a shared mutable default; copy per call.
   specificClasses = list(specificClasses) if (specificClasses is not None) else []
@@ -218,11 +276,11 @@ def ReadVolumeSpecificClasses(caseImgPaths, caseSegPaths, specificClasses=None):
     # Apply padding to create uniform slice dimensions.
     padded = cv2.copyMakeBorder(
       volumeCropped[i],
-      deltaHeight // 2,  # Top padding (integer division)
-      deltaHeight - deltaHeight // 2,  # Bottom padding (remainder)
-      deltaWidth // 2,  # Left padding
-      deltaWidth - deltaWidth // 2,  # Right padding
-      cv2.BORDER_CONSTANT,  # Padding style (constant zero values)
+      deltaHeight // 2,  # Top padding (integer division).
+      deltaHeight - deltaHeight // 2,  # Bottom padding (remainder).
+      deltaWidth // 2,  # Left padding.
+      deltaWidth - deltaWidth // 2,  # Right padding.
+      cv2.BORDER_CONSTANT,  # Padding style (constant zero values).
       value=0
     )
 
@@ -257,6 +315,21 @@ def ExtractMultipleObjectsFromROI(
 
   Raises:
     ValueError: If the segmentation mask is completely black/empty.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.ImagesHelper import ExtractMultipleObjectsFromROI
+
+    # Extracts multiple objects from a region of interest (ROI) in a medical image.
+    result = ExtractMultipleObjectsFromROI(
+      caseImg=np.zeros((4, 4)),
+      caseSeg=np.zeros((4, 4)),
+    )
+    print(result)
+
   '''
 
   # Resize images to standard dimensions using cubic interpolation for quality.
@@ -309,7 +382,7 @@ def ExtractMultipleObjectsFromROI(
     # Add cropped ROI to the collection of extracted regions.
     regions.append(cropped)
 
-  # After collecting regions, resize each to targetSize
+  # After collecting regions, resize each to targetSize.
   resized = [cv2.resize(r, targetSize, interpolation=cv2.INTER_CUBIC) for r in regions]
   if (sortByX):
     resized = sorted(resized, key=lambda x: cv2.boundingRect(x)[0] if x.ndim == 2 else 0, reverse=False)
@@ -336,6 +409,18 @@ def GetEmptyPercentage(img, shape=(256, 256), inverse=False):
 
   Returns:
     float: Ratio of empty regions to the total area.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.ImagesHelper import GetEmptyPercentage
+
+    # Calculate the percentage of empty (black or white) regions in an image.
+    result = GetEmptyPercentage(img=np.zeros((4, 4)))
+    print(result)
+
   '''
 
   # If the image of type Image.Image, convert it to a NumPy array.
@@ -349,7 +434,7 @@ def GetEmptyPercentage(img, shape=(256, 256), inverse=False):
     imgGray = cv2.cvtColor(img, cv2.COLOR_RGB2GRAY)
   # Convert float images to uint8 range [0,255] for thresholding.
   if (imgGray.dtype == np.float32 or imgGray.dtype == np.float64):
-    # Assume image is in [0,1] range; scale to [0,255]
+    # Assume image is in [0,1] range; scale to [0,255].
     imgGray = (imgGray * 255.0).clip(0, 255).astype(np.uint8)
   # Resize the grayscale image to the specified shape if needed.
   if ((shape is not None) and (imgGray.shape[0] != shape[0]) or (imgGray.shape[1] != shape[1])):
@@ -394,6 +479,18 @@ def GetEmptyPercentageHistogram(img, shape=(256, 256), inverse=False, thresholdL
 
   Returns:
     float: Ratio of empty regions to the total area.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.ImagesHelper import GetEmptyPercentageHistogram
+
+    # Calculate the percentage of empty (black or white) regions in an image using histogram analysis.
+    result = GetEmptyPercentageHistogram(img=np.zeros((4, 4)))
+    print(result)
+
   '''
 
   # Convert the input image to grayscale.
@@ -420,7 +517,7 @@ def GetEmptyPercentageHistogram(img, shape=(256, 256), inverse=False, thresholdL
   # Near white pixels (245-255).
   emptyWhite = np.sum(hist[thresholdHigh:])
 
-  # Total empty pixels
+  # Total empty pixels.
   totalEmpty = emptyBlack + emptyWhite
 
   # Calculate the ratio of empty regions to the total area.
@@ -440,9 +537,21 @@ def ExtractLargestContour(img):
 
   Returns:
     tuple: Masked image, contour, mask, and visualization.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.ImagesHelper import ExtractLargestContour
+
+    # Extract the largest contour from an image and create a mask.
+    result = ExtractLargestContour(img=np.zeros((4, 4)))
+    print(result)
+
   '''
 
-  # Support grayscale images directly
+  # Support grayscale images directly.
   if (len(img.shape) == 2):
     imgGray = img.copy()
     imgColor = cv2.cvtColor(imgGray, cv2.COLOR_GRAY2RGB)
@@ -519,6 +628,21 @@ def MatchTwoImagesViaSIFT(
 
   Returns:
     tuple: Aligned images, matches, homography matrix, and output shape.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.ImagesHelper import MatchTwoImagesViaSIFT
+
+    # Match two images using SIFT (Scale-Invariant Feature Transform) feature detection.
+    result = MatchTwoImagesViaSIFT(
+      img1=np.zeros((4, 4)),
+      img2=np.zeros((4, 4)),
+    )
+    print(result)
+
   '''
 
   # If no shape is provided, use the maximum dimensions of the input images.
@@ -608,6 +732,21 @@ def MatchTwoImagesViaORB(
 
   Returns:
     tuple: Aligned images, matches, homography matrix, and output shape.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.ImagesHelper import MatchTwoImagesViaORB
+
+    # Match two images using ORB (Oriented FAST and Rotated BRIEF) feature detection.
+    result = MatchTwoImagesViaORB(
+      img1=np.zeros((4, 4)),
+      img2=np.zeros((4, 4)),
+    )
+    print(result)
+
   '''
 
   # If no shape is provided, use the maximum dimensions of the input images.
@@ -680,6 +819,20 @@ def FreeFormDeformationImproved(
 
   Returns:
     tuple: A tuple containing the original source image, target image, and deformed image.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.ImagesHelper import FreeFormDeformationImproved
+
+    # Perform Free Form Deformation (FFD) using B-spline transformation to align two images.
+    result = FreeFormDeformationImproved(
+      imagePath1="example",
+      imagePath2="example",
+    )
+    print(result)
+
   '''
   # Avoid a shared mutable default; copy per call.
   gridSize = list(gridSize) if (gridSize is not None) else [10, 10]
@@ -766,8 +919,8 @@ def FreeFormDeformationImproved(
     outputDirection=targetChannel.GetDirection(),  # Set the output direction to match the target image.
   )
 
-  # Convert the deformation field to a NumPy array for further processing
-  deformationFieldArray = sitk.GetArrayFromImage(deformationField)  # Shape: (Height, Width, 2)
+  # Convert the deformation field to a NumPy array for further processing.
+  deformationFieldArray = sitk.GetArrayFromImage(deformationField)  # Shape: (Height, Width, 2).
 
   # Return the original source image, target image, deformed image, and deformation field array.
   return image1, image2, deformed.astype(np.uint8), deformationFieldArray
@@ -781,10 +934,18 @@ def IgnoreICCFile(imgPath):
 
   Parameters:
     imgPath (str): Path to the image file.
-  
 
-  Returns:
-    None. This function performs its operation (print/save/configure) and returns nothing.'''
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.ImagesHelper import IgnoreICCFile
+
+    # Reads an image file and ignores ICC profile information.
+    IgnoreICCFile(imgPath="path/to/input")
+
+  '''
 
   # Open the image using PIL.
   img = PIL.Image.open(imgPath)
@@ -807,6 +968,17 @@ def CheckIfPNGImageIsNotTruncated(imgPath):
 
   Returns:
     bool: True if the image is a valid PNG, False otherwise.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.ImagesHelper import CheckIfPNGImageIsNotTruncated
+
+    # Check if a PNG image is not truncated by reading its header.
+    result = CheckIfPNGImageIsNotTruncated(imgPath="path/to/input")
+    print(result)
+
   '''
 
   try:
@@ -831,10 +1003,18 @@ def FixTruncatedPNGImage(imgPath):
 
   Parameters:
     imgPath (str): Path to the PNG image file to be fixed.
-  
 
-  Returns:
-    None. This function performs its operation (print/save/configure) and returns nothing.'''
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.ImagesHelper import FixTruncatedPNGImage
+
+    # Fix a truncated PNG image by appending a valid PNG end chunk.
+    FixTruncatedPNGImage(imgPath="path/to/input")
+
+  '''
 
   try:
     # Open the file in append mode.
@@ -855,6 +1035,17 @@ def LoadDicom(filePath, useVOILUT=True):
 
   Returns:
     numpy.ndarray: The pixel data extracted from the DICOM file.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.ImagesHelper import LoadDicom
+
+    # Load a DICOM file and extract its pixel array.
+    result = LoadDicom(filePath="path/to/input")
+    print(result)
+
   '''
 
   import pydicom  # Import pydicom for handling DICOM files.
@@ -897,9 +1088,21 @@ def MinMaxNormalization(image, mapToUint8=True):
 
   Returns:
     numpy.ndarray: The normalized image. If mapToUint8 is True, the output will be of type uint8.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.ImagesHelper import MinMaxNormalization
+
+    # Normalize an image using min-max normalization.
+    result = MinMaxNormalization(image=np.zeros((4, 4)))
+    print(result)
+
   '''
 
-  # If a TensorFlow tensor is provided, perform normalization using TF ops so
+  # If a TensorFlow tensor is provided, perform normalization using TF ops so.
   # this function can be used inside TF graphs (e.g., losses or metrics).
   try:
     import tensorflow as tf
@@ -917,9 +1120,33 @@ def MinMaxNormalization(image, mapToUint8=True):
     delta = maxv - minv
 
     def _zero():
+      r'''
+      Fallback: NumPy/array path for non-TF inputs (original behaviour) (called inside its enclosing scope).
+
+      Examples
+      --------
+      .. code-block:: python
+
+        # Fallback: NumPy/array path for non-TF inputs (original behaviour) (called inside its enclosing scope) (called inside its enclosing scope).
+        result = _zero()
+        print(result)
+
+      '''
       return tf.zeros_like(arrTf, dtype=tf.float32)
 
     def _norm():
+      r'''
+      Fallback: NumPy/array path for non-TF inputs (original behaviour).
+
+      Examples
+      --------
+      .. code-block:: python
+
+        # Fallback: NumPy/array path for non-TF inputs (original behaviour) (called inside its enclosing scope).
+        result = _norm()
+        print(result)
+
+      '''
       return (arrTf - minv) / delta
 
     normSim = tf.cond(tf.equal(delta, 0.0), _zero, _norm)
@@ -970,9 +1197,21 @@ def CalculateCDF(image):
     tuple: A tuple containing:
       - cdfNormalized (numpy.ndarray): The normalized CDF of the image.
       - bins (numpy.ndarray): The bin values as integers.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.ImagesHelper import CalculateCDF
+
+    # Calculate the cumulative distribution function (CDF) of an image.
+    result = CalculateCDF(image=np.zeros((4, 4)))
+    print(result)
+
   '''
 
-  # Validate input shape: expect 2D or 3D image arrays
+  # Validate input shape: expect 2D or 3D image arrays.
   arr = np.array(image)
   if (arr.ndim < 2 or arr.size == 0):
     raise ValueError("Invalid image input for CDF: expected non-empty 2D/3D array.")
@@ -1023,6 +1262,17 @@ def CalculateAverageCDFs(
       - avgCDFs (numpy.ndarray): The average CDFs across all images.
       - counts (numpy.ndarray): The counts of occurrences for each bin.
       - maxBins (int): The maximum number of bins used.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.ImagesHelper import CalculateAverageCDFs
+
+    # Calculate the average cumulative distribution functions (CDFs) for a set of images in a folder.
+    result = CalculateAverageCDFs(sourceFolder="path/to/input")
+    print(result)
+
   '''
 
   # Get a sorted list of files in the "source" folder.
@@ -1043,7 +1293,7 @@ def CalculateAverageCDFs(
 
   # Loop through each file in the "source" folder.
   for i in workingRange:
-    # Get the file path
+    # Get the file path.
     filePath = os.path.join(sourceFolder, sourceFiles[i])
 
     if (isDicom):  # If the file is a DICOM file.
@@ -1120,6 +1370,21 @@ def PriorInformationTrainingGeneric(
 
   Returns:
     list: List of dictionaries containing histograms and related information for each radius.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.ImagesHelper import PriorInformationTrainingGeneric
+
+    # Generate histograms for included and non-included regions at multiple radii for prior informatio...
+    result = PriorInformationTrainingGeneric(
+      image=np.zeros((4, 4)),
+      mask=np.zeros((4, 4)),
+    )
+    print(result)
+
   '''
 
   # Calculate the moments of the included region mask to find the centroid.
@@ -1198,6 +1463,21 @@ def PriorInformationTestingGeneric(image, histogramsDict, startingSigma=1, stepS
     tuple: A tuple containing:
       - sumIncludedMaps (numpy.ndarray): The summed included probability map.
       - sumNonIncludedMaps (numpy.ndarray): The summed non-included probability map.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.ImagesHelper import PriorInformationTestingGeneric
+
+    # Generate probability maps for included and non-included regions using prior histograms.
+    result = PriorInformationTestingGeneric(
+      image=np.zeros((4, 4)),
+      histogramsDict={"key": "value"},
+    )
+    print(result)
+
   '''
 
   import tqdm  # Import tqdm for progress bar.
@@ -1327,6 +1607,21 @@ def PriorInformationGeneric(image, mask, startingRadius=10, stepRadius=10, start
     tuple: A tuple containing:
       - listOfIncludedMaps (list): List of included probability maps.
       - listOfNonIncludedMaps (list): List of non-included probability maps.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.ImagesHelper import PriorInformationGeneric
+
+    # Generate lists of probability maps for included and non-included regions at multiple radii.
+    result = PriorInformationGeneric(
+      image=np.zeros((4, 4)),
+      mask=np.zeros((4, 4)),
+    )
+    print(result)
+
   '''
 
   listOfIncludedMaps = []
@@ -1453,6 +1748,17 @@ def ReadRGBA(imgPath):
 
   Returns:
     numpy.ndarray: The image in RGBA format.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.ImagesHelper import ReadRGBA
+
+    # Read an image from a file and convert it to RGBA format.
+    result = ReadRGBA(imgPath="path/to/input")
+    print(result)
+
   '''
 
   img = cv2.imread(imgPath, cv2.IMREAD_UNCHANGED)  # returns BGR or BGRA.
@@ -1478,10 +1784,21 @@ def SaveFigureRGBA(fig, savePath, dpi=720):
     fig (matplotlib.figure.Figure): The Matplotlib figure to save.
     savePath (str): Path to save the PNG image.
     dpi (int): Dots per inch for the saved image.
-  
 
-  Returns:
-    None. This function performs its operation (print/save/configure) and returns nothing.'''
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.ImagesHelper import SaveFigureRGBA
+
+    # Save a Matplotlib figure as a PNG image with RGBA format.
+    SaveFigureRGBA(
+      fig=None,
+      savePath="output",
+    )
+
+  '''
 
   from PIL import Image
 
@@ -1559,6 +1876,21 @@ def ComputeAndPlotDeformationFieldViaFarneback(
 
   Returns:
     numpy.ndarray: Deformation field \(`H x W x 2`\) where channels are horizontal and vertical displacements.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.ImagesHelper import ComputeAndPlotDeformationFieldViaFarneback
+
+    # Compute a dense deformation field between two images using Farneback optical flow and display a ...
+    result = ComputeAndPlotDeformationFieldViaFarneback(
+      img1=np.zeros((4, 4)),
+      img2=np.zeros((4, 4)),
+    )
+    print(result)
+
   '''
 
   # Local import to avoid adding module at file top.
@@ -1647,7 +1979,7 @@ def ComputeAndPlotDeformationFieldViaFarneback(
     vmax = fullMagMax if (fullMagMax > 0) else 1e-8
     norm = mpl.colors.Normalize(vmin=0.0, vmax=vmax)
     # Draw streamlines colored by magnitude.
-    strm = ax2.streamplot(
+    ax2.streamplot(
       X, Y, U, V,  # Flow field components.
       color=mag,  # Color by magnitude.
       cmap=cmap,  # Colormap for streamlines.
@@ -1716,10 +2048,27 @@ def OverlayHeatmapOnImage(origPIL, heatmap, alpha=0.4, cmap=plt.cm.jet):
 
   Returns.
     overlayPIL (PIL.Image): image with heatmap overlay.
-  
+
 
   Returns:
-    Any: The computed result (type depends on the inputs).'''
+    Any: The computed result (type depends on the inputs).
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from PIL import Image
+    from HMB.ImagesHelper import OverlayHeatmapOnImage
+
+    # Overlay heatmap (2D array) over a PIL Image and return a PIL Image.
+    result = OverlayHeatmapOnImage(
+      origPIL=Image.new("RGB", (8, 8)),
+      heatmap=np.zeros((4, 4)),
+    )
+    print(result)
+
+  '''
 
   # Resize heatmap to image size and map to colors.
   heatmapImg = Image.fromarray(np.uint8(cmap(heatmap) * 255))
@@ -1751,6 +2100,18 @@ def AddGaussianNoise(img: Image.Image, sigma: float = 10.0, seed: int | None = N
 
   Returns:
     PIL.Image: Noisy image.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.ImagesHelper import AddGaussianNoise
+
+    # Add additive Gaussian noise to an image.
+    result = AddGaussianNoise(img=np.zeros((4, 4)))
+    print(result)
+
   '''
 
   # Initialize random number generator with optional seed for reproducibility.
@@ -1777,6 +2138,18 @@ def ApplyJPEGCompression(img: Image.Image, quality: int = 75) -> Image.Image:
 
   Returns:
     PIL.Image: Compressed image.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.ImagesHelper import ApplyJPEGCompression
+
+    # Apply JPEG compression artifact simulation at given quality level.
+    result = ApplyJPEGCompression(img=np.zeros((4, 4)))
+    print(result)
+
   '''
 
   from io import BytesIO  # Import BytesIO for in-memory byte streams.
@@ -1808,6 +2181,18 @@ def AddSpeckleNoise(img: Image.Image, var: float = 0.01, seed: int | None = None
 
   Returns:
     PIL.Image: Noisy image.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.ImagesHelper import AddSpeckleNoise
+
+    # Apply multiplicative speckle noise.
+    result = AddSpeckleNoise(img=np.zeros((4, 4)))
+    print(result)
+
   '''
 
   # Initialize random number generator with optional seed.
@@ -1853,6 +2238,18 @@ def AddSaltPepperNoise(
 
   Returns:
     PIL.Image: Noisy image.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.ImagesHelper import AddSaltPepperNoise
+
+    # Apply salt & pepper noise.
+    result = AddSaltPepperNoise(img=np.zeros((4, 4)))
+    print(result)
+
   '''
 
   # Validate that noise amount is positive.
@@ -1877,7 +2274,6 @@ def AddSaltPepperNoise(
   # Generate boolean mask to decide salt (True) vs pepper (False).
   mask = rng.random(size=numPixels) < saltVsPepper
   # Determine number of channels (handles grayscale and RGB).
-  numChannels = arr.shape[2] if arr.ndim == 3 else 1
   # Apply salt (255) or pepper (0) to selected pixels across all channels.
   for i in range(numPixels):
     r, c = coords[0][i], coords[1][i]
@@ -1901,6 +2297,18 @@ def ChangeBrightness(img: Image.Image, factor: float = 1.2) -> Image.Image:
 
   Returns:
     PIL.Image: Brightness-adjusted image.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.ImagesHelper import ChangeBrightness
+
+    # Adjust image brightness by multiplicative factor.
+    result = ChangeBrightness(img=np.zeros((4, 4)))
+    print(result)
+
   '''
 
   # Create brightness enhancer object.
@@ -1919,6 +2327,18 @@ def ChangeContrast(img: Image.Image, factor: float = 1.2) -> Image.Image:
 
   Returns:
     PIL.Image: Contrast-adjusted image.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.ImagesHelper import ChangeContrast
+
+    # Adjust image contrast by multiplicative factor.
+    result = ChangeContrast(img=np.zeros((4, 4)))
+    print(result)
+
   '''
 
   # Create contrast enhancer object.
@@ -1946,6 +2366,18 @@ def AddShotNoise(img: Image.Image, scale: float = 1.0, seed: int | None = None) 
 
   Returns:
     PIL.Image: Noisy image.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.ImagesHelper import AddShotNoise
+
+    # Simulate shot (Poisson) noise.
+    result = AddShotNoise(img=np.zeros((4, 4)))
+    print(result)
+
   '''
 
   # Ensure scale is at least a small positive value to avoid division by zero.
@@ -1977,6 +2409,21 @@ def DownscaleImage(img: Image.Image, level: float) -> Image.Image:
 
   Returns:
     PIL.Image: Downscaled image.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.ImagesHelper import DownscaleImage
+
+    # Downscale image to simulate lossy resolution reduction.
+    result = DownscaleImage(
+      img=np.zeros((4, 4)),
+      level=0.5,
+    )
+    print(result)
+
   '''
 
   # Interpret level as downscaling severity; ensure it is at least 1.0.
@@ -2007,6 +2454,21 @@ def OccludeImage(img: Image.Image, level: float) -> Image.Image:
 
   Returns:
     PIL.Image: Occluded image.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.ImagesHelper import OccludeImage
+
+    # Occlude center of image with black square proportional to level.
+    result = OccludeImage(
+      img=np.zeros((4, 4)),
+      level=0.5,
+    )
+    print(result)
+
   '''
 
   # Create a copy of the input image to avoid mutation.
@@ -2045,6 +2507,21 @@ def ColorJitter(img: Image.Image, level: float) -> Image.Image:
 
   Returns:
     PIL.Image: Jittered image.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.ImagesHelper import ColorJitter
+
+    # Apply deterministic color jitter based on level.
+    result = ColorJitter(
+      img=np.zeros((4, 4)),
+      level=0.5,
+    )
+    print(result)
+
   '''
 
   # Clamp level to reasonable range to avoid extreme effects.
@@ -2075,6 +2552,21 @@ def FogImage(img: Image.Image, level: float) -> Image.Image:
 
   Returns:
     PIL.Image: Foggy image.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.ImagesHelper import FogImage
+
+    # Simulate fog by blending image with white translucent layer.
+    result = FogImage(
+      img=np.zeros((4, 4)),
+      level=0.5,
+    )
+    print(result)
+
   '''
 
   # Get image dimensions.
@@ -2109,6 +2601,21 @@ def PixelateImage(img: Image.Image, level: float) -> Image.Image:
 
   Returns:
     PIL.Image: Pixelated image.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.ImagesHelper import PixelateImage
+
+    # Pixelate image by downscaling and upscaling with nearest neighbor.
+    result = PixelateImage(
+      img=np.zeros((4, 4)),
+      level=0.5,
+    )
+    print(result)
+
   '''
 
   # Get original image dimensions.
@@ -2134,6 +2641,21 @@ def SaturateImage(img: Image.Image, level: float) -> Image.Image:
 
   Returns:
     PIL.Image: Saturation-adjusted image.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.ImagesHelper import SaturateImage
+
+    # Adjust image saturation by multiplicative factor.
+    result = SaturateImage(
+      img=np.zeros((4, 4)),
+      level=0.5,
+    )
+    print(result)
+
   '''
 
   # Compute saturation factor (1.0 = no change).
@@ -2171,6 +2693,7 @@ def ClusteringImageKMeans(sample, kmeans, noChannels=4):
 
     kmeans = KMeans(n_clusters=3, random_state=42).fit(sample.reshape(-1, 3))  # Fit KMeans on the image data.
     clusteredImage = ClusteringImageKMeans(sample, kmeans, noChannels=3)
+
   '''
 
   # Reshape the image to a 2D array of pixels and their color values, then predict cluster labels.
@@ -2217,11 +2740,22 @@ def FitGlobalKMeans(
 
   Returns:
     sklearn.cluster.KMeans: Fitted KMeans model.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.ImagesHelper import FitGlobalKMeans
+
+    # Fit a global KMeans model on all image pixels and save it.
+    result = FitGlobalKMeans(heDeformedFolderPath="path/to/input")
+    print(result)
+
   '''
 
   import tqdm  # Import tqdm for progress bar.
   from sklearn.cluster import MiniBatchKMeans
-  from HMB.Utils import WritePickleFile
+  from HMB.SerializationHelper import WritePickleFile
 
   allPixels = []
   # List all image files in the specified folder containing deformed HE images.
@@ -2271,7 +2805,7 @@ def FitGlobalKMeans(
 
 # Define the main class to handle feature extraction and visualization.
 class MultiChannelFeatureExtractor():
-  '''
+  r'''
   Class for extracting various image features such as HOG, K-Means clustering, Sobel edges, and Local Binary Patterns (LBP).
   The class allows configuration of feature extraction parameters and provides methods to compute each feature layer from an input RGB image.
 
@@ -2328,16 +2862,17 @@ class MultiChannelFeatureExtractor():
     # Extract and visualize the specific feature layers from the loaded image.
     featureLayerDict = extractorInstance.ExtractSpecificFeatureLayers(loadedImage, optimalFeatureList)
     extractorInstance.PlotFeatureLayers(loadedImage, featureLayerDict)
-  
+
     # Read the saved TIFF file to verify the integrity of the saved data.
     loadedTiffImage = tifffile.imread(outputPath)
     # Print the shape of the loaded TIFF image to confirm it matches the expected dimensions.
     print("The shape of the loaded TIFF image is:", loadedTiffImage.shape)
+
   '''
 
   # Define the constructor to initialize the feature extractor.
   def __init__(self, featureConfig=None):
-    '''
+    r'''
     Initialize the `MultiChannelFeatureExtractor` with optional feature configuration.
 
     Parameters:
@@ -2358,6 +2893,16 @@ class MultiChannelFeatureExtractor():
       - "DoGHighSigma": float, default 3. # Default high sigma value for Difference of Gaussians (DoG) feature extraction.
       - "GaborThetaList": List[float], default [0.0, 0.785, 1.57, 2.355]. # Default list of orientations for multi-orientation Gabor filter feature extraction.
       - "LocalVarianceSize": int, default 15. # Default size for local variance feature extraction.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.ImagesHelper import MultiChannelFeatureExtractor
+
+      # Initialize the `MultiChannelFeatureExtractor` with optional feature configuration.
+      instance = MultiChannelFeatureExtractor(featureConfig={"key": "value"})
+
     '''
 
     # Check if the feature configuration is not provided.
@@ -2376,7 +2921,7 @@ class MultiChannelFeatureExtractor():
         "EntropyRadius"    : 5,  # Default radius for local entropy feature extraction.
         "DoGLowSigma"      : 1,  # Default low sigma value for Difference of Gaussians (DoG) feature extraction.
         "DoGHighSigma"     : 3,  # Default high sigma value for Difference of Gaussians (DoG) feature extraction.
-    # Default list of orientations for multi-orientation Gabor filter feature extraction.
+        # Default list of orientations for multi-orientation Gabor filter feature extraction.
         "GaborThetaList"   : [0.0, 0.785, 1.57, 2.355],
         "LocalVarianceSize": 15,  # Default size for local variance feature extraction.
       }
@@ -2389,7 +2934,7 @@ class MultiChannelFeatureExtractor():
 
   # Define the method to load an image from a given file path.
   def LoadImageFromPath(self, inputImagePath):
-    '''
+    r'''
     Load an RGB image from the specified file path and return it as a NumPy array.
 
     Parameters:
@@ -2397,6 +2942,19 @@ class MultiChannelFeatureExtractor():
 
     Returns:
       numpy.ndarray: The loaded RGB image as a NumPy array.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.ImagesHelper import MultiChannelFeatureExtractor
+
+      # Load an RGB image from the specified file path and return it as a NumPy array.
+      instance = MultiChannelFeatureExtractor(featureConfig={"key": "value"})
+
+      result = instance.LoadImageFromPath(inputImagePath="path/to/input")
+      print(result)
+
     '''
 
     # Import the image reading function from the skimage library.
@@ -2409,7 +2967,7 @@ class MultiChannelFeatureExtractor():
 
   # Define the method to compute the Histogram of Oriented Gradients layer.
   def ComputeHogLayer(self, inputRgbImage):
-    '''
+    r'''
     Compute the Histogram of Oriented Gradients (HOG) layer from the input RGB image.
 
     Parameters:
@@ -2417,6 +2975,20 @@ class MultiChannelFeatureExtractor():
 
     Returns:
       numpy.ndarray: The normalized HOG feature layer.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.ImagesHelper import MultiChannelFeatureExtractor
+
+      # Compute the Histogram of Oriented Gradients (HOG) layer from the input RGB image.
+      instance = MultiChannelFeatureExtractor(featureConfig={"key": "value"})
+
+      result = instance.ComputeHogLayer(inputRgbImage=np.zeros((4, 4)))
+      print(result)
+
     '''
 
     # Import the HOG feature extraction function.
@@ -2446,13 +3018,24 @@ class MultiChannelFeatureExtractor():
 
   # Define the method to fit the K-Means clustering model on a reference image.
   def FitClusteringModel(self, referenceImage):
-    '''
+    r'''
     Fit the K-Means clustering model on a reference image to establish consistent cluster centers for the dataset.
 
     Parameters:
       referenceImage (numpy.ndarray or str): The reference RGB image array or file path to the image.
-    Returns:
-      None.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.ImagesHelper import MultiChannelFeatureExtractor
+
+      # Fit the K-Means clustering model on a reference image to establish consistent cluster centers fo...
+      instance = MultiChannelFeatureExtractor(featureConfig={"key": "value"})
+
+      instance.FitClusteringModel(referenceImage=np.zeros((4, 4)))
+
     '''
 
     # Import the K-Means clustering model.
@@ -2469,7 +3052,7 @@ class MultiChannelFeatureExtractor():
     self.kmeansModel = KMeans(
       n_clusters=self.featureConfig["KMeansClusters"],
       random_state=42,
-    # Number of times the k-means algorithm will be run with different centroid seeds.
+      # Number of times the k-means algorithm will be run with different centroid seeds.
       n_init=25,
     )
     # Fit the model to the reference pixel array to find consistent cluster centers.
@@ -2479,7 +3062,7 @@ class MultiChannelFeatureExtractor():
 
   # Define the method to compute the K-Means clustering layer.
   def ComputeClusteringLayer(self, inputRgbImage):
-    '''
+    r'''
     Compute the K-Means clustering layer from the input RGB image using the fitted model.
 
     Parameters:
@@ -2487,6 +3070,20 @@ class MultiChannelFeatureExtractor():
 
     Returns:
       numpy.ndarray: The normalized clustering feature layer.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.ImagesHelper import MultiChannelFeatureExtractor
+
+      # Compute the K-Means clustering layer from the input RGB image using the fitted model.
+      instance = MultiChannelFeatureExtractor(featureConfig={"key": "value"})
+
+      result = instance.ComputeClusteringLayer(inputRgbImage=np.zeros((4, 4)))
+      print(result)
+
     '''
     # Check if the K-Means model has been fitted on a reference image.
     if (self.kmeansModel is None):
@@ -2508,7 +3105,7 @@ class MultiChannelFeatureExtractor():
 
   # Define the method to compute the Sobel edge detection layer.
   def ComputeEdgeLayer(self, inputRgbImage):
-    '''
+    r'''
     Compute the Sobel edge detection layer from the input RGB image.
 
     Parameters:
@@ -2516,6 +3113,20 @@ class MultiChannelFeatureExtractor():
 
     Returns:
       numpy.ndarray: The normalized Sobel edge feature layer.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.ImagesHelper import MultiChannelFeatureExtractor
+
+      # Compute the Sobel edge detection layer from the input RGB image.
+      instance = MultiChannelFeatureExtractor(featureConfig={"key": "value"})
+
+      result = instance.ComputeEdgeLayer(inputRgbImage=np.zeros((4, 4)))
+      print(result)
+
     '''
 
     # Import the RGB to grayscale conversion function.
@@ -2537,7 +3148,7 @@ class MultiChannelFeatureExtractor():
 
   # Define the method to compute the Local Binary Patterns texture layer.
   def ComputeTextureLayer(self, inputRgbImage):
-    '''
+    r'''
     Compute the Local Binary Patterns (LBP) texture layer from the input RGB image.
 
     Parameters:
@@ -2545,6 +3156,20 @@ class MultiChannelFeatureExtractor():
 
     Returns:
       numpy.ndarray: The normalized LBP texture feature layer.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.ImagesHelper import MultiChannelFeatureExtractor
+
+      # Compute the Local Binary Patterns (LBP) texture layer from the input RGB image.
+      instance = MultiChannelFeatureExtractor(featureConfig={"key": "value"})
+
+      result = instance.ComputeTextureLayer(inputRgbImage=np.zeros((4, 4)))
+      print(result)
+
     '''
 
     import cv2
@@ -2569,7 +3194,7 @@ class MultiChannelFeatureExtractor():
 
   # Define the method to compute the Hematoxylin stain separation layer.
   def ComputeStainLayer(self, inputRgbImage):
-    '''
+    r'''
     Compute the Hematoxylin stain separation layer using the HED color space.
     Suitable with Hematoxylin-Eosin-DAB stained images in digital pathology.
 
@@ -2578,6 +3203,20 @@ class MultiChannelFeatureExtractor():
 
     Returns:
       numpy.ndarray: The normalized stain separation feature layer.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.ImagesHelper import MultiChannelFeatureExtractor
+
+      # Compute the Hematoxylin stain separation layer using the HED color space.
+      instance = MultiChannelFeatureExtractor(featureConfig={"key": "value"})
+
+      result = instance.ComputeStainLayer(inputRgbImage=np.zeros((4, 4)))
+      print(result)
+
     '''
 
     # Import the stain separation function.
@@ -2606,7 +3245,7 @@ class MultiChannelFeatureExtractor():
 
   # Define the method to compute the Hematoxylin stain layer using color deconvolution.
   def ComputeHematoxylinLayer(self, inputRgbImage):
-    '''
+    r'''
     Compute the Hematoxylin stain layer using color deconvolution.
     Suitable with Hematoxylin-Eosin-DAB stained images in digital pathology.
 
@@ -2615,6 +3254,20 @@ class MultiChannelFeatureExtractor():
 
     Returns:
       numpy.ndarray: The normalized Hematoxylin feature layer.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.ImagesHelper import MultiChannelFeatureExtractor
+
+      # Compute the Hematoxylin stain layer using color deconvolution.
+      instance = MultiChannelFeatureExtractor(featureConfig={"key": "value"})
+
+      result = instance.ComputeHematoxylinLayer(inputRgbImage=np.zeros((4, 4)))
+      print(result)
+
     '''
 
     # Import the RGB to HED conversion function.
@@ -2634,7 +3287,7 @@ class MultiChannelFeatureExtractor():
 
   # Define the method to compute the Gabor filter texture layer.
   def ComputeGaborLayer(self, inputRgbImage):
-    '''
+    r'''
     Compute the Gabor filter texture layer from the input RGB image.
 
     Parameters:
@@ -2642,6 +3295,20 @@ class MultiChannelFeatureExtractor():
 
     Returns:
       numpy.ndarray: The normalized Gabor filter feature layer.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.ImagesHelper import MultiChannelFeatureExtractor
+
+      # Compute the Gabor filter texture layer from the input RGB image.
+      instance = MultiChannelFeatureExtractor(featureConfig={"key": "value"})
+
+      result = instance.ComputeGaborLayer(inputRgbImage=np.zeros((4, 4)))
+      print(result)
+
     '''
 
     # Import the Gabor filter function.
@@ -2669,7 +3336,7 @@ class MultiChannelFeatureExtractor():
 
   # Define the method to compute the Canny edge detection layer.
   def ComputeCannyLayer(self, inputRgbImage):
-    '''
+    r'''
     Compute the Canny edge detection layer from the input RGB image.
 
     Parameters:
@@ -2677,6 +3344,20 @@ class MultiChannelFeatureExtractor():
 
     Returns:
       numpy.ndarray: The Canny edge feature layer.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.ImagesHelper import MultiChannelFeatureExtractor
+
+      # Compute the Canny edge detection layer from the input RGB image.
+      instance = MultiChannelFeatureExtractor(featureConfig={"key": "value"})
+
+      result = instance.ComputeCannyLayer(inputRgbImage=np.zeros((4, 4)))
+      print(result)
+
     '''
 
     # Import the Canny edge detection function.
@@ -2695,7 +3376,7 @@ class MultiChannelFeatureExtractor():
 
   # Define the method to compute the local entropy texture layer.
   def ComputeEntropyLayer(self, inputRgbImage):
-    '''
+    r'''
     Compute the local entropy texture layer from the input RGB image.
 
     Parameters:
@@ -2703,6 +3384,20 @@ class MultiChannelFeatureExtractor():
 
     Returns:
       numpy.ndarray: The normalized local entropy feature layer.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.ImagesHelper import MultiChannelFeatureExtractor
+
+      # Compute the local entropy texture layer from the input RGB image.
+      instance = MultiChannelFeatureExtractor(featureConfig={"key": "value"})
+
+      result = instance.ComputeEntropyLayer(inputRgbImage=np.zeros((4, 4)))
+      print(result)
+
     '''
 
     # Import the disk structuring element.
@@ -2730,7 +3425,7 @@ class MultiChannelFeatureExtractor():
 
   # Define the method to compute the Difference of Gaussians blob detection layer.
   def ComputeDoGLayer(self, inputRgbImage):
-    '''
+    r'''
     Compute the Difference of Gaussians (DoG) blob detection layer from the input RGB image.
 
     Parameters:
@@ -2738,6 +3433,20 @@ class MultiChannelFeatureExtractor():
 
     Returns:
       numpy.ndarray: The normalized DoG feature layer.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.ImagesHelper import MultiChannelFeatureExtractor
+
+      # Compute the Difference of Gaussians (DoG) blob detection layer from the input RGB image.
+      instance = MultiChannelFeatureExtractor(featureConfig={"key": "value"})
+
+      result = instance.ComputeDoGLayer(inputRgbImage=np.zeros((4, 4)))
+      print(result)
+
     '''
 
     # Import the Difference of Gaussians filter.
@@ -2762,7 +3471,7 @@ class MultiChannelFeatureExtractor():
 
   # Define the method to compute the multi-orientation Gabor texture layer.
   def ComputeMultiGaborLayer(self, inputRgbImage):
-    '''
+    r'''
     Compute the multi-orientation Gabor texture layer from the input RGB image.
 
     Parameters:
@@ -2770,6 +3479,20 @@ class MultiChannelFeatureExtractor():
 
     Returns:
       numpy.ndarray: The normalized multi-orientation Gabor feature layer.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.ImagesHelper import MultiChannelFeatureExtractor
+
+      # Compute the multi-orientation Gabor texture layer from the input RGB image.
+      instance = MultiChannelFeatureExtractor(featureConfig={"key": "value"})
+
+      result = instance.ComputeMultiGaborLayer(inputRgbImage=np.zeros((4, 4)))
+      print(result)
+
     '''
 
     # Import the Gabor filter function.
@@ -2807,7 +3530,7 @@ class MultiChannelFeatureExtractor():
 
   # Define the method to compute the Eosin stain layer using color deconvolution.
   def ComputeEosinLayer(self, inputRgbImage):
-    '''
+    r'''
     Compute the Eosin stain layer using color deconvolution.
     Suitable with Hematoxylin-Eosin-DAB stained images in digital pathology.
 
@@ -2816,6 +3539,20 @@ class MultiChannelFeatureExtractor():
 
     Returns:
       numpy.ndarray: The normalized Eosin feature layer.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.ImagesHelper import MultiChannelFeatureExtractor
+
+      # Compute the Eosin stain layer using color deconvolution.
+      instance = MultiChannelFeatureExtractor(featureConfig={"key": "value"})
+
+      result = instance.ComputeEosinLayer(inputRgbImage=np.zeros((4, 4)))
+      print(result)
+
     '''
 
     # Import the RGB to HED conversion function.
@@ -2835,7 +3572,7 @@ class MultiChannelFeatureExtractor():
 
   # Define the method to compute the Laplacian edge and blob detection layer.
   def ComputeLaplacianLayer(self, inputRgbImage):
-    '''
+    r'''
     Compute the Laplacian edge and blob detection layer from the input RGB image.
 
     Parameters:
@@ -2843,6 +3580,20 @@ class MultiChannelFeatureExtractor():
 
     Returns:
       numpy.ndarray: The normalized Laplacian feature layer.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.ImagesHelper import MultiChannelFeatureExtractor
+
+      # Compute the Laplacian edge and blob detection layer from the input RGB image.
+      instance = MultiChannelFeatureExtractor(featureConfig={"key": "value"})
+
+      result = instance.ComputeLaplacianLayer(inputRgbImage=np.zeros((4, 4)))
+      print(result)
+
     '''
 
     # Import the Laplacian filter function.
@@ -2866,7 +3617,7 @@ class MultiChannelFeatureExtractor():
 
   # Define the method to compute the Frangi vesselness and tube-like structure layer.
   def ComputeFrangiLayer(self, inputRgbImage):
-    '''
+    r'''
     Compute the Frangi vesselness and tube-like structure layer from the input RGB image.
 
     Parameters:
@@ -2874,6 +3625,20 @@ class MultiChannelFeatureExtractor():
 
     Returns:
       numpy.ndarray: The normalized Frangi feature layer.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.ImagesHelper import MultiChannelFeatureExtractor
+
+      # Compute the Frangi vesselness and tube-like structure layer from the input RGB image.
+      instance = MultiChannelFeatureExtractor(featureConfig={"key": "value"})
+
+      result = instance.ComputeFrangiLayer(inputRgbImage=np.zeros((4, 4)))
+      print(result)
+
     '''
 
     # Import the Frangi filter function.
@@ -2895,7 +3660,7 @@ class MultiChannelFeatureExtractor():
 
   # Define the method to compute the Sato tube-like structure layer.
   def ComputeSatoLayer(self, inputRgbImage):
-    '''
+    r'''
     Compute the Sato tube-like structure layer from the input RGB image.
 
     Parameters:
@@ -2903,6 +3668,20 @@ class MultiChannelFeatureExtractor():
 
     Returns:
       numpy.ndarray: The normalized Sato feature layer.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.ImagesHelper import MultiChannelFeatureExtractor
+
+      # Compute the Sato tube-like structure layer from the input RGB image.
+      instance = MultiChannelFeatureExtractor(featureConfig={"key": "value"})
+
+      result = instance.ComputeSatoLayer(inputRgbImage=np.zeros((4, 4)))
+      print(result)
+
     '''
 
     # Import the Sato filter function.
@@ -2924,7 +3703,7 @@ class MultiChannelFeatureExtractor():
 
   # Define the method to compute the local variance texture layer.
   def ComputeLocalVarianceLayer(self, inputRgbImage):
-    '''
+    r'''
     Compute the local variance texture layer from the input RGB image.
 
     Parameters:
@@ -2932,6 +3711,20 @@ class MultiChannelFeatureExtractor():
 
     Returns:
       numpy.ndarray: The normalized local variance feature layer.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.ImagesHelper import MultiChannelFeatureExtractor
+
+      # Compute the local variance texture layer from the input RGB image.
+      instance = MultiChannelFeatureExtractor(featureConfig={"key": "value"})
+
+      result = instance.ComputeLocalVarianceLayer(inputRgbImage=np.zeros((4, 4)))
+      print(result)
+
     '''
 
     # Import the uniform filter function.
@@ -2959,7 +3752,7 @@ class MultiChannelFeatureExtractor():
 
   # Define the method to compute the Hue color space layer.
   def ComputeHueLayer(self, inputRgbImage):
-    '''
+    r'''
     Compute the Hue color space layer from the input RGB image.
 
     Parameters:
@@ -2967,6 +3760,20 @@ class MultiChannelFeatureExtractor():
 
     Returns:
       numpy.ndarray: The normalized Hue feature layer.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.ImagesHelper import MultiChannelFeatureExtractor
+
+      # Compute the Hue color space layer from the input RGB image.
+      instance = MultiChannelFeatureExtractor(featureConfig={"key": "value"})
+
+      result = instance.ComputeHueLayer(inputRgbImage=np.zeros((4, 4)))
+      print(result)
+
     '''
 
     # Import the RGB to HSV conversion function.
@@ -2986,7 +3793,7 @@ class MultiChannelFeatureExtractor():
 
   # Define the method to compute the Saturation color space layer.
   def ComputeSaturationLayer(self, inputRgbImage):
-    '''
+    r'''
     Compute the Saturation color space layer from the input RGB image.
 
     Parameters:
@@ -2994,6 +3801,20 @@ class MultiChannelFeatureExtractor():
 
     Returns:
       numpy.ndarray: The normalized Saturation feature layer.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.ImagesHelper import MultiChannelFeatureExtractor
+
+      # Compute the Saturation color space layer from the input RGB image.
+      instance = MultiChannelFeatureExtractor(featureConfig={"key": "value"})
+
+      result = instance.ComputeSaturationLayer(inputRgbImage=np.zeros((4, 4)))
+      print(result)
+
     '''
 
     # Import the RGB to HSV conversion function.
@@ -3013,7 +3834,7 @@ class MultiChannelFeatureExtractor():
 
   # Define the method to compute the Lightness color space layer.
   def ComputeLightnessLayer(self, inputRgbImage):
-    '''
+    r'''
     Compute the Lightness color space layer from the input RGB image.
 
     Parameters:
@@ -3021,6 +3842,20 @@ class MultiChannelFeatureExtractor():
 
     Returns:
       numpy.ndarray: The normalized Lightness feature layer.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.ImagesHelper import MultiChannelFeatureExtractor
+
+      # Compute the Lightness color space layer from the input RGB image.
+      instance = MultiChannelFeatureExtractor(featureConfig={"key": "value"})
+
+      result = instance.ComputeLightnessLayer(inputRgbImage=np.zeros((4, 4)))
+      print(result)
+
     '''
 
     # Import the RGB to LAB conversion function.
@@ -3040,7 +3875,7 @@ class MultiChannelFeatureExtractor():
 
   # Define the method to compute the Green-Red color space layer.
   def ComputeAChannelLayer(self, inputRgbImage):
-    '''
+    r'''
     Compute the Green-Red (A) color space layer from the input RGB image.
 
     Parameters:
@@ -3048,6 +3883,20 @@ class MultiChannelFeatureExtractor():
 
     Returns:
       numpy.ndarray: The normalized A channel feature layer.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.ImagesHelper import MultiChannelFeatureExtractor
+
+      # Compute the Green-Red (A) color space layer from the input RGB image.
+      instance = MultiChannelFeatureExtractor(featureConfig={"key": "value"})
+
+      result = instance.ComputeAChannelLayer(inputRgbImage=np.zeros((4, 4)))
+      print(result)
+
     '''
 
     # Import the RGB to LAB conversion function.
@@ -3067,7 +3916,7 @@ class MultiChannelFeatureExtractor():
 
   # Define the method to compute the Blue-Yellow color space layer.
   def ComputeBChannelLayer(self, inputRgbImage):
-    '''
+    r'''
     Compute the Blue-Yellow (B) color space layer from the input RGB image.
 
     Parameters:
@@ -3075,6 +3924,20 @@ class MultiChannelFeatureExtractor():
 
     Returns:
       numpy.ndarray: The normalized B channel feature layer.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.ImagesHelper import MultiChannelFeatureExtractor
+
+      # Compute the Blue-Yellow (B) color space layer from the input RGB image.
+      instance = MultiChannelFeatureExtractor(featureConfig={"key": "value"})
+
+      result = instance.ComputeBChannelLayer(inputRgbImage=np.zeros((4, 4)))
+      print(result)
+
     '''
 
     # Import the RGB to LAB conversion function.
@@ -3094,7 +3957,7 @@ class MultiChannelFeatureExtractor():
 
   # Define the method to generate a custom multi-channel image based on a list of features.
   def GenerateCustomFeatureImage(self, inputRgbImage, featureList):
-    '''
+    r'''
     Generate a custom multi-channel image based on a list of requested features.
 
     Parameters:
@@ -3127,6 +3990,23 @@ class MultiChannelFeatureExtractor():
 
     Returns:
       numpy.ndarray: The generated custom multi-channel image array.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.ImagesHelper import MultiChannelFeatureExtractor
+
+      # Generate a custom multi-channel image based on a list of requested features.
+      instance = MultiChannelFeatureExtractor(featureConfig={"key": "value"})
+
+      result = instance.GenerateCustomFeatureImage(
+      inputRgbImage=np.zeros((4, 4)),
+      featureList=[1, 2, 3],
+      )
+      print(result)
+
     '''
 
     # Initialize an empty list to store the selected channels.
@@ -3192,7 +4072,7 @@ class MultiChannelFeatureExtractor():
 
   # Define the method to extract all configured feature layers.
   def ExtractAllFeatureLayers(self, inputRgbImage, isDigitalPathologyImage=False):
-    '''
+    r'''
     Extract all configured feature layers from the input RGB image.
 
     Parameters:
@@ -3201,6 +4081,20 @@ class MultiChannelFeatureExtractor():
 
     Returns:
       dict: A dictionary containing all extracted feature layers.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.ImagesHelper import MultiChannelFeatureExtractor
+
+      # Extract all configured feature layers from the input RGB image.
+      instance = MultiChannelFeatureExtractor(featureConfig={"key": "value"})
+
+      result = instance.ExtractAllFeatureLayers(inputRgbImage=np.zeros((4, 4)))
+      print(result)
+
     '''
 
     # Initialize an empty dictionary to store the feature layers.
@@ -3254,7 +4148,7 @@ class MultiChannelFeatureExtractor():
     return featureLayerDict
 
   def ExtractSpecificFeatureLayers(self, inputRgbImage, featureList):
-    '''
+    r'''
     Extract specific feature layers from the input RGB image based on a provided list of features.
 
     Parameters:
@@ -3287,6 +4181,23 @@ class MultiChannelFeatureExtractor():
 
     Returns:
       dict: A dictionary containing the extracted feature layers.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.ImagesHelper import MultiChannelFeatureExtractor
+
+      # Extract specific feature layers from the input RGB image based on a provided list of features.
+      instance = MultiChannelFeatureExtractor(featureConfig={"key": "value"})
+
+      result = instance.ExtractSpecificFeatureLayers(
+      inputRgbImage=np.zeros((4, 4)),
+      featureList=[1, 2, 3],
+      )
+      print(result)
+
     '''
 
     # Initialize an empty dictionary to store the extracted feature layers.
@@ -3345,7 +4256,7 @@ class MultiChannelFeatureExtractor():
 
   # Define the method to stack the original image and feature layers.
   def StackFeatureLayers(self, inputRgbImage, featureLayerDict):
-    '''
+    r'''
     Stack the original image and the extracted feature layers into a single multi-channel array.
 
     Parameters:
@@ -3354,6 +4265,23 @@ class MultiChannelFeatureExtractor():
 
     Returns:
       numpy.ndarray: The final multi-channel stacked image array.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.ImagesHelper import MultiChannelFeatureExtractor
+
+      # Stack the original image and the extracted feature layers into a single multi-channel array.
+      instance = MultiChannelFeatureExtractor(featureConfig={"key": "value"})
+
+      result = instance.StackFeatureLayers(
+      inputRgbImage=np.zeros((4, 4)),
+      featureLayerDict={"key": "value"},
+      )
+      print(result)
+
     '''
 
     # Check if the input image is of unsigned integer type.
@@ -3381,27 +4309,39 @@ class MultiChannelFeatureExtractor():
     featureLayerDict,
     gridColumns=3,
   ):
-    '''
+    r'''
     Plot the original image and all feature layers in a grid layout.
 
     Parameters:
       inputRgbImage (numpy.ndarray): The input RGB image array.
       featureLayerDict (dict): A dictionary containing the extracted feature layers.
       gridColumns (int): The number of columns in the grid layout for plotting.
-    Returns:
-      None.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.ImagesHelper import MultiChannelFeatureExtractor
+
+      # Plot the original image and all feature layers in a grid layout.
+      instance = MultiChannelFeatureExtractor(featureConfig={"key": "value"})
+
+      instance.PlotFeatureLayers(
+      inputRgbImage=np.zeros((4, 4)),
+      featureLayerDict={"key": "value"},
+      )
+
     '''
 
     # Close all existing figure windows to prevent multiple figures from showing.
-    # plt.close("all")
+    # plt.close("all").
     # Calculate the total number of subplots required.
     totalLayers = len(featureLayerDict) + 1
     # Calculate the number of rows for the grid layout using ceiling division.
     gridRows = math.ceil(totalLayers / gridColumns)
     # Create a matplotlib figure with the calculated grid dimensions.
     figureAxisArray = plt.subplots(gridRows, gridColumns, figsize=(4 * gridColumns, 4 * gridRows))
-    # Extract the main figure object from the returned tuple.
-    mainFigure = figureAxisArray[0]
     # Extract the array of axes for plotting the images.
     axisArray = figureAxisArray[1]
     # Flatten the array of axes into a one-dimensional list for easier iteration.
@@ -3441,14 +4381,28 @@ class MultiChannelFeatureExtractor():
 
   # Define the method to save the multi-channel image array to disk.
   def SaveMultiChannelImage(self, imageArray, outputFilePath):
-    '''
+    r'''
     Save the multi-channel image array to disk as a TIFF file.
 
     Parameters:
       imageArray (numpy.ndarray): The multi-channel image array to save.
       outputFilePath (str): The file path to save the TIFF image.
-    Returns:
-      None.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.ImagesHelper import MultiChannelFeatureExtractor
+
+      # Save the multi-channel image array to disk as a TIFF file.
+      instance = MultiChannelFeatureExtractor(featureConfig={"key": "value"})
+
+      instance.SaveMultiChannelImage(
+      imageArray=np.zeros((4, 4)),
+      outputFilePath="path/to/input",
+      )
+
     '''
 
     import tifffile
@@ -3468,14 +4422,28 @@ class MultiChannelFeatureExtractor():
 
   # Define the method to visualize and save the first three channels as an RGB image.
   def SaveVisualizationImage(self, imageArray, visualizationPath):
-    '''
+    r'''
     Visualize and save the first three channels of the image array as an RGB image.
 
     Parameters:
       imageArray (numpy.ndarray): The multi-channel image array.
       visualizationPath (str): The file path to save the visualization image.
-    Returns:
-      None.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.ImagesHelper import MultiChannelFeatureExtractor
+
+      # Visualize and save the first three channels of the image array as an RGB image.
+      instance = MultiChannelFeatureExtractor(featureConfig={"key": "value"})
+
+      instance.SaveVisualizationImage(
+      imageArray=np.zeros((4, 4)),
+      visualizationPath="path/to/input",
+      )
+
     '''
 
     # Extract the first three channels to form an RGB image.
@@ -3503,6 +4471,17 @@ def ExploreImageMetadata(imagePath: str) -> dict:
 
   Returns:
     dict: A dictionary containing the image metadata and properties.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.ImagesHelper import ExploreImageMetadata
+
+    # Explores and extracts comprehensive metadata and properties from an image file.
+    result = ExploreImageMetadata(imagePath="path/to/input")
+    print(result)
+
   '''
 
   from pathlib import Path
@@ -3629,6 +4608,18 @@ def ComputeImageStatistics(img):
 
   Returns:
     dict: Dictionary with "min", "max", "mean", "std", "median" computed over all pixels.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.ImagesHelper import ComputeImageStatistics
+
+    # Compute basic descriptive statistics of an image's pixel intensities.
+    result = ComputeImageStatistics(img=np.zeros((4, 4)))
+    print(result)
+
   '''
 
   # Convert the input into a float NumPy array once.
@@ -3655,6 +4646,18 @@ def PadToSquare(img, padValue=0, returnOffsets=False):
   Returns:
     numpy.ndarray: The padded square image.
     tuple: (paddedImage, (topPad, leftPad)) when returnOffsets is True.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.ImagesHelper import PadToSquare
+
+    # Pad an image symmetrically (centered) so its height and width become equal.
+    result = PadToSquare(img=np.zeros((4, 4)))
+    print(result)
+
   '''
 
   # Convert the input into a NumPy array.
@@ -3691,6 +4694,18 @@ def EnsureGrayscale(img):
 
   Returns:
     numpy.ndarray: A 2-D (single channel) uint8 image.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.ImagesHelper import EnsureGrayscale
+
+    # Return the grayscale version of an image, converting only when needed.
+    result = EnsureGrayscale(img=np.zeros((4, 4)))
+    print(result)
+
   '''
 
   # Convert the input into a NumPy array.
@@ -3703,6 +4718,7 @@ def EnsureGrayscale(img):
     imgArray = cv2.cvtColor(imgArray.astype(np.uint8), cv2.COLOR_BGRA2BGR)
   # Convert the remaining 3-channel image to grayscale.
   return cv2.cvtColor(imgArray.astype(np.uint8), cv2.COLOR_BGR2GRAY)
+
 
 def ResizeKeepAspectRatio(img, targetSize, interpolation=None, padColor=(0, 0, 0)):
   r'''
@@ -3720,8 +4736,13 @@ def ResizeKeepAspectRatio(img, targetSize, interpolation=None, padColor=(0, 0, 0
   Returns:
     PIL.Image.Image: Resized and padded image of exactly ``targetSize``.
 
-  Examples:
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.ImagesHelper import ResizeKeepAspectRatio
     ResizeKeepAspectRatio(Image.new("RGB", (100, 50)), (64, 64))
+
   '''
 
   # Import the resampling constants lazily for PIL compatibility.
@@ -3767,8 +4788,13 @@ def CorrectIllumination(img, kernelSize=127):
   Raises:
     ValueError: If the kernel size is not an odd integer >= 3.
 
-  Examples:
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.ImagesHelper import CorrectIllumination
     corrected = CorrectIllumination(imageWithShading, kernelSize=63)
+
   '''
 
   # Kernel size must be odd so the Gaussian is symmetric.
@@ -3799,7 +4825,8 @@ def CorrectIllumination(img, kernelSize=127):
   return corrected.astype(np.uint8)
 
 
-def CorrectIlluminationFolder(inputDir, outputDir, kernelSize=127, extensions=(".png", ".jpg", ".jpeg", ".tif", ".tiff", ".bmp")):
+def CorrectIlluminationFolder(inputDir, outputDir, kernelSize=127,
+                              extensions=(".png", ".jpg", ".jpeg", ".tif", ".tiff", ".bmp")):
   r'''
   Apply illumination correction to every image under a directory tree.
 
@@ -3818,8 +4845,13 @@ def CorrectIlluminationFolder(inputDir, outputDir, kernelSize=127, extensions=("
   Raises:
     FileNotFoundError: If the input directory does not exist.
 
-  Examples:
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.ImagesHelper import CorrectIlluminationFolder
     written = CorrectIlluminationFolder("raw/", "corrected/", kernelSize=63)
+
   '''
 
   if (not os.path.isdir(inputDir)):
@@ -3871,8 +4903,13 @@ def RescaleToMpp(img, originalMpp, targetMpp, interpolation=None):
   Raises:
     ValueError: If either MPP value is not positive.
 
-  Examples:
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.ImagesHelper import RescaleToMpp
     rescaled = RescaleToMpp(slideTile, originalMpp=0.25, targetMpp=0.5)
+
   '''
 
   # MPP values must be positive to define a scale.
@@ -3899,7 +4936,8 @@ def RescaleToMpp(img, originalMpp, targetMpp, interpolation=None):
   return resized
 
 
-def RescaleToMppFolder(inputDir, outputDir, originalMpp, targetMpp, extensions=(".png", ".jpg", ".jpeg", ".tif", ".tiff", ".bmp")):
+def RescaleToMppFolder(inputDir, outputDir, originalMpp, targetMpp,
+                       extensions=(".png", ".jpg", ".jpeg", ".tif", ".tiff", ".bmp")):
   r'''
   Rescale every image under a directory tree to a common microns-per-pixel (MPP).
 
@@ -3920,8 +4958,13 @@ def RescaleToMppFolder(inputDir, outputDir, originalMpp, targetMpp, extensions=(
     FileNotFoundError: If the input directory does not exist.
     ValueError: If either MPP value is not positive.
 
-  Examples:
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.ImagesHelper import RescaleToMppFolder
     written = RescaleToMppFolder("mixed-mpp/", "standardized/", 0.25, 0.5)
+
   '''
 
   if (not os.path.isdir(inputDir)):
@@ -3965,8 +5008,13 @@ def GetTissueMask(img, threshold=220):
   Raises:
     ValueError: If the threshold is outside [0, 255].
 
-  Examples:
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.ImagesHelper import GetTissueMask
     mask = GetTissueMask(histologyTile, threshold=220)
+
   '''
 
   # The threshold must be a valid intensity value.
@@ -4005,8 +5053,13 @@ def IsTissueTile(img, minTissueRatio=0.2, threshold=220):
   Raises:
     ValueError: If ``minTissueRatio`` is outside [0, 1].
 
-  Examples:
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.ImagesHelper import IsTissueTile
     keep = IsTissueTile(tile, minTissueRatio=0.15)
+
   '''
 
   # The ratio must be a valid fraction.
@@ -4040,8 +5093,13 @@ def CalculateFractalDimension(mask, minBoxSize=2, maxBoxCount=64):
   Raises:
     ValueError: If the mask is empty or smaller than ``minBoxSize``.
 
-  Examples:
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.ImagesHelper import CalculateFractalDimension
     dimension = CalculateFractalDimension(nucleiMask)
+
   '''
 
   # Convert PIL inputs to a numpy array first.
@@ -4105,8 +5163,13 @@ def CalculatePairwiseDistances(points):
   Raises:
     ValueError: If fewer than one point is supplied.
 
-  Examples:
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.ImagesHelper import CalculatePairwiseDistances
     distances = CalculatePairwiseDistances(nucleusCentroids)
+
   '''
 
   # Convert list inputs to a numpy array.
@@ -4134,28 +5197,33 @@ def ConvertColorSpace(img, conversion):
   Raises:
     ValueError: If the conversion name is unknown.
 
-  Examples:
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.ImagesHelper import ConvertColorSpace
     ConvertColorSpace(rgbImage, "RGB2BGR")
+
   '''
 
   # Map friendly names onto OpenCV conversion codes.
   codes = {
-    "BGR2RGB" : cv2.COLOR_BGR2RGB,
-    "RGB2BGR" : cv2.COLOR_RGB2BGR,
-    "BGR2GRAY": cv2.COLOR_BGR2GRAY,
-    "GRAY2BGR": cv2.COLOR_GRAY2BGR,
-    "BGR2HSV" : cv2.COLOR_BGR2HSV,
-    "HSV2BGR" : cv2.COLOR_HSV2BGR,
-    "BGR2LAB" : cv2.COLOR_BGR2LAB,
-    "LAB2BGR" : cv2.COLOR_LAB2BGR,
-    "BGR2YUV" : cv2.COLOR_BGR2YUV,
-    "YUV2BGR" : cv2.COLOR_YUV2BGR,
-    "BGR2XYZ" : cv2.COLOR_BGR2XYZ,
-    "XYZ2BGR" : cv2.COLOR_XYZ2BGR,
-    "BGR2LUV" : cv2.COLOR_BGR2LUV,
-    "LUV2BGR" : cv2.COLOR_LUV2BGR,
-    "BGR2YCrCb" : cv2.COLOR_BGR2YCrCb,
-    "YCrCb2BGR" : cv2.COLOR_YCrCb2BGR,
+    "BGR2RGB"  : cv2.COLOR_BGR2RGB,
+    "RGB2BGR"  : cv2.COLOR_RGB2BGR,
+    "BGR2GRAY" : cv2.COLOR_BGR2GRAY,
+    "GRAY2BGR" : cv2.COLOR_GRAY2BGR,
+    "BGR2HSV"  : cv2.COLOR_BGR2HSV,
+    "HSV2BGR"  : cv2.COLOR_HSV2BGR,
+    "BGR2LAB"  : cv2.COLOR_BGR2LAB,
+    "LAB2BGR"  : cv2.COLOR_LAB2BGR,
+    "BGR2YUV"  : cv2.COLOR_BGR2YUV,
+    "YUV2BGR"  : cv2.COLOR_YUV2BGR,
+    "BGR2XYZ"  : cv2.COLOR_BGR2XYZ,
+    "XYZ2BGR"  : cv2.COLOR_XYZ2BGR,
+    "BGR2LUV"  : cv2.COLOR_BGR2LUV,
+    "LUV2BGR"  : cv2.COLOR_LUV2BGR,
+    "BGR2YCrCb": cv2.COLOR_BGR2YCrCb,
+    "YCrCb2BGR": cv2.COLOR_YCrCb2BGR,
   }
   if (conversion not in codes):
     raise ValueError(f"Unknown color conversion: {conversion}")
@@ -4178,8 +5246,13 @@ def SaveImageSafe(img, path, createDirs=True, quality=95):
   Returns:
     str: The path the image was written to.
 
-  Examples:
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.ImagesHelper import SaveImageSafe
     SaveImageSafe(arrayImage, "outputs/frames/frame-001.png")
+
   '''
 
   from PIL import Image as _Image
@@ -4206,8 +5279,13 @@ def InvertColors(img):
   Returns:
     numpy.ndarray: Inverted image as a numpy array of the same shape and dtype.
 
-  Examples:
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.ImagesHelper import InvertColors
     InvertColors(np.full((8, 8), 200, dtype=np.uint8))  # -> all 55
+
   '''
 
   # Convert PIL inputs to numpy once.
@@ -4234,8 +5312,13 @@ def ApplyBinaryThreshold(img, threshold=127, maxValue=255, method="binary"):
   Raises:
     ValueError: If the method name is unknown.
 
-  Examples:
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.ImagesHelper import ApplyBinaryThreshold
     ApplyBinaryThreshold(grayImage, threshold=100)
+
   '''
 
   # Map friendly method names onto OpenCV threshold types.
@@ -4272,8 +5355,13 @@ def CreateImageGrid(images, cols=3, cellSize=(128, 128), padPixels=4, background
   Returns:
     PIL.Image.Image: The composed grid image.
 
-  Examples:
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.ImagesHelper import CreateImageGrid
     CreateImageGrid(images, cols=4)
+
   '''
 
   from PIL import Image as _Image
@@ -4300,7 +5388,6 @@ def CreateImageGrid(images, cols=3, cellSize=(128, 128), padPixels=4, background
   return grid
 
 
-
 def RotateImage(img, angle, expand=True, fillColor=(0, 0, 0)):
   r'''
   Rotate an image by an arbitrary angle around its center.
@@ -4322,8 +5409,13 @@ def RotateImage(img, angle, expand=True, fillColor=(0, 0, 0)):
   Raises:
     ValueError: If the angle is not a finite number.
 
-  Examples:
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.ImagesHelper import RotateImage
     rotated = RotateImage(image, 45)
+
   '''
 
   # Import the resampling constants lazily for PIL compatibility.
@@ -4362,8 +5454,13 @@ def FlipImage(img, horizontal=True, vertical=False):
   Raises:
     ValueError: If both flags are False.
 
-  Examples:
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.ImagesHelper import FlipImage
     mirrored = FlipImage(image, horizontal=True)
+
   '''
 
   # Import PIL lazily for the input conversion.
@@ -4405,8 +5502,13 @@ def CropToContent(img, backgroundColor=(0, 0, 0), padding=0):
   Raises:
     ValueError: If the image is entirely background.
 
-  Examples:
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.ImagesHelper import CropToContent
     cropped = CropToContent(scanImage, backgroundColor=(255, 255, 255))
+
   '''
 
   # Import PIL lazily for the output conversion.
@@ -4445,7 +5547,9 @@ def CropToContent(img, backgroundColor=(0, 0, 0), padding=0):
   return _Image.fromarray(cropped)
 
 
-def BatchProcessImages(inputDir, operation, outputDir=None, extensions=(".png", ".jpg", ".jpeg", ".tif", ".tiff", ".bmp"), includeSubdirectories=True, **kwargs):
+def BatchProcessImages(inputDir, operation, outputDir=None,
+                       extensions=(".png", ".jpg", ".jpeg", ".tif", ".tiff", ".bmp"), includeSubdirectories=True,
+                       **kwargs):
   r'''
   Apply an image-processing function to every image in a directory tree.
 
@@ -4469,8 +5573,13 @@ def BatchProcessImages(inputDir, operation, outputDir=None, extensions=(".png", 
     FileNotFoundError: If the input directory does not exist.
     ValueError: If the operation is not callable.
 
-  Examples:
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.ImagesHelper import BatchProcessImages
     written = BatchProcessImages("raw/", RotateImage, outputDir="rotated/", angle=90)
+
   '''
 
   # Validate the inputs before doing any work.
@@ -4531,8 +5640,13 @@ def BlurImage(img, method="gaussian", kernelSize=5, sigmaColor=75, sigmaSpace=75
   Raises:
     ValueError: If the method is unknown or the kernel size is invalid.
 
-  Examples:
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.ImagesHelper import BlurImage
     soft = BlurImage(image, method="gaussian", kernelSize=5)
+
   '''
 
   # Convert PIL inputs to a numpy array first.
@@ -4575,8 +5689,13 @@ def AdjustGamma(img, gamma=1.0, maxPixelValue=255):
   Raises:
     ValueError: If gamma is not positive.
 
-  Examples:
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.ImagesHelper import AdjustGamma
     brightened = AdjustGamma(darkImage, gamma=0.5)
+
   '''
 
   # Gamma must be a positive exponent.
@@ -4590,11 +5709,27 @@ def AdjustGamma(img, gamma=1.0, maxPixelValue=255):
   # Apply the table in a single call.
   return lookup[arr]
 
+
 # Re-export BRISQUE from ImagesComparisonMetrics (quality-assessment grouping).
 import HMB.ImagesComparisonMetrics as _ICM  # BRISQUE re-exported via __getattr__.
 
 
 def __getattr__(name):
+  r'''
+  Resolve an attribute not found through the regular lookup.
+
+  Parameters:
+    name (Any): Value supplied by the caller.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    # Resolve an attribute not found through the regular lookup (called inside its enclosing scope).
+    result = __getattr__(name="value")
+    print(result)
+
+  '''
   # Re-export BRISQUE (and future cross-module aliases) lazily to keep imports clean.
   if (name == 'BRISQUE'):
     return _ICM.BRISQUE
@@ -4608,9 +5743,15 @@ def _HasOpenCV():
   Returns:
     bool: True when `import cv2` succeeded at least once in this process.
 
-  Examples:
-    >>> isinstance(_HasOpenCV, bool)
-    True
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.ImagesHelper import _HasOpenCV
+
+isinstance(_HasOpenCV(), bool)
+    # True
+
   '''
   try:
     import cv2 as _cv2Probe
@@ -4632,10 +5773,16 @@ def _EnsureArrayGrayscale(image):
   Raises:
     ValueError: If the input is neither a PIL Image nor an array.
 
-  Examples:
-    >>> from PIL import Image
-    >>> _EnsureArrayGrayscale(Image.new("L", (4, 4), 9)).shape
+  Examples
+  --------
+  .. code-block:: python
+
+    from PIL import Image
+    from HMB.ImagesHelper import _EnsureArrayGrayscale
+
+    _EnsureArrayGrayscale(Image.new("L", (4, 4), 9)).shape
     (4, 4)
+
   '''
   import numpy as np
   if (isinstance(image, PIL.Image.Image)):
@@ -4667,10 +5814,16 @@ def _EnsureArrayRGB(image):
   Raises:
     ValueError: If the input is neither a PIL Image nor an array.
 
-  Examples:
-    >>> from PIL import Image
-    >>> _EnsureArrayRGB(Image.new("L", (4, 4), 9)).shape
+  Examples
+  --------
+  .. code-block:: python
+
+    from PIL import Image
+    from HMB.ImagesHelper import _EnsureArrayRGB
+
+    _EnsureArrayRGB(Image.new("L", (4, 4), 9)).shape
     (4, 4, 3)
+
   '''
   import numpy as np
   if (isinstance(image, PIL.Image.Image)):
@@ -4695,10 +5848,16 @@ def _IsGrayscaleRequest(image):
   Returns:
     bool: True for PIL L-mode images and 2D arrays.
 
-  Examples:
-    >>> import numpy as np
-    >>> _IsGrayscaleRequest(np.zeros((4, 4), dtype="uint8"))
-    True
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.ImagesHelper import _IsGrayscaleRequest
+
+    _IsGrayscaleRequest(np.zeros((4, 4), dtype="uint8"))
+    # True
+
   '''
   import numpy as np
   if (isinstance(image, PIL.Image.Image)):
@@ -4707,11 +5866,6 @@ def _IsGrayscaleRequest(image):
   return arr.ndim == 2
 
 
-# ---------------------------------------------------------------------------
-# additions: image quality, thresholding, color analysis, and padding
-# helpers. All functions accept PIL Images or numpy arrays and return plain
-# dicts/arrays; OpenCV imports stay lazy so the base install stays optional.
-# ---------------------------------------------------------------------------
 def ComputeImageQualityMetrics(image):
   r'''
   Sharpness (Laplacian variance), brightness, and contrast in one call.
@@ -4726,11 +5880,16 @@ def ComputeImageQualityMetrics(image):
   Raises:
     ValueError: If the image cannot be converted to grayscale.
 
-  Examples:
-    >>> from PIL import Image
-    >>> result = ComputeImageQualityMetrics(Image.new("L", (64, 64), 128))
-    >>> result["brightness"]
-    128.0
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.ImagesHelper import ComputeImageQualityMetrics
+    from PIL import Image
+    result = ComputeImageQualityMetrics(Image.new("L", (64, 64), 128))
+    result["brightness"]
+    # 128.0
+
   '''
   import numpy as np
   gray = _EnsureArrayGrayscale(image)
@@ -4758,10 +5917,15 @@ def DetectBlur(image, threshold=100.0):
   Returns:
     dict: ``{"isBlurred", "sharpness", "threshold"}``.
 
-  Examples:
-    >>> from PIL import Image
-    >>> DetectBlur(Image.new("L", (32, 32), 128), threshold=10.0)["isBlurred"]
-    True
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.ImagesHelper import DetectBlur
+    from PIL import Image
+    DetectBlur(Image.new("L", (32, 32), 128), threshold=10.0)["isBlurred"]
+    # True
+
   '''
   metrics = ComputeImageQualityMetrics(image)
   return {
@@ -4787,11 +5951,16 @@ def ColorClustering(image, k=5, seed=0):
   Raises:
     ValueError: If ``k`` is below 1 or the image is empty.
 
-  Examples:
-    >>> from PIL import Image
-    >>> result = ColorClustering(Image.new("RGB", (64, 64), (200, 30, 30)), k=2)
-    >>> result["palette"][0]
-    [200, 30, 30]
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.ImagesHelper import ColorClustering
+    from PIL import Image
+    result = ColorClustering(Image.new("RGB", (64, 64), (200, 30, 30)), k=2)
+    result["palette"][0]
+    # [200, 30, 30]
+
   '''
   import numpy as np
   from sklearn.cluster import KMeans
@@ -4799,9 +5968,9 @@ def ColorClustering(image, k=5, seed=0):
   if (k < 1):
     raise ValueError("ColorClustering requires k >= 1.")
   pixels = arr.reshape(-1, 3).astype(float)
-  # Cluster the DISTINCT colors, not every pixel: k-means on duplicates is
-  # identical to k-means on the unique set weighted by frequency, and fitting
-  # fewer than k distinct colors (a solid image, for example) makes sklearn
+  # Cluster the DISTINCT colors, not every pixel: k-means on duplicates is.
+  # identical to k-means on the unique set weighted by frequency, and fitting.
+  # fewer than k distinct colors (a solid image, for example) makes sklearn.
   # emit a ConvergenceWarning. When even the unique set is smaller than k,
   # every distinct color is its own palette entry (padded with copies to k).
   uniqueColors, pixelCounts = np.unique(pixels, axis=0, return_counts=True)
@@ -4836,12 +6005,18 @@ def AdaptiveThreshold(image, method="otsu", blockSize=31, C=10):
   Raises:
     ValueError: If ``method`` is unknown or OpenCV is unavailable for an adaptive method.
 
-  Examples:
-    >>> from PIL import Image
-    >>> import numpy as np
-    >>> mask = AdaptiveThreshold(Image.new("L", (64, 64), 128))
-    >>> int(mask.mean) in (0, 255)
-    True
+  Examples
+  --------
+  .. code-block:: python
+
+    from PIL import Image
+    import numpy as np
+    from HMB.ImagesHelper import AdaptiveThreshold
+
+    mask = AdaptiveThreshold(Image.new("L", (64, 64), 128))
+    int(mask.mean) in (0, 255)
+    # True
+
   '''
   gray = _EnsureArrayGrayscale(image)
   if (_HasOpenCV()):
@@ -4875,11 +6050,16 @@ def ComputeHistogram(image, channel=None, equalize=False):
     dict: ``{"counts": [256 ints], "binEdges": [257 floats]}`` when
     ``equalize`` is False, otherwise ``{"image": ndarray, "channel": ...}``.
 
-  Examples:
-    >>> from PIL import Image
-    >>> result = ComputeHistogram(Image.new("L", (16, 16), 77))
-    >>> result["counts"][77]
-    256
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.ImagesHelper import ComputeHistogram
+    from PIL import Image
+    result = ComputeHistogram(Image.new("L", (16, 16), 77))
+    result["counts"][77]
+    # 256
+
   '''
   import numpy as np
   if (channel is None):
@@ -4919,12 +6099,18 @@ def PadToSize(image, size, mode="constant", fill=0):
   Raises:
     ValueError: If the image is larger than ``size`` or ``mode`` is unknown.
 
-  Examples:
-    >>> from PIL import Image
-    >>> import numpy as np
-    >>> out = PadToSize(Image.new("L", (10, 10), 128), (16, 16), mode="constant", fill=7)
-    >>> out.shape
+  Examples
+  --------
+  .. code-block:: python
+
+    from PIL import Image
+    import numpy as np
+    from HMB.ImagesHelper import PadToSize
+
+    out = PadToSize(Image.new("L", (10, 10), 128), (16, 16), mode="constant", fill=7)
+    out.shape
     (16, 16)
+
   '''
   import numpy as np
   arr = _EnsureArrayGrayscale(image) if (_IsGrayscaleRequest(image)) else _EnsureArrayRGB(image)
@@ -4959,13 +6145,19 @@ def AutoCropBorders(image, backgroundThreshold=8, minBorder=2):
     "bottom"}}`` — the crop kept is the bounding box of non-background
     content.
 
-  Examples:
-    >>> from PIL import Image
-    >>> import numpy as np
-    >>> img = np.zeros((32, 32), dtype="uint8"); img[8:24, 8:24] = 200
-    >>> result = AutoCropBorders(img)
-    >>> result["image"].shape
+  Examples
+  --------
+  .. code-block:: python
+
+    from PIL import Image
+    import numpy as np
+    from HMB.ImagesHelper import AutoCropBorders
+
+    img = np.zeros((32, 32), dtype="uint8"); img[8:24, 8:24] = 200
+    result = AutoCropBorders(img)
+    result["image"].shape
     (20, 20)
+
   '''
   import numpy as np
   gray = _EnsureArrayGrayscale(image)
@@ -4982,9 +6174,247 @@ def AutoCropBorders(image, backgroundThreshold=8, minBorder=2):
     keep = (slice(top, bottom), slice(left, right))
   cropped = gray[keep]
   return {
-    "image" : cropped,
+    "image"  : cropped,
     "removed": {
-      "left": int(keep[1].start), "top": int(keep[0].start),
+      "left" : int(keep[1].start), "top": int(keep[0].start),
       "right": int(gray.shape[1] - keep[1].stop), "bottom": int(gray.shape[0] - keep[0].stop),
     },
   }
+
+
+def IsPointInsideContour(point: Any, contour: Any) -> bool:
+  r'''
+  Check if a point is inside a contour.
+
+.. math::
+  \text{IsPointInsideContour}(point, contour) =
+  \begin{cases}
+  \text{True} & \text{if point is inside contour} \\
+  \text{False} & \text{otherwise}
+  \end{cases}
+
+This function uses OpenCV's pointPolygonTest to determine if a point is inside a given contour.
+It returns True if the point is inside the contour, otherwise it returns False.
+
+Parameters:
+  point (tuple): Coordinates of the point (x, y).
+  contour (numpy.ndarray): Contour to check against the point. It should be a NumPy array of shape (n, 2),
+    where n is the number of points in the contour and each point is represented by its (x, y) coordinates.
+
+
+Returns:
+  bool: True if the point is inside the contour, otherwise False.
+
+Examples
+--------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.ImagesHelper import IsPointInsideContour
+
+    square = np.array([[0, 0], [10, 0], [10, 10], [0, 10]])
+    print(IsPointInsideContour((5, 5), square))   # True
+    print(IsPointInsideContour((50, 5), square))   # False
+
+  '''
+
+  import cv2  # OpenCV library for image processing.
+  import numpy as np  # NumPy library for numerical operations.
+
+  # Normalize contour to numpy int32 shape (N,1,2).
+  cnt = np.array(contour, dtype=np.int32)
+  if cnt.ndim == 2 and cnt.shape[1] == 2:
+    cnt = cnt.reshape((-1, 1, 2))
+  # If "point" is actually a polygon, compute convex intersection area>0 with contour.
+  if isinstance(point, (list, tuple, np.ndarray)) and not (
+    len(point) == 2 and not isinstance(point[0], (list, tuple, np.ndarray))):
+    poly = np.array(point, dtype=np.float32)
+    if poly.ndim == 2 and poly.shape[1] == 2:
+      poly = poly.reshape((-1, 1, 2)).astype(np.float32)
+      cntf = cnt.astype(np.float32)
+      try:
+        area, _ = cv2.intersectConvexConvex(poly, cntf)
+        return area > 0
+      except Exception:
+        return False
+  x, y = point
+  flag = cv2.pointPolygonTest(cnt, (float(x), float(y)), False) >= 0
+  return bool(flag)
+
+
+def IsIntersectingWithOtherContours(pointOrPolygon: Any, contours: Iterable) -> bool:
+  r'''
+  Check if a point intersects with any other contours.
+
+.. math::
+  \text{IsIntersectingWithOtherContours}(point, anListCoords) =
+  \begin{cases}
+  \text{True} & \text{if point intersects with any contour} \\
+  \text{False} & \text{otherwise}
+  \end{cases}
+
+This function checks if a given point intersects with any contours defined by a list of coordinates.
+It iterates through each set of coordinates in the list and uses the IsPointInsideContour function to check for intersection.
+If the point is found to be inside any contour, it returns True; otherwise, it returns False.
+
+Parameters:
+  pointOrPolygon (tuple or list): The point or polygon to check.
+  contours (Iterable): Contours to check against.
+
+
+Returns:
+  bool: True if the point intersects with any contour, False otherwise.
+
+Examples
+--------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.ImagesHelper import IsIntersectingWithOtherContours
+
+    square = np.array([[0, 0], [10, 0], [10, 10], [0, 10]])
+    print(IsIntersectingWithOtherContours((5, 5), [square]))  # True
+    print(IsIntersectingWithOtherContours((5, 5), [None]))     # False
+
+  '''
+
+  # Handle None and degenerate.
+  for polygon in contours:
+    if polygon is None:
+      continue
+    if IsPointInsideContour(pointOrPolygon, polygon):
+      return True
+  return False
+
+
+def GroupImagesByClass(inputDir: str, imgExtensions: Optional[Iterable] = None) -> Any:
+  r'''
+  Collect image paths grouped by class directory.
+
+This implementation:
+  - walks the input directory recursively once
+  - accepts a wider set of image extensions (case-insensitive)
+  - groups images by the top-level directory under `inputDir` (so nested subfolders such as augmentation folders do not split a class into multiple keys)
+  - sorts file lists deterministically and prints counts per class
+
+Parameters:
+  inputDir (str): Path to the input directory containing images.
+  imgExtensions (set, Optional): Set of image file extensions to consider. Default includes common formats.
+
+
+Returns:
+  dict: A dictionary where keys are class names (top-level folder names) and values are lists of image file paths.
+
+Examples
+--------
+  .. code-block:: python
+
+    from HMB.ImagesHelper import GroupImagesByClass
+
+    # One directory per class under the input root.
+    groups = GroupImagesByClass("data/train")
+    print({name: len(paths) for name, paths in groups.items()})
+
+  '''
+
+  from pathlib import Path
+
+  if (imgExtensions is None):
+    imgExtensions = {
+      ".jpg", ".jpeg", ".png", ".bmp", ".tiff", ".tif", ".gif",
+      ".JPG", ".JPEG", ".PNG", ".BMP", ".TIFF", ".TIF", ".GIF",
+    }
+
+  imageGroups: dict = {}
+  inputPath = Path(inputDir)
+  if (not inputPath.exists()):
+    return imageGroups
+
+  # Walk once and filter by extension (case-insensitive).
+  for path in inputPath.rglob("*"):
+    if (not path.is_file()):
+      continue
+    if (path.suffix.lower() not in imgExtensions):
+      continue
+
+    # Determine class name as the top-level folder under inputDir, if any.
+    # Example: inputDir/className/aug1/image.jpg -> className.
+    try:
+      rel = path.relative_to(inputPath)
+      parts = rel.parts
+      if (len(parts) >= 2):
+        className = parts[0]
+      elif (len(parts) == 1):
+        # Image directly inside inputDir: group under the input directory name.
+        className = inputPath.name
+      else:
+        className = path.parent.name
+    except Exception:
+      className = path.parent.name
+
+    imageGroups.setdefault(className, []).append(path)
+
+  # Sort keys and file lists for deterministic behavior and print counts.
+  for className in sorted(imageGroups.keys()):
+    imageGroups[className] = sorted(imageGroups[className])
+    print(f"  Class '{className}': {len(imageGroups[className])} images")
+
+  return imageGroups
+
+
+def SelectBalancedImages(imageGroups: dict, maxImages: int, seed: int = 42) -> Any:
+  r'''
+  Select images evenly across classes up to maxImages. If there are not enough images,
+fill the remaining slots with random images from the available pool.
+The `imageGroups` parameter is a dictionary where keys are class names and values are lists of image file paths.
+You can obtain such a dictionary using the `GroupImagesByClass` function.
+
+Parameters:
+  imageGroups (dict): Dictionary where keys are class names and values are lists of image file paths.
+  maxImages (int): Maximum number of images to select.
+  seed (int, Optional): Random seed for reproducibility. Default is 42.
+
+
+Returns:
+  list: List of selected image file paths.
+
+Examples
+--------
+  .. code-block:: python
+
+    from HMB.ImagesHelper import GroupImagesByClass, SelectBalancedImages
+
+    # Even sampling across classes with a fixed budget.
+    groups = GroupImagesByClass("data/train")
+    chosen = SelectBalancedImages(groups, maxImages=50, seed=42)
+    print(len(chosen))  # 50
+
+  '''
+
+  import numpy as np  # NumPy library for numerical operations.
+
+  # Select a balanced subset of images across classes.
+  randomGenerator = np.random.default_rng(seed)
+  classNames = sorted(imageGroups.keys())
+  print(f"Selecting balanced images across {len(classNames)} classes")
+  if (len(classNames) == 0):
+    return []
+  perClass = max(1, maxImages // len(classNames))
+  print(f"Selecting up to {perClass} images per class for {len(classNames)} classes")
+  selected = []
+  for className in classNames:
+    classImages = imageGroups[className]
+    if (len(classImages) > perClass):
+      chosen = randomGenerator.choice(classImages, size=perClass, replace=False)
+    else:
+      chosen = classImages
+    selected.extend(list(chosen))
+    print(f"  Class '{className}': selected {len(chosen)}/{len(classImages)} images")
+  remaining = maxImages - len(selected)
+  if (remaining > 0):
+    pool = [path for className in classNames for path in imageGroups[className] if (path not in selected)]
+    if (len(pool) > 0):
+      extra = min(remaining, len(pool))
+      selected.extend(list(randomGenerator.choice(pool, size=extra, replace=False)))
+  print(f"Total selected images: {len(selected)}")
+  return selected[:maxImages]

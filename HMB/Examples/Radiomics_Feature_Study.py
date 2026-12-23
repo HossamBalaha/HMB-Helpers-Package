@@ -11,12 +11,15 @@ by construction of the phantom (texture features carry the planted
 heterogeneity signal), and the feature vector is computed with the same
 helpers a real digital-pathology pipeline would use. Run:
 python -m HMB.Examples.Radiomics_Feature_Study
+
 '''
 
 # Import the numpy library.
 import numpy as np
+
 # Import the radiomic feature helpers.
-from HMB.HandCraftedFeatures import FirstOrderFeatures2D, CalculateGLCMCooccuranceMatrix, CalculateGLCMFeaturesOptimized, ShapeFeatures2D
+from HMB.HandCraftedFeatures import FirstOrderFeatures2D, CalculateGLCMCooccuranceMatrix, \
+  CalculateGLCMFeaturesOptimized, ShapeFeatures2D
 
 
 def MakePhantom(rng, heterogeneous):

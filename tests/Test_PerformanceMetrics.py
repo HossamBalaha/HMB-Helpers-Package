@@ -6,6 +6,7 @@ from HMB.PerformanceMetrics import CalculatePerformanceMetrics
 class TestPerformanceMetrics(unittest.TestCase):
   r'''
   Unit tests for PerformanceMetrics.CalculatePerformanceMetrics focusing on small and edge confusions.
+
   '''
 
   def test_binary_confusion_basic(self):

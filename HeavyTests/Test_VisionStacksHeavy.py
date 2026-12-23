@@ -34,6 +34,21 @@ class TestTimmHeavy(unittest.TestCase):
   r'''timm-loading tests (embedding backbones).'''
 
   def testImagesToEmbeddingsModule(self):
+    r'''
+    The embedding helper exposes its model registry lazily; assert the module loads.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.Test_VisionStacksHeavy import TestTimmHeavy
+
+      # The embedding helper exposes its model registry lazily; assert the module loads.
+      instance = TestTimmHeavy()
+      result = instance.testImagesToEmbeddingsModule()
+      print(result)
+
+    '''
     # The embedding helper exposes its model registry lazily; assert the module loads.
     import HMB.ImagesToEmbeddings as I2E
     self.assertTrue(hasattr(I2E, "TransformersEmbeddingModel") or hasattr(I2E, "ExtractEmbeddings"))
@@ -44,6 +59,21 @@ class TestTransformersHeavy(unittest.TestCase):
   r'''transformers-loading tests.'''
 
   def testAttentionMapsModule(self):
+    r'''
+    Run the test attention maps module step.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.Test_VisionStacksHeavy import TestTransformersHeavy
+
+      # Run the test attention maps module step.
+      instance = TestTransformersHeavy()
+      result = instance.testAttentionMapsModule()
+      print(result)
+
+    '''
     import HMB.AttentionMapsHelper as AMH
     self.assertTrue(hasattr(AMH, "SaveAttentionMaps") or hasattr(AMH, "AttentionMapsVisualizer"))
 
@@ -53,6 +83,21 @@ class TestUltralyticsHeavy(unittest.TestCase):
   r'''Ultralytics (YOLO) loading tests.'''
 
   def testYOLOHelpers(self):
+    r'''
+    Run the test yolo helpers step.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.Test_VisionStacksHeavy import TestUltralyticsHeavy
+
+      # Run the test yolo helpers step.
+      instance = TestUltralyticsHeavy()
+      result = instance.testYOLOHelpers()
+      print(result)
+
+    '''
     import HMB.YOLOHelper as YH
     self.assertTrue(hasattr(YH, "ConvertBoundingBoxFormat") or hasattr(YH, "ValidateYoloLabels"))
 

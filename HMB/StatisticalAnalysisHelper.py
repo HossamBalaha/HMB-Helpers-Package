@@ -1,22 +1,31 @@
-import os, inspect, traceback
+r'''
+Helper module of the HMB Helpers Package covering statistical analysis helper.
+
+'''
+
+import inspect
+import matplotlib.pyplot as plt
 import numpy as np
+import os
 import pandas as pd
 import scipy.stats as stats
-import matplotlib.pyplot as plt
+import traceback
 from scipy.stats import skew, kurtosis, bootstrap
-from HMB.PlotsHelper import GetCmapColors, GetRandomCMAPalette
-from HMB.Initializations import UpdateMatplotlibSettings
-from HMB.Utils import fprint
+from typing import Any, Optional
 
-# Parametric Methods
+from HMB.LoggingHelper import fprint
+from HMB.PlotsHelper import GetCmapColors, GetRandomCMAPalette
+from HMB.PlotsHelper import UpdateMatplotlibSettings
+
+# Parametric Methods.
 # These assume an underlying probability distribution (typically normal) and often rely on parameters such as the mean and variance.
-# Note: Geometric Mean, Harmonic Mean, Skewness, Kurtosis, and Autocorrelation are marked with an asterisk (*)
+# Note: Geometric Mean, Harmonic Mean, Skewness, Kurtosis, and Autocorrelation are marked with an asterisk (*).
 # because they are distribution-sensitive; while they can be computed without assuming normality,
 # their inferential use often presumes parametric conditions.
-# Non-Parametric Methods
+# Non-Parametric Methods.
 # These make minimal or no assumptions about the underlying data distribution. They typically rely on ranks, order statistics, or resampling.
 # (or) These do not assume a specific distribution and often rely on ranks or medians instead of means.
-# Robust or Context-Dependent Methods
+# Robust or Context-Dependent Methods.
 # These methods can be used in both parametric and non-parametric contexts depending on the data and analysis goals.
 # They often provide robustness to outliers or distributional assumptions.
 # (or) These either relax strict parametric assumptions or adapt based on data characteristics.
@@ -41,7 +50,7 @@ from HMB.Utils import fprint
 # | Sensitivity to Outliers | Sensitive to outliers and assumption violations | More robust to outliers and skewness |
 # |---------|--------------------|------------------------|
 
-# Define the list of statistical methods/techniques
+# Define the list of statistical methods/techniques.
 STAT_METHODS = [
   "Mean", "Median", "Mode", "Standard Deviation (Sample)", "Standard Deviation (Population)",
   "Coefficient of Variation (CV)", "Variance (Sample)", "Variance (Population)", "Minimum",
@@ -146,6 +155,7 @@ class GeneralStatisticsHelper(object):
     variance = statsHelper.Variance(data, sample=True)
 
     fprint(f"Mean: {mean}, Median: {median}, Sample Variance: {variance}")
+
   '''
 
   # Shape (N, ROWS, COLS, CH).
@@ -183,11 +193,29 @@ class GeneralStatisticsHelper(object):
     Notes:
       - The additive term `b` does not affect covariance but is kept for API
         symmetry with affine mean.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.StatisticalAnalysisHelper import GeneralStatisticsHelper
+
+      # Compute the covariance after an affine transform.
+      instance = GeneralStatisticsHelper()
+
+      result = instance.AffineCovariance(
+      data=np.zeros((4, 4)),
+      A=np.zeros((4, 4)),
+      b=np.zeros((4, 4)),
+      )
+      print(result)
+
     '''
 
-    # Var[D] = Var[D + a]
-    # Var[b * D] = b^2 * Var[D]
-    # Var[A * D + b] = A * Var[D] * A.T
+    # Var[D] = Var[D + a].
+    # Var[b * D] = b^2 * Var[D].
+    # Var[A * D + b] = A * Var[D] * A.T.
     if (not isCovariance):
       data = self.CovarianceMatrix(data)
     result = A @ data @ A.T
@@ -214,11 +242,29 @@ class GeneralStatisticsHelper(object):
 
     Returns:
       numpy.ndarray: Transformed mean vector.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.StatisticalAnalysisHelper import GeneralStatisticsHelper
+
+      # Compute the mean after an affine transform.
+      instance = GeneralStatisticsHelper()
+
+      result = instance.AffineMean(
+      data=np.zeros((4, 4)),
+      A=np.zeros((4, 4)),
+      b=np.zeros((4, 4)),
+      )
+      print(result)
+
     '''
 
-    # E[b * D] = b * E[D]
-    # E[D + a] = E[D] + a
-    # E[b * D + a] = b * E[D] + a
+    # E[b * D] = b * E[D].
+    # E[D + a] = E[D] + a.
+    # E[b * D + a] = b * E[D] + a.
     if (not isMean):
       data = self.RowsMean(data)
     result = A @ data + b
@@ -237,6 +283,20 @@ class GeneralStatisticsHelper(object):
 
     References:
       - skimage.measure.moments
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.StatisticalAnalysisHelper import GeneralStatisticsHelper
+
+      # Compute the area (zeroth moment) of an image or 2D array.
+      instance = GeneralStatisticsHelper()
+
+      result = instance.Area(data=np.zeros((4, 4)))
+      print(result)
+
     '''
 
     from skimage.measure import moments
@@ -257,6 +317,20 @@ class GeneralStatisticsHelper(object):
 
     Notes:
       - Uses raw (not central) moments so typical centroid formula applies: (M10/M00, M01/M00).
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.StatisticalAnalysisHelper import GeneralStatisticsHelper
+
+      # Compute the centroid coordinates of a 2D image/array using spatial moments.
+      instance = GeneralStatisticsHelper()
+
+      result = instance.Centroid(data=np.zeros((4, 4)))
+      print(result)
+
     '''
     from skimage.measure import moments
 
@@ -278,6 +352,23 @@ class GeneralStatisticsHelper(object):
 
     Notes:
       - This function returns the test statistic only (no p-value).
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.StatisticalAnalysisHelper import GeneralStatisticsHelper
+
+      # Compute the Pearson chi-squared statistic from two categorical arrays.
+      instance = GeneralStatisticsHelper()
+
+      result = instance.ChiSquared(
+      X=np.zeros((4, 4)),
+      y=np.zeros((4, 4)),
+      )
+      print(result)
+
     '''
     # Find the unique elements from the X and y.
     setX, setY = list(set(X)), list(set(y))
@@ -324,6 +415,20 @@ class GeneralStatisticsHelper(object):
 
     Returns:
       numpy.ndarray: 1-D array with mean computed along axis=1.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.StatisticalAnalysisHelper import GeneralStatisticsHelper
+
+      # Compute the mean for each column of a 2D array.
+      instance = GeneralStatisticsHelper()
+
+      result = instance.ColumnsMean(data=np.zeros((4, 4)))
+      print(result)
+
     '''
 
     # Calculate the mean of the data.
@@ -341,6 +446,20 @@ class GeneralStatisticsHelper(object):
 
     Returns:
       int: Number of elements.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.StatisticalAnalysisHelper import GeneralStatisticsHelper
+
+      # Return the total number of elements in the input.
+      instance = GeneralStatisticsHelper()
+
+      result = instance.Count(data=np.zeros((4, 4)))
+      print(result)
+
     '''
 
     result = np.size(data)
@@ -362,6 +481,20 @@ class GeneralStatisticsHelper(object):
 
     Returns:
       int or numpy.ndarray: Count or aggregated count depending on flags.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.StatisticalAnalysisHelper import GeneralStatisticsHelper
+
+      # Count non-masked elements using a dynamic wrapper.
+      instance = GeneralStatisticsHelper()
+
+      result = instance.CountDynamic(data=np.zeros((4, 4)))
+      print(result)
+
     '''
 
     result = self.Dynamic(np.ma.count, data, returnMean, perLastAxis, axis, keepdims)
@@ -381,6 +514,20 @@ class GeneralStatisticsHelper(object):
 
     Returns:
       numpy.ndarray: Covariance matrix (D x D) computed as (X - mean).T @ (X - mean) / N.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.StatisticalAnalysisHelper import GeneralStatisticsHelper
+
+      # Compute the sample covariance matrix of row-wise observations.
+      instance = GeneralStatisticsHelper()
+
+      result = instance.CovarianceMatrix(data=np.zeros((4, 4)))
+      print(result)
+
     '''
 
     mue = self.RowsMean(data)
@@ -404,6 +551,20 @@ class GeneralStatisticsHelper(object):
 
     Returns:
       numpy.ndarray: CDF values for the histogram bins.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.StatisticalAnalysisHelper import GeneralStatisticsHelper
+
+      # Compute a discrete cumulative distribution function by binning data.
+      instance = GeneralStatisticsHelper()
+
+      result = instance.CumulativeDistributionFunction(data=np.zeros((4, 4)))
+      print(result)
+
     '''
 
     hist, binEdges = self.Histogram(data, bins=bins, range=range)
@@ -424,6 +585,20 @@ class GeneralStatisticsHelper(object):
 
     Returns:
       array or tuple: Depending on flags returns frequency array or full cumfreq output.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.StatisticalAnalysisHelper import GeneralStatisticsHelper
+
+      # Wrapper around scipy.stats.cumfreq to compute cumulative frequencies.
+      instance = GeneralStatisticsHelper()
+
+      result = instance.CumulativeFrequency(data=np.zeros((4, 4)))
+      print(result)
+
     '''
 
     a, lowerLimit, binWidth, extraPoints = stats.cumfreq(data, numbins=bins)
@@ -446,6 +621,20 @@ class GeneralStatisticsHelper(object):
 
     Returns:
       tuple: (nobs, mean, variance, kurtosis) where elements may be scalars or arrays depending on input.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.StatisticalAnalysisHelper import GeneralStatisticsHelper
+
+      # Return a tuple of descriptive statistics using scipy.stats.describe.
+      instance = GeneralStatisticsHelper()
+
+      result = instance.DescriptiveStatistics(data=np.zeros((4, 4)))
+      print(result)
+
     '''
 
     result = stats.describe(data)
@@ -469,6 +658,20 @@ class GeneralStatisticsHelper(object):
 
     Returns:
       numpy.ndarray: Ratio of arithmetic mean to geometric mean for each column.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.StatisticalAnalysisHelper import GeneralStatisticsHelper
+
+      # Compute the dispersion ratio between arithmetic and geometric means.
+      instance = GeneralStatisticsHelper()
+
+      result = instance.DispersionRatio(X=np.zeros((4, 4)))
+      print(result)
+
     '''
 
     # The arithmetic mean (AM).
@@ -499,6 +702,23 @@ class GeneralStatisticsHelper(object):
 
     Returns:
       scalar or numpy.ndarray: The reduced result (optionally averaged).
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.StatisticalAnalysisHelper import GeneralStatisticsHelper
+
+      # Generic dynamic wrapper to apply a reduction function along configurable axes.
+      instance = GeneralStatisticsHelper()
+
+      result = instance.Dynamic(
+      func=lambda x: x,
+      data=np.zeros((4, 4)),
+      )
+      print(result)
+
     '''
 
     if (perLastAxis):
@@ -522,6 +742,20 @@ class GeneralStatisticsHelper(object):
 
     Returns:
       numpy.ndarray or float: ECDF values array or its mean.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.StatisticalAnalysisHelper import GeneralStatisticsHelper
+
+      # Compute the empirical cumulative distribution function (ECDF) values for data.
+      instance = GeneralStatisticsHelper()
+
+      result = instance.EmpiricalCumulativeDistributionFunction(data=np.zeros((4, 4)))
+      print(result)
+
     '''
 
     xs = np.sort(data)
@@ -540,6 +774,20 @@ class GeneralStatisticsHelper(object):
 
     Returns:
       float: Mean entropy value.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.StatisticalAnalysisHelper import GeneralStatisticsHelper
+
+      # Compute Shannon entropy using scipy.stats.entropy averaged over provided distribution(s).
+      instance = GeneralStatisticsHelper()
+
+      result = instance.Entropy(data=np.zeros((4, 4)))
+      print(result)
+
     '''
 
     from scipy.stats import entropy
@@ -556,6 +804,19 @@ class GeneralStatisticsHelper(object):
 
     Returns:
       float: Entropy in bits.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.StatisticalAnalysisHelper import GeneralStatisticsHelper
+
+      # Compute entropy from a discrete probability mass function (base 2).
+      instance = GeneralStatisticsHelper()
+
+      result = instance.HistEntropy(pdf=[1, 2, 3])
+      print(result)
+
     '''
 
     en = pdf * np.log2(pdf)
@@ -573,6 +834,19 @@ class GeneralStatisticsHelper(object):
 
     Returns:
       float: Energy value (sum of squares).
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.StatisticalAnalysisHelper import GeneralStatisticsHelper
+
+      # Compute the energy of a discrete distribution (sum of squared probabilities).
+      instance = GeneralStatisticsHelper()
+
+      result = instance.HistEnergy(pdf=[1, 2, 3])
+      print(result)
+
     '''
 
     en = pdf * pdf
@@ -595,6 +869,23 @@ class GeneralStatisticsHelper(object):
 
     Returns:
       float: F-statistic computed from between- and within-group variances.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.StatisticalAnalysisHelper import GeneralStatisticsHelper
+
+      # Compute the one-way ANOVA F statistic for groups defined by `y`.
+      instance = GeneralStatisticsHelper()
+
+      result = instance.FValueUsingOneWayANOVA(
+      X=np.zeros((4, 4)),
+      y=np.zeros((4, 4)),
+      )
+      print(result)
+
     '''
 
     classes = list(set(y))
@@ -648,6 +939,20 @@ class GeneralStatisticsHelper(object):
 
     Returns:
       tuple: (hist, binEdges) or their means if returnMean=True.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.StatisticalAnalysisHelper import GeneralStatisticsHelper
+
+      # Compute a histogram using numpy and optionally return averaged results.
+      instance = GeneralStatisticsHelper()
+
+      result = instance.Histogram(data=np.zeros((4, 4)))
+      print(result)
+
     '''
 
     # DeprecationWarning: scipy.histogram is deprecated. Use numpy.histogram instead.
@@ -667,10 +972,24 @@ class GeneralStatisticsHelper(object):
 
     Returns:
       numpy.ndarray or scalar: IQR value(s).
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.StatisticalAnalysisHelper import GeneralStatisticsHelper
+
+      # Compute the interquartile range (IQR) along the specified axis.
+      instance = GeneralStatisticsHelper()
+
+      result = instance.InterquartileRange(X=np.zeros((4, 4)))
+      print(result)
+
     '''
 
     # Calculate the interquartile range.
-    # q75, q25 = np.percentile(data, [75, 25])
+    # q75, q25 = np.percentile(data, [75, 25]).
     q75, q25 = np.percentile(X, [75, 25], axis=axis)
     iqr = q75 - q25
     return iqr
@@ -690,11 +1009,25 @@ class GeneralStatisticsHelper(object):
 
     Returns:
       numpy.ndarray or scalar: Kurtosis values.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.StatisticalAnalysisHelper import GeneralStatisticsHelper
+
+      # Compute kurtosis using a dynamic (axis-flexible) implementation.
+      instance = GeneralStatisticsHelper()
+
+      result = instance.KurtosisDynamic(data=np.zeros((4, 4)))
+      print(result)
+
     '''
 
     # bias=False => The calculations are corrected for statistical bias.
     # fisher=False => Pearson’s definition is used.
-    # kurtosis(el, fisher=False, bias=False)
+    # kurtosis(el, fisher=False, bias=False).
     mue = self.MeanDynamic(data, returnMean, perLastAxis, axis, keepdims)
     N = self.CountDynamic(data, returnMean, perLastAxis, axis, keepdims)
     diff = data - mue
@@ -716,6 +1049,20 @@ class GeneralStatisticsHelper(object):
 
     Returns:
       scalar: Maximum value.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.StatisticalAnalysisHelper import GeneralStatisticsHelper
+
+      # Return the maximum value in the input.
+      instance = GeneralStatisticsHelper()
+
+      result = instance.Max(data=np.zeros((4, 4)))
+      print(result)
+
     '''
 
     result = np.max(data)
@@ -728,6 +1075,20 @@ class GeneralStatisticsHelper(object):
     Parameters and returns mirror Dynamic's contract.
     Returns:
       See the description above for the returned value(s).
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.StatisticalAnalysisHelper import GeneralStatisticsHelper
+
+      # Dynamic wrapper for np.max with axis control.
+      instance = GeneralStatisticsHelper()
+
+      result = instance.MaxDynamic(data=np.zeros((4, 4)))
+      print(result)
+
     '''
 
     result = self.Dynamic(np.max, data, returnMean, perLastAxis, axis, keepdims)
@@ -744,6 +1105,20 @@ class GeneralStatisticsHelper(object):
 
     Returns:
       numpy.ndarray or scalar: Mean value(s).
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.StatisticalAnalysisHelper import GeneralStatisticsHelper
+
+      # Compute the arithmetic mean along the specified axis.
+      instance = GeneralStatisticsHelper()
+
+      result = instance.Mean(data=np.zeros((4, 4)))
+      print(result)
+
     '''
 
     # Calculate the mean of the data.
@@ -760,6 +1135,22 @@ class GeneralStatisticsHelper(object):
 
     Returns:
       float: Histogram mean.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.StatisticalAnalysisHelper import GeneralStatisticsHelper
+
+      # Compute the mean of a discrete histogram (pdf weighted by bin centers).
+      instance = GeneralStatisticsHelper()
+
+      result = instance.HistMean(
+      pdf=[1, 2, 3],
+      range=[1, 2, 3],
+      )
+      print(result)
+
     '''
 
     # Calculate the mean of the data.
@@ -777,6 +1168,20 @@ class GeneralStatisticsHelper(object):
 
     Returns:
       numpy.ndarray or scalar: Mean absolute deviation.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.StatisticalAnalysisHelper import GeneralStatisticsHelper
+
+      # Compute the mean absolute deviation from the mean along the given axis.
+      instance = GeneralStatisticsHelper()
+
+      result = instance.MeanAbsoluteDifference(X=np.zeros((4, 4)))
+      print(result)
+
     '''
 
     # Absolute / Mean Deviation.
@@ -801,6 +1206,20 @@ class GeneralStatisticsHelper(object):
 
     Returns:
       numpy.ndarray or scalar: MAD values.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.StatisticalAnalysisHelper import GeneralStatisticsHelper
+
+      # Dynamic variant of mean absolute difference.
+      instance = GeneralStatisticsHelper()
+
+      result = instance.MeanAbsoluteDifferenceDynamic(data=np.zeros((4, 4)))
+      print(result)
+
     '''
 
     mean = self.MeanDynamic(data, returnMean, perLastAxis, axis, keepdims)
@@ -819,10 +1238,24 @@ class GeneralStatisticsHelper(object):
 
     Returns:
       numpy.ndarray or scalar: Robust MAD.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.StatisticalAnalysisHelper import GeneralStatisticsHelper
+
+      # Compute median-based mean absolute deviation (robust MAD).
+      instance = GeneralStatisticsHelper()
+
+      result = instance.RobustMeanAbsoluteDifference(X=np.zeros((4, 4)))
+      print(result)
+
     '''
 
     # Absolute / Mean Deviation.
-    # Calculate the mean absolute difference between
+    # Calculate the mean absolute difference between.
     # the target and the predicted values.
     absDiff = np.abs(X - np.median(X, axis=axis, keepdims=keepdims))
     mad = np.mean(absDiff, axis=axis)
@@ -842,6 +1275,20 @@ class GeneralStatisticsHelper(object):
 
     Returns:
       numpy.ndarray or scalar: Robust MAD values.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.StatisticalAnalysisHelper import GeneralStatisticsHelper
+
+      # Dynamic wrapper for the robust MAD function.
+      instance = GeneralStatisticsHelper()
+
+      result = instance.RobustMeanAbsoluteDifferenceDynamic(data=np.zeros((4, 4)))
+      print(result)
+
     '''
 
     result = self.Dynamic(self.RobustMeanAbsoluteDifference, data, returnMean, perLastAxis, axis, keepdims)
@@ -861,6 +1308,20 @@ class GeneralStatisticsHelper(object):
 
     Returns:
       numpy.ndarray or scalar: Mean values.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.StatisticalAnalysisHelper import GeneralStatisticsHelper
+
+      # Dynamic wrapper for numpy mean with axis control.
+      instance = GeneralStatisticsHelper()
+
+      result = instance.MeanDynamic(data=np.zeros((4, 4)))
+      print(result)
+
     '''
 
     result = self.Dynamic(np.mean, data, returnMean, perLastAxis, axis, keepdims)
@@ -877,10 +1338,24 @@ class GeneralStatisticsHelper(object):
 
     Returns:
       scalar or array: Median value(s).
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.StatisticalAnalysisHelper import GeneralStatisticsHelper
+
+      # Compute the median along an axis.
+      instance = GeneralStatisticsHelper()
+
+      result = instance.Median(X=np.zeros((4, 4)))
+      print(result)
+
     '''
 
-    # Equal to np.median(data)
-    # result = np.median(hypsecant.median(data))
+    # Equal to np.median(data).
+    # result = np.median(hypsecant.median(data)).
     # Calculate the median of the data.
     median = np.median(X, axis=axis)
     return median
@@ -895,11 +1370,26 @@ class GeneralStatisticsHelper(object):
 
     Returns:
       float: Median absolute deviation.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.StatisticalAnalysisHelper import GeneralStatisticsHelper
+
+      # Compute the median absolute deviation (MAD) for 1-D data.
+      instance = GeneralStatisticsHelper()
+
+      result = instance.MedianAbsoluteDeviation(data=np.zeros((4, 4)))
+      print(result)
+
     '''
 
     median = self.Median(data)
     mad = self.Median(np.abs(data - median))
     return mad
+
   def CoefficientOfVariation(self, data, sample=True):
     r'''
     Compute the coefficient of variation (CV) for 1-D data.
@@ -919,6 +1409,20 @@ class GeneralStatisticsHelper(object):
 
     Raises:
       ValueError: If the mean of the data is zero (CV undefined) or the data has fewer than two points in sample mode.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.StatisticalAnalysisHelper import GeneralStatisticsHelper
+
+      # Compute the coefficient of variation (CV) for 1-D data.
+      instance = GeneralStatisticsHelper()
+
+      result = instance.CoefficientOfVariation(data=np.zeros((4, 4)))
+      print(result)
+
     '''
 
     # Convert the input into a float NumPy array once.
@@ -936,7 +1440,6 @@ class GeneralStatisticsHelper(object):
     # Return the ratio of dispersion to central tendency.
     return float(std / mean)
 
-
   def MedianAbsoluteDeviationDynamic(self, data, returnMean=False, perLastAxis=False, axis=None, keepdims=False):
     r'''
     Dynamic wrapper for MAD.
@@ -951,6 +1454,20 @@ class GeneralStatisticsHelper(object):
 
     Returns:
       numpy.ndarray or scalar: MAD values.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.StatisticalAnalysisHelper import GeneralStatisticsHelper
+
+      # Dynamic wrapper for MAD.
+      instance = GeneralStatisticsHelper()
+
+      result = instance.MedianAbsoluteDeviationDynamic(data=np.zeros((4, 4)))
+      print(result)
+
     '''
 
     median = self.MedianDynamic(data, returnMean, perLastAxis, axis, keepdims)
@@ -971,6 +1488,20 @@ class GeneralStatisticsHelper(object):
 
     Returns:
       numpy.ndarray or scalar: Median values.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.StatisticalAnalysisHelper import GeneralStatisticsHelper
+
+      # Dynamic wrapper for numpy.median.
+      instance = GeneralStatisticsHelper()
+
+      result = instance.MedianDynamic(data=np.zeros((4, 4)))
+      print(result)
+
     '''
 
     result = self.Dynamic(np.median, data, returnMean, perLastAxis, axis, keepdims)
@@ -992,6 +1523,20 @@ class GeneralStatisticsHelper(object):
 
     Returns:
       numpy.ndarray or scalar: RMS values.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.StatisticalAnalysisHelper import GeneralStatisticsHelper
+
+      # Compute the root mean square along an axis.
+      instance = GeneralStatisticsHelper()
+
+      result = instance.RootMeanSquare(data=np.zeros((4, 4)))
+      print(result)
+
     '''
 
     # Calculate the root mean square of the data.
@@ -1012,6 +1557,20 @@ class GeneralStatisticsHelper(object):
 
     Returns:
       numpy.ndarray or scalar: RMS values.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.StatisticalAnalysisHelper import GeneralStatisticsHelper
+
+      # Dynamic wrapper for RMS computation.
+      instance = GeneralStatisticsHelper()
+
+      result = instance.RootMeanSquareDynamic(data=np.zeros((4, 4)))
+      print(result)
+
     '''
 
     result = self.Dynamic(self.RootMeanSquare, data, returnMean, perLastAxis, axis, keepdims)
@@ -1027,6 +1586,20 @@ class GeneralStatisticsHelper(object):
 
     Returns:
       scalar: Minimum value.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.StatisticalAnalysisHelper import GeneralStatisticsHelper
+
+      # Return the minimum value from the input.
+      instance = GeneralStatisticsHelper()
+
+      result = instance.Min(data=np.zeros((4, 4)))
+      print(result)
+
     '''
 
     result = np.min(data)
@@ -1046,6 +1619,20 @@ class GeneralStatisticsHelper(object):
 
     Returns:
       numpy.ndarray or scalar: Minimum values.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.StatisticalAnalysisHelper import GeneralStatisticsHelper
+
+      # Dynamic wrapper for np.min.
+      instance = GeneralStatisticsHelper()
+
+      result = instance.MinDynamic(data=np.zeros((4, 4)))
+      print(result)
+
     '''
 
     result = self.Dynamic(np.min, data, returnMean, perLastAxis, axis, keepdims)
@@ -1061,6 +1648,20 @@ class GeneralStatisticsHelper(object):
 
     Returns:
       int: The mode (most frequent value).
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.StatisticalAnalysisHelper import GeneralStatisticsHelper
+
+      # Compute the mode of integer-valued data using bincount.
+      instance = GeneralStatisticsHelper()
+
+      result = instance.Mode(X=np.zeros((4, 4)))
+      print(result)
+
     '''
 
     # Calculate the mode of the data.
@@ -1079,6 +1680,23 @@ class GeneralStatisticsHelper(object):
 
     Returns:
       scalar or array: Percentile value(s).
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.StatisticalAnalysisHelper import GeneralStatisticsHelper
+
+      # Compute the p-th percentile of data.
+      instance = GeneralStatisticsHelper()
+
+      result = instance.Percentile(
+      X=np.zeros((4, 4)),
+      p=0.5,
+      )
+      print(result)
+
     '''
 
     # Calculate the percentile of the data.
@@ -1096,6 +1714,20 @@ class GeneralStatisticsHelper(object):
 
     Returns:
       numpy.ndarray: Percentile values corresponding to `ranges`.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.StatisticalAnalysisHelper import GeneralStatisticsHelper
+
+      # Convenience to compute multiple percentiles at once.
+      instance = GeneralStatisticsHelper()
+
+      result = instance.Percentiles(data=np.zeros((4, 4)))
+      print(result)
+
     '''
     # Avoid a shared mutable default; copy per call.
     ranges = list(ranges) if (ranges is not None) else [10, 20, 30, 40, 50, 60, 70, 80, 90, 100]
@@ -1115,6 +1747,23 @@ class GeneralStatisticsHelper(object):
 
     Returns:
       scalar or array: Quantile values.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.StatisticalAnalysisHelper import GeneralStatisticsHelper
+
+      # Compute quantiles of the data.
+      instance = GeneralStatisticsHelper()
+
+      result = instance.Quantile(
+      X=np.zeros((4, 4)),
+      q=0.5,
+      )
+      print(result)
+
     '''
 
     # Calculate the quantile of the data.
@@ -1132,6 +1781,20 @@ class GeneralStatisticsHelper(object):
 
     Returns:
       numpy.ndarray or scalar: Range value(s).
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.StatisticalAnalysisHelper import GeneralStatisticsHelper
+
+      # Compute range (max - min) along an axis.
+      instance = GeneralStatisticsHelper()
+
+      result = instance.Range(X=np.zeros((4, 4)))
+      print(result)
+
     '''
 
     # Calculate the range of the data.
@@ -1151,6 +1814,20 @@ class GeneralStatisticsHelper(object):
 
     Returns:
       array or tuple: Relative frequency outputs depending on flags.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.StatisticalAnalysisHelper import GeneralStatisticsHelper
+
+      # Compute relative frequency using scipy.stats.relfreq.
+      instance = GeneralStatisticsHelper()
+
+      result = instance.RelativeFrequency(data=np.zeros((4, 4)))
+      print(result)
+
     '''
 
     a, lowerLimit, binWidth, extraPoints = stats.relfreq(data, numbins=bins)
@@ -1172,6 +1849,20 @@ class GeneralStatisticsHelper(object):
 
     Returns:
       numpy.ndarray: Mean per row.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.StatisticalAnalysisHelper import GeneralStatisticsHelper
+
+      # Compute the mean per row for a 2D array (asserts 2D input).
+      instance = GeneralStatisticsHelper()
+
+      result = instance.RowsMean(data=np.zeros((4, 4)))
+      print(result)
+
     '''
 
     # Calculate the mean of the data.
@@ -1190,6 +1881,20 @@ class GeneralStatisticsHelper(object):
 
     Returns:
       float or numpy.ndarray: Kurtosis values.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.StatisticalAnalysisHelper import GeneralStatisticsHelper
+
+      # Compute Fisher (excess) kurtosis via scipy.stats.kurtosis.
+      instance = GeneralStatisticsHelper()
+
+      result = instance.SciPyFisherKurtosis(data=np.zeros((4, 4)))
+      print(result)
+
     '''
 
     result = stats.kurtosis(data, fisher=True, bias=True)
@@ -1211,6 +1916,20 @@ class GeneralStatisticsHelper(object):
 
     Returns:
       numpy.ndarray or scalar: Kurtosis values.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.StatisticalAnalysisHelper import GeneralStatisticsHelper
+
+      # Dynamic wrapper around scipy kurtosis (Fisher definition).
+      instance = GeneralStatisticsHelper()
+
+      result = instance.SciPyFisherKurtosisDynamic(data=np.zeros((4, 4)))
+      print(result)
+
     '''
 
     result = self.Dynamic(stats.kurtosis, data, returnMean, perLastAxis, axis, keepdims, fisher=True, bias=True)
@@ -1230,6 +1949,20 @@ class GeneralStatisticsHelper(object):
 
     Returns:
       numpy.ndarray or scalar: Kurtosis values.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.StatisticalAnalysisHelper import GeneralStatisticsHelper
+
+      # Dynamic wrapper around scipy kurtosis (Pearson definition).
+      instance = GeneralStatisticsHelper()
+
+      result = instance.SciPyPearsonKurtosisDynamic(data=np.zeros((4, 4)))
+      print(result)
+
     '''
 
     result = self.Dynamic(stats.kurtosis, data, returnMean, perLastAxis, axis, keepdims, fisher=False, bias=True)
@@ -1246,6 +1979,20 @@ class GeneralStatisticsHelper(object):
 
     Returns:
       float or numpy.ndarray: Kurtosis values.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.StatisticalAnalysisHelper import GeneralStatisticsHelper
+
+      # Compute Pearson kurtosis via scipy.stats.kurtosis.
+      instance = GeneralStatisticsHelper()
+
+      result = instance.SciPyPearsonKurtosis(data=np.zeros((4, 4)))
+      print(result)
+
     '''
 
     result = stats.kurtosis(data, fisher=False, bias=True)
@@ -1264,6 +2011,22 @@ class GeneralStatisticsHelper(object):
 
     Returns:
       float: Pearson kurtosis estimate from histogram.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.StatisticalAnalysisHelper import GeneralStatisticsHelper
+
+      # Compute kurtosis from a histogram PDF and bin locations.
+      instance = GeneralStatisticsHelper()
+
+      result = instance.HistPearsonKurtosis(
+      pdf=[1, 2, 3],
+      range=[1, 2, 3],
+      )
+      print(result)
+
     '''
 
     mean = self.HistMean(pdf, range)
@@ -1285,6 +2048,20 @@ class GeneralStatisticsHelper(object):
 
     Returns:
       numpy.ndarray or scalar: Skewness values.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.StatisticalAnalysisHelper import GeneralStatisticsHelper
+
+      # Dynamic wrapper around scipy.stats.skew.
+      instance = GeneralStatisticsHelper()
+
+      result = instance.SciPySkewnessDynamic(data=np.zeros((4, 4)))
+      print(result)
+
     '''
 
     result = self.Dynamic(stats.skew, data, returnMean, perLastAxis, axis, keepdims, bias=True)
@@ -1301,6 +2078,20 @@ class GeneralStatisticsHelper(object):
 
     Returns:
       float or numpy.ndarray: Skewness values.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.StatisticalAnalysisHelper import GeneralStatisticsHelper
+
+      # Compute skewness using scipy.stats.skew.
+      instance = GeneralStatisticsHelper()
+
+      result = instance.SciPySkewness(data=np.zeros((4, 4)))
+      print(result)
+
     '''
 
     result = stats.skew(data, bias=True)
@@ -1319,6 +2110,22 @@ class GeneralStatisticsHelper(object):
 
     Returns:
       float: Skewness of the histogram distribution.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.StatisticalAnalysisHelper import GeneralStatisticsHelper
+
+      # Estimate skewness from a histogram PDF.
+      instance = GeneralStatisticsHelper()
+
+      result = instance.HistSkewness(
+      pdf=[1, 2, 3],
+      range=[1, 2, 3],
+      )
+      print(result)
+
     '''
 
     mean = self.HistMean(pdf, range)
@@ -1336,6 +2143,20 @@ class GeneralStatisticsHelper(object):
 
     Returns:
       float: Mean Shannon entropy.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.StatisticalAnalysisHelper import GeneralStatisticsHelper
+
+      # Compute Shannon entropy using skimage.measure.shannon_entropy averaged over inputs.
+      instance = GeneralStatisticsHelper()
+
+      result = instance.ShannonEntropy(data=np.zeros((4, 4)))
+      print(result)
+
     '''
 
     from skimage.measure import shannon_entropy
@@ -1358,10 +2179,24 @@ class GeneralStatisticsHelper(object):
 
     Returns:
       numpy.ndarray or scalar: Skewness values.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.StatisticalAnalysisHelper import GeneralStatisticsHelper
+
+      # Compute skewness using moment-based formula with flexible axes.
+      instance = GeneralStatisticsHelper()
+
+      result = instance.SkewnessDynamic(data=np.zeros((4, 4)))
+      print(result)
+
     '''
 
     # bias=False => The calculations are corrected for statistical bias.
-    # skew(el, bias=False)
+    # skew(el, bias=False).
     mue = self.MeanDynamic(data, returnMean, perLastAxis, axis, keepdims)
     N = self.CountDynamic(data, returnMean, perLastAxis, axis, keepdims)
     diff = data - mue
@@ -1385,6 +2220,20 @@ class GeneralStatisticsHelper(object):
 
     Returns:
       numpy.ndarray or scalar: Standard deviation.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.StatisticalAnalysisHelper import GeneralStatisticsHelper
+
+      # Compute standard deviation.
+      instance = GeneralStatisticsHelper()
+
+      result = instance.StandardDeviation(X=np.zeros((4, 4)))
+      print(result)
+
     '''
 
     # Calculate the standard deviation of the data.
@@ -1395,6 +2244,20 @@ class GeneralStatisticsHelper(object):
     Dynamic wrapper computing standard deviation via VarianceDynamic.
     Returns:
       See the description above for the returned value(s).
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.StatisticalAnalysisHelper import GeneralStatisticsHelper
+
+      # Dynamic wrapper computing standard deviation via VarianceDynamic.
+      instance = GeneralStatisticsHelper()
+
+      result = instance.StandardDeviationDynamic(data=np.zeros((4, 4)))
+      print(result)
+
     '''
     result = np.sqrt(self.VarianceDynamic(data, ddof, returnMean, perLastAxis, axis, keepdims))
     return result
@@ -1409,6 +2272,20 @@ class GeneralStatisticsHelper(object):
 
     Returns:
       scalar: Sum of all elements.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.StatisticalAnalysisHelper import GeneralStatisticsHelper
+
+      # Compute the total sum of elements.
+      instance = GeneralStatisticsHelper()
+
+      result = instance.Sum(data=np.zeros((4, 4)))
+      print(result)
+
     '''
 
     result = np.sum(data)
@@ -1419,6 +2296,20 @@ class GeneralStatisticsHelper(object):
     Dynamic wrapper for np.sum.
     Returns:
       See the description above for the returned value(s).
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.StatisticalAnalysisHelper import GeneralStatisticsHelper
+
+      # Dynamic wrapper for np.sum.
+      instance = GeneralStatisticsHelper()
+
+      result = instance.SumDynamic(data=np.zeros((4, 4)))
+      print(result)
+
     '''
     result = self.Dynamic(np.sum, data, returnMean, perLastAxis, axis, keepdims)
     return result
@@ -1438,6 +2329,23 @@ class GeneralStatisticsHelper(object):
 
     Returns:
       float: t-statistic.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.StatisticalAnalysisHelper import GeneralStatisticsHelper
+
+      # Compute an approximate independent two-sample t-value between two groups.
+      instance = GeneralStatisticsHelper()
+
+      result = instance.TValueUsingTwoGroups(
+      X=np.zeros((4, 4)),
+      y=np.zeros((4, 4)),
+      )
+      print(result)
+
     '''
 
     # Calculate the N for each group.
@@ -1472,6 +2380,20 @@ class GeneralStatisticsHelper(object):
 
     Returns:
       numpy.ndarray or scalar: Variance value(s).
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.StatisticalAnalysisHelper import GeneralStatisticsHelper
+
+      # Compute variance along an axis.
+      instance = GeneralStatisticsHelper()
+
+      result = instance.Variance(X=np.zeros((4, 4)))
+      print(result)
+
     '''
 
     # Calculate the variance of the data.
@@ -1489,6 +2411,22 @@ class GeneralStatisticsHelper(object):
 
     Returns:
       float: Variance of the histogram distribution.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.StatisticalAnalysisHelper import GeneralStatisticsHelper
+
+      # Compute variance for a histogram-defined distribution.
+      instance = GeneralStatisticsHelper()
+
+      result = instance.HistVariance(
+      pdf=[1, 2, 3],
+      range=[1, 2, 3],
+      )
+      print(result)
+
     '''
 
     # Calculate the variance of the data.
@@ -1511,11 +2449,25 @@ class GeneralStatisticsHelper(object):
 
     Returns:
       numpy.ndarray or scalar: Variance values.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.StatisticalAnalysisHelper import GeneralStatisticsHelper
+
+      # Dynamic variance computation supporting flexible axes.
+      instance = GeneralStatisticsHelper()
+
+      result = instance.VarianceDynamic(data=np.zeros((4, 4)))
+      print(result)
+
     '''
 
-    # Var[D] = Var[D + a]
-    # Var[b * D] = b^2 * Var[D]
-    # Var[A * D + b] = A * Var[D] * A.T
+    # Var[D] = Var[D + a].
+    # Var[b * D] = b^2 * Var[D].
+    # Var[A * D + b] = A * Var[D] * A.T.
     mue = self.MeanDynamic(data, returnMean=returnMean, perLastAxis=perLastAxis, axis=axis, keepdims=keepdims)
     diff = data - mue
     diffPow = np.power(diff, 2)
@@ -1542,6 +2494,23 @@ class GeneralStatisticsHelper(object):
 
     Returns:
       float: z-statistic.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.StatisticalAnalysisHelper import GeneralStatisticsHelper
+
+      # Compute Z-statistic for difference of two group means (assuming known population std).
+      instance = GeneralStatisticsHelper()
+
+      result = instance.ZValueUsingTwoGroups(
+      X=np.zeros((4, 4)),
+      y=np.zeros((4, 4)),
+      )
+      print(result)
+
     '''
 
     # Calculate the N for each group.
@@ -1577,6 +2546,20 @@ class GeneralStatisticsHelper(object):
       tuple: (lower bound, upper bound)
         - float: Lower bound of the confidence interval.
         - float: Upper bound of the confidence interval.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.StatisticalAnalysisHelper import GeneralStatisticsHelper
+
+      # Compute a Student-t based confidence interval for the mean.
+      instance = GeneralStatisticsHelper()
+
+      result = instance.ConfidenceInterval(data=np.zeros((4, 4)))
+      print(result)
+
     '''
 
     n = len(data)
@@ -1586,8 +2569,6 @@ class GeneralStatisticsHelper(object):
     start = m - h
     end = m + h
     return (start, end)
-
-
 
   def ZScore(self, data, ddof=0):
     r'''
@@ -1600,6 +2581,20 @@ class GeneralStatisticsHelper(object):
 
     Returns:
       numpy.ndarray: Z-score of each observation; zeros when the standard deviation is zero.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.StatisticalAnalysisHelper import GeneralStatisticsHelper
+
+      # Compute the classic z-score ((x - mean) / standard deviation) of a sample.
+      instance = GeneralStatisticsHelper()
+
+      result = instance.ZScore(data=np.zeros((4, 4)))
+      print(result)
+
     '''
 
     # Convert once and compute the spread.
@@ -1624,6 +2619,20 @@ class GeneralStatisticsHelper(object):
 
     Returns:
       numpy.ndarray: Modified z-score of each observation; zeros when MAD is zero.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.StatisticalAnalysisHelper import GeneralStatisticsHelper
+
+      # Compute the robust (median/MAD) z-score used for outlier detection.
+      instance = GeneralStatisticsHelper()
+
+      result = instance.RobustZScore(data=np.zeros((4, 4)))
+      print(result)
+
     '''
 
     # Convert once and compute robust center and spread.
@@ -1650,6 +2659,20 @@ class GeneralStatisticsHelper(object):
 
     Returns:
       numpy.ndarray or tuple: Outlier values (or the boolean mask), optionally with (lowerFence, upperFence).
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.StatisticalAnalysisHelper import GeneralStatisticsHelper
+
+      # Detect outliers using Tukey's interquartile-range (IQR) fences.
+      instance = GeneralStatisticsHelper()
+
+      result = instance.DetectOutliersIQR(data=np.zeros((4, 4)))
+      print(result)
+
     '''
 
     # Convert once and compute quartiles.
@@ -1675,6 +2698,20 @@ class GeneralStatisticsHelper(object):
 
     Returns:
       dict: {"statistic", "pValue", "isNormal"} where isNormal indicates p > alpha.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.StatisticalAnalysisHelper import GeneralStatisticsHelper
+
+      # Run the Shapiro-Wilk test of normality.
+      instance = GeneralStatisticsHelper()
+
+      result = instance.ShapiroWilkTest(data=np.zeros((4, 4)))
+      print(result)
+
     '''
 
     # Delegate the statistic to scipy.
@@ -1696,11 +2733,25 @@ class GeneralStatisticsHelper(object):
 
     Returns:
       dict: {"statistic", "criticalValues", "significanceLevels", "rejected"} where rejected is True at the 5% level.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.StatisticalAnalysisHelper import GeneralStatisticsHelper
+
+      # Run the Anderson-Darling test of distribution fit.
+      instance = GeneralStatisticsHelper()
+
+      result = instance.AndersonDarlingTest(data=np.zeros((4, 4)))
+      print(result)
+
     '''
 
-    # Delegate the statistic to scipy. SciPy 1.17+ replaced the deprecated
+    # Delegate the statistic to scipy. SciPy 1.17+ replaced the deprecated.
     # method-less call with an explicit p-value method: method='interpolate'
-    # reproduces the classic table-interpolated p-value. Its result carries
+    # reproduces the classic table-interpolated p-value. Its result carries.
     # only statistic/pvalue, so the 5% rejection is read off the p-value;
     # older SciPy releases keep the critical-value result object.
     dataArr = np.asarray(data, dtype=float)
@@ -1717,12 +2768,14 @@ class GeneralStatisticsHelper(object):
       criticalValues = np.asarray(result.critical_values, dtype=float).tolist()
       significanceLevels = [float(x) for x in result.significance_level]
     return {
-      "statistic"        : float(result.statistic),
-      "criticalValues"   : criticalValues,
+      "statistic"         : float(result.statistic),
+      "criticalValues"    : criticalValues,
       "significanceLevels": significanceLevels,
-      "rejected"         : rejected,
-      "pValue"           : (float(result.pvalue) if (methodSupported) else None),
+      "rejected"          : rejected,
+      "pValue"            : (float(result.pvalue) if (methodSupported) else None),
     }
+
+
 class StatisticalAnalysisFramework(object):
   r'''
   A modular validator for repeated-trial system evaluation.
@@ -1868,6 +2921,7 @@ class StatisticalAnalysisFramework(object):
     )
     results = validator.RunValidation
     fprint(results)
+
   '''
 
   # Initialize the validator with data and optional references.
@@ -1885,6 +2939,17 @@ class StatisticalAnalysisFramework(object):
     This constructor sets up the internal state of the validator, including storing the input data,
     baseline, threshold, equivalence margin, and significance level. It also prepares structures for results
     and logging decisions throughout the validation process.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.StatisticalAnalysisHelper import StatisticalAnalysisFramework
+
+      # Initialize the `StatisticalAnalysisFramework` with input data and parameters.
+      instance = StatisticalAnalysisFramework(data=np.zeros((4, 4)))
+
     '''
 
     # Store the input data as a numpy array.
@@ -1911,6 +2976,20 @@ class StatisticalAnalysisFramework(object):
 
     Returns:
       dict: A comprehensive results dictionary containing test outcomes, execution log, and method assessments.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.StatisticalAnalysisHelper import StatisticalAnalysisFramework
+
+      # Execute the full validation process, including data type inference, assumption checks, method ap...
+      instance = StatisticalAnalysisFramework(data=np.zeros((4, 4)))
+
+      result = instance.RunValidation()
+      print(result)
+
     '''
 
     # Infer the data type from the sample values.
@@ -1934,8 +3013,19 @@ class StatisticalAnalysisFramework(object):
   def InferDataType(self):
     r'''
     Infer the data type (Binary vs Continuous) based on unique values in the input data.
-    Returns:
-      None.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.StatisticalAnalysisHelper import StatisticalAnalysisFramework
+
+      # Infer the data type (Binary vs Continuous) based on unique values in the input data.
+      instance = StatisticalAnalysisFramework(data=np.zeros((4, 4)))
+
+      instance.InferDataType()
+
     '''
 
     # Compute unique values present in the data.
@@ -1983,8 +3073,18 @@ class StatisticalAnalysisFramework(object):
       - Symmetry is treated as True by default.
       - Logs are generated indicating that normality and symmetry checks were skipped for binary data.
 
-    Returns:
-      None.
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.StatisticalAnalysisHelper import StatisticalAnalysisFramework
+
+      # Check statistical assumptions such as normality and symmetry based on data type and sample size.
+      instance = StatisticalAnalysisFramework(data=np.zeros((4, 4)))
+
+      instance.CheckAssumptions()
+
     '''
 
     from statsmodels.stats.diagnostic import lilliefors
@@ -2084,8 +3184,18 @@ class StatisticalAnalysisFramework(object):
       - The results of this evaluation are stored in an `applicableMethods` dictionary mapping method names to
           boolean flags indicating applicability.
 
-    Returns:
-      None.
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.StatisticalAnalysisHelper import StatisticalAnalysisFramework
+
+      # Evaluate the applicability of various statistical methods based on the inferred data type, sampl...
+      instance = StatisticalAnalysisFramework(data=np.zeros((4, 4)))
+
+      instance.EvaluateMethodApplicability()
+
     '''
 
     # Initialize an applicability dictionary to record decisions.
@@ -2183,7 +3293,7 @@ class StatisticalAnalysisFramework(object):
     self.applicableMethods["BCaBootstrap"] = True
 
     # Multi-group tests allowed when multi-config repeated-measures are present.
-    # (Do not forcibly disable here; AssessMethods/GetSkipReason will explain when not applicable.)
+    # (Do not forcibly disable here; AssessMethods/GetSkipReason will explain when not applicable.).
 
     # Log the applicability decisions for traceability.
     for method, applicable in self.applicableMethods.items():
@@ -2206,6 +3316,20 @@ class StatisticalAnalysisFramework(object):
 
     Returns:
       str: A human-readable explanation for why the method is applied.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.StatisticalAnalysisHelper import StatisticalAnalysisFramework
+
+      # Get a human-readable reason for why a method is applied based on the data characteristics and as...
+      instance = StatisticalAnalysisFramework(data=np.zeros((4, 4)))
+
+      result = instance.GetApplyReason(methodName="example")
+      print(result)
+
     '''
 
     # Normality checks: ShapiroWilk when sample size is moderate.
@@ -2291,8 +3415,19 @@ class StatisticalAnalysisFramework(object):
     - The resulting ``methodAssessments`` dictionary maps each method name to a dict with keys ``"Applied"`` and ``"Reason"``.
 
     This structured assessment provides clear communication of which methods were used and why, and which were not used.
-    Returns:
-      None.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.StatisticalAnalysisHelper import StatisticalAnalysisFramework
+
+      # Assess each method's applicability and produce a mapping of method names to whether they were ap...
+      instance = StatisticalAnalysisFramework(data=np.zeros((4, 4)))
+
+      instance.AssessMethods()
+
     '''
 
     # Initialize the assessments' dictionary.
@@ -2326,6 +3461,20 @@ class StatisticalAnalysisFramework(object):
 
     Returns:
       str: A human-readable explanation for why the method is skipped.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.StatisticalAnalysisHelper import StatisticalAnalysisFramework
+
+      # Get a human-readable reason for why a method is skipped based on the data characteristics and as...
+      instance = StatisticalAnalysisFramework(data=np.zeros((4, 4)))
+
+      result = instance.GetSkipReason(methodName="example")
+      print(result)
+
     '''
 
     # Return reason for multi-configuration methods.
@@ -2369,8 +3518,18 @@ class StatisticalAnalysisFramework(object):
       - For effect size calculations and variability metrics, the computed values are stored under descriptive keys in the results.
       - The method assessments are included in the results for transparency, allowing users to see which methods were applied and the reasons for their application or exclusion.
 
-    Returns:
-      None.
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.StatisticalAnalysisHelper import StatisticalAnalysisFramework
+
+      # Select and execute the applicable statistical tests based on the `applicableMethods` mapping, an...
+      instance = StatisticalAnalysisFramework(data=np.zeros((4, 4)))
+
+      instance.SelectAndRunTests()
+
     '''
 
     # Prepare an output dictionary for test results.
@@ -2564,10 +3723,10 @@ class StatisticalAnalysisFramework(object):
         meanDiff = float(np.mean(diffs))
         sdDiff = float(np.std(diffs, ddof=1))
         se = sdDiff / (nDiff ** 0.5) if (nDiff > 0) else float('nan')
-        # lower test: H0 mean <= -margin vs H1 mean > -margin
+        # lower test: H0 mean <= -margin vs H1 mean > -margin.
         tLower = (meanDiff - (-self.equivalenceMargin)) / (se + 1e-12)
         pLower = 1.0 - stats.t.cdf(tLower, df=nDiff - 1)
-        # upper test: H0 mean >= margin vs H1 mean < margin
+        # upper test: H0 mean >= margin vs H1 mean < margin.
         tUpper = (meanDiff - (self.equivalenceMargin)) / (se + 1e-12)
         pUpper = stats.t.cdf(tUpper, df=nDiff - 1)
         pTost = max(pLower, pUpper)
@@ -2862,6 +4021,20 @@ class StatisticalAnalysisFramework(object):
 
     Returns:
       dict: A dictionary containing the BCa confidence intervals and point estimates for relevant statistics based on the data type (proportion for binary data, mean/median/fifth percentile for continuous data).
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.StatisticalAnalysisHelper import StatisticalAnalysisFramework
+
+      # Compute bias-corrected and accelerated (BCa) bootstrap confidence intervals for key statistics b...
+      instance = StatisticalAnalysisFramework(data=np.zeros((4, 4)))
+
+      result = instance.ComputeBCaBootstrap(nBoot=5000)
+      print(result)
+
     '''
 
     # Import norm for quantile functions used in BCa computations.
@@ -2883,6 +4056,21 @@ class StatisticalAnalysisFramework(object):
 
       Returns:
         one of: None; a dict.
+
+      Examples
+      --------
+      .. code-block:: python
+
+        import numpy as np
+        from HMB.StatisticalAnalysisHelper import bcaCI
+
+        # Execute ``bcaCI``.
+        result = bcaCI(
+        data=np.zeros((4, 4)),
+        statFunc=lambda x: x,
+        )
+        print(result)
+
       '''
 
       # Compute sample size for the provided data.
@@ -2965,6 +4153,20 @@ def CohensDPaired(a, b, ddof=1):
 
   Returns:
     float: Cohen's d value for the paired samples. Returns NaN if standard deviation of differences is zero or if either input array is empty.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.StatisticalAnalysisHelper import CohensDPaired
+
+    # Compute Cohen's d for paired samples (mean of differences / sd of differences).
+    result = CohensDPaired(
+      a=[1, 2, 3],
+      b=[1, 2, 3],
+    )
+    print(result)
+
   '''
 
   # Convert to numeric arrays.
@@ -2995,6 +4197,17 @@ def BenjaminiHochberg(pvals):
 
   Returns:
     np.ndarray: Array of adjusted p-values corresponding to the input p-values, controlling the false
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.StatisticalAnalysisHelper import BenjaminiHochberg
+
+    # Simple BH FDR correction for a flat list/array of p-values.
+    result = BenjaminiHochberg(pvals=[1, 2, 3])
+    print(result)
+
   '''
 
   # Convert input to a numpy array of floats for processing.
@@ -3045,6 +4258,7 @@ def StatisticalAnalysis(results, hypothesizedMean=0, secondMetricList=None, conf
     analysisReport = sah.StatisticalAnalysis(results, hypothesizedMean=0.75)
     fprint("Statistical Analysis Report:")
     fprint(analysisReport)
+
   '''
 
   import statsmodels.api as sm
@@ -3059,18 +4273,18 @@ def StatisticalAnalysis(results, hypothesizedMean=0, secondMetricList=None, conf
   # Convert the list of results to a numpy array for easier calculations.
   results = np.array(results)
 
-# ==============================================================================================================
-  # Descriptive Statistics
-  # Descriptive statistics summarize and describe the main features of a dataset. They provide a quick overview
+  # ==============================================================================================================
+  # Descriptive Statistics.
+  # Descriptive statistics summarize and describe the main features of a dataset. They provide a quick overview.
   # of the data's central tendency, dispersion, and shape, making them essential for initial data exploration.
-# ==============================================================================================================
+  # ==============================================================================================================
   report.update(
     {
       "Mean"                           : np.mean(results),  # Central tendency: average value.
       "Median"                         : np.median(results),  # Central tendency: middle value.
       "Mode"                           : stats.mode(results)[0] if (len(results) > 0) else np.nan,
-  # Most frequent value.
-  # Dispersion: spread of the data (sample standard deviation).
+      # Most frequent value.
+      # Dispersion: spread of the data (sample standard deviation).
       "Standard Deviation (Sample)"    : np.std(results, ddof=1),
       "Standard Deviation (Population)": np.std(results, ddof=0),
       "Coefficient of Variation (CV)"  : (
@@ -3078,18 +4292,18 @@ def StatisticalAnalysis(results, hypothesizedMean=0, secondMetricList=None, conf
       ),  # Relative measure of dispersion: standard deviation as a percentage of the mean.
       "Variance (Sample)"              : np.var(results, ddof=1),  # Dispersion: squared standard deviation.
       "Variance (Population)"          : np.var(results, ddof=0),
-  # Dispersion: squared standard deviation for population.
+      # Dispersion: squared standard deviation for population.
       "Minimum"                        : np.min(results),  # Minimum value in the dataset.
       "Maximum"                        : np.max(results),  # Maximum value in the dataset.
       "Range"                          : np.max(results) - np.min(results),  # Difference between max and min.
       "Interquartile Range (IQR)"      : stats.iqr(results),  # Dispersion: range of the middle 50% of data.
       "Geometric Mean"                 : stats.gmean(results),  # Central tendency: multiplicative average.
       "Harmonic Mean"                  : stats.hmean(results),
-  # Central tendency: reciprocal of the arithmetic mean of reciprocals.
+      # Central tendency: reciprocal of the arithmetic mean of reciprocals.
       "Trimmed Mean (10%)"             : stats.trim_mean(results, proportiontocut=0.1),
-  # Robust central tendency: mean after trimming outliers.
+      # Robust central tendency: mean after trimming outliers.
       "Winsorized Mean (10%)"          : stats.mstats.winsorize(results, limits=[0.1, 0.1]).mean(),
-  # Robust central tendency: mean after capping outliers.
+      # Robust central tendency: mean after capping outliers.
       "Percentiles"                    : {  # Distribution: key percentiles.
         "10th": np.percentile(results, 10),
         "25th": np.percentile(results, 25),
@@ -3098,18 +4312,18 @@ def StatisticalAnalysis(results, hypothesizedMean=0, secondMetricList=None, conf
         "90th": np.percentile(results, 90),
       },
       "Skewness"                       : skew(results),  # Measure of asymmetry of the distribution.
-  # Measure of the "tailedness" of the distribution.
+      # Measure of the "tailedness" of the distribution.
       "Kurtosis (Fisher)"              : kurtosis(results, fisher=True),
       "Kurtosis (Pearson)"             : kurtosis(results, fisher=False),
     }
   )
 
-# ==============================================================================================================
-  # Inferential Statistics
+  # ==============================================================================================================
+  # Inferential Statistics.
   # Inferential statistics allow us to make predictions or inferences about a population based on sample data.
-  # They include confidence intervals, hypothesis testing, and effect sizes, which are crucial for drawing
+  # They include confidence intervals, hypothesis testing, and effect sizes, which are crucial for drawing.
   # conclusions from data.
-# ==============================================================================================================
+  # ==============================================================================================================
   # Apply t-stat using scipy.
   mean = np.mean(results)
   stdDev = np.std(results, ddof=1)
@@ -3129,6 +4343,18 @@ def StatisticalAnalysis(results, hypothesizedMean=0, secondMetricList=None, conf
 
     Returns:
       tuple: Lower and upper bounds of the confidence interval.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.StatisticalAnalysisHelper import _bootstrapCI
+
+      # Calculate bootstrap confidence interval for a statistic (e.g., mean).
+      result = _bootstrapCI(data=np.zeros((4, 4)))
+      print(result)
+
     '''
 
     bootstrappedStats = []
@@ -3154,6 +4380,18 @@ def StatisticalAnalysis(results, hypothesizedMean=0, secondMetricList=None, conf
 
     Returns:
       tuple: Lower and upper bounds of the confidence interval.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.StatisticalAnalysisHelper import _bootstrapCIAdvanced
+
+      # Calculate advanced bootstrap confidence interval using scipy's bootstrap.
+      result = _bootstrapCIAdvanced(data=np.zeros((4, 4)))
+      print(result)
+
     '''
 
     if (len(data) == 0):
@@ -3182,6 +4420,18 @@ def StatisticalAnalysis(results, hypothesizedMean=0, secondMetricList=None, conf
 
     Returns:
       tuple: Lower and upper bounds of the prediction interval.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.StatisticalAnalysisHelper import _predicitonInterval
+
+      # Calculate approximate prediction interval for future observations.
+      result = _predicitonInterval(data=np.zeros((4, 4)))
+      print(result)
+
     '''
 
     if (len(data) < 2):
@@ -3192,7 +4442,7 @@ def StatisticalAnalysis(results, hypothesizedMean=0, secondMetricList=None, conf
       nVal = len(data)
       alpha = 1.0 - confidenceLevel
       tVal = stats.t.ppf(1.0 - alpha / 2.0, df=nVal - 1)
-      # Prediction interval formula
+      # Prediction interval formula.
       margin = tVal * stdVal * np.sqrt(1.0 + 1.0 / nVal)
       return meanVal - margin, meanVal + margin
     except Exception:
@@ -3236,7 +4486,7 @@ def StatisticalAnalysis(results, hypothesizedMean=0, secondMetricList=None, conf
       "Effect Size"               : {  # Measure the magnitude of the difference or relationship.
         "Cohen's d": (mean - hypothesizedMean) / stdDev,  # Standardized difference between means.
         "Hedges' g": (mean - hypothesizedMean) / stdDev * (1 - (3) / (4 * (n - 1) - 1)),
-  # Adjusted Cohen's d for small samples.
+        # Adjusted Cohen's d for small samples.
       },
       "Statistical Power"         : TTestPower().power(  # Probability of detecting an effect if it exists.
         effect_size=(mean - hypothesizedMean) / stdDev,
@@ -3246,12 +4496,12 @@ def StatisticalAnalysis(results, hypothesizedMean=0, secondMetricList=None, conf
     }
   )
 
-# ==============================================================================================================
-  # Normality Tests
-  # Normality tests assess whether a dataset follows a normal distribution. This is important because many
-  # statistical methods assume normality. These tests help determine if parametric or non-parametric methods
+  # ==============================================================================================================
+  # Normality Tests.
+  # Normality tests assess whether a dataset follows a normal distribution. This is important because many.
+  # statistical methods assume normality. These tests help determine if parametric or non-parametric methods.
   # should be used.
-# ==============================================================================================================
+  # ==============================================================================================================
   # Run Shapiro-Wilk and Jarque-Bera tests only when data have sufficient variation.
   shapiroStat, shapiroPValue = (np.nan, np.nan)
   jbStat, jbP = (np.nan, np.nan)
@@ -3295,19 +4545,19 @@ def StatisticalAnalysis(results, hypothesizedMean=0, secondMetricList=None, conf
         "P-value"  : jbP,
       },
       "Anderson-Darling Test"  : stats.anderson(results, dist="norm"),  # Test for normality, sensitive to tails.
-  # Specify `method` to choose p-value calculation approach (SciPy >= 1.17 requires explicit choice).
+      # Specify `method` to choose p-value calculation approach (SciPy >= 1.17 requires explicit choice).
       "Kolmogorov-Smirnov Test": stats.kstest(results, "norm", method="interpolate"),
-  # Test for normality by comparing to a reference distribution.
+      # Test for normality by comparing to a reference distribution.
     }
   )
 
-# ==============================================================================================================
-  # Distribution Fit Testing
+  # ==============================================================================================================
+  # Distribution Fit Testing.
   # Distribution fit testing evaluates how well a dataset fits a specific probability distribution.
-  # This is important for understanding the underlying distribution of the data, which can inform further
+  # This is important for understanding the underlying distribution of the data, which can inform further.
   # analysis and modeling choices. Common distributions tested include normal, log-normal, exponential,
   # gamma, and Weibull distributions.
-# ==============================================================================================================
+  # ==============================================================================================================
 
   # Distribution Fit Testing.
   distributionsToTest = ["norm", "lognorm", "expon", "gamma", "weibull_min"]
@@ -3355,11 +4605,11 @@ def StatisticalAnalysis(results, hypothesizedMean=0, secondMetricList=None, conf
     "Best KS PValue"          : bestKsPvalue,
   }
 
-# ==============================================================================================================
-  # Outlier Detection
-  # Outlier detection identifies data points that deviate significantly from the rest of the data. Outliers can
+  # ==============================================================================================================
+  # Outlier Detection.
+  # Outlier detection identifies data points that deviate significantly from the rest of the data. Outliers can.
   # skew results and affect the validity of statistical analyses, so it's important to detect and handle them.
-# ==============================================================================================================
+  # ==============================================================================================================
   Q1 = np.percentile(results, 25)
   Q3 = np.percentile(results, 75)
   iqr = Q3 - Q1
@@ -3392,26 +4642,26 @@ def StatisticalAnalysis(results, hypothesizedMean=0, secondMetricList=None, conf
     }
   )
 
-# ==============================================================================================================
-  # Transformations
-  # Data transformations are applied to make data more suitable for analysis. Common transformations include
+  # ==============================================================================================================
+  # Transformations.
+  # Data transformations are applied to make data more suitable for analysis. Common transformations include.
   # log, Box-Cox, and Yeo-Johnson, which can stabilize variance, normalize data, or improve model performance.
-# ==============================================================================================================
+  # ==============================================================================================================
   report.update(
     {
       "Log Transformation"        : np.log(results),  # Stabilizes variance and reduces skewness.
       "Yeo-Johnson Transformation": stats.yeojohnson(results)[0],  # Handles positive and negative values.
       "Standardized Data"         : (results - mean) / stdDev,  # Scales data to have mean 0 and standard deviation 1.
       "Min-Max Scaled Data"       : (results - np.min(results)) / (np.max(results) - np.min(results)),
-  # Scales data to a range of 0 to 1.
+      # Scales data to a range of 0 to 1.
     }
   )
 
-# ==============================================================================================================
-  # Correlation and Regression
-  # Correlation and regression analysis explore relationships between variables. Correlation measures the strength
+  # ==============================================================================================================
+  # Correlation and Regression.
+  # Correlation and regression analysis explore relationships between variables. Correlation measures the strength.
   # and direction of the relationship, while regression models the relationship to make predictions.
-# ==============================================================================================================
+  # ==============================================================================================================
   if (secondMetricList is not None):
     secondMetricList = np.array(secondMetricList)
     if (len(results) == len(secondMetricList)):
@@ -3458,11 +4708,11 @@ def StatisticalAnalysis(results, hypothesizedMean=0, secondMetricList=None, conf
     else:
       report["Correlation and Regression"] = "Skipped: The two metric lists must have the same length."
 
-# ==============================================================================================================
-  # Time Series Analysis
+  # ==============================================================================================================
+  # Time Series Analysis.
   # Time series analysis examines data points collected over time to identify patterns, trends, and dependencies.
   # Autocorrelation measures the relationship between a variable's current and past values.
-# ==============================================================================================================
+  # ==============================================================================================================
   if (len(results) > 1):
     autocorrelation = np.correlate(results - np.mean(results), results - np.mean(results), mode="full")
 
@@ -3481,7 +4731,7 @@ def StatisticalAnalysis(results, hypothesizedMean=0, secondMetricList=None, conf
 
     report.update(
       {
-    # Measures the correlation of a variable with itself over time.
+        # Measures the correlation of a variable with itself over time.
         "Autocorrelation": autocorrelation[len(results) - 1:],
         "Ljung-Box Test" : ljungboxResult,  # Tests for autocorrelation in time series data.
       }
@@ -3541,6 +4791,7 @@ def ExtractDataFromSummaryFile(file):
     fprint("Metrics:", metrics)
     for record in history:
       fprint(record)
+
   '''
 
   # Read all lines from the input file.
@@ -3662,10 +4913,8 @@ def PlotDistributionEDA(
   Raises:
     ValueError: See the parameter validation above.
 
-  
 
-  Returns:
-    None. This function performs its operation (print/save/configure) and returns nothing.'''
+  '''
 
   import seaborn as sns
 
@@ -3698,13 +4947,26 @@ def PlotDistributionEDA(
       figsize (tuple): Figure size for subplots.
       maxUnique (int): Maximum number of unique values to include in the plots.
       minUnique (int): Minimum number of unique values to include in the plots.
-      bins (int): Number of bins for histograms.
       dpi (int): Resolution for saved images (DPI).
       keyword (str): Keyword to filter columns by name.
       maxUniqueLabels (int): Maximum number of unique labels to include in the plots.
 
     Raises:
       ValueError: See the parameter validation above.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import pandas as pd
+      from HMB.StatisticalAnalysisHelper import _PlotColumnsByType
+
+      # Dynamic function to plot the distribution of columns in a DataFrame.
+      _PlotColumnsByType(
+      df=pd.DataFrame({"colA": [1, 2], "colB": [3.0, 4.0]}),
+      baseDir="output",
+      )
+
     '''
 
     # Filter columns based on data type and unique value count.
@@ -3766,18 +5028,18 @@ def PlotDistributionEDA(
       # To use dynamic colors for each subplot, we can use a simple rule:
       # color = plt.cm.viridis(i / len(filteredColumns)) # Use colormap for dynamic colors.
       # color = plt.cm.tab10(i % 10) # Use tab10 colormap for distinct colors.
-      # color = plt.cm.get_cmap("Set1", len(filteredColumns))(i) # Use Set1 colormap for distinct colors.
-      # color = plt.cm.get_cmap("tab20", len(filteredColumns))(i) # Use tab20 colormap for distinct colors.
-      # color = plt.cm.get_cmap("Accent", len(filteredColumns))(i) # Use Accent colormap for distinct colors.
+      # color = plt.get_cmap("Set1", len(filteredColumns))(i) # Use Set1 colormap for distinct colors.
+      # color = plt.get_cmap("tab20", len(filteredColumns))(i) # Use tab20 colormap for distinct colors.
+      # color = plt.get_cmap("Accent", len(filteredColumns))(i) # Use Accent colormap for distinct colors.
       # More can be found at: https://matplotlib.org/stable/tutorials/colors/colormaps.html
 
-      color = plt.cm.get_cmap("tab20", len(filteredColumns))(i)  # Use tab20 colormap for distinct colors.
+      color = plt.get_cmap("tab20", len(filteredColumns))(i)  # Use tab20 colormap for distinct colors.
 
-      # Plot histogram
+      # Plot histogram.
       sns.histplot(
         df[col],  # Column to plot distribution for.
         kde=False,  # Disable kernel density estimate.
-      # bins=30, # Number of bins for histogram.
+        # bins=30, # Number of bins for histogram.
         color=color,  # Use dynamic color for each subplot.
         stat="count",  # Use count for histogram.
         edgecolor="black",  # Edge color for histogram bars.
@@ -3950,10 +5212,11 @@ def PlotMetrics(
       extension=".pdf"
     )
 
-  
 
   Returns:
-    Any: The computed result (type depends on the inputs).'''
+    Any: The computed result (type depends on the inputs).
+
+  '''
   # Avoid a shared mutable default; copy per call.
   whichToPlot = list(whichToPlot) if (whichToPlot is not None) else []
 
@@ -3975,11 +5238,11 @@ def PlotMetrics(
 
   # # Determine the number of rows and columns for subplots.
   # if (noOfMetrics <= 5):
-  # noRows = 1
-  # noCols = noOfMetrics
+  # noRows = 1.
+  # noCols = noOfMetrics.
   # else:
-  # noRows = 2 if (noOfMetrics < 8) else (3 if (noOfMetrics < 12) else 4)
-  # noCols = (noOfMetrics // noRows + 1) if (noOfMetrics % noRows != 0) else (noOfMetrics // noRows)
+  # noRows = 2 if (noOfMetrics < 8) else (3 if (noOfMetrics < 12) else 4).
+  # noCols = (noOfMetrics // noRows + 1) if (noOfMetrics % noRows != 0) else (noOfMetrics // noRows).
 
   # Determine the number of rows and columns for subplots based on noOfPlotsPerRow.
   if (noOfMetrics <= noOfPlotsPerRow):
@@ -3998,7 +5261,7 @@ def PlotMetrics(
 
   if (len(whichToPlot) == 0):
     whichToPlot = [
-  # --- Distribution & Single Metric Analysis ---
+      # --- Distribution & Single Metric Analysis ---
       "Histograms",  # Frequency distribution of a single metric.
       "DensityPlots",  # Smoothed probability density (often with RugPlots).
       "BoxPlots",  # Summarize distribution (median, quartiles, outliers).
@@ -4014,22 +5277,22 @@ def PlotMetrics(
       "Histogram2DPlots",  # 2D histogram for joint distribution of two metrics.
       "StepPlots",  # Step plot for discrete changes.
 
-  # --- Comparative Analysis (Multiple Datasets/Metrics) ---
+      # --- Comparative Analysis (Multiple Datasets/Metrics) ---
       "BarPlots",  # Compare aggregated values (e.g., means) across datasets.
       "LinePlots",  # Show trends over trials/iterations for each dataset.
 
-  # --- Relationships & Correlations (Between Metrics) ---
+      # --- Relationships & Correlations (Between Metrics) ---
       "ScatterPlots",  # Show relationship between two metrics.
       "HexbinPlots",  # 2D density plot for large datasets in scatter plots.
       "PairPlots",  # Matrix of scatter plots for multiple metrics (often includes CorrelationHeatmaps).
       "CorrelationHeatmaps",  # Standalone heatmap of correlation matrix (can be part of PairPlots).
       "BlandAltmanPlots",  # Compare agreement between two measurement methods/metrics.
 
-  # --- Advanced Diagnostics (often related to others) ---
-      "ResidualPlots",  # Diagnostics for regression (ScatterPlot related)
-      "QQResidualPlots",  # Diagnostics for regression normality (ScatterPlot related)
+      # --- Advanced Diagnostics (often related to others) ---
+      "ResidualPlots",  # Diagnostics for regression (ScatterPlot related).
+      "QQResidualPlots",  # Diagnostics for regression normality (ScatterPlot related).
 
-  # --- Other/Advanced ---
+      # --- Other/Advanced ---
       "ContourPlots",  # Show 3D relationships in 2D (requires specific data structure).
       "PieCharts",  # Show proportions (use sparingly, often better replaced by BarPlots).
       "RaincloudPlots",  # Raincloud plot: distribution + box/violin + raw data.
@@ -4075,6 +5338,17 @@ def PlotMetrics(
 
     Returns:
       one of: a computed value; the value of `fixedTicksColor`.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.StatisticalAnalysisHelper import GetTickColor
+
+      # Execute ``GetTickColor``.
+      result = GetTickColor(idx=None)
+      print(result)
+
     '''
 
     if (fixedTicksColors):
@@ -4082,14 +5356,14 @@ def PlotMetrics(
     else:
       return cmapColors[idx % len(cmapColors)]
 
-# =================================================================================================================
-  # Residual Plots (vs Trial Index)
-  # Residual plots are used to assess the fit of a model. Here, we fit a simple linear model
-  # of the metric value against the trial index (1, 2, 3, ...) and plot the residuals
+  # =================================================================================================================
+  # Residual Plots (vs Trial Index).
+  # Residual plots are used to assess the fit of a model. Here, we fit a simple linear model.
+  # of the metric value against the trial index (1, 2, 3, ...) and plot the residuals.
   # (differences between observed and predicted values) against the trial index.
-  # This helps identify patterns over time that may indicate issues with the model, such as trends
+  # This helps identify patterns over time that may indicate issues with the model, such as trends.
   # or changing variance.
-# =================================================================================================================
+  # =================================================================================================================
   if ("ResidualPlots" in whichToPlot):
     try:
       fprint("Generating Residual plots...")
@@ -4137,7 +5411,7 @@ def PlotMetrics(
                 plt.text(
                   0.5, 0.5, f"Fit Error:\n{str(e)[:30]}...", ha="center", va="center",
                   transform=plt.gca().transAxes,
-                # fontsize=10
+                  # fontsize=10.
                 )
                 plt.title(f"Residuals vs Trial Index\n{metric} - {names[j]}\n(Fit Failed)", color="red")
                 plt.xlabel("Trial Index")
@@ -4167,14 +5441,14 @@ def PlotMetrics(
       fprint("Skipping Residual Plots.")
       fprint("=" * 80)
 
-# ===============================================================================================================
-  # Q-Q Residual Plots (vs Normal Distribution)
-  # Q-Q (Quantile-Quantile) plots compare the distribution of residuals
+  # ===============================================================================================================
+  # Q-Q Residual Plots (vs Normal Distribution).
+  # Q-Q (Quantile-Quantile) plots compare the distribution of residuals.
   # (calculated from fitting metric value vs trial index) to a theoretical normal distribution.
-  # If the points fall approximately along the reference line, it suggests that the residuals are
+  # If the points fall approximately along the reference line, it suggests that the residuals are.
   # normally distributed. Deviations indicate departures from normality.
   # This checks the normality assumption often made in statistical models.
-# ===============================================================================================================
+  # ===============================================================================================================
   try:
     if ("QQResidualPlots" in whichToPlot):
       fprint("Generating Q-Q Residual plots...")
@@ -4204,10 +5478,10 @@ def PlotMetrics(
                 residuals = model.resid
 
                 plt.subplot(qqRows, qqCols, plotIdx)
-                # Use statsmodels qqplot
+                # Use statsmodels qqplot.
                 sm.qqplot(residuals, line="s", ax=plt.gca())
-                # Manually get the line for labeling if needed (qqplot usually handles it)
-                # Get current axes lines to potentially modify labels
+                # Manually get the line for labeling if needed (qqplot usually handles it).
+                # Get current axes lines to potentially modify labels.
                 # line = plt.gca.getLines[-1] # Example to access line if needed.
                 plt.title(
                   f"Q-Q Plot of Residuals\n{metric} - {names[j]}",
@@ -4230,7 +5504,7 @@ def PlotMetrics(
                   f"Fit/Q-Q Error:\n{str(e)[:30]}...",
                   ha="center", va="center",
                   transform=plt.gca().transAxes,
-                # fontsize=10,
+                  # fontsize=10,
                 )
                 plt.title(f"Q-Q Plot of Residuals\n{metric} - {names[j]}\n(Fit/Q-Q Failed)", color="red")
                 plotIdx += 1
@@ -4261,11 +5535,11 @@ def PlotMetrics(
     fprint("Skipping Q-Q Residual Plots.")
     fprint("=" * 80)
 
-# ===============================================================================================================
-  # Bland-Altman Plots
+  # ===============================================================================================================
+  # Bland-Altman Plots.
   # Bland-Altman plots are used to visualize the agreement between two different measurement methods.
   # They plot the difference between the two methods against their average, helping to identify any systematic bias.
-# ===============================================================================================================
+  # ===============================================================================================================
   try:
     if ("BlandAltmanPlots" in whichToPlot and len(metrics) >= 2):
       fprint("Generating Bland-Altman plots...")
@@ -4285,7 +5559,7 @@ def PlotMetrics(
                   meanVals = (xVals + yVals) / 2
                   diffVals = xVals - yVals
                   meanDiff = np.mean(diffVals)
-                  stdDiff = np.std(diffVals, ddof=1)  # Sample standard deviation
+                  stdDiff = np.std(diffVals, ddof=1)  # Sample standard deviation.
 
                   plt.subplot(baRows, baCols, plotIndex)
                   plt.scatter(meanVals, diffVals, alpha=0.6)
@@ -4318,11 +5592,11 @@ def PlotMetrics(
     fprint("Skipping Bland-Altman Plots.")
     fprint("=" * 80)
 
-# ==============================================================================================================
-  # Histograms
+  # ==============================================================================================================
+  # Histograms.
   # Histograms are fundamental plots for visualizing the frequency distribution of data.
   # They help understand the shape, central tendency, and spread of the data.
-# ==============================================================================================================
+  # ==============================================================================================================
   try:
     if ("Histograms" in whichToPlot):
       fprint("Generating histograms...")
@@ -4361,12 +5635,12 @@ def PlotMetrics(
     fprint("Skipping Histograms.")
     fprint("=" * 80)
 
-# ==============================================================================================================
-  # Boxplots
+  # ==============================================================================================================
+  # Boxplots.
   # Boxplots are useful for visualizing the distribution of data based on a five-number summary:
-  # minimum, first quartile (Q1), median, third quartile (Q3), and maximum. They are particularly
+  # minimum, first quartile (Q1), median, third quartile (Q3), and maximum. They are particularly.
   # effective for identifying outliers and comparing distributions across different groups.
-# ==============================================================================================================
+  # ==============================================================================================================
   try:
     if ("BoxPlots" in whichToPlot):
       fprint("Generating boxplots...")
@@ -4388,7 +5662,7 @@ def PlotMetrics(
             markeredgecolor="red"
           )
         )
-        # Color each box with the cmap colors
+        # Color each box with the cmap colors.
         for patch, color in zip(bplot["boxes"], cmapColors):
           patch.set_facecolor(color)
         color = cmapColors[i]
@@ -4418,12 +5692,12 @@ def PlotMetrics(
     fprint("Skipping Box Plots.")
     fprint("=" * 80)
 
-# ==============================================================================================================
-  # Violin Plots
-  # Violin plots combine the benefits of boxplots and density plots. They show the distribution of data
-  # across different groups, including the probability density of the data at different values. This makes
+  # ==============================================================================================================
+  # Violin Plots.
+  # Violin plots combine the benefits of boxplots and density plots. They show the distribution of data.
+  # across different groups, including the probability density of the data at different values. This makes.
   # them ideal for comparing the shape and spread of distributions.
-# ==============================================================================================================
+  # ==============================================================================================================
   try:
     if ("ViolinPlots" in whichToPlot):
       fprint("Generating violin plots...")
@@ -4435,7 +5709,7 @@ def PlotMetrics(
           showmeans=True,
           showmedians=True
         )
-        # Color each violin with the cmap colors
+        # Color each violin with the cmap colors.
         for idx, body in enumerate(vplot["bodies"]):
           body.set_facecolor(cmapColors[idx])
           body.set_edgecolor("black")
@@ -4464,12 +5738,12 @@ def PlotMetrics(
     fprint("Skipping Violin Plots.")
     fprint("=" * 80)
 
-# ==============================================================================================================
-  # Q-Q Plots
+  # ==============================================================================================================
+  # Q-Q Plots.
   # Q-Q (Quantile-Quantile) plots are used to assess whether a dataset follows a particular distribution,
-  # often the normal distribution. They compare the quantiles of the dataset to the quantiles of a theoretical
+  # often the normal distribution. They compare the quantiles of the dataset to the quantiles of a theoretical.
   # distribution, helping to identify deviations from normality.
-# ==============================================================================================================
+  # ==============================================================================================================
   try:
     if ("QQPlots" in whichToPlot):
       fprint("Generating Q-Q plots...")
@@ -4500,12 +5774,12 @@ def PlotMetrics(
     fprint("Skipping Q-Q Plots.")
     fprint("=" * 80)
 
-# ==============================================================================================================
-  # Density Plots (KDE)
+  # ==============================================================================================================
+  # Density Plots (KDE).
   # Density plots are a powerful visualization tool that provides insights into the distribution of data,
-  # particularly in understanding the shape, central tendency, and spread of the data. They are useful for
+  # particularly in understanding the shape, central tendency, and spread of the data. They are useful for.
   # identifying peaks, valleys, and overlaps in distributions.
-# ==============================================================================================================
+  # ==============================================================================================================
   try:
     if ("DensityPlots" in whichToPlot):
       fprint("Generating density plots...")
@@ -4564,11 +5838,11 @@ def PlotMetrics(
     fprint("Skipping Density Plots.")
     fprint("=" * 80)
 
-# ==============================================================================================================
-  # Scatter Plots
-  # Scatter plots are used to visualize the relationship between two variables. They are ideal for identifying
+  # ==============================================================================================================
+  # Scatter Plots.
+  # Scatter plots are used to visualize the relationship between two variables. They are ideal for identifying.
   # correlations, trends, and outliers in paired data.
-# ==============================================================================================================
+  # ==============================================================================================================
   try:
     if ("ScatterPlots" in whichToPlot):
       fprint("Generating scatter plots...")
@@ -4630,11 +5904,11 @@ def PlotMetrics(
     fprint("Skipping Scatter Plots.")
     fprint("=" * 80)
 
-# ==============================================================================================================
-  # Line Plots (Trend Analysis)
-  # Line plots are used to visualize trends over time or across ordered categories. They are particularly
+  # ==============================================================================================================
+  # Line Plots (Trend Analysis).
+  # Line plots are used to visualize trends over time or across ordered categories. They are particularly.
   # useful for showing changes in metrics over trials or iterations.
-# ==============================================================================================================
+  # ==============================================================================================================
   try:
     if ("LinePlots" in whichToPlot):
       fprint("Generating line plots...")
@@ -4670,11 +5944,11 @@ def PlotMetrics(
     fprint("Skipping Line Plots.")
     fprint("=" * 80)
 
-# ==============================================================================================================
-  # Bar Plots
-  # Bar plots are used to compare the mean or median of metrics across different groups. They are effective
+  # ==============================================================================================================
+  # Bar Plots.
+  # Bar plots are used to compare the mean or median of metrics across different groups. They are effective.
   # for summarizing and comparing aggregated data.
-# ==============================================================================================================
+  # ==============================================================================================================
   try:
     if ("BarPlots" in whichToPlot):
       fprint("Generating bar plots...")
@@ -4705,11 +5979,11 @@ def PlotMetrics(
     fprint("Skipping Bar Plots.")
     fprint("=" * 80)
 
-# ==============================================================================================================
-  # Correlation Heatmaps
-  # Correlation heatmaps visualize the correlation matrix of multiple metrics. They are useful for identifying
+  # ==============================================================================================================
+  # Correlation Heatmaps.
+  # Correlation heatmaps visualize the correlation matrix of multiple metrics. They are useful for identifying.
   # relationships and dependencies between different metrics.
-# ==============================================================================================================
+  # ==============================================================================================================
   try:
     if ("CorrelationHeatmaps" in whichToPlot and len(metrics) > 1):
       fprint("Generating correlation heatmaps...")
@@ -4735,11 +6009,11 @@ def PlotMetrics(
     fprint("Skipping Correlation Heatmaps.")
     fprint("=" * 80)
 
-# ==============================================================================================================
-  # Pair Plots (Pairwise Relationships)
-  # Pair plots are used to visualize pairwise relationships between multiple variables. They are useful for
+  # ==============================================================================================================
+  # Pair Plots (Pairwise Relationships).
+  # Pair plots are used to visualize pairwise relationships between multiple variables. They are useful for.
   # identifying correlations and patterns across multiple metrics.
-# ==============================================================================================================
+  # ==============================================================================================================
   try:
     if ("PairPlots" in whichToPlot):
       fprint("Generating pair plots...")
@@ -4761,11 +6035,11 @@ def PlotMetrics(
     fprint("Skipping Pair Plots.")
     fprint("=" * 80)
 
-# ==============================================================================================================
-  # CDF Plots
-  # CDF (Cumulative Distribution Function) plots show the cumulative probability of a variable. They are useful
+  # ==============================================================================================================
+  # CDF Plots.
+  # CDF (Cumulative Distribution Function) plots show the cumulative probability of a variable. They are useful.
   # for understanding the distribution and comparing the spread of data across different groups.
-# ==============================================================================================================
+  # ==============================================================================================================
   try:
     if ("CDFPlots" in whichToPlot):
       fprint("Generating CDF plots...")
@@ -4798,11 +6072,11 @@ def PlotMetrics(
     fprint("Skipping CDF Plots.")
     fprint("=" * 80)
 
-# ==============================================================================================================
-  # ECDF Plots
-  # ECDF (Empirical Cumulative Distribution Function) plots are similar to CDF plots but focus on the empirical
+  # ==============================================================================================================
+  # ECDF Plots.
+  # ECDF (Empirical Cumulative Distribution Function) plots are similar to CDF plots but focus on the empirical.
   # distribution of the data. They are useful for visualizing the distribution of individual datasets.
-# ==============================================================================================================
+  # ==============================================================================================================
   try:
     if ("ECDFPlots" in whichToPlot):
       fprint("Generating ECDF plots...")
@@ -4835,11 +6109,11 @@ def PlotMetrics(
     fprint("Skipping ECDF Plots.")
     fprint("=" * 80)
 
-# ==============================================================================================================
-  # Swarm Plots
-  # Swarm plots are used to visualize individual data points and their distribution. They are useful for
+  # ==============================================================================================================
+  # Swarm Plots.
+  # Swarm plots are used to visualize individual data points and their distribution. They are useful for.
   # showing the density of data points and identifying patterns or clusters.
-# ==============================================================================================================
+  # ==============================================================================================================
   try:
     if ("SwarmPlots" in whichToPlot):
       fprint("Generating swarm plots...")
@@ -4877,12 +6151,12 @@ def PlotMetrics(
     fprint("Skipping Swarm Plots.")
     fprint("=" * 80)
 
-# ==============================================================================================================
-  # Pie Charts
+  # ==============================================================================================================
+  # Pie Charts.
   # Pie charts are used to visualize the proportion of different categories within a dataset.
   # They are effective for showing the relative sizes of different groups or categories.
   # In this context, it shows the relative average values of different metrics for each dataset/system.
-# ==============================================================================================================
+  # ==============================================================================================================
   try:
     if ("PieCharts" in whichToPlot):
       fprint("Generating pie charts...")
@@ -4893,7 +6167,8 @@ def PlotMetrics(
         # Handle potential issues with data for pie charts.
         # Check for non-positive values which can cause issues or misleading representations.
         if (any(s <= 0 for s in sizes)):
-          fprint(f"Warning: Non-positive values found for dataset '{names[i]}'. Pie chart might be misleading or empty.")
+          fprint(
+            f"Warning: Non-positive values found for dataset '{names[i]}'. Pie chart might be misleading or empty.")
         # Optionally, you could filter out non-positive values or adjust them.
         # For now, we'll proceed but matplotlib will handle <=0 values by not showing them or showing warnings.
 
@@ -4902,7 +6177,7 @@ def PlotMetrics(
           fprint(f"Warning: Sum of sizes is zero or negative for dataset '{names[i]}'. Skipping Pie Chart.")
           continue  # Skip plotting this dataset.
 
-        # Create the figure with the specified size
+        # Create the figure with the specified size.
         plt.figure(figsize=(factor, factor))
 
         # Create the pie chart.
@@ -4912,7 +6187,7 @@ def PlotMetrics(
           labels=metrics,
           autopct="%1.1f%%",
           startangle=140,
-        # textprops={"fontsize": max(8, fontSize - 2)},
+          # textprops={"fontsize": max(8, fontSize - 2)},
           textprops={"fontsize": fontSize},
           colors=GetCmapColors(cmap, len(metrics))
         )
@@ -4920,7 +6195,7 @@ def PlotMetrics(
         # Set the title for the current dataset.
         plt.title(
           f"Pie Chart of Metrics for {names[i]}",
-        # fontsize=fontSize,
+          # fontsize=fontSize,
           color=cmapColors[i]
         )
         plt.xlabel("", color=GetTickColor(i))
@@ -4944,11 +6219,11 @@ def PlotMetrics(
     fprint("Skipping Pie Charts.")
     fprint("=" * 80)
 
-# ==============================================================================================================
-  # Area Plots
-  # Area plots are used to visualize the cumulative total of a metric over time or across categories
+  # ==============================================================================================================
+  # Area Plots.
+  # Area plots are used to visualize the cumulative total of a metric over time or across categories.
   # They are effective for showing trends and the relative contribution of different groups.
-# ==============================================================================================================
+  # ==============================================================================================================
   try:
     if ("AreaPlots" in whichToPlot):
       fprint("Generating area plots...")
@@ -4984,11 +6259,11 @@ def PlotMetrics(
     fprint("Skipping Area Plots.")
     fprint("=" * 80)
 
-# ==============================================================================================================
-  # Hexbin Plots
-  # Hexbin plots are used to visualize the density of data points in a two-dimensional space
+  # ==============================================================================================================
+  # Hexbin Plots.
+  # Hexbin plots are used to visualize the density of data points in a two-dimensional space.
   # They are effective for showing the distribution of data points and identifying clusters.
-# ==============================================================================================================
+  # ==============================================================================================================
   try:
     if ("HexbinPlots" in whichToPlot):
       # Print a message indicating the start of hexbin plot generation.
@@ -5062,12 +6337,12 @@ def PlotMetrics(
     fprint("Skipping Hexbin Plots.")
     fprint("=" * 80)
 
-# ==============================================================================================================
-  # Contour Plots
+  # ==============================================================================================================
+  # Contour Plots.
   # Contour plots are used to visualize three-dimensional data in two dimensions by plotting contour lines.
-  # They are effective for showing the relationship between two variables and a third variable represented
+  # They are effective for showing the relationship between two variables and a third variable represented.
   # by contour lines.
-# ==============================================================================================================
+  # ==============================================================================================================
   try:
     if ("ContourPlots" in whichToPlot and noOfMetrics >= 2):
       fprint("Generating contour plots...")
@@ -5097,10 +6372,10 @@ def PlotMetrics(
     fprint("Skipping Contour Plots.")
     fprint("=" * 80)
 
-# ==============================================================================================================
-  # Strip Plots
+  # ==============================================================================================================
+  # Strip Plots.
   # Strip plots show individual data points for each group, allowing overlap.
-# ==============================================================================================================
+  # ==============================================================================================================
   try:
     if ("StripPlots" in whichToPlot):
       fprint("Generating strip plots...")
@@ -5135,10 +6410,10 @@ def PlotMetrics(
     fprint("Skipping Strip Plots.")
     fprint("=" * 80)
 
-# ==============================================================================================================
-  # Dot Plots
+  # ==============================================================================================================
+  # Dot Plots.
   # Dot plots show dots for each data point, grouped by category.
-# ==============================================================================================================
+  # ==============================================================================================================
   try:
     if ("DotPlots" in whichToPlot):
       fprint("Generating dot plots...")
@@ -5167,10 +6442,10 @@ def PlotMetrics(
     fprint("Skipping Dot Plots.")
     fprint("=" * 80)
 
-# ==============================================================================================================
-  # Stacked Bar Plots
+  # ==============================================================================================================
+  # Stacked Bar Plots.
   # Stacked bar plots show the mean values of each metric for each dataset, stacked.
-# ==============================================================================================================
+  # ==============================================================================================================
   try:
     if ("StackedBarPlots" in whichToPlot):
       fprint("Generating stacked bar plots...")
@@ -5206,10 +6481,10 @@ def PlotMetrics(
     fprint("Skipping Stacked Bar Plots.")
     fprint("=" * 80)
 
-# ==============================================================================================================
-  # Stacked Area Plots
+  # ==============================================================================================================
+  # Stacked Area Plots.
   # Stacked area plots show cumulative trends for each group/metric over trials.
-# ==============================================================================================================
+  # ==============================================================================================================
   try:
     if ("StackedAreaPlots" in whichToPlot):
       # Print a message indicating the start of stacked area plot generation.
@@ -5255,10 +6530,10 @@ def PlotMetrics(
     fprint("Skipping Stacked Area Plots.")
     fprint("=" * 80)
 
-# ==============================================================================================================
-  # Histogram2DPlots
+  # ==============================================================================================================
+  # Histogram2DPlots.
   # 2D histograms for all unique pairs of metrics.
-# ==============================================================================================================
+  # ==============================================================================================================
   try:
     if ("Histogram2DPlots" in whichToPlot):
       # Print a message indicating the start of 2D histogram plot generation.
@@ -5323,10 +6598,10 @@ def PlotMetrics(
     fprint("Skipping 2D Histogram Plots.")
     fprint("=" * 80)
 
-# ==============================================================================================================
-  # StepPlots
+  # ==============================================================================================================
+  # StepPlots.
   # Step plots for all unique pairs of metrics.
-# ==============================================================================================================
+  # ==============================================================================================================
   try:
     if ("StepPlots" in whichToPlot):
       fprint("Generating step plots...")
@@ -5375,14 +6650,14 @@ def PlotMetrics(
     fprint("Skipping Step Plots.")
     fprint("=" * 80)
 
-# ==============================================================================================================
-  # Raincloud Plots
-# ==============================================================================================================
+  # ==============================================================================================================
+  # Raincloud Plots.
+  # ==============================================================================================================
   try:
     if ("RaincloudPlots" in whichToPlot):
       fprint("Generating raincloud plots...")
       try:
-        # Use Seaborn's violinplot + stripplot for a modern raincloud plot (ptitprince is not required)
+        # Use Seaborn's violinplot + stripplot for a modern raincloud plot (ptitprince is not required).
         for i, metric in enumerate(metrics):
           plt.figure(figsize=(factor * 2, factor))
           allTrials = []
@@ -5391,7 +6666,7 @@ def PlotMetrics(
             allTrials.extend(dataset[metric]["Trials"])
             allNames.extend([names[j]] * len(dataset[metric]["Trials"]))
           df = pd.DataFrame({"Metric": allTrials, "Group": allNames})
-          # Violin plot (density)
+          # Violin plot (density).
           sns.violinplot(
             x="Group", y="Metric", data=df,
             hue="Group",
@@ -5468,9 +6743,9 @@ def PlotMetrics(
     fprint("Skipping Raincloud Plots.")
     fprint("=" * 80)
 
-# ==============================================================================================================
-  # Andrews Curves
-# ==============================================================================================================
+  # ==============================================================================================================
+  # Andrews Curves.
+  # ==============================================================================================================
   try:
     if ("AndrewsCurves" in whichToPlot):
       fprint("Generating Andrews curves...")
@@ -5515,9 +6790,9 @@ def PlotMetrics(
     fprint("Skipping Andrews Curves.")
     fprint("=" * 80)
 
-# ==============================================================================================================
-  # Parallel Coordinates
-# ==============================================================================================================
+  # ==============================================================================================================
+  # Parallel Coordinates.
+  # ==============================================================================================================
   try:
     if ("ParallelCoordinates" in whichToPlot):
       fprint("Generating parallel coordinates plots...")
@@ -5543,15 +6818,15 @@ def PlotMetrics(
     fprint("Skipping Parallel Coordinates.")
     fprint("=" * 80)
 
-# ==============================================================================================================
-  # Radar (Spider) Plots
-# ==============================================================================================================
+  # ==============================================================================================================
+  # Radar (Spider) Plots.
+  # ==============================================================================================================
   try:
     if ("RadarPlots" in whichToPlot):
       fprint("Generating radar plots...")
       for i, dataset in enumerate(data):
         values = [np.mean(dataset[metric]["Trials"]) for metric in metrics]
-        values += values[:1]  # close the circle
+        values += values[:1]  # close the circle.
         angles = np.linspace(0, 2 * np.pi, len(metrics) + 1, endpoint=True)
         plt.figure(figsize=(factor, factor))
         ax = plt.subplot(111, polar=True)
@@ -5559,7 +6834,7 @@ def PlotMetrics(
         ax.fill(angles, values, color=cmapColors[i], alpha=0.25)
         ax.set_xticks(angles[:-1])
         ax.set_xticklabels(metrics)
-        # Annotate each value on the radar plot
+        # Annotate each value on the radar plot.
         for angle, value, label in zip(angles, values, metrics + [metrics[0]]):
           ax.text(
             angle, value + 0.02 * max(values), f"{value:.2f}",
@@ -5578,14 +6853,14 @@ def PlotMetrics(
         plt.clf()
       # Create a combined radar plot for all datasets.
       plt.figure(figsize=(factor * 1.75, factor * 1.75))
-      ax = plt.subplot(111, polar=True)  # Create the polar axes ONCE
+      ax = plt.subplot(111, polar=True)  # Create the polar axes ONCE.
       for i, dataset in enumerate(data):
         values = [np.mean(dataset[metric]["Trials"]) for metric in metrics]
-        values += values[:1]  # close the circle
+        values += values[:1]  # close the circle.
         angles = np.linspace(0, 2 * np.pi, len(metrics) + 1, endpoint=True)
         ax.plot(angles, values, label=names[i], color=cmapColors[i], linewidth=2)
         ax.fill(angles, values, color=cmapColors[i], alpha=0.05)
-        # Annotate each value on the combined radar plot
+        # Annotate each value on the combined radar plot.
         for angle, value, label in zip(angles, values, metrics + [metrics[0]]):
           ax.text(
             angle + i * 0.15,  # Slightly offset angle for better visibility.
@@ -5613,9 +6888,9 @@ def PlotMetrics(
     fprint("Skipping Radar Plots.")
     fprint("=" * 80)
 
-# ==============================================================================================================
-  # Boxen Plots
-# ==============================================================================================================
+  # ==============================================================================================================
+  # Boxen Plots.
+  # ==============================================================================================================
   try:
     if ("BoxenPlots" in whichToPlot):
       fprint("Generating boxen plots...")
@@ -5647,9 +6922,9 @@ def PlotMetrics(
     fprint("Skipping Boxen Plots.")
     fprint("=" * 80)
 
-# ==============================================================================================================
-  # Lollipop Plots
-# ==============================================================================================================
+  # ==============================================================================================================
+  # Lollipop Plots.
+  # ==============================================================================================================
   try:
     if ("LollipopPlots" in whichToPlot):
       fprint("Generating lollipop plots...")
@@ -5675,9 +6950,9 @@ def PlotMetrics(
     fprint("Skipping Lollipop Plots.")
     fprint("=" * 80)
 
-# ==============================================================================================================
-  # Slope Charts
-# ==============================================================================================================
+  # ==============================================================================================================
+  # Slope Charts.
+  # ==============================================================================================================
   try:
     if ("SlopeCharts" in whichToPlot and len(metrics) >= 2):
       fprint("Generating slope charts...")
@@ -5702,9 +6977,9 @@ def PlotMetrics(
     fprint("Skipping Slope Charts.")
     fprint("=" * 80)
 
-# ==============================================================================================================
-  # Dumbbell Plots
-# ==============================================================================================================
+  # ==============================================================================================================
+  # Dumbbell Plots.
+  # ==============================================================================================================
   try:
     if ("DumbbellPlots" in whichToPlot and len(metrics) >= 2):
       fprint("Generating dumbbell plots...")
@@ -5730,9 +7005,9 @@ def PlotMetrics(
     fprint("Skipping Dumbbell Plots.")
     fprint("=" * 80)
 
-# ==============================================================================================================
-  # Treemap Plots
-# ==============================================================================================================
+  # ==============================================================================================================
+  # Treemap Plots.
+  # ==============================================================================================================
   try:
     if ("TreemapPlots" in whichToPlot):
       fprint("Generating treemap plots...")
@@ -5761,9 +7036,9 @@ def PlotMetrics(
     fprint("Skipping Treemap Plots.")
     fprint("=" * 80)
 
-# ==============================================================================================================
-  # Sunburst Plots
-# ==============================================================================================================
+  # ==============================================================================================================
+  # Sunburst Plots.
+  # ==============================================================================================================
   try:
     if ("SunburstPlots" in whichToPlot):
       fprint("Generating sunburst plots...")
@@ -5771,7 +7046,7 @@ def PlotMetrics(
         import plotly.graph_objects as go
         for i, dataset in enumerate(data):
           sizes = [np.mean(dataset[metric]["Trials"]) for metric in metrics]
-          # Compose labels with both metric name and value
+          # Compose labels with both metric name and value.
           labels = [f"{metric}: {size:.2f}" for metric, size in zip(metrics, sizes)]
           fig = go.Figure(go.Sunburst(
             labels=labels,
@@ -5819,8 +7094,13 @@ def CalculateCorrelation(x, y, method="pearson"):
   Raises:
     ValueError: If the method is unknown or the sequences differ in length.
 
-  Examples:
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.StatisticalAnalysisHelper import CalculateCorrelation
     CalculateCorrelation(heights, weights, method="spearman")
+
   '''
 
   # Validate the method name first.
@@ -5841,7 +7121,8 @@ def CalculateCorrelation(x, y, method="pearson"):
   return {"coefficient": float(result.statistic), "pValue": float(result.pvalue), "method": method, "n": int(xArr.size)}
 
 
-def CalculateCorrelationMatrix(dataFrame, method="pearson", plot=True, outputDirectory=None, fileName="CorrelationMatrix", dpi=720):
+def CalculateCorrelationMatrix(dataFrame, method="pearson", plot=True, outputDirectory=None,
+                               fileName="CorrelationMatrix", dpi=720):
   r'''
   Compute (and optionally plot) a correlation matrix for a numeric DataFrame.
 
@@ -5866,8 +7147,13 @@ def CalculateCorrelationMatrix(dataFrame, method="pearson", plot=True, outputDir
   Raises:
     ValueError: If the method is unknown, or fewer than two numeric columns exist, or plot is True without an output directory..
 
-  Examples:
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.StatisticalAnalysisHelper import CalculateCorrelationMatrix
     matrix = CalculateCorrelationMatrix(df, method="spearman", plot=False)
+
   '''
 
   # Validate the method name first.
@@ -5925,8 +7211,13 @@ def MannWhitneyUTest(sample1, sample2, alternative="two-sided"):
   Raises:
     ValueError: If the alternative is unknown.
 
-  Examples:
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.StatisticalAnalysisHelper import MannWhitneyUTest
     MannWhitneyUTest(groupA, groupB)
+
   '''
 
   # Validate the alternative hypothesis name.
@@ -5961,8 +7252,13 @@ def KruskalWallisTest(*samples):
   Raises:
     ValueError: If fewer than two samples are given.
 
-  Examples:
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.StatisticalAnalysisHelper import KruskalWallisTest
     KruskalWallisTest(groupA, groupB, groupC)
+
   '''
 
   # The test needs at least two groups to compare.
@@ -5974,9 +7270,9 @@ def KruskalWallisTest(*samples):
   result = stats.kruskal(*arrays)
   return {
     "statistic": float(result.statistic),
-    "pValue": float(result.pvalue),
-    "k": len(arrays),
-    "n": int(sum(a.size for a in arrays)),
+    "pValue"   : float(result.pvalue),
+    "k"        : len(arrays),
+    "n"        : int(sum(a.size for a in arrays)),
   }
 
 
@@ -6003,8 +7299,13 @@ def PerformPowerAnalysis(effectSize, alpha=0.05, power=0.8, alternative="two-sid
   Raises:
     ValueError: If effectSize is zero, alpha/power are outside (0, 1), or the alternative is unknown.
 
-  Examples:
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.StatisticalAnalysisHelper import PerformPowerAnalysis
     PerformPowerAnalysis(effectSize=0.5)  # -> ~64 per group
+
   '''
 
   # Import the statsmodels power machinery lazily (optional dependency).
@@ -6027,12 +7328,6 @@ def PerformPowerAnalysis(effectSize, alpha=0.05, power=0.8, alternative="two-sid
   return {"sampleSizePerGroup": int(np.ceil(n)), "effectSize": effectSize, "alpha": alpha, "power": power}
 
 
-# ---------------------------------------------------------------------------
-# additions: classical inference tests and descriptive tables.
-# Every helper is self-contained, returns plain dicts/DataFrames (they
-# serialize directly to JSON/CSV), and imports scipy/statsmodels lazily so
-# the base install stays framework-free.
-# ---------------------------------------------------------------------------
 def ChiSquareTest(table, alpha=0.05):
   r'''
   Run a chi-square test of independence on a contingency table.
@@ -6050,10 +7345,15 @@ def ChiSquareTest(table, alpha=0.05):
   Raises:
     ValueError: If ``table`` is not 2D with at least 2 rows and 2 columns.
 
-  Examples:
-    >>> result = ChiSquareTest([[8, 2], [1, 9]])
-    >>> round(result["pValue"], 4)
-    0.007
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.StatisticalAnalysisHelper import ChiSquareTest
+    result = ChiSquareTest([[8, 2], [1, 9]])
+    round(result["pValue"], 4)
+    # 0.007
+
   '''
   import numpy as np
   from scipy.stats import chi2_contingency
@@ -6095,15 +7395,21 @@ def ANOVATest(*groups, alpha=0.05):
   Raises:
     ValueError: If fewer than two non-empty groups are supplied.
 
-  Examples:
-    >>> import numpy as np
-    >>> rng = np.random.default_rng(11)
-    >>> a = rng.normal(5.0, 1.0, 50)
-    >>> b = rng.normal(5.05, 1.0, 50)
-    >>> c = rng.normal(4.98, 1.0, 50)
-    >>> result = ANOVATest(a, b, c)
-    >>> result["significant"]
-    False
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.StatisticalAnalysisHelper import ANOVATest
+
+    rng = np.random.default_rng(11)
+    a = rng.normal(5.0, 1.0, 50)
+    b = rng.normal(5.05, 1.0, 50)
+    c = rng.normal(4.98, 1.0, 50)
+    result = ANOVATest(a, b, c)
+    result["significant"]
+    # False
+
   '''
   import numpy as np
   from scipy.stats import levene, f_oneway, alexandergovern
@@ -6149,12 +7455,18 @@ def NormalityTests(sample, alpha=0.05):
   Raises:
     ValueError: If fewer than 3 observations are supplied.
 
-  Examples:
-    >>> import numpy as np
-    >>> rng = np.random.default_rng(0)
-    >>> result = NormalityTests(rng.normal(size=200))
-    >>> result["allNormal"]
-    True
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.StatisticalAnalysisHelper import NormalityTests
+
+    rng = np.random.default_rng(0)
+    result = NormalityTests(rng.normal(size=200))
+    result["allNormal"]
+    # True
+
   '''
   import numpy as np
   from scipy.stats import shapiro, normaltest, anderson
@@ -6168,9 +7480,9 @@ def NormalityTests(sample, alpha=0.05):
   if (data.size >= 20):
     stat, p = normaltest(data)
     out["dagostino"] = {"statistic": float(stat), "pValue": float(p), "isNormal": bool(p >= alpha)}
-    # SciPy 1.17+ replaced the deprecated method-less call with an explicit
+    # SciPy 1.17+ replaced the deprecated method-less call with an explicit.
     # p-value method; interpolate reproduces the classic table behavior.
-    # The new result carries statistic/pvalue (no critical values), so the
+    # The new result carries statistic/pvalue (no critical values), so the.
     # 5% decision is read off the p-value; older SciPy keeps critical values.
     if ("method" in inspect.signature(anderson).parameters):
       ad = anderson(data, method="interpolate")
@@ -6207,10 +7519,15 @@ def PostHocTests(*groups, alpha=0.05):
   Raises:
     ValueError: If fewer than two non-empty groups are supplied.
 
-  Examples:
-    >>> result = PostHocTests([1, 2, 3], [4, 5, 6])
-    >>> len(result["pairs"])
-    1
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.StatisticalAnalysisHelper import PostHocTests
+    result = PostHocTests([1, 2, 3], [4, 5, 6])
+    len(result["pairs"])
+    # 1
+
   '''
   import numpy as np
   import itertools
@@ -6276,9 +7593,14 @@ def EffectSize(table=None, groups=None):
   Raises:
     ValueError: If neither or both inputs are provided.
 
-  Examples:
-    >>> EffectSize(table=[[8, 2], [1, 9]])["metric"]
-    'cramersV'
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.StatisticalAnalysisHelper import EffectSize
+    EffectSize(table=[[8, 2], [1, 9]])["metric"]
+    # 'cramersV'
+
   '''
   import numpy as np
   from scipy.stats import chi2_contingency
@@ -6322,10 +7644,15 @@ def BootstrapConfidenceInterval(data, statistic=None, nBoot=2000, alpha=0.05, se
   Raises:
     ValueError: If ``data`` is empty or ``nBoot`` is below 100.
 
-  Examples:
-    >>> result = BootstrapConfidenceInterval([1, 2, 3, 4, 5], nBoot=500)
-    >>> result["low"] <= result["estimate"] <= result["high"]
-    True
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.StatisticalAnalysisHelper import BootstrapConfidenceInterval
+    result = BootstrapConfidenceInterval([1, 2, 3, 4, 5], nBoot=500)
+    result["low"] <= result["estimate"] <= result["high"]
+    # True
+
   '''
   import numpy as np
   values = np.asarray(data, dtype=float).ravel()
@@ -6335,8 +7662,22 @@ def BootstrapConfidenceInterval(data, statistic=None, nBoot=2000, alpha=0.05, se
     raise ValueError("nBoot must be at least 100 for a stable interval.")
   if (statistic is None):
     def defaultStatistic(x):
-      r'''Default estimator: the arithmetic mean.'''
+      r'''
+      Default estimator: the arithmetic mean.
+
+      Examples
+      --------
+      .. code-block:: python
+
+        import numpy as np
+        from HMB.StatisticalAnalysisHelper import defaultStatistic
+
+        # Default estimator: the arithmetic mean.
+        defaultStatistic(x=np.zeros((4, 4)))
+
+      '''
       return float(np.mean(x))
+
     statistic = defaultStatistic
   rng = np.random.default_rng(seed)
   estimates = np.empty(nBoot, dtype=float)
@@ -6372,10 +7713,15 @@ def FisherExactTest(table, alpha=0.05):
   Raises:
     ValueError: If the table is not 2x2.
 
-  Examples:
-    >>> result = FisherExactTest([[8, 2], [1, 9]])
-    >>> result["significant"]
-    True
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.StatisticalAnalysisHelper import FisherExactTest
+    result = FisherExactTest([[8, 2], [1, 9]])
+    result["significant"]
+    # True
+
   '''
   import numpy as np
   from scipy.stats import fisher_exact, norm
@@ -6420,10 +7766,15 @@ def OutlierDetection(data, method="iqr", zThreshold=3.0, iqrFactor=1.5):
   Raises:
     ValueError: If ``data`` is empty or ``method`` is unknown.
 
-  Examples:
-    >>> result = OutlierDetection([1, 2, 3, 100])
-    >>> 3 in result["indices"]
-    True
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.StatisticalAnalysisHelper import OutlierDetection
+    result = OutlierDetection([1, 2, 3, 100])
+    3 in result["indices"]
+    # True
+
   '''
   import numpy as np
   values = np.asarray(data, dtype=float).ravel()
@@ -6478,10 +7829,15 @@ def DescriptiveTable(data):
   Raises:
     ValueError: If fewer than 4 observations are supplied.
 
-  Examples:
-    >>> table = DescriptiveTable([1, 2, 3, 4, 5])
-    >>> float(table["mean"].iloc[0])
-    3.0
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.StatisticalAnalysisHelper import DescriptiveTable
+    table = DescriptiveTable([1, 2, 3, 4, 5])
+    float(table["mean"].iloc[0])
+    # 3.0
+
   '''
   import numpy as np
   import pandas as pd
@@ -6526,16 +7882,21 @@ def MultipleComparisonCorrection(pValues, method="bh", alpha=0.05):
     order as the input), "rejectNull" (a list of booleans marking the
     comparisons that remain significant), "method", and "alpha".
 
-  Examples:
-    >>> result = MultipleComparisonCorrection([0.01, 0.04, 0.03, 0.005], method="bonferroni")
-    >>> result["corrected"] == [0.04, 0.16, 0.12, 0.02]
-    True
-    >>> result = MultipleComparisonCorrection([0.01, 0.04, 0.03, 0.005], method="holm")
-    >>> round(result["corrected"][0], 6) <= 0.04
-    True
-    >>> result = MultipleComparisonCorrection([0.01, 0.04, 0.03, 0.005], method="bh")
-    >>> result["corrected"] == [0.02, 0.04, 0.04, 0.02]
-    True
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.StatisticalAnalysisHelper import MultipleComparisonCorrection
+    result = MultipleComparisonCorrection([0.01, 0.04, 0.03, 0.005], method="bonferroni")
+    result["corrected"] == [0.04, 0.16, 0.12, 0.02]
+    # True
+    result = MultipleComparisonCorrection([0.01, 0.04, 0.03, 0.005], method="holm")
+    round(result["corrected"][0], 6) <= 0.04
+    # True
+    result = MultipleComparisonCorrection([0.01, 0.04, 0.03, 0.005], method="bh")
+    result["corrected"] == [0.02, 0.04, 0.04, 0.02]
+    # True
+
   '''
   # Materialize the input p-values once.
   values = [float(p) for p in pValues]
@@ -6583,7 +7944,8 @@ def MultipleComparisonCorrection(pValues, method="bh", alpha=0.05):
 
     # Reject anything not covered by the three implemented families.
   else:
-    raise ValueError(f"MultipleComparisonCorrection method {method!r} is not supported (use 'bonferroni', 'holm', or 'bh').")
+    raise ValueError(
+      f"MultipleComparisonCorrection method {method!r} is not supported (use 'bonferroni', 'holm', or 'bh').")
 
   # Flag the comparisons that remain significant after the correction.
   rejectNull = [p <= alpha for p in corrected]
@@ -6593,15 +7955,6 @@ def MultipleComparisonCorrection(pValues, method="bh", alpha=0.05):
     "method"    : method,
     "alpha"     : alpha,
   }
-
-
-# ======================================================================================================================
-# Post-Hoc Power Analysis & Standalone Paired-Test Helpers.
-# The utilities below close two gaps: (1) the package could compute PROSPECTIVE
-# sample sizes (PerformPowerAnalysis) but not the ACHIEVED power of an observed
-# test, and (2) the paired tests existed only inside the framework class gated
-# behind applicability machinery, with no standalone module-level callables.
-# ======================================================================================================================
 
 
 def ComputeAchievedPowerT(tValue, df, alpha=0.05):
@@ -6635,6 +7988,7 @@ def ComputeAchievedPowerT(tValue, df, alpha=0.05):
     print(ComputeAchievedPowerT(2.5, 29))  # A strong, well-powered effect.
     # A weak effect on the same sample size.
     print(ComputeAchievedPowerT(0.8, 29))  # A likely under-powered design.
+
   '''
 
   # Import the noncentral t distribution.
@@ -6681,6 +8035,7 @@ def ComputeAchievedPowerMcNemar(chi2Value, alpha=0.05):
     print(ComputeAchievedPowerMcNemar(9.0))  # Well-powered.
     # A marginal discordance.
     print(ComputeAchievedPowerMcNemar(1.5))  # Under-powered.
+
   '''
 
   # Import the noncentral chi-square distribution and the normal quantile.
@@ -6725,6 +8080,7 @@ def ComputeMinimumDetectableEffect(meanDiff, tValue, numRows, alpha=0.05, target
 
     # An observed paired effect of +0.3 with t=1.2 over 30 rows.
     print(ComputeMinimumDetectableEffect(0.3, 1.2, 30))  # The smallest resolvable effect.
+
   '''
 
   # Import the normal quantile function.
@@ -6762,6 +8118,21 @@ def _CheckPairedSamples(sampleA, sampleB, testName):
 
   Raises:
     ValueError: If the samples are misaligned.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.StatisticalAnalysisHelper import _CheckPairedSamples
+
+    # Coerce two paired samples to float64 arrays and validate their alignment.
+    result = _CheckPairedSamples(
+      sampleA=[1, 2, 3],
+      sampleB=[1, 2, 3],
+      testName="example",
+    )
+    print(result)
+
   '''
 
   # Coerce the first sample to a float64 array.
@@ -6807,6 +8178,7 @@ def PairedTTest(sampleA, sampleB):
     a = np.array([0.91, 0.92, 0.90, 0.93, 0.91])
     b = np.array([0.88, 0.87, 0.89, 0.88, 0.86])
     print(PairedTTest(a, b))  # A significant paired difference.
+
   '''
 
   # Coerce and validate the pair through the shared guard.
@@ -6853,6 +8225,7 @@ def WilcoxonSignedRankTest(sampleA, sampleB):
     a = np.array([0.91, 0.92, 0.90, 0.93, 0.91])
     b = np.array([0.88, 0.87, 0.89, 0.88, 0.86])
     print(WilcoxonSignedRankTest(a, b))
+
   '''
 
   # Coerce and validate the pair through the shared guard.
@@ -6901,6 +8274,7 @@ def McnemarTest(yTrue, predA, predB):
     predA = np.array([0, 1, 0, 1, 0, 1, 0, 1, 0, 0])
     predB = np.array([0, 0, 0, 1, 0, 1, 1, 1, 0, 0])
     print(McnemarTest(yTrue, predA, predB))
+
   '''
 
   # Coerce the inputs to arrays.
@@ -6912,7 +8286,8 @@ def McnemarTest(yTrue, predA, predB):
   # Validate the alignment.
   if ((predA.shape != yTrue.shape) or (predB.shape != yTrue.shape)):
     # Refuse misaligned predictions.
-    raise ValueError(f"McnemarTest inputs must be aligned; received yTrue {yTrue.shape}, predA {predA.shape}, predB {predB.shape}.")
+    raise ValueError(
+      f"McnemarTest inputs must be aligned; received yTrue {yTrue.shape}, predA {predA.shape}, predB {predB.shape}.")
   # Import the scipy stats module.
   from scipy import stats as scipyStats
   # Compute the correctness masks.
@@ -6939,3 +8314,975 @@ def McnemarTest(yTrue, predA, predB):
   pValue = float(1.0 - scipyStats.chi2.cdf(chi2, df=1))
   # Return the approximate result record.
   return {"chi2": float(chi2), "pValue": pValue}
+
+
+def CorrectedResampledTTest(diffs, numTrain, numTest):
+  r'''
+  Compute the Nadeau and Bengio (2003) corrected resampled paired t-test.
+
+  The naive paired t-test over cross-validation folds is anti-conservative
+  because the training sets overlap across folds. The corrected statistic
+  inflates the variance by ``1/k + numTest/numTrain`` so the resulting p-value
+  is statistically defensible when the same data are reused across folds.
+
+  Parameters:
+    diffs (array-like): Per-fold performance differences (model A minus model B).
+    numTrain (int): Number of training samples per fold.
+    numTest (int): Number of test samples per fold.
+
+  Returns:
+    dict: Record with ``TStatistic``, ``PValue``, ``Correction``, and ``NumFolds``.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.StatisticalAnalysisHelper import CorrectedResampledTTest
+
+    diffs = [0.02, 0.03, 0.01, 0.04]
+    record = CorrectedResampledTTest(diffs, numTrain=800, numTest=200)
+    print(record["PValue"])
+
+  '''
+
+  # Coerce the differences into a finite float array.
+  diffsArray = np.asarray(diffs, dtype=float)
+  # Keep only the finite entries.
+  diffsArray = diffsArray[np.isfinite(diffsArray)]
+  # Count the usable folds.
+  numFolds = len(diffsArray)
+  # Return a degenerate record when fewer than two folds exist.
+  if (numFolds < 2):
+    # Report the degenerate outcome.
+    return {"TStatistic": float("nan"), "PValue": float("nan"), "Correction": None, "NumFolds": numFolds}
+  # Compute the sample variance of the differences.
+  variance = float(diffsArray.var(ddof=1))
+  # Resolve the direction when the variance collapses to zero.
+  if (variance <= 0):
+    # Resolve the infinite statistic sign from the mean difference.
+    sign = float("inf") if (diffsArray.mean() > 0) else float("-inf")
+    # Return the degenerate record with a zero p-value.
+    return {"TStatistic": sign, "PValue": 0.0, "Correction": None, "NumFolds": numFolds}
+  # Compute the Nadeau-Bengio variance inflation factor.
+  correction = (1.0 / numFolds) + (numTest / max(numTrain, 1))
+  # Compute the corrected t statistic.
+  tStatistic = float(diffsArray.mean() / np.sqrt(correction * variance))
+  # Compute the two-sided p-value against the Student t distribution.
+  pValue = float(2.0 * (1.0 - stats.t.cdf(abs(tStatistic), df=numFolds - 1)))
+  # Return the full record.
+  return {"TStatistic": tStatistic, "PValue": pValue, "Correction": float(correction), "NumFolds": numFolds}
+
+
+def DelongTest(yTrue, probsA, probsB):
+  r'''
+  Compute the fast structural-components DeLong test between two correlated ROC curves.
+
+  Both classifiers are evaluated on the same samples, so their AUCs are
+  correlated and must be compared with the DeLong covariance estimator rather
+  than an independent-samples test.
+
+  Parameters:
+    yTrue (array-like): Binary ground-truth labels (0/1).
+    probsA (array-like): Positive-class scores of the first classifier.
+    probsB (array-like): Positive-class scores of the second classifier.
+
+  Returns:
+    dict: Record with ``AucA``, ``AucB``, ``ZStatistic``, and ``PValue``.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.StatisticalAnalysisHelper import DelongTest
+
+    y = [1, 0, 1, 1, 0]
+    p1 = [0.9, 0.2, 0.8, 0.7, 0.3]
+    p2 = [0.6, 0.4, 0.5, 0.5, 0.4]
+    print(DelongTest(y, p1, p2)["PValue"])
+
+  '''
+
+  # Coerce the inputs into float arrays.
+  yArray = (np.asarray(yTrue) > 0.5).astype(int)
+  scoresA = np.asarray(probsA, dtype=float)
+  scoresB = np.asarray(probsB, dtype=float)
+  # Resolve the positive and negative masks.
+  posMask = (yArray == 1)
+  negMask = (yArray == 0)
+  # Count the positives and negatives.
+  numPos = int(posMask.sum())
+  numNeg = int(negMask.sum())
+  # Return a degenerate record when either class is too small.
+  if ((numPos < 2) or (numNeg < 2)):
+    # Report the degenerate outcome.
+    return {"AucA": float("nan"), "AucB": float("nan"), "ZStatistic": float("nan"), "PValue": float("nan")}
+
+  # Define the structural components (midranks) of one score vector.
+  def StructuralComponents(scores):
+    r'''
+    Slice the positive and negative scores.
+
+    Parameters:
+      scores (Any): Value supplied by the caller.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      # Slice the positive and negative scores (called inside its enclosing scope).
+      result = StructuralComponents(scores=None)
+      print(result)
+
+    '''
+    # Slice the positive and negative scores.
+    xPositive = scores[posMask]
+    xNegative = scores[negMask]
+    # Initialize the positive-side components.
+    tx = np.empty(numPos)
+    # Initialize the negative-side components.
+    ty = np.empty(numNeg)
+    # Compute the positive-side components.
+    for i in range(numPos):
+      # Accumulate the partial AUC contribution of the i-th positive.
+      tx[i] = (np.sum(xNegative < xPositive[i]) + 0.5 * np.sum(xNegative == xPositive[i])) / numNeg
+    # Compute the negative-side components.
+    for j in range(numNeg):
+      # Accumulate the partial AUC contribution of the j-th negative.
+      ty[j] = (np.sum(xPositive > xNegative[j]) + 0.5 * np.sum(xPositive == xNegative[j])) / numPos
+    # Return the components and the AUC point estimate.
+    return tx, ty, float(tx.mean())
+
+  # Compute the structural components of both classifiers.
+  v10A, v01A, aucA = StructuralComponents(scoresA)
+  v10B, v01B, aucB = StructuralComponents(scoresB)
+  # Compute the covariance matrices of the positive and negative components.
+  covariance10 = np.cov(np.vstack([v10A, v10B]))
+  covariance01 = np.cov(np.vstack([v01A, v01B]))
+  # Combine the covariances into the AUC-difference variance.
+  combined = covariance10 / numPos + covariance01 / numNeg
+  # Resolve the variance of the AUC difference.
+  variance = float(combined[0, 0] + combined[1, 1] - 2.0 * combined[0, 1])
+  # Return a degenerate record when the variance collapses.
+  if (variance <= 0):
+    # Report the degenerate outcome with the point estimates.
+    return {"AucA": aucA, "AucB": aucB, "ZStatistic": float("nan"), "PValue": float("nan")}
+  # Compute the paired z statistic.
+  zStatistic = float((aucA - aucB) / np.sqrt(variance))
+  # Compute the two-sided p-value.
+  pValue = float(2.0 * (1.0 - stats.norm.cdf(abs(zStatistic))))
+  # Return the full record.
+  return {"AucA": aucA, "AucB": aucB, "ZStatistic": zStatistic, "PValue": pValue}
+
+
+def GroupBootstrapConfidenceInterval(yTrue, yPred, groups, metricFunction, numResamples=2000, alpha=0.05, seed=0):
+  r'''
+  Compute a percentile confidence interval of a metric by resampling groups (not rows).
+
+  Rows that share a group (patient, site, session) are correlated; resampling
+  rows independently would break that correlation and understate the interval.
+  This helper resamples whole groups with replacement, which preserves the
+  within-group structure of the data.
+
+  Parameters:
+    yTrue (array-like): Ground-truth labels.
+    yPred (array-like): Predictions aligned with yTrue.
+    groups (array-like): Group identifier of every row.
+    metricFunction (callable): Callable mapping (yTrue, yPred) to a float metric.
+    numResamples (int): Number of bootstrap resamples. Default: 2000.
+    alpha (float): Two-sided error rate. Default: 0.05.
+    seed (int): Random seed. Default: 0.
+
+  Returns:
+    dict: Record with ``Point``, ``Lower``, ``Upper``, ``StandardError``, ``NumGroups``, and ``NumResamples``.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from sklearn.metrics import accuracy_score
+    from HMB.StatisticalAnalysisHelper import GroupBootstrapConfidenceInterval
+
+    y = [0, 1, 0, 1]; p = [0, 1, 1, 1]; g = ["a", "a", "b", "b"]
+    print(GroupBootstrapConfidenceInterval(y, p, g, accuracy_score, numResamples=200)["Point"])
+
+  '''
+
+  # Coerce the aligned arrays.
+  yTrueArray = np.asarray(yTrue)
+  yPredArray = np.asarray(yPred)
+  groupsArray = np.asarray(groups)
+  # Validate the alignment.
+  if ((len(yTrueArray) != len(yPredArray)) or (len(yTrueArray) != len(groupsArray))):
+    # Refuse misaligned inputs.
+    raise ValueError("GroupBootstrapConfidenceInterval requires yTrue, yPred, and groups of equal length.")
+  # Resolve the unique groups.
+  uniqueGroups = np.unique(groupsArray)
+  # Precompute the row indices of every group.
+  rowsByGroup = {g: np.flatnonzero(groupsArray == g) for g in uniqueGroups}
+  # Seed the resampling generator.
+  generator = np.random.default_rng(seed)
+  # Compute the point estimate on the full data.
+  point = float(metricFunction(yTrueArray, yPredArray))
+  # Initialize the replicate metrics.
+  replicateValues = []
+  # Iterate the resamples.
+  for _ in range(numResamples):
+    # Draw the sampled group keys with replacement.
+    sampledGroups = generator.choice(uniqueGroups, size=len(uniqueGroups), replace=True)
+    # Concatenate the rows of the sampled groups.
+    rowIndex = np.concatenate([rowsByGroup[g] for g in sampledGroups])
+    # Evaluate the metric over the resampled rows.
+    try:
+      # Guard each replicate against metric-specific failures.
+      replicateValues.append(float(metricFunction(yTrueArray[rowIndex], yPredArray[rowIndex])))
+    except Exception:
+      # Skip the failed replicate silently.
+      continue
+  # Return a degenerate record when no replicate succeeded.
+  if (not replicateValues):
+    # Report the degenerate outcome.
+    return {"Point"    : point, "Lower": float("nan"), "Upper": float("nan"), "StandardError": float("nan"),
+            "NumGroups": int(len(uniqueGroups)), "NumResamples": 0}
+  # Coerce the replicates into an array.
+  replicates = np.asarray(replicateValues, dtype=float)
+  # Return the percentile interval record.
+  return {
+    "Point"        : point,
+    "Lower"        : float(np.percentile(replicates, 100.0 * alpha / 2.0)),
+    "Upper"        : float(np.percentile(replicates, 100.0 * (1.0 - alpha / 2.0))),
+    "StandardError": float(replicates.std(ddof=1)) if (len(replicates) > 1) else 0.0,
+    "NumGroups"    : int(len(uniqueGroups)),
+    "NumResamples" : int(len(replicates)),
+  }
+
+
+def LabelPermutationTest(yTrue, yPred, metricFunction, numPermutations=5000, seed=0):
+  r'''
+  Test the null hypothesis that the predictions carry no information about the labels.
+
+  The labels are permuted ``numPermutations`` times while the predictions stay
+  fixed; the empirical p-value counts the permuted metrics at least as good as
+  the observed one (with the +1 correction for the observed statistic itself).
+
+  Parameters:
+    yTrue (array-like): Ground-truth labels.
+    yPred (array-like): Predictions aligned with yTrue.
+    metricFunction (callable): Callable mapping (yTrue, yPred) to a float metric (higher is better).
+    numPermutations (int): Number of label permutations. Default: 5000.
+    seed (int): Random seed. Default: 0.
+
+  Returns:
+    dict: Record with ``Observed``, ``NullMean``, ``NullP95``, ``PValue``, and ``NumPermutations``.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from sklearn.metrics import accuracy_score
+    from HMB.StatisticalAnalysisHelper import LabelPermutationTest
+
+    y = [0, 1, 0, 1, 1]; p = [0, 1, 0, 1, 1]
+    print(LabelPermutationTest(y, p, accuracy_score, numPermutations=500)["PValue"])
+
+  '''
+
+  # Coerce the aligned arrays.
+  yTrueArray = np.asarray(yTrue)
+  yPredArray = np.asarray(yPred)
+  # Validate the alignment.
+  if (len(yTrueArray) != len(yPredArray)):
+    # Refuse misaligned inputs.
+    raise ValueError("LabelPermutationTest requires yTrue and yPred of equal length.")
+  # Seed the permutation generator.
+  generator = np.random.default_rng(seed)
+  # Compute the observed statistic.
+  observed = float(metricFunction(yTrueArray, yPredArray))
+  # Initialize the null metrics.
+  nullValues = []
+  # Iterate the permutations.
+  for _ in range(numPermutations):
+    # Permute the labels while keeping the predictions fixed.
+    permutedLabels = generator.permutation(yTrueArray)
+    # Evaluate the metric under the permutation.
+    try:
+      # Guard each permutation against metric-specific failures.
+      nullValues.append(float(metricFunction(permutedLabels, yPredArray)))
+    except Exception:
+      # Skip the failed permutation silently.
+      continue
+  # Coerce the null metrics into an array.
+  nullArray = np.asarray(nullValues, dtype=float)
+  # Return a degenerate record when no permutation succeeded.
+  if (len(nullArray) == 0):
+    # Report the degenerate outcome.
+    return {"Observed"       : observed, "NullMean": float("nan"), "NullP95": float("nan"), "PValue": float("nan"),
+            "NumPermutations": 0}
+  # Compute the empirical p-value with the +1 correction.
+  pValue = float((1 + int((nullArray >= observed).sum())) / (1 + len(nullArray)))
+  # Return the full record.
+  return {
+    "Observed"       : observed,
+    "NullMean"       : float(nullArray.mean()),
+    "NullP95"        : float(np.percentile(nullArray, 95)),
+    "PValue"         : pValue,
+    "NumPermutations": int(len(nullArray)),
+  }
+
+
+def ComputeTostEquivalence(diffs, margin, alpha=0.05):
+  r'''
+  Compute the two one-sided tests (TOST) equivalence decision on paired differences.
+
+  Equivalence is a different question than superiority: the TOST procedure
+  tests whether the mean difference lies strictly inside the prespecified
+  ``-margin, +margin`` interval using two one-sided t tests at level alpha.
+
+  Parameters:
+    diffs (array-like): Paired differences (for example model A minus model B).
+    margin (float): Prespecified equivalence margin around zero.
+    alpha (float): Nominal level of each one-sided test. Default: 0.05.
+
+  Returns:
+    dict: Record with ``MeanDiff``, ``StandardError``, ``Margin``, ``PUpper``, ``PLower``, ``Equivalence``, and ``Ci90``.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.StatisticalAnalysisHelper import ComputeTostEquivalence
+
+    diffs = [0.001, -0.002, 0.0005, -0.001]
+    print(ComputeTostEquivalence(diffs, margin=0.01)["Equivalence"])
+
+  '''
+
+  # Coerce the differences into a float array.
+  diffsArray = np.asarray(diffs, dtype=float)
+  # Keep only the finite entries.
+  diffsArray = diffsArray[np.isfinite(diffsArray)]
+  # Resolve the mean difference.
+  meanDiff = float(diffsArray.mean())
+  # Resolve the standard error of the mean difference.
+  standardError = float(diffsArray.std(ddof=1) / np.sqrt(len(diffsArray))) if (len(diffsArray) > 1) else 0.0
+  # Compute the upper one-sided t statistic of the margin test.
+  tUpper = (margin - meanDiff) / (standardError + 1e-12)
+  # Compute the lower one-sided t statistic of the margin test.
+  tLower = (meanDiff + margin) / (standardError + 1e-12)
+  # Resolve the degrees of freedom.
+  degreesFreedom = int(len(diffsArray) - 1)
+  # Compute the upper one-sided p-value.
+  pUpper = float(1.0 - stats.t.cdf(tUpper, df=degreesFreedom))
+  # Compute the lower one-sided p-value.
+  pLower = float(1.0 - stats.t.cdf(tLower, df=degreesFreedom))
+  # Resolve the critical value of the 90 percent interval.
+  critical = float(stats.t.ppf(1.0 - alpha, df=degreesFreedom))
+  # Return the TOST record with the equivalence verdict.
+  return {
+    "MeanDiff"      : meanDiff,
+    "StandardError" : standardError,
+    "Margin"        : float(margin),
+    "TUpper"        : float(tUpper),
+    "TLower"        : float(tLower),
+    "PUpper"        : pUpper,
+    "PLower"        : pLower,
+    "Equivalence"   : bool((pUpper < alpha) and (pLower < alpha)),
+    "Ci90"          : [float(meanDiff - critical * standardError), float(meanDiff + critical * standardError)],
+    "DegreesFreedom": degreesFreedom,
+  }
+
+
+def ComputeClusterLevelPairedTest(yTrue, probsA, probsB, clusters):
+  r'''
+  Compute the cluster-level paired comparison of two probabilistic classifiers.
+
+  Per-row paired tests overstate significance when rows cluster (multiple rows
+  per patient or site). This helper aggregates the per-cluster correctness
+  difference, reports the cluster-level paired t statistic (normal
+  approximation), and the discordance counts of a McNemar-style summary.
+
+  Parameters:
+    yTrue (array-like): Integer ground-truth labels.
+    probsA (array-like): Probability matrix of the first classifier (rows aligned with yTrue).
+    probsB (array-like): Probability matrix of the second classifier.
+    clusters (array-like): Cluster identifier of every row.
+
+  Returns:
+    dict: Record with ``MeanDiff``, ``ClusterStandardError``, ``ClusterT``, ``ClusterPValue``, ``NumClusters``, ``DiscordantAB``, and ``DiscordantBA``.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.StatisticalAnalysisHelper import ComputeClusterLevelPairedTest
+
+    y = [0, 1, 0, 1]
+    pA = [[0.9, 0.1], [0.2, 0.8], [0.8, 0.2], [0.3, 0.7]]
+    pB = [[0.6, 0.4], [0.3, 0.7], [0.9, 0.1], [0.4, 0.6]]
+    g = ["a", "a", "b", "b"]
+    print(ComputeClusterLevelPairedTest(y, pA, pB, g)["ClusterPValue"])
+
+  '''
+
+  # Coerce the aligned arrays.
+  yTrueArray = np.asarray(yTrue).astype(int)
+  probsAArray = np.asarray(probsA, dtype=float)
+  probsBArray = np.asarray(probsB, dtype=float)
+  clustersArray = np.asarray(clusters)
+  # Resolve the argmax predictions of both classifiers.
+  predsA = probsAArray.argmax(axis=1)
+  predsB = probsBArray.argmax(axis=1)
+  # Resolve the per-row correctness indicators.
+  correctA = (predsA == yTrueArray).astype(float)
+  correctB = (predsB == yTrueArray).astype(float)
+  # Initialize the per-cluster row groups.
+  groups = {}
+  # Assign every row to its cluster group.
+  for rowIndex, clusterKey in enumerate(clustersArray):
+    # Register the row under its cluster.
+    groups.setdefault(clusterKey, []).append(rowIndex)
+  # Collect the per-cluster mean correctness differences.
+  perClusterDiffs = np.asarray([float(np.mean(correctA[rows] - correctB[rows])) for rows in groups.values()])
+  # Compute the cluster-level mean difference.
+  meanDiff = float(np.mean(perClusterDiffs))
+  # Compute the cluster-level standard error.
+  standardError = float(np.std(perClusterDiffs, ddof=1) / np.sqrt(len(perClusterDiffs))) if (
+    len(perClusterDiffs) > 1) else 0.0
+  # Compute the cluster-level t statistic.
+  tStatistic = meanDiff / (standardError + 1e-12)
+  # Compute the two-sided p-value from the normal approximation.
+  pValue = float(2.0 * (1.0 - stats.norm.cdf(abs(tStatistic))))
+  # Compute the discordance counts of the McNemar-style summary.
+  discordantAB = int(sum(int((correctA[rows] > correctB[rows]).sum()) for rows in groups.values()))
+  # Compute the reverse discordance count.
+  discordantBA = int(sum(int((correctB[rows] > correctA[rows]).sum()) for rows in groups.values()))
+  # Return the full record.
+  return {
+    "MeanDiff"            : meanDiff,
+    "ClusterStandardError": standardError,
+    "ClusterT"            : float(tStatistic),
+    "ClusterPValue"       : pValue,
+    "NumClusters"         : int(len(perClusterDiffs)),
+    "DiscordantAB"        : discordantAB,
+    "DiscordantBA"        : discordantBA,
+  }
+
+
+def ComputeCovariateShiftAudit(featuresA, featuresB, featureNames=None, applyFdr=True):
+  r'''
+  Audit the per-feature distribution shift between two feature matrices with two-sample KS tests.
+
+  The audit returns one row per feature with both means, both standard
+  deviations, the KS statistic and p-value, Cohen's d, and — when
+  applyFdr is True — the Benjamini-Hochberg adjusted p-value.
+
+  Parameters:
+    featuresA (array-like): Feature matrix of the first cohort (rows are samples).
+    featuresB (array-like): Feature matrix of the second cohort (same column count).
+    featureNames (list[str] | None): Column names for the report. Default: None (Feature-1, Feature-2, ...).
+    applyFdr (bool): Attach the BH-adjusted p-values. Default: True.
+
+  Returns:
+    pandas.DataFrame: The shift audit table sorted by the KS statistic (descending).
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.StatisticalAnalysisHelper import ComputeCovariateShiftAudit
+
+    # Audit the per-feature distribution shift between two feature matrices with two-sample KS tests.
+    result = ComputeCovariateShiftAudit(
+      featuresA=[1, 2, 3],
+      featuresB=[1, 2, 3],
+    )
+    print(result)
+
+  '''
+
+  # Coerce both matrices into float arrays.
+  matrixA = np.asarray(featuresA, dtype=float)
+  matrixB = np.asarray(featuresB, dtype=float)
+  # Validate the column alignment of the two matrices.
+  if (matrixA.shape[1] != matrixB.shape[1]):
+    # Refuse misaligned audits.
+    raise ValueError("ComputeCovariateShiftAudit requires both matrices with the same number of features.")
+  # Resolve or synthesize the feature names.
+  names = list(featureNames) if (featureNames) else ["Feature-" + str(i + 1) for i in range(matrixA.shape[1])]
+  # Initialize the audit rows.
+  rows = []
+  # Iterate every feature column.
+  for columnIndex, featureName in enumerate(names):
+    # Slice both cohort columns and drop the non-finite entries.
+    columnA = matrixA[:, columnIndex][np.isfinite(matrixA[:, columnIndex])]
+    columnB = matrixB[:, columnIndex][np.isfinite(matrixB[:, columnIndex])]
+    # Skip the feature when either cohort is too small.
+    if ((len(columnA) < 3) or (len(columnB) < 3)):
+      # Continue to the next feature.
+      continue
+    # Run the two-sample Kolmogorov-Smirnov test.
+    ksStatistic, ksPValue = stats.ks_2samp(columnA, columnB)
+    # Compute the pooled standard deviation for Cohen's d.
+    pooledStd = float(np.sqrt((np.var(columnA) + np.var(columnB)) / 2.0) + 1e-12)
+    # Append the audit row.
+    rows.append({
+      "Feature"    : featureName,
+      "MeanA"      : float(columnA.mean()),
+      "MeanB"      : float(columnB.mean()),
+      "StdA"       : float(columnA.std()),
+      "StdB"       : float(columnB.std()),
+      "KSStatistic": float(ksStatistic),
+      "KSPValue"   : float(ksPValue),
+      "CohensD"    : float((columnB.mean() - columnA.mean()) / pooledStd),
+    })
+  # Build the audit frame.
+  auditFrame = pd.DataFrame(rows)
+  # Sort by the KS statistic when any row exists.
+  if (len(auditFrame) > 0):
+    # Sort by the KS statistic descending.
+    auditFrame = auditFrame.sort_values("KSStatistic", ascending=False).reset_index(drop=True)
+    # Attach the FDR-adjusted p-values when requested.
+    if (applyFdr):
+      # Reuse the package's multiple-comparison correction (Benjamini-Hochberg family).
+      corrected = MultipleComparisonCorrection(list(auditFrame["KSPValue"]), method="bh")
+      # Attach the adjusted p-values when the correction succeeded.
+      if ((isinstance(corrected, dict)) and (corrected.get("corrected") is not None)):
+        # Attach the adjusted p-values.
+        auditFrame["KSPValueFdr"] = np.asarray(corrected["corrected"], dtype=float)
+      else:
+        # Fall back to the raw p-values.
+        auditFrame["KSPValueFdr"] = auditFrame["KSPValue"]
+  # Return the audit frame.
+  return auditFrame
+
+
+def ComputeUnivariateAssociations(features, targets, taskType="classification", applyFdr=True):
+  r'''
+  Compute the per-feature univariate association statistics with the target.
+
+  Regression targets are scored with the Spearman rank correlation and
+  classification targets with the Mann-Whitney U statistic normalized to an
+  AUC-like effect size; both carry a direction sign and the BH-adjusted
+  p-values.
+
+  Parameters:
+    features (array-like): Feature matrix (rows are samples).
+    targets (array-like): Target vector aligned with the rows.
+    taskType (str): One of "classification" or "regression". Default: "classification".
+    applyFdr (bool): Attach the BH-adjusted p-values. Default: True.
+
+  Returns:
+    pandas.DataFrame: One row per feature with Statistic, PValue, Direction, and PValueFdr.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.StatisticalAnalysisHelper import ComputeUnivariateAssociations
+
+    # Compute the per-feature univariate association statistics with the target.
+    result = ComputeUnivariateAssociations(
+      features=np.zeros((4, 4)),
+      targets=[0, 1, 1, 0],
+    )
+    print(result)
+
+  '''
+
+  # Coerce the inputs into float arrays.
+  featureMatrix = np.asarray(features, dtype=float)
+  targetVector = np.asarray(targets, dtype=float)
+  # Validate the row alignment.
+  if (featureMatrix.shape[0] != targetVector.shape[0]):
+    # Refuse misaligned inputs.
+    raise ValueError("ComputeUnivariateAssociations requires features and targets with the same number of rows.")
+  # Initialize the association rows.
+  rows = []
+  # Iterate every feature column.
+  for columnIndex in range(featureMatrix.shape[1]):
+    # Slice the current feature column.
+    columnValues = featureMatrix[:, columnIndex]
+    # Keep only the rows where both the feature and the target are finite.
+    finiteMask = np.isfinite(columnValues) & np.isfinite(targetVector)
+    # Resolve the valid pairs.
+    x = columnValues[finiteMask]
+    y = targetVector[finiteMask]
+    # Record a degenerate row when the column is constant or too small.
+    if ((len(x) < 8) or (float(np.std(x)) == 0.0)):
+      # Record the missing association.
+      rows.append({"Feature"  : "Feature-" + str(columnIndex + 1), "Statistic": float("nan"), "PValue": float("nan"),
+                   "Direction": 0.0})
+      # Continue to the next feature.
+      continue
+    # Score the association according to the task type.
+    if (taskType == "regression"):
+      # Compute the Spearman rank correlation.
+      statistic, pValue = stats.spearmanr(x, y)
+      # Record the regression association row.
+      rows.append({"Feature": "Feature-" + str(columnIndex + 1), "Statistic": float(statistic),
+                   "PValue" : float(pValue), "Direction": float(np.sign(statistic))})
+    else:
+      # Resolve the class masks of the binary target.
+      positiveMask = (y > 0.5)
+      negativeMask = (y <= 0.5)
+      # Record a degenerate row when either class is too small.
+      if ((int(positiveMask.sum()) < 3) or (int(negativeMask.sum()) < 3)):
+        # Record the missing association.
+        rows.append({"Feature"  : "Feature-" + str(columnIndex + 1), "Statistic": float("nan"), "PValue": float("nan"),
+                     "Direction": 0.0})
+        # Continue to the next feature.
+        continue
+      # Run the Mann-Whitney U test between the classes.
+      uStatistic, pValue = stats.mannwhitneyu(x[positiveMask], x[negativeMask])
+      # Normalize the U statistic into an AUC-like effect size.
+      auc = float(uStatistic) / float(positiveMask.sum() * negativeMask.sum())
+      # Record the classification association row.
+      rows.append({"Feature"  : "Feature-" + str(columnIndex + 1), "Statistic": auc, "PValue": float(pValue),
+                   "Direction": float(np.sign(auc - 0.5))})
+  # Build the association frame.
+  associationFrame = pd.DataFrame(rows)
+  # Attach the FDR-adjusted p-values when requested.
+  if ((applyFdr) and (len(associationFrame) > 0)):
+    # Resolve the valid p-value mask.
+    validMask = associationFrame["PValue"].notna()
+    # Initialize the adjusted column.
+    associationFrame["PValueFdr"] = float("nan")
+    # Adjust the valid p-values only.
+    if (int(validMask.sum()) > 0):
+      # Reuse the package's multiple-comparison correction (Benjamini-Hochberg family).
+      corrected = MultipleComparisonCorrection(list(associationFrame.loc[validMask, "PValue"]), method="bh")
+      # Attach the adjusted p-values when the correction succeeded.
+      if ((isinstance(corrected, dict)) and (corrected.get("corrected") is not None)):
+        # Attach the adjusted p-values.
+        associationFrame.loc[validMask, "PValueFdr"] = np.asarray(corrected["corrected"], dtype=float)
+      else:
+        # Fall back to the raw p-values.
+        associationFrame.loc[validMask, "PValueFdr"] = associationFrame.loc[validMask, "PValue"]
+  # Return the association frame.
+  return associationFrame
+
+
+def FormatMeanStdTable(dataFrame, groupByColumns, metricColumns, roundDigits=4):
+  r'''
+  Format a publication-style table where every metric column becomes a "mean ± std" string grouped by the requested columns.
+
+  Parameters:
+    dataFrame (pandas.DataFrame): The long-format frame holding raw metric values.
+    groupByColumns (list[str]): Column names defining the grouping.
+    metricColumns (list[str]): Metric columns to aggregate (missing columns are skipped).
+    roundDigits (int): Digits used when rounding the mean and std. Default: 4.
+
+  Returns:
+    pandas.DataFrame: The grouped table with one "mean ± std" cell per metric.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import pandas as pd
+    from HMB.StatisticalAnalysisHelper import FormatMeanStdTable
+
+    # Format a publication-style table where every metric column becomes a "mean ± std" string grouped...
+    result = FormatMeanStdTable(
+      dataFrame=pd.DataFrame({"colA": [1, 2], "colB": [3.0, 4.0]}),
+      groupByColumns=[1, 2, 3],
+      metricColumns=[1, 2, 3],
+    )
+    print(result)
+
+  '''
+
+  # Keep only the metric columns that exist in the frame.
+  usableColumns = [column for column in metricColumns if (column in dataFrame.columns)]
+  # Refuse an empty aggregation when nothing is usable.
+  if (not usableColumns):
+    # Raise an actionable error.
+    raise ValueError("FormatMeanStdTable found none of the requested metric columns in the DataFrame.")
+  # Resolve the paired statistics (mean and std) of every metric per group from a single aggregation.
+  pairedStatistics = dataFrame.groupby(groupByColumns, dropna=False)[usableColumns].agg(["mean", "std"])
+  # Resolve the rendered cells of every metric as a "mean ± std" string aligned with the group rows.
+  renderedCells = {}
+  # Iterate every requested metric.
+  for metric in usableColumns:
+    # Resolve the mean and std values of every group for the current metric.
+    meanValues = pairedStatistics[(metric, "mean")].to_numpy(dtype=float)
+    stdValues = pairedStatistics[(metric, "std")].to_numpy(dtype=float)
+    # Replace the NaN standard deviations of single-row groups with zeros so the rendering stays numeric.
+    stdValues = np.where(np.isnan(stdValues), 0.0, stdValues)
+    # Render every group cell as "mean ± std" with the requested rounding.
+    renderedCells[metric] = [
+      "{:.{digits}f} ± {:.{digits}f}".format(meanValue, stdValue, digits=roundDigits)
+      for meanValue, stdValue in zip(meanValues, stdValues)
+    ]
+  # Compose the output frame: the group keys as columns, then one rendered metric column per metric.
+  outputFrame = pd.DataFrame(
+    {str(column): pairedStatistics.index.get_level_values(column) for column in groupByColumns})
+  # Attach every rendered metric column.
+  for metric in usableColumns:
+    # Attach the rendered column of the current metric.
+    outputFrame[str(metric)] = renderedCells[metric]
+  # Return the rendered publication-style table.
+  return outputFrame
+
+
+def ParseTrialArraysFromCell(cellValue):
+  r'''
+  Parse a stringified array (or a stringified list of arrays) from a CSV cell back into lists.
+
+Round-trips the values written by statistical summary exporters that store
+per-trial arrays such as "[0.81 0.84]" or "[[0.8 0.9] [0.7 0.85]]".
+
+Parameters:
+  cellValue (str | None): The raw CSV cell.
+
+Returns:
+  list: The parsed nested list of numbers (empty list when the cell is missing or unparsable).
+
+Examples
+--------
+  .. code-block:: python
+
+    from HMB.StatisticalAnalysisHelper import ParseTrialArraysFromCell
+
+    # Per-trial arrays stored as text round-trip into nested lists.
+    print(ParseTrialArraysFromCell("[[0.8 0.9] [0.7 0.85]]"))  # [[0.8, 0.9], [0.7, 0.85]]
+    print(ParseTrialArraysFromCell(None))                        # []
+
+  '''
+
+  # Import the parser for array literals and the tokenizer.
+  from ast import literal_eval
+  # Define the numpy-style fallback parser for space-separated array strings that literal_eval cannot parse.
+  def ParseNumpyStyleArray(text):
+    r'''
+    Import the regular expression engine.
+
+    Parameters:
+      text (Any): Value supplied by the caller.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      # Import the regular expression engine (called inside its enclosing scope).
+      result = ParseNumpyStyleArray(text=None)
+      print(result)
+
+    '''
+    # Import the regular expression engine.
+    import re
+    # Resolve the tokens of every bracketed group plus the bare numbers between them.
+    tokenPattern = r"\[|\]|[-+]?\d*\.?\d+(?:[eE][-+]?\d+)?"
+    # Tokenize the text.
+    tokens = re.findall(tokenPattern, text)
+    # Return None when no bracket structure exists.
+    if ("[" not in tokens):
+      # Report the unparsable payload.
+      return None
+    # Initialize the stack of open lists.
+    stack = [[]]
+    # Iterate the tokens.
+    for token in tokens:
+      # Handle the opening bracket.
+      if (token == "["):
+        # Open a new nested list.
+        stack.append([])
+      # Handle the closing bracket.
+      elif (token == "]"):
+        # Close the current list and append it to its parent.
+        if (len(stack) < 2):
+          # Report a malformed payload.
+          return None
+        # Pop the completed list.
+        completed = stack.pop()
+        # Append it to the parent list.
+        stack[-1].append(completed)
+      # Handle a bare number.
+      else:
+        # Append the parsed number to the current list.
+        stack[-1].append(float(token))
+    # Return the outermost payload when exactly one root remains.
+    if (len(stack) == 1):
+      # Resolve the single root list.
+      root = stack[0]
+      # Unwrap the outer bracket when the whole string was one bracketed group.
+      if ((len(root) == 1) and (isinstance(root[0], list))):
+        # Collapse the single outer group.
+        root = root[0]
+      # Normalize a bare flat array into a one-array list.
+      if ((len(root) > 0) and all(isinstance(element, float) for element in root)):
+        # Wrap the flat array.
+        return [root]
+      # Return the nested payload.
+      return root
+    # Report the malformed payload.
+    return None
+
+  # Return an empty list for missing cells.
+  if (cellValue is None):
+    # Report the empty payload.
+    return []
+  # Coerce the cell into a stripped string.
+  cellString = str(cellValue).strip()
+  # Return an empty list for blank cells.
+  if (not cellString):
+    # Report the empty payload.
+    return []
+  # Initialize the parsed payload as missing.
+  parsed = None
+  try:
+    # Parse the Python literal.
+    parsed = literal_eval(cellString)
+  except (ValueError, SyntaxError):
+    # Fall back to the numpy-style space-separated array parser.
+    parsed = ParseNumpyStyleArray(cellString)
+  # Report an empty payload when both parsers failed.
+  if (parsed is None):
+    # Report the unparsable payload.
+    return []
+  # Normalize a bare array into a single-element list of arrays.
+  if (isinstance(parsed, tuple)):
+    # Convert the tuple into a list.
+    parsed = list(parsed)
+  # Normalize a bare numpy-like list into the standard shape.
+  if ((isinstance(parsed, list)) and (len(parsed) > 0) and (isinstance(parsed[0], (int, float)))):
+    # Wrap the flat array into a one-array list.
+    return [parsed]
+  # Return the parsed payload.
+  return parsed
+
+
+def ExtractPValueFromCell(cellValue, fallback=float("nan")):
+  r'''
+  Extract a numeric p-value from a formatted cell such as "1.2e-03" or "p=0.0012".
+
+Parameters:
+  cellValue (str | None): The raw CSV cell.
+  fallback (float): Value returned when no number parses. Default: NaN.
+
+Returns:
+  float: The parsed p-value or the fallback.
+
+Examples
+--------
+  .. code-block:: python
+
+    from HMB.StatisticalAnalysisHelper import ExtractPValueFromCell
+
+    # Formatted cells degrade to the fallback when nothing parses.
+    print(ExtractPValueFromCell("p=0.0012"))   # 0.0012
+    print(ExtractPValueFromCell("1.2e-03"))    # 0.0012
+    print(ExtractPValueFromCell(None))          # nan
+
+  '''
+
+  # Import the regular expression engine.
+  import re
+  # Return the fallback for missing cells.
+  if (cellValue is None):
+    # Report the fallback.
+    return fallback
+  # Coerce the cell into a stripped string.
+  cellString = str(cellValue).strip()
+  # Search for the first floating-point number in the cell.
+  match = re.search(r"[-+]?\d*\.?\d+(?:[eE][-+]?\d+)?", cellString)
+  # Return the fallback when no number was found.
+  if (match is None):
+    # Report the fallback.
+    return fallback
+  # Return the parsed number.
+  return float(match.group(0))
+
+
+def ExtractCiBoundsFromCell(cellValue):
+  r'''
+  Extract the lower and upper confidence-interval bounds from a formatted cell such as "(0.70, 0.85)".
+
+Parameters:
+  cellValue (str | None): The raw CSV cell.
+
+Returns:
+  tuple: (lower, upper) — (NaN, NaN) when the cell does not parse.
+
+Examples
+--------
+  .. code-block:: python
+
+    from HMB.StatisticalAnalysisHelper import ExtractCiBoundsFromCell
+
+    # Confidence-interval bounds come back as a (lower, upper) tuple.
+    print(ExtractCiBoundsFromCell("(0.70, 0.85)"))  # (0.7, 0.85)
+    print(ExtractCiBoundsFromCell(None))             # (nan, nan)
+
+  '''
+
+  # Import the parser for array literals.
+  from ast import literal_eval
+  # Resolve both bounds as missing by default.
+  lower = upper = float("nan")
+  # Return the missing pair for blank cells.
+  if (cellValue is None):
+    # Report the missing pair.
+    return lower, upper
+  # Coerce the cell into a stripped string.
+  cellString = str(cellValue).strip()
+  try:
+    # Parse the literal pair.
+    parsed = literal_eval(cellString)
+    # Accept any two-element sequence.
+    if ((isinstance(parsed, (list, tuple))) and (len(parsed) == 2)):
+      # Resolve both bounds.
+      (lower, upper) = (float(parsed[0]), float(parsed[1]))
+  except (ValueError, SyntaxError, TypeError):
+    # Keep the missing pair on parse failures.
+    pass
+  # Return the resolved pair.
+  return lower, upper
+
+
+def FormatNumericWithDelta(value: float, baseValue: Optional[float] = None, fmt: str = "{:.2f}") -> Any:
+  r'''
+  Format a numeric value with its percentage delta relative to a baseline.
+
+Parameters:
+  value (float or None): The current value to format. If None, "N/A" will be returned.
+  baseValue (float or None): The baseline value for comparison. If None or zero, the delta will not be computed
+    to avoid division by zero.
+  fmt (str, Optional): A format string for the value (default is "{:.2f}"). This should be a valid Python format
+    string that can be used with the `format` method to format the value. For example, "{:.2f}" will format the
+    value to two decimal places, while "{:.1f}" will format it to one decimal place. You can customize this
+    format string based on your specific needs for displaying the value. The function will use this format
+    string to format the value before appending the percentage delta in parentheses. If the value is missing
+    (None), it will return "N/A" regardless of the format string. If the baseValue is missing or zero, it will
+    return the formatted value without the delta to avoid division by zero errors.
+
+
+Returns:
+  str: A formatted string that includes the value and its percentage delta relative to the baseline. The format of the returned string will be:
+    - If value is None: "N/A"
+    - If baseValue is None or zero: the formatted value without delta (e.g., "123.45")
+    - Otherwise: the formatted value followed by the percentage delta in parentheses (e.g., "123.45 (+10.0%)" or "123.45 (-5.0%)").
+
+Examples
+--------
+  .. code-block:: python
+
+    from HMB.StatisticalAnalysisHelper import FormatNumericWithDelta
+
+    # Values report their percentage delta against a baseline.
+    print(FormatNumericWithDelta(110.0, 100.0))  # "110.00 (+10.0%)"
+    print(FormatNumericWithDelta(None, 100.0))  # "N/A"
+
+  '''
+
+  # Return placeholder when value is missing.
+  if (value is None):
+    return "N/A"
+  # Avoid division-by-zero when baseValue is 0 or missing.
+  if ((baseValue is None) or (baseValue == 0)):
+    return fmt.format(value)
+  # Compute percentage delta relative to baseline.
+  delta = (value - baseValue) / baseValue * 100.0
+  sign = "+" if (delta >= 0) else ""
+  # Return formatted string including delta sign.
+  return f"{fmt.format(value)} ({sign}{delta:.1f}%)"

@@ -1,7 +1,13 @@
+r'''
+Helper module of the HMB Helpers Package covering voting helper.
+
+'''
+
 import math
 import numpy as np
 from collections import Counter
-from HMB.Utils import SafeCall
+
+from HMB.LoggingHelper import SafeCall
 
 '''
 VotingHelper: Collection of voting and aggregation utilities.
@@ -111,6 +117,22 @@ class VotingHelper(object):
 
   Each method takes a list of predictions and optionally a list of weights (same length).
   Methods return a single aggregated scalar or label depending on the strategy.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.VotingHelper import VotingHelper
+
+    # VotingHelper: Collection of voting and aggregation utilities.
+    instance = VotingHelper()
+
+    result = instance.WeightedMajorityVoting(
+      predictions=[1, 0, 1, 0],
+      weights=[1, 2, 3],
+    )
+    print(result)
+
   '''
 
   def WeightedMajorityVoting(self, predictions, weights):
@@ -123,6 +145,22 @@ class VotingHelper(object):
 
     Returns:
       label: The label with the highest cumulative weight.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.VotingHelper import VotingHelper
+
+      # Compute a weighted majority vote over labels.
+      instance = VotingHelper()
+
+      result = instance.WeightedMajorityVoting(
+      predictions=[1, 0, 1, 0],
+      weights=[1, 2, 3],
+      )
+      print(result)
+
     '''
 
     totalWeight = sum(weights)
@@ -146,6 +184,19 @@ class VotingHelper(object):
 
     Returns:
       label: The most common label.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.VotingHelper import VotingHelper
+
+      # Simple majority vote (unweighted).
+      instance = VotingHelper()
+
+      result = instance.MajorityVoting(predictions=[1, 0, 1, 0])
+      print(result)
+
     '''
 
     if (not predictions):
@@ -163,6 +214,22 @@ class VotingHelper(object):
 
     Returns:
       float: Weighted mean.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.VotingHelper import VotingHelper
+
+      # Weighted average of numeric predictions.
+      instance = VotingHelper()
+
+      result = instance.WeightedAverageVoting(
+      predictions=[1, 0, 1, 0],
+      weights=[1, 2, 3],
+      )
+      print(result)
+
     '''
 
     totalWeight = sum(weights)
@@ -183,6 +250,19 @@ class VotingHelper(object):
 
     Returns:
       float: Arithmetic mean.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.VotingHelper import VotingHelper
+
+      # Simple arithmetic mean of numeric predictions.
+      instance = VotingHelper()
+
+      result = instance.AverageVoting(predictions=[1, 0, 1, 0])
+      print(result)
+
     '''
 
     if (not predictions):
@@ -200,6 +280,22 @@ class VotingHelper(object):
 
     Returns:
       float: Weighted median.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.VotingHelper import VotingHelper
+
+      # Weighted median: returns a scalar median taking weights into account.
+      instance = VotingHelper()
+
+      result = instance.WeightedMedianVoting(
+      predictions=[1, 0, 1, 0],
+      weights=[1, 2, 3],
+      )
+      print(result)
+
     '''
 
     totalWeight = sum(weights)
@@ -226,6 +322,19 @@ class VotingHelper(object):
 
     Returns:
       float: Median value.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.VotingHelper import VotingHelper
+
+      # Unweighted median for numeric predictions.
+      instance = VotingHelper()
+
+      result = instance.MedianVoting(predictions=[1, 0, 1, 0])
+      print(result)
+
     '''
 
     if (not predictions):
@@ -251,6 +360,22 @@ class VotingHelper(object):
 
     Returns:
       label or float: Weighted mode label or numeric value.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.VotingHelper import VotingHelper
+
+      # Weighted mode: returns the label with the highest cumulative weight.
+      instance = VotingHelper()
+
+      result = instance.WeightedModeVoting(
+      predictions=[1, 0, 1, 0],
+      weights=[1, 2, 3],
+      )
+      print(result)
+
     '''
 
     totalWeight = sum(weights)
@@ -261,14 +386,14 @@ class VotingHelper(object):
 
     # # If labels are non-numeric, return the label with largest cumulative weight.
     # try:
-    # # try numeric path: compute weighted frequencies per unique value
+    # # try numeric path: compute weighted frequencies per unique value.
     # cumulative = {}
     # for p, w in zip(predictions, weights):
-    # cumulative[p] = cumulative.get(p, 0) + w
-    # # return the key with max cumulative weight
-    # return max(cumulative, key=cumulative.get)
+    # cumulative[p] = cumulative.get(p, 0) + w.
+    # # return the key with max cumulative weight.
+    # return max(cumulative, key=cumulative.get).
     # except Exception:
-    # return self.WeightedMajorityVoting(predictions, weights)
+    # return self.WeightedMajorityVoting(predictions, weights).
 
     cumulative = {}
     for p, w in zip(predictions, weights):
@@ -284,12 +409,25 @@ class VotingHelper(object):
 
     Returns:
       label: Most common label.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.VotingHelper import VotingHelper
+
+      # Unweighted mode (most common element).
+      instance = VotingHelper()
+
+      result = instance.ModeVoting(predictions=[1, 0, 1, 0])
+      print(result)
+
     '''
 
     if (not predictions):
       raise ValueError("Predictions must be a non-empty iterable")
 
-    # return max(set(predictions), key=predictions.count)
+    # return max(set(predictions), key=predictions.count).
     return Counter(predictions).most_common(1)[0][0]
 
   def WeightedGeometricMeanVoting(self, predictions, weights):
@@ -302,6 +440,22 @@ class VotingHelper(object):
 
     Returns:
       float: Weighted geometric mean.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.VotingHelper import VotingHelper
+
+      # Weighted geometric mean for positive numeric predictions.
+      instance = VotingHelper()
+
+      result = instance.WeightedGeometricMeanVoting(
+      predictions=[1, 0, 1, 0],
+      weights=[1, 2, 3],
+      )
+      print(result)
+
     '''
 
     totalWeight = sum(weights)
@@ -325,6 +479,19 @@ class VotingHelper(object):
 
     Returns:
       float: Geometric mean.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.VotingHelper import VotingHelper
+
+      # Geometric mean for positive numeric predictions.
+      instance = VotingHelper()
+
+      result = instance.GeometricMeanVoting(predictions=[1, 0, 1, 0])
+      print(result)
+
     '''
 
     if (not predictions):
@@ -332,8 +499,8 @@ class VotingHelper(object):
     if (any(p <= 0 for p in predictions)):
       raise ValueError("All predictions must be positive for geometric/harmonic means")
 
-    # prod = reduce(lambda x, y: x * y, predictions)
-    # return prod ** (1.0 / len(predictions))
+    # prod = reduce(lambda x, y: x * y, predictions).
+    # return prod ** (1.0 / len(predictions)).
     logSum = sum(math.log(p) for p in predictions)
     return math.exp(logSum / len(predictions))
 
@@ -347,6 +514,22 @@ class VotingHelper(object):
 
     Returns:
       float: Weighted harmonic mean.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.VotingHelper import VotingHelper
+
+      # Weighted harmonic mean for positive numeric predictions.
+      instance = VotingHelper()
+
+      result = instance.WeightedHarmonicMeanVoting(
+      predictions=[1, 0, 1, 0],
+      weights=[1, 2, 3],
+      )
+      print(result)
+
     '''
 
     totalWeight = sum(weights)
@@ -369,6 +552,19 @@ class VotingHelper(object):
 
     Returns:
       float: Harmonic mean.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.VotingHelper import VotingHelper
+
+      # Unweighted harmonic mean for positive numeric predictions.
+      instance = VotingHelper()
+
+      result = instance.HarmonicMeanVoting(predictions=[1, 0, 1, 0])
+      print(result)
+
     '''
 
     if (not predictions):
@@ -388,6 +584,22 @@ class VotingHelper(object):
 
     Returns:
       float: Weighted root-mean-square.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.VotingHelper import VotingHelper
+
+      # Weighted root-mean-square (quadratic mean).
+      instance = VotingHelper()
+
+      result = instance.WeightedQuadraticMeanVoting(
+      predictions=[1, 0, 1, 0],
+      weights=[1, 2, 3],
+      )
+      print(result)
+
     '''
 
     totalWeight = sum(weights)
@@ -408,6 +620,19 @@ class VotingHelper(object):
 
     Returns:
       float: Root-mean-square.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.VotingHelper import VotingHelper
+
+      # Unweighted root-mean-square.
+      instance = VotingHelper()
+
+      result = instance.QuadraticMeanVoting(predictions=[1, 0, 1, 0])
+      print(result)
+
     '''
 
     if (not predictions):
@@ -424,6 +649,20 @@ class VotingHelper(object):
 
     Returns:
       float: The real cube root of x.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.VotingHelper import VotingHelper
+
+      # Compute the real cube root of a number, handling negative inputs correctly.
+      instance = VotingHelper()
+
+      result = instance._realCubeRoot(x=np.zeros((4, 4)))
+      print(result)
+
     '''
 
     return math.copysign(abs(x) ** (1.0 / 3), x)
@@ -438,6 +677,22 @@ class VotingHelper(object):
 
     Returns:
       float: Weighted cubic mean.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.VotingHelper import VotingHelper
+
+      # Weighted cubic mean (signed) -> (mean of cubes)^(1/3).
+      instance = VotingHelper()
+
+      result = instance.WeightedCubicMeanVoting(
+      predictions=[1, 0, 1, 0],
+      weights=[1, 2, 3],
+      )
+      print(result)
+
     '''
 
     totalWeight = sum(weights)
@@ -459,6 +714,19 @@ class VotingHelper(object):
 
     Returns:
       float: Cubic mean.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.VotingHelper import VotingHelper
+
+      # Unweighted cubic mean.
+      instance = VotingHelper()
+
+      result = instance.CubicMeanVoting(predictions=[1, 0, 1, 0])
+      print(result)
+
     '''
 
     if (not predictions):
@@ -477,6 +745,22 @@ class VotingHelper(object):
 
     Returns:
       float: Weighted quartic mean.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.VotingHelper import VotingHelper
+
+      # Weighted quartic mean -> 4th root of mean of 4th powers.
+      instance = VotingHelper()
+
+      result = instance.WeightedQuarticMeanVoting(
+      predictions=[1, 0, 1, 0],
+      weights=[1, 2, 3],
+      )
+      print(result)
+
     '''
 
     totalWeight = sum(weights)
@@ -497,6 +781,19 @@ class VotingHelper(object):
 
     Returns:
       float: Quartic mean.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.VotingHelper import VotingHelper
+
+      # Unweighted quartic mean.
+      instance = VotingHelper()
+
+      result = instance.QuarticMeanVoting(predictions=[1, 0, 1, 0])
+      print(result)
+
     '''
 
     if (not predictions):
@@ -514,6 +811,19 @@ class VotingHelper(object):
 
     Returns:
       label: Class with highest average probability.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.VotingHelper import VotingHelper
+
+      # Soft voting: average predicted probabilities across models.
+      instance = VotingHelper()
+
+      result = instance.SoftVoting(probabilityPredictions=[1, 2, 3])
+      print(result)
+
     '''
 
     # Validate that input is non-empty.
@@ -550,6 +860,22 @@ class VotingHelper(object):
 
     Returns:
       label: Label with highest cumulative confidence-weighted vote.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.VotingHelper import VotingHelper
+
+      # Weighted voting using model confidence scores.
+      instance = VotingHelper()
+
+      result = instance.ConfidenceWeightedVoting(
+      predictions=[1, 0, 1, 0],
+      confidences=[1, 2, 3],
+      )
+      print(result)
+
     '''
 
     # Validate that predictions is non-empty.
@@ -585,6 +911,22 @@ class VotingHelper(object):
 
     Returns:
       label: Label with highest posterior-weighted cumulative probability.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.VotingHelper import VotingHelper
+
+      # Bayesian Model Averaging: weight predictions by posterior model probabilities.
+      instance = VotingHelper()
+
+      result = instance.BayesianModelAveraging(
+      predictions=[1, 0, 1, 0],
+      modelPosteriors=[1, 2, 3],
+      )
+      print(result)
+
     '''
 
     # Validate that predictions is non-empty.
@@ -615,6 +957,19 @@ class VotingHelper(object):
 
     Returns:
       label: Label with the highest cumulative Borda score.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.VotingHelper import VotingHelper
+
+      # Borda Count rank aggregation: higher ranks receive more points.
+      instance = VotingHelper()
+
+      result = instance.BordaCountVoting(rankedPredictions=[1, 2, 3])
+      print(result)
+
     '''
 
     # Validate that ranked predictions input is non-empty.
@@ -647,6 +1002,22 @@ class VotingHelper(object):
 
     Returns:
       label: Label with highest uncertainty-adjusted cumulative weight.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.VotingHelper import VotingHelper
+
+      # Aggregate predictions weighted by inverse uncertainty.
+      instance = VotingHelper()
+
+      result = instance.UncertaintyAwareVoting(
+      predictions=[1, 0, 1, 0],
+      uncertainties=[1, 2, 3],
+      )
+      print(result)
+
     '''
 
     # Validate that predictions is non-empty.
@@ -699,6 +1070,19 @@ class VotingHelper(object):
 
     Returns:
       label: Class with highest entropy-adjusted cumulative weight.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.VotingHelper import VotingHelper
+
+      # Weight voting by inverse Shannon entropy of probability distributions.
+      instance = VotingHelper()
+
+      result = instance.EntropyWeightedVoting(probabilityPredictions=[1, 2, 3])
+      print(result)
+
     '''
 
     # Validate that input is non-empty.
@@ -735,6 +1119,19 @@ class VotingHelper(object):
 
     Returns:
       list: Aggregated prediction for each sample position.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.VotingHelper import VotingHelper
+
+      # Weight predictions by model diversity (pairwise disagreement).
+      instance = VotingHelper()
+
+      result = instance.DiversityWeightedVoting(predictions=[1, 0, 1, 0])
+      print(result)
+
     '''
 
     # Validate that input is non-empty and rectangular.
@@ -778,6 +1175,19 @@ class VotingHelper(object):
 
     Returns:
       label: Condorcet winner if one exists, else fallback to Borda winner.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.VotingHelper import VotingHelper
+
+      # Condorcet voting: winner defeats all others in pairwise comparisons.
+      instance = VotingHelper()
+
+      result = instance.CondorcetVoting(rankedPredictions=[1, 2, 3])
+      print(result)
+
     '''
 
     # Validate that ranked predictions input is non-empty.
@@ -833,6 +1243,22 @@ class VotingHelper(object):
 
     Returns:
       label: Label with highest calibration-weighted cumulative vote.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.VotingHelper import VotingHelper
+
+      # Weight predictions by model calibration quality (higher = better calibrated).
+      instance = VotingHelper()
+
+      result = instance.CalibrationAwareVoting(
+      predictions=[1, 0, 1, 0],
+      calibrationScores=[1, 2, 3],
+      )
+      print(result)
+
     '''
 
     # Validate that predictions is non-empty.
@@ -868,6 +1294,22 @@ class VotingHelper(object):
 
     Returns:
       dict: Contains learned weights and aggregation function closure.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.VotingHelper import VotingHelper
+
+      # Learn optimal linear combination weights from validation data.
+      instance = VotingHelper()
+
+      result = instance.MetaWeightLearning(
+      basePredictions=[1, 2, 3],
+      trueLabels=[1, 2, 3],
+      )
+      print(result)
+
     '''
 
     # Validate input dimensions.
@@ -877,8 +1319,6 @@ class VotingHelper(object):
       raise ValueError("basePredictions and trueLabels must have same sample count")
 
     # Convert labels to numeric for regression (one-hot for multiclass).
-    uniqueLabels = list(set(trueLabels))
-    labelToIdx = {lbl: idx for idx, lbl in enumerate(uniqueLabels)}
 
     # Initialize accumulators for normal equations: X^T X and X^T y.
     nModels = len(basePredictions)
@@ -894,7 +1334,7 @@ class VotingHelper(object):
         for j in range(nModels):
           XtX[i][j] += x[i] * x[j]
         # Accumulate X^T y.
-        Xty[i] += x[i] * 1.0  # y = 1 for correct prediction
+        Xty[i] += x[i] * 1.0  # y = 1 for correct prediction.
 
     # Solve normal equations using simple Gaussian elimination.
     weights = self._solveLinearSystem(XtX, Xty)
@@ -915,6 +1355,22 @@ class VotingHelper(object):
 
     Returns:
       list: Solution vector x.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.VotingHelper import VotingHelper
+
+      # Solve Ax = b using Gaussian elimination with partial pivoting.
+      instance = VotingHelper()
+
+      result = instance._solveLinearSystem(
+      A=[1, 2, 3],
+      b=[1, 2, 3],
+      )
+      print(result)
+
     '''
 
     # Create augmented matrix [A|b].
@@ -960,6 +1416,22 @@ class VotingHelper(object):
 
     Returns:
       list: Aggregated prediction for each sample.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.VotingHelper import VotingHelper
+
+      # Aggregate predictions using learned weights.
+      instance = VotingHelper()
+
+      result = instance._aggregateWithWeights(
+      predictions=[1, 0, 1, 0],
+      weights=[1, 2, 3],
+      )
+      print(result)
+
     '''
 
     # Validate input dimensions.
@@ -994,6 +1466,19 @@ class VotingHelper(object):
 
     Returns:
       label: Candidate with highest Copeland score (net pairwise wins).
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.VotingHelper import VotingHelper
+
+      # Copeland voting: score candidates by net pairwise wins (wins minus losses).
+      instance = VotingHelper()
+
+      result = instance.CopelandVoting(rankedPredictions=[1, 2, 3])
+      print(result)
+
     '''
 
     # Validate that ranked predictions input is non-empty.
@@ -1038,6 +1523,19 @@ class VotingHelper(object):
 
     Returns:
       float: Trimmed arithmetic mean.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.VotingHelper import VotingHelper
+
+      # Trimmed mean aggregation: exclude extreme values before averaging.
+      instance = VotingHelper()
+
+      result = instance.RobustMeanVoting(predictions=[1, 0, 1, 0])
+      print(result)
+
     '''
 
     # Validate that predictions is non-empty.
@@ -1077,6 +1575,19 @@ class VotingHelper(object):
 
     Returns:
       label: Class with highest pooled probability.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.VotingHelper import VotingHelper
+
+      # Log-linear pooling: combine probabilities via weighted product (normalized).
+      instance = VotingHelper()
+
+      result = instance.ProductOfExpertsVoting(probabilityPredictions=[1, 2, 3])
+      print(result)
+
     '''
 
     # Validate that input is non-empty.
@@ -1141,6 +1652,19 @@ class VotingHelper(object):
 
     Returns:
       list: Aggregated prediction for each sample position.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.VotingHelper import VotingHelper
+
+      # Weight predictions by inverse correlation to promote ensemble diversity.
+      instance = VotingHelper()
+
+      result = instance.CorrelationAwareWeightedVoting(predictions=[1, 0, 1, 0])
+      print(result)
+
     '''
 
     # Validate that input is non-empty and rectangular.
@@ -1211,6 +1735,22 @@ class VotingHelper(object):
 
     Returns:
       list: Aggregated prediction for each sample position using attention-derived weights.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.VotingHelper import VotingHelper
+
+      # Attention-based aggregation: compute dynamic weights via scaled dot-product attention.
+      instance = VotingHelper()
+
+      result = instance.AttentionWeightedVoting(
+      predictions=[1, 0, 1, 0],
+      contextFeatures=[1, 2, 3],
+      )
+      print(result)
+
     '''
 
     # Validate that predictions input is non-empty and rectangular.
@@ -1277,6 +1817,19 @@ class VotingHelper(object):
 
     Returns:
       dict: Contains aggregated predictions and final adaptive weights.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.VotingHelper import VotingHelper
+
+      # Online adaptive voting using Hedge algorithm with exponential weighting and regret bounds.
+      instance = VotingHelper()
+
+      result = instance.HedgeAdaptiveVoting(predictions=[1, 0, 1, 0])
+      print(result)
+
     '''
 
     # Validate that predictions input is non-empty and rectangular.
@@ -1348,6 +1901,19 @@ class VotingHelper(object):
 
     Returns:
       list: Aggregated prediction for each sample position using federated weighting.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.VotingHelper import VotingHelper
+
+      # Federated averaging aggregator: combine local model predictions weighted by client data size.
+      instance = VotingHelper()
+
+      result = instance.FedAvgVoting(localPredictions=[1, 2, 3])
+      print(result)
+
     '''
 
     # Validate that local predictions input is non-empty and rectangular.
@@ -1410,6 +1976,19 @@ class VotingHelper(object):
 
     Returns:
       list: Aggregated prediction for each sample position using robust median-of-means.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.VotingHelper import VotingHelper
+
+      # Median-of-means aggregation: robust to Byzantine faults and adversarial model contributions.
+      instance = VotingHelper()
+
+      result = instance.MedianOfMeansVoting(predictions=[1, 0, 1, 0])
+      print(result)
+
     '''
 
     # Validate that predictions input is non-empty and rectangular.
@@ -1477,6 +2056,19 @@ class VotingHelper(object):
 
     Returns:
       float or label: Aggregated prediction at the target quantile level.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.VotingHelper import VotingHelper
+
+      # Quantile-based aggregation: combine predictive distributions via quantile averaging.
+      instance = VotingHelper()
+
+      result = instance.QuantileAggregationVoting(quantilePredictions=[1, 2, 3])
+      print(result)
+
     '''
 
     # Validate that input is non-empty.
@@ -1522,6 +2114,22 @@ class VotingHelper(object):
 
     Returns:
       set: Prediction set containing labels that satisfy conformal coverage guarantee.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.VotingHelper import VotingHelper
+
+      # Conformal prediction aggregation: return prediction sets with guaranteed marginal coverage.
+      instance = VotingHelper()
+
+      result = instance.ConformalPredictionVoting(
+      probabilityPredictions=[1, 2, 3],
+      calibrationScores=[1, 2, 3],
+      )
+      print(result)
+
     '''
 
     # Validate that probability predictions input is non-empty.
@@ -1580,6 +2188,19 @@ class VotingHelper(object):
 
     Returns:
       list: Aggregated prediction for each sample position using dynamic competence weighting.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.VotingHelper import VotingHelper
+
+      # Dynamic ensemble selection: weight models by local competence estimates per sample.
+      instance = VotingHelper()
+
+      result = instance.DynamicEnsembleSelectionVoting(predictions=[1, 0, 1, 0])
+      print(result)
+
     '''
 
     # Validate that predictions input is non-empty and rectangular.
@@ -1638,6 +2259,19 @@ class VotingHelper(object):
 
     Returns:
       float: Aggregated prediction at the Wasserstein barycenter (median of barycenter distribution).
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.VotingHelper import VotingHelper
+
+      # Wasserstein barycenter aggregation: combine predictive distributions via optimal transport.
+      instance = VotingHelper()
+
+      result = instance.WassersteinBarycenterVoting(distributionPredictions=[1, 2, 3])
+      print(result)
+
     '''
 
     # Validate that distribution predictions input is non-empty.
@@ -1704,6 +2338,22 @@ class VotingHelper(object):
 
     Returns:
       list: Aggregated prediction for each sample position using environment-invariant weighting.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.VotingHelper import VotingHelper
+
+      # Causal aggregation: weight models by invariant predictive performance across environments.
+      instance = VotingHelper()
+
+      result = instance.CausalInvariantVoting(
+      predictions=[1, 0, 1, 0],
+      environmentLabels=[1, 2, 3],
+      )
+      print(result)
+
     '''
 
     # Validate that predictions input is non-empty and rectangular.
@@ -1805,6 +2455,22 @@ class VotingHelper(object):
 
     Returns:
       list: Aggregated prediction for each sample position using graph-propagated weights.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.VotingHelper import VotingHelper
+
+      # GNN-style aggregation: propagate predictions through model dependency graph via message passing.
+      instance = VotingHelper()
+
+      result = instance.GraphNeuralAggregation(
+      predictions=[1, 0, 1, 0],
+      adjacencyMatrix=[1, 2, 3],
+      )
+      print(result)
+
     '''
 
     # Validate that predictions input is non-empty and rectangular.
@@ -1833,7 +2499,7 @@ class VotingHelper(object):
       for model in predictions:
         for label in model:
           allLabels.add(label)
-      fixedLabels = sorted(allLabels)  # Sort for deterministic ordering
+      fixedLabels = sorted(allLabels)  # Sort for deterministic ordering.
 
     # Initialize node embeddings using fixed label order for consistent dimensions.
     nodeEmbeddings = []
@@ -1868,7 +2534,7 @@ class VotingHelper(object):
           activatedMessage = [max(0.0, msg) for msg in aggregatedMessage]
         elif (activationType == "tanh"):
           activatedMessage = [math.tanh(msg) for msg in aggregatedMessage]
-        else:  # identity
+        else:  # identity.
           activatedMessage = aggregatedMessage
         # Combine with self-embedding via residual connection.
         combinedEmbedding = [0.5 * a + 0.5 * b for a, b in zip(nodeEmbeddings[m], activatedMessage)]
@@ -1920,8 +2586,14 @@ class VotingHelper(object):
     Raises:
       ValueError: If the prediction lists have inconsistent lengths.
 
-    Examples:
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.VotingHelper import StackingVoting
+
       StackingVoting([model1Preds, model2Preds, model3Preds], weights=[0.5, 0.3, 0.2])
+
     '''
 
     # Validate the prediction structure.
@@ -1967,8 +2639,14 @@ class VotingHelper(object):
       dict: Mapping from method name to accuracy (float in [0, 1]); a method that
       cannot run on these inputs reports None.
 
-    Examples:
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.VotingHelper import EvaluateVotingMethods
+
       scores = EvaluateVotingMethods([m1Preds, m2Preds, m3Preds], truth)
+
     '''
 
     # Validate the prediction structure.
@@ -1986,13 +2664,13 @@ class VotingHelper(object):
     if (weights is None):
       weights = [1.0] * len(lists)
     modelWeights = [float(w) for w in weights]
-    # The label-level voting methods to compare, called per sample with the
+    # The label-level voting methods to compare, called per sample with the.
     # cross-model labels (and weights) that match their signatures.
     methods = {
-      "MajorityVoting": lambda votes, w: self.MajorityVoting(votes),
-      "ModeVoting": lambda votes, w: self.ModeVoting(votes),
+      "MajorityVoting"        : lambda votes, w: self.MajorityVoting(votes),
+      "ModeVoting"            : lambda votes, w: self.ModeVoting(votes),
       "WeightedMajorityVoting": lambda votes, w: self.WeightedMajorityVoting(votes, w),
-      "WeightedModeVoting": lambda votes, w: self.WeightedModeVoting(votes, w),
+      "WeightedModeVoting"    : lambda votes, w: self.WeightedModeVoting(votes, w),
     }
     results = {}
     for name, combine in methods.items():
@@ -2010,7 +2688,20 @@ class VotingHelper(object):
       results[name] = (correct / length) if (usable and length) else None
     return results
 
+
 def _LegacyDemoPhase1():
+  r'''
+  Label-based voting.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    # Label-based voting (called inside its enclosing scope).
+    result = _LegacyDemoPhase1()
+    print(result)
+
+  '''
   vh = VotingHelper()
 
   # Label-based voting.
@@ -2273,6 +2964,18 @@ def _LegacyDemoPhase1():
 
 
 def _LegacyDemoPhase2():
+  r'''
+  Define configuration constants for the synthetic dataset.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    # Define configuration constants for the synthetic dataset (called inside its enclosing scope).
+    result = _LegacyDemoPhase2()
+    print(result)
+
+  '''
   import numpy as np
 
   vh = VotingHelper()
@@ -2444,6 +3147,20 @@ def _LegacyDemoPhase2():
 
     Returns:
       list: Aggregated result for each sample.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.VotingHelper import RunSingleSampleMethod
+
+      # Apply a single-sample aggregation method to all samples and collect results.
+      result = RunSingleSampleMethod(
+      methodFn=lambda x: x,
+      extractFn=lambda x: x,
+      )
+      print(result)
+
     '''
 
     results = []
@@ -2639,7 +3356,7 @@ def _LegacyDemoPhase2():
         "Severe"],
       "Q0.5": sorted([baseProbs[m][s]["Severe"] for m in range(nModels)])[nModels // 2],
       "Q0.9": sorted([baseProbs[m][s]["Severe"] for m in range(nModels)])[-1]
-    } for _ in range(1)], 0.5)  # Single dict wrapped in list for method signature
+    } for _ in range(1)], 0.5)  # Single dict wrapped in list for method signature.
   ))
 
   # Test Distributional/Quantile methods with per-sample quantile predictions.
@@ -2654,6 +3371,17 @@ def _LegacyDemoPhase2():
 
     Returns:
       a sequence.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.VotingHelper import extractSampleQuantiles
+
+      # Execute ``extractSampleQuantiles``.
+      result = extractSampleQuantiles(s=None)
+      print(result)
+
     '''
 
     # Collect severity probabilities for this sample across models.
@@ -2694,6 +3422,17 @@ def _LegacyDemoPhase2():
 
     Returns:
       a sequence.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.VotingHelper import extractSampleWassDists
+
+      # Execute ``extractSampleWassDists``.
+      result = extractSampleWassDists(s=None)
+      print(result)
+
     '''
 
     # Build discrete distribution for this sample from probabilities.
@@ -2728,19 +3467,6 @@ def _LegacyDemoPhase2():
 
   # Print completion message for test suite.
   print("All methods tested successfully with 5 models and 10 records.")
-
-
-# ======================================================================================================================
-# Trained Stacking.
-# The voting utilities above aggregate predictions with fixed or heuristic
-# weights; the meta-learner below LEARNS the fusion weights. Base-learner
-# probability blocks are standardized (their raw columns are collinear within
-# each block because every block's columns sum to one), a ridge eta is selected
-# by deterministic log-grid or optional Bayesian search maximizing 3-fold CV
-# macro F1, and the fitted weights are un-standardized back into the raw
-# probability space. An optional post-fusion temperature calibrator fixes the
-# fused confidence scale.
-# ======================================================================================================================
 
 
 class RidgeStackingMetaLearner:
@@ -2799,9 +3525,32 @@ class RidgeStackingMetaLearner:
     meta = RidgeStackingMetaLearner(numClasses=3)
     meta.Fit(stacked, y)
     print(meta.optimalEta, meta.Predict(stacked)[:5])
+
   '''
 
   def __init__(self, numClasses, eta=1.0, numBayesIters=10, bayesBounds=None, optimizerKind="grid", numGridPoints=13):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      numClasses (Any): Value supplied by the caller.
+      eta (Any, Optional): Value supplied by the caller. Default is 1.0.
+      numBayesIters (Any, Optional): Value supplied by the caller. Default is 10.
+      bayesBounds (Any, Optional): Value supplied by the caller. Default is None.
+      optimizerKind (Any, Optional): Value supplied by the caller. Default is 'grid'.
+      numGridPoints (Any, Optional): Value supplied by the caller. Default is 13.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.VotingHelper import RidgeStackingMetaLearner
+
+      # Initialize the ridge stacking meta learner instance.
+      instance = RidgeStackingMetaLearner(numClasses=1)
+      print(instance)
+
+    '''
     # Store the number of classes.
     self.numClasses = numClasses
     # Store the default ridge strength.
@@ -2831,6 +3580,24 @@ class RidgeStackingMetaLearner:
 
   @staticmethod
   def _SanitizeProbabilities(baseProbabilities):
+    r'''
+    Delegate to the canonical probability sanitizer of PerformanceMetrics.
+
+    Parameters:
+      baseProbabilities (Any): Value supplied by the caller.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.VotingHelper import RidgeStackingMetaLearner
+
+      # Delegate to the canonical probability sanitizer of PerformanceMetrics.
+      instance = RidgeStackingMetaLearner()
+      result = instance._SanitizeProbabilities(baseProbabilities=None)
+      print(result)
+
+    '''
     # Delegate to the canonical probability sanitizer of PerformanceMetrics.
     from HMB.PerformanceMetrics import SanitizeProbabilityMatrix
     # Return the sanitised matrix.
@@ -2838,6 +3605,24 @@ class RidgeStackingMetaLearner:
 
   @staticmethod
   def _Softmax(logits):
+    r'''
+    Compute the row-wise maximum for numerical stability.
+
+    Parameters:
+      logits (Any): Value supplied by the caller.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.VotingHelper import RidgeStackingMetaLearner
+
+      # Compute the row-wise maximum for numerical stability.
+      instance = RidgeStackingMetaLearner()
+      result = instance._Softmax(logits=None)
+      print(result)
+
+    '''
     # Compute the row-wise maximum for numerical stability.
     maxLogits = np.max(logits, axis=1, keepdims=True)
     # Exponentiate the shifted logits.
@@ -2847,6 +3632,26 @@ class RidgeStackingMetaLearner:
 
   @staticmethod
   def _ComputeF1Macro(labels, predLabels, numClasses):
+    r'''
+    Initialise the per-class F1 accumulator.
+
+    Parameters:
+      labels (Any): Value supplied by the caller.
+      predLabels (Any): Value supplied by the caller.
+      numClasses (Any): Value supplied by the caller.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.VotingHelper import RidgeStackingMetaLearner
+
+      # Initialise the per-class F1 accumulator.
+      instance = RidgeStackingMetaLearner()
+      result = instance._ComputeF1Macro(labels="value", predLabels="value", numClasses=1)
+      print(result)
+
+    '''
     # Initialise the per-class F1 accumulator.
     f1Scores = []
     # Iterate over the classes.
@@ -2881,6 +3686,22 @@ class RidgeStackingMetaLearner:
 
     Returns:
       RidgeStackingMetaLearner: self, for chaining.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.VotingHelper import RidgeStackingMetaLearner
+
+      # Fit the ridge-stacking meta-learner on stacked base-learner probabilities.
+      instance = RidgeStackingMetaLearner(numClasses=2)
+
+      result = instance.Fit(
+      baseProbabilities=[1, 2, 3],
+      labels=[0, 1, 1, 0],
+      )
+      print(result)
+
     '''
 
     # Sanitise the stacked probabilities.
@@ -2902,6 +3723,21 @@ class RidgeStackingMetaLearner:
 
     # Define the objective function maximising the cross-validated macro F1.
     def Objective(eta):
+      r'''
+      Cast the candidate to a float.
+
+      Parameters:
+        eta (Any): Value supplied by the caller.
+
+      Examples
+      --------
+      .. code-block:: python
+
+        # Cast the candidate to a float (called inside its enclosing scope).
+        result = Objective(eta=None)
+        print(result)
+
+      '''
       # Cast the candidate to a float.
       eta = float(eta)
       # Import the cross-validation helper.
@@ -2954,7 +3790,8 @@ class RidgeStackingMetaLearner:
         # Import the optimiser.
         from bayes_opt import BayesianOptimization
         # Build the optimiser.
-        optimiser = BayesianOptimization(f=Objective, pbounds=self.bayesBounds, random_state=42, allow_duplicate_points=True)
+        optimiser = BayesianOptimization(f=Objective, pbounds=self.bayesBounds, random_state=42,
+                                         allow_duplicate_points=True)
         # Maximise the cross-validated macro F1.
         optimiser.maximize(init_points=3, n_iter=self.numBayesIters)
         # Store the Bayesian optimum.
@@ -2992,6 +3829,22 @@ class RidgeStackingMetaLearner:
 
     Returns:
       RidgeStackingMetaLearner: self, for chaining.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.VotingHelper import RidgeStackingMetaLearner
+
+      # Fit a post-fusion temperature scaler on the stacked validation probabilities.
+      instance = RidgeStackingMetaLearner(numClasses=2)
+
+      result = instance.FitCalibrator(
+      baseProbabilities=[1, 2, 3],
+      labels=[0, 1, 1, 0],
+      )
+      print(result)
+
     '''
 
     # Sanitise the stacked probabilities.
@@ -3015,6 +3868,19 @@ class RidgeStackingMetaLearner:
 
     Returns:
       numpy.ndarray: Fused argmax class labels of shape (n,).
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.VotingHelper import RidgeStackingMetaLearner
+
+      # Predict the fused class labels from the base-learner probabilities.
+      instance = RidgeStackingMetaLearner(numClasses=2)
+
+      result = instance.Predict(baseProbabilities=[1, 2, 3])
+      print(result)
+
     '''
 
     # Compute the fused probabilities.
@@ -3031,6 +3897,19 @@ class RidgeStackingMetaLearner:
 
     Returns:
       numpy.ndarray: Fused probability matrix of shape (n, numClasses).
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.VotingHelper import RidgeStackingMetaLearner
+
+      # Predict the fused class probabilities from the base-learner probabilities.
+      instance = RidgeStackingMetaLearner(numClasses=2)
+
+      result = instance.PredictProba(baseProbabilities=[1, 2, 3])
+      print(result)
+
     '''
 
     # Sanitise and coerce the probabilities.

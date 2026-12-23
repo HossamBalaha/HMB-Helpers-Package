@@ -1,16 +1,21 @@
-import os, argparse, math, tqdm, builtins
+import argparse
+import builtins
+import math
 import numpy as np
+import os
 import pandas as pd
 import tensorflow as tf
+import tqdm
 from pathlib import Path
-from HMB.TFHelper import BuildPretrainedAttentionModel, FindGlobalPoolingLayer
+
 from HMB.ExplainabilityHelper import (
   CAMExplainerTensorFlow,
   TSNEFeaturesExplainability,
   UMAPFeaturesExplainability
 )
-from HMB.Initializations import UpdateMatplotlibSettings
-from HMB.Utils import fprint
+from HMB.LoggingHelper import fprint
+from HMB.PlotsHelper import UpdateMatplotlibSettings
+from HMB.TFHelper import BuildPretrainedAttentionModel, FindGlobalPoolingLayer
 
 
 def PrepareDataFrame(basePaths, categories):
@@ -24,6 +29,7 @@ def PrepareDataFrame(basePaths, categories):
   Returns:
     dataFrame (pandas.DataFrame): DataFrame with columns ["image_path","label","split","category_encoded"].
     labelEncoder (sklearn.preprocessing.LabelEncoder): Fitted label encoder.
+
   '''
 
   # Collect image paths, labels and split names.
@@ -86,6 +92,7 @@ def CreateTestGenerator(
 
   Returns:
     testGen (DirectoryIterator): Keras generator for test images
+
   '''
 
   from tensorflow.keras.preprocessing.image import ImageDataGenerator
@@ -112,6 +119,21 @@ def CreateTestGenerator(
 
 
 def Explain(args):
+  r'''
+  Prepare dataset DataFrame & generator
+
+  Parameters:
+    args (Any): Value supplied by the caller.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    # Prepare dataset DataFrame & generator (called inside its enclosing scope).
+    result = Explain(args=None)
+    print(result)
+
+  '''
   # Prepare dataset DataFrame & generator
   # Determine category folders (grade0..grade4) from Training/Validation/Test if possible.
   trainFolder = os.path.join(args.dataRoot, "Training")
@@ -289,6 +311,18 @@ def Explain(args):
 
 
 def ParseArgs():
+  r'''
+  Run the parse args step.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    # Run the parse args step (called inside its enclosing scope).
+    result = ParseArgs()
+    print(result)
+
+  '''
   p = argparse.ArgumentParser()
   p.add_argument(
     "--model", type=str, required=True,

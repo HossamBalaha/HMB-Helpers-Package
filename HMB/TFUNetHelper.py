@@ -1,6 +1,11 @@
+r'''
+Helper module of the HMB Helpers Package covering tfu net helper.
+
+'''
+
 import numpy as np
-from typing import Tuple
 import tensorflow as tf
+from typing import Tuple
 
 AVAILABLE_UNETS = [
   "Original", "Legacy",  # Original UNet architecture with standard convolutional blocks and skip connections.
@@ -18,15 +23,10 @@ AVAILABLE_UNETS = [
   "BoundaryAware",  # Two parallel branches for segmentation and boundary detection.
   "ASPPUNet",  # Incorporates Atrous Spatial Pyramid Pooling (ASPP) in the bottleneck to capture multi-scale context.
   "DenseUNet",  # Dense connectivity pattern where each layer receives inputs from all previous layers.
-# V-Net style residual encoder-decoder commonly used for volumetric/medical segmentation (adapted here to 2D),
+  # V-Net style residual encoder-decoder commonly used for volumetric/medical segmentation (adapted here to 2D),
   "VNet",
   "SegNet",  # SegNet architecture with encoder-decoder and max-pooling indices for upsampling.
 ]
-
-
-# ---------------------------------------------------- #
-# Basic utilities for handling model outputs #
-# ---------------------------------------------------- #
 
 
 def PreparePredTensorToNumpy(predTensor: tf.Tensor, doScale2Image: bool = False) -> np.ndarray:
@@ -48,7 +48,20 @@ def PreparePredTensorToNumpy(predTensor: tf.Tensor, doScale2Image: bool = False)
       0..255. Default False.
 
   Returns:
-    numpy.ndarray: The converted prediction array.'''
+    numpy.ndarray: The converted prediction array.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.TFUNetHelper import PreparePredTensorToNumpy
+
+    # Utility to convert model output tensor after the sigmoid/softmax activation to a numpy array of ...
+    result = PreparePredTensorToNumpy(predTensor=torch.zeros(2, 4))
+    print(result)
+
+  '''
 
   # Ensure tensor is converted to a numpy array.
   if (isinstance(predTensor, tf.Tensor)):
@@ -80,17 +93,28 @@ def PreparePredTensorToNumpy(predTensor: tf.Tensor, doScale2Image: bool = False)
   return predMask
 
 
-# ---------------------------------------------------- #
-# Basic building blocks for UNet architectures. #
-# Implemented using tf.keras.layers and tf.keras.Model #
-# ---------------------------------------------------- #
-
-
 class DoubleConv(tf.keras.layers.Layer):
   r'''
   Double convolution block used throughout the U-Net encoder and decoder.
   Two consecutive 3x3 Conv2D layers each followed by normalization
   and ReLU activation used as a basic encoder/decoder building block.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.TFUNetHelper import DoubleConv
+
+    # Double convolution block used throughout the U-Net encoder and decoder.
+    instance = DoubleConv(
+      inChannels=3,
+      outChannels=3,
+    )
+
+    result = instance.call(x=torch.zeros(2, 4))
+    print(result)
+
   '''
 
   def __init__(self, inChannels: int, outChannels: int):
@@ -100,6 +124,19 @@ class DoubleConv(tf.keras.layers.Layer):
     Parameters:
       inChannels (int): Number of input channels.
       outChannels (int): Number of output channels.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TFUNetHelper import DoubleConv
+
+      # Initializes a double convolution block with two Conv2D layers, each followed by BatchNormalizati...
+      instance = DoubleConv(
+      inChannels=3,
+      outChannels=3,
+      )
+
     '''
 
     super(DoubleConv, self).__init__()
@@ -122,6 +159,23 @@ class DoubleConv(tf.keras.layers.Layer):
 
     Returns:
       tensorflow.Tensor: Output feature map of shape [B, H, W, outChannels].
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.TFUNetHelper import DoubleConv
+
+      # Forward pass through the double convolution block.
+      instance = DoubleConv(
+      inChannels=3,
+      outChannels=3,
+      )
+
+      result = instance.call(x=torch.zeros(2, 4))
+      print(result)
+
     '''
 
     # Apply first conv branch.
@@ -140,6 +194,23 @@ class ConfigConv(tf.keras.layers.Layer):
   r'''
   Configurable double-convolution block with selectable normalization, dropout and residual option.
   A DoubleConv-like block with optional normalization type, dropout, and an optional residual connection when input and output channels match.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.TFUNetHelper import ConfigConv
+
+    # Configurable double-convolution block with selectable normalization, dropout and residual option...
+    instance = ConfigConv(
+      inChannels=3,
+      outChannels=3,
+    )
+
+    result = instance.call(x=torch.zeros(2, 4))
+    print(result)
+
   '''
 
   def __init__(
@@ -155,6 +226,19 @@ class ConfigConv(tf.keras.layers.Layer):
       norm (str): Normalization type: "batch" | "instance" | "none".
       dropout (float): Dropout probability applied after the block.
       residual (bool): Whether to add a residual skip when shapes permit.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TFUNetHelper import ConfigConv
+
+      # Initializes a configurable convolutional block with two Conv2D layers, optional normalization, d...
+      instance = ConfigConv(
+      inChannels=3,
+      outChannels=3,
+      )
+
     '''
 
     super(ConfigConv, self).__init__()
@@ -171,6 +255,17 @@ class ConfigConv(tf.keras.layers.Layer):
 
       Returns:
         one of: None; the result of `BatchNormalization(...)`; the result of `LayerNormalization(...)`.
+
+      Examples
+      --------
+      .. code-block:: python
+
+        from HMB.TFUNetHelper import make_norm
+
+        # Execute ``make_norm``.
+        result = make_norm()
+        print(result)
+
       '''
 
       if (norm == "batch"):
@@ -201,6 +296,23 @@ class ConfigConv(tf.keras.layers.Layer):
 
     Returns:
       tensorflow.Tensor: Output tensor of shape [B, H, W, outChannels], optionally with residual addition.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.TFUNetHelper import ConfigConv
+
+      # Forward pass through the configurable convolutional block.
+      instance = ConfigConv(
+      inChannels=3,
+      outChannels=3,
+      )
+
+      result = instance.call(x=torch.zeros(2, 4))
+      print(result)
+
     '''
 
     # Apply first conv and optional normalization.
@@ -226,6 +338,23 @@ class ResidualBlock(tf.keras.layers.Layer):
   r'''
   Residual convolutional block. Two conv->BatchNorm->ReLU layers with an identity skip connection. A 1x1
   projection is applied to the identity when the number of channels differs.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.TFUNetHelper import ResidualBlock
+
+    # Residual convolutional block.
+    instance = ResidualBlock(
+      inChannels=3,
+      outChannels=3,
+    )
+
+    result = instance.call(x=torch.zeros(2, 4))
+    print(result)
+
   '''
 
   def __init__(self, inChannels: int, outChannels: int):
@@ -235,6 +364,19 @@ class ResidualBlock(tf.keras.layers.Layer):
     Parameters:
       inChannels (int): Number of input channels.
       outChannels (int): Number of output channels.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TFUNetHelper import ResidualBlock
+
+      # Initializes a residual convolutional block with two Conv2D layers, each followed by BatchNormali...
+      instance = ResidualBlock(
+      inChannels=3,
+      outChannels=3,
+      )
+
     '''
 
     super(ResidualBlock, self).__init__()
@@ -258,6 +400,23 @@ class ResidualBlock(tf.keras.layers.Layer):
 
     Returns:
       tensorflow.Tensor: Output tensor of shape [B, H, W, outChannels] after residual addition and activation.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.TFUNetHelper import ResidualBlock
+
+      # Forward pass through the residual convolutional block.
+      instance = ResidualBlock(
+      inChannels=3,
+      outChannels=3,
+      )
+
+      result = instance.call(x=torch.zeros(2, 4))
+      print(result)
+
     '''
 
     # Preserve identity for skip connection.
@@ -283,6 +442,27 @@ class AttentionGate(tf.keras.layers.Layer):
   Lightweight gating unit that computes attention coefficients for encoder skip
   features using a gating signal from the decoder, improving focus on
   relevant spatial locations.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.TFUNetHelper import AttentionGate
+
+    # Attention gating module for skip connections.
+    instance = AttentionGate(
+      F_g=1,
+      F_l=1,
+      F_int=1,
+    )
+
+    result = instance.call(
+      g=torch.zeros(2, 4),
+      x=torch.zeros(2, 4),
+    )
+    print(result)
+
   '''
 
   def __init__(self, F_g: int, F_l: int, F_int: int):
@@ -293,6 +473,20 @@ class AttentionGate(tf.keras.layers.Layer):
       F_g (int): Number of channels in the gating signal from the decoder.
       F_l (int): Number of channels in the skip connection from the encoder.
       F_int (int): Number of intermediate channels used for attention computation.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TFUNetHelper import AttentionGate
+
+      # Initializes an attention gate with convolutional layers to compute attention coefficients.
+      instance = AttentionGate(
+      F_g=1,
+      F_l=1,
+      F_int=1,
+      )
+
     '''
     super(AttentionGate, self).__init__()
     # Create gating and skip mapping branches.
@@ -324,6 +518,27 @@ class AttentionGate(tf.keras.layers.Layer):
 
     Returns:
       tensorflow.Tensor: Reweighted skip features of shape [B, H, W, F_l] after applying attention coefficients.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.TFUNetHelper import AttentionGate
+
+      # Forward pass through the attention gate.
+      instance = AttentionGate(
+      F_g=1,
+      F_l=1,
+      F_int=1,
+      )
+
+      result = instance.call(
+      g=torch.zeros(2, 4),
+      x=torch.zeros(2, 4),
+      )
+      print(result)
+
     '''
 
     # Map the gating signal.
@@ -342,6 +557,23 @@ class DepthwiseSeparableConv(tf.keras.layers.Layer):
   Depthwise separable convolution block.
   Implements a depthwise convolution followed by a pointwise convolution,
   used to reduce parameter counts and computation in lightweight models.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.TFUNetHelper import DepthwiseSeparableConv
+
+    # Depthwise separable convolution block.
+    instance = DepthwiseSeparableConv(
+      inChannels=3,
+      outChannels=3,
+    )
+
+    result = instance.call(x=torch.zeros(2, 4))
+    print(result)
+
   '''
 
   def __init__(self, inChannels: int, outChannels: int):
@@ -351,6 +583,19 @@ class DepthwiseSeparableConv(tf.keras.layers.Layer):
     Parameters:
       inChannels (int): Number of input channels.
       outChannels (int): Number of output channels.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TFUNetHelper import DepthwiseSeparableConv
+
+      # Initializes a depthwise separable convolution block with a SeparableConv2D layer, BatchNormaliza...
+      instance = DepthwiseSeparableConv(
+      inChannels=3,
+      outChannels=3,
+      )
+
     '''
 
     super(DepthwiseSeparableConv, self).__init__()
@@ -367,6 +612,23 @@ class DepthwiseSeparableConv(tf.keras.layers.Layer):
       training (bool): Whether the model is in training mode (affects BatchNormalization).
     Returns:
       See the description above for the returned value(s).
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.TFUNetHelper import DepthwiseSeparableConv
+
+      # Forward pass through the depthwise separable convolution block.
+      instance = DepthwiseSeparableConv(
+      inChannels=3,
+      outChannels=3,
+      )
+
+      result = instance.call(x=torch.zeros(2, 4))
+      print(result)
+
     '''
 
     # Apply separable convolution.
@@ -382,6 +644,20 @@ class SEBlock(tf.keras.layers.Layer):
   Squeeze-and-Excitation (SE) block.
   Performs global channel-wise pooling followed by a small bottleneck
   MLP that produces per-channel scaling weights applied to the input.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.TFUNetHelper import SEBlock
+
+    # Squeeze-and-Excitation (SE) block.
+    instance = SEBlock(channels=3)
+
+    result = instance.call(x=torch.zeros(2, 4))
+    print(result)
+
   '''
 
   def __init__(self, channels: int, reduction: int = 16):
@@ -391,6 +667,16 @@ class SEBlock(tf.keras.layers.Layer):
     Parameters:
       channels (int): Number of input/output channels.
       reduction (int): Reduction ratio for the bottleneck MLP. Default 16.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TFUNetHelper import SEBlock
+
+      # Initializes a Squeeze-and-Excitation block with global average pooling and two dense layers for ...
+      instance = SEBlock(channels=3)
+
     '''
 
     super(SEBlock, self).__init__()
@@ -408,6 +694,20 @@ class SEBlock(tf.keras.layers.Layer):
 
     Returns:
       tensorflow.Tensor: Output tensor of shape [B, H, W, channels] after channel-wise recalibration.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.TFUNetHelper import SEBlock
+
+      # Forward pass through the Squeeze-and-Excitation block.
+      instance = SEBlock(channels=3)
+
+      result = instance.call(x=torch.zeros(2, 4))
+      print(result)
+
     '''
 
     # Squeeze global context and excite channels.
@@ -423,6 +723,23 @@ class MultiResBlock(tf.keras.layers.Layer):
   Multi-resolution convolution block capturing features at multiple receptive fields.
   Parallel convolutions with different receptive fields followed by channel weighting
   to capture multi-scale context within a single block while controlling parameter growth.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.TFUNetHelper import MultiResBlock
+
+    # Multi-resolution convolution block capturing features at multiple receptive fields.
+    instance = MultiResBlock(
+      inChans=1,
+      outChans=1,
+    )
+
+    result = instance.call(x=torch.zeros(2, 4))
+    print(result)
+
   '''
 
   def __init__(self, inChans: int, outChans: int, alpha: float = 1.67):
@@ -433,6 +750,19 @@ class MultiResBlock(tf.keras.layers.Layer):
       inChans (int): Number of input channels.
       outChans (int): Total number of output channels across all paths.
       alpha (float): Scaling factor to determine channel allocation for each path. Default 1.67.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TFUNetHelper import MultiResBlock
+
+      # Initializes a MultiRes block with three parallel convolutional paths (3x3, 5x5, 7x7) and a short...
+      instance = MultiResBlock(
+      inChans=1,
+      outChans=1,
+      )
+
     '''
 
     super(MultiResBlock, self).__init__()
@@ -482,6 +812,23 @@ class MultiResBlock(tf.keras.layers.Layer):
 
     Returns:
       tensorflow.Tensor: Output tensor of shape [B, H, W, outChans].
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.TFUNetHelper import MultiResBlock
+
+      # Forward pass through the MultiRes block.
+      instance = MultiResBlock(
+      inChans=1,
+      outChans=1,
+      )
+
+      result = instance.call(x=torch.zeros(2, 4))
+      print(result)
+
     '''
 
     # Execute each parallel path.
@@ -501,6 +848,20 @@ class DenseBlock(tf.keras.layers.Layer):
   Dense connectivity block with bottleneck layers for parameter efficiency.
   Stacks multiple bottleneck layers where each layer receives feature maps from
   all preceding layers as input, promoting feature reuse and gradient flow.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.TFUNetHelper import DenseBlock
+
+    # Dense connectivity block with bottleneck layers for parameter efficiency.
+    instance = DenseBlock(inChans=1)
+
+    result = instance.call(x=torch.zeros(2, 4))
+    print(result)
+
   '''
 
   def __init__(self, inChans: int, numLayers: int = 4, growthRate: int = 32, bnSize: int = 4):
@@ -512,6 +873,16 @@ class DenseBlock(tf.keras.layers.Layer):
       numLayers (int): Number of bottleneck layers in the block. Default 4.
       growthRate (int): Number of channels added per layer. Default 32.
       bnSize (int): Bottleneck expansion factor for intermediate channels. Default 4.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TFUNetHelper import DenseBlock
+
+      # Initializes a Dense block with a specified number of bottleneck layers, growth rate, and bottlen...
+      instance = DenseBlock(inChans=1)
+
     '''
 
     super(DenseBlock, self).__init__()
@@ -540,6 +911,20 @@ class DenseBlock(tf.keras.layers.Layer):
 
     Returns:
       tensorflow.Tensor: Output tensor of shape [B, H, W, inChans + numLayers * growthRate].
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.TFUNetHelper import DenseBlock
+
+      # Forward pass through the Dense block, progressively concatenating features from all previous lay...
+      instance = DenseBlock(inChans=1)
+
+      result = instance.call(x=torch.zeros(2, 4))
+      print(result)
+
     '''
 
     # Accumulate dense features progressively.
@@ -556,6 +941,20 @@ class RecurrentConvLayer(tf.keras.layers.Layer):
   Recurrent convolutional layer with internal state feedback.
   Applies convolution repeatedly for T timesteps where each step receives feedback
   from its previous output, enabling iterative refinement of spatial features.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.TFUNetHelper import RecurrentConvLayer
+
+    # Recurrent convolutional layer with internal state feedback.
+    instance = RecurrentConvLayer(channels=3)
+
+    result = instance.call(x=torch.zeros(2, 4))
+    print(result)
+
   '''
 
   def __init__(self, channels: int, t: int = 2):
@@ -565,6 +964,16 @@ class RecurrentConvLayer(tf.keras.layers.Layer):
     Parameters:
       channels (int): Number of input/output channels.
       t (int): Number of recurrent iterations. Default 2.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TFUNetHelper import RecurrentConvLayer
+
+      # Initializes a recurrent convolutional layer with shared convolutional weights and batch normaliz...
+      instance = RecurrentConvLayer(channels=3)
+
     '''
 
     super(RecurrentConvLayer, self).__init__()
@@ -583,6 +992,20 @@ class RecurrentConvLayer(tf.keras.layers.Layer):
 
     Returns:
       tensorflow.Tensor: Output tensor of shape [B, H, W, channels] after T recurrent iterations.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.TFUNetHelper import RecurrentConvLayer
+
+      # Forward pass through the recurrent convolutional layer, iteratively refining features over T tim...
+      instance = RecurrentConvLayer(channels=3)
+
+      result = instance.call(x=torch.zeros(2, 4))
+      print(result)
+
     '''
 
     # Initialize hidden state with the input.
@@ -600,6 +1023,23 @@ class ASPP(tf.keras.layers.Layer):
   Atrous Spatial Pyramid Pooling for multi-scale context aggregation.
   Parallel dilated convolutions at multiple rates plus image pooling to capture
   objects at different scales within a single feature map.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.TFUNetHelper import ASPP
+
+    # Atrous Spatial Pyramid Pooling for multi-scale context aggregation.
+    instance = ASPP(
+      inChans=1,
+      outChans=1,
+    )
+
+    result = instance.call(x=torch.zeros(2, 4))
+    print(result)
+
   '''
 
   def __init__(self, inChans: int, outChans: int, dilations: Tuple[int] = (1, 6, 12, 18)):
@@ -610,6 +1050,19 @@ class ASPP(tf.keras.layers.Layer):
       inChans (int): Number of input channels.
       outChans (int): Number of output channels after concatenation and projection.
       dilations (Tuple[int]): Dilation rates for the 3x3 convolution branches. Default (1, 6, 12, 18).
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TFUNetHelper import ASPP
+
+      # Initializes the ASPP module with parallel convolutional branches and image pooling.
+      instance = ASPP(
+      inChans=1,
+      outChans=1,
+      )
+
     '''
 
     super(ASPP, self).__init__()
@@ -653,6 +1106,23 @@ class ASPP(tf.keras.layers.Layer):
 
     Returns:
       tensorflow.Tensor: Output tensor of shape [B, H, W, outChans] after multi-scale feature aggregation.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.TFUNetHelper import ASPP
+
+      # Forward pass through the ASPP module, aggregating multi-scale features and projecting to output ...
+      instance = ASPP(
+      inChans=1,
+      outChans=1,
+      )
+
+      result = instance.call(x=torch.zeros(2, 4))
+      print(result)
+
     '''
 
     # Record spatial dimensions for upsampling pooled features later.
@@ -676,6 +1146,20 @@ class PatchEmbedding(tf.keras.layers.Layer):
   2D image to patch embedding with optional positional encoding.
   Converts input image into non-overlapping patches via convolutional projection
   and flattens them into a sequence for transformer processing.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.TFUNetHelper import PatchEmbedding
+
+    # 2D image to patch embedding with optional positional encoding.
+    instance = PatchEmbedding(inChans=1)
+
+    result = instance.call(x=torch.zeros(2, 4))
+    print(result)
+
   '''
 
   def __init__(self, inChans: int, embedDim: int = 256, patchSize: int = 4):
@@ -686,6 +1170,16 @@ class PatchEmbedding(tf.keras.layers.Layer):
       inChans (int): Number of input channels.
       embedDim (int): Dimension of the embedding for each patch. Default 256.
       patchSize (int): Size of each patch (height and width). Default 4.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TFUNetHelper import PatchEmbedding
+
+      # Initializes a patch embedding layer that projects an input image into a sequence of patch embedd...
+      instance = PatchEmbedding(inChans=1)
+
     '''
 
     super(PatchEmbedding, self).__init__()
@@ -701,6 +1195,20 @@ class PatchEmbedding(tf.keras.layers.Layer):
 
     Returns:
       Tuple[tensorflow.Tensor, Tuple[int,int]]: Patch sequence of shape [B, N, embedDim] and tuple (patchH, patchW) representing the grid size of patches.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.TFUNetHelper import PatchEmbedding
+
+      # Forward pass through the patch embedding layer, projecting the input image into a sequence of fl...
+      instance = PatchEmbedding(inChans=1)
+
+      result = instance.call(x=torch.zeros(2, 4))
+      print(result)
+
     '''
 
     # Project image into patch embeddings.
@@ -716,6 +1224,20 @@ class TransformerBlock(tf.keras.layers.Layer):
   Standard transformer encoder block with pre-normalization.
   Multi-head self-attention followed by position-wise feed-forward network
   with layer normalization and residual connections before each sub-layer.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.TFUNetHelper import TransformerBlock
+
+    # Standard transformer encoder block with pre-normalization.
+    instance = TransformerBlock(embedDim=3)
+
+    result = instance.call(x=torch.zeros(2, 4))
+    print(result)
+
   '''
 
   def __init__(self, embedDim: int, numHeads: int = 8, mlpRatio: float = 4.0, dropout: float = 0.1):
@@ -727,6 +1249,16 @@ class TransformerBlock(tf.keras.layers.Layer):
       numHeads (int): Number of attention heads. Default 8.
       mlpRatio (float): Ratio to determine the hidden dimension of the MLP relative to embedDim. Default 4.0.
       dropout (float): Dropout rate applied after attention and MLP layers. Default 0.1.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TFUNetHelper import TransformerBlock
+
+      # Initializes a transformer encoder block with multi-head self-attention and feed-forward MLP.
+      instance = TransformerBlock(embedDim=3)
+
     '''
 
     super(TransformerBlock, self).__init__()
@@ -752,6 +1284,20 @@ class TransformerBlock(tf.keras.layers.Layer):
 
     Returns:
       tensorflow.Tensor: Output tensor of shape [B, N, embedDim] after attention and MLP processing.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.TFUNetHelper import TransformerBlock
+
+      # Forward pass through the transformer encoder block, applying pre-normalization, multi-head self-...
+      instance = TransformerBlock(embedDim=3)
+
+      result = instance.call(x=torch.zeros(2, 4))
+      print(result)
+
     '''
 
     # Pre-normalize and apply multi-head self-attention.
@@ -769,6 +1315,20 @@ class ChannelAttn(tf.keras.layers.Layer):
   Channel attention branch of CBAM using squeeze-and-excitation.
   Global average and max pooling followed by shared MLP to compute
   channel-wise attention weights that rescale feature channels.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.TFUNetHelper import ChannelAttn
+
+    # Channel attention branch of CBAM using squeeze-and-excitation.
+    instance = ChannelAttn(channels=3)
+
+    result = instance.call(x=torch.zeros(2, 4))
+    print(result)
+
   '''
 
   def __init__(self, channels: int, reduction: int = 16):
@@ -778,6 +1338,16 @@ class ChannelAttn(tf.keras.layers.Layer):
     Parameters:
       channels (int): Number of input/output channels.
       reduction (int): Reduction ratio for the bottleneck MLP. Default 16.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TFUNetHelper import ChannelAttn
+
+      # Initializes a channel attention block with global pooling and a two-layer MLP for channel recali...
+      instance = ChannelAttn(channels=3)
+
     '''
 
     super(ChannelAttn, self).__init__()
@@ -793,6 +1363,20 @@ class ChannelAttn(tf.keras.layers.Layer):
       x (tensorflow.Tensor): Input tensor of shape [B, H, W, channels].
     Returns:
       See the description above for the returned value(s).
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.TFUNetHelper import ChannelAttn
+
+      # Forward pass through the channel attention block, computing channel-wise attention weights and a...
+      instance = ChannelAttn(channels=3)
+
+      result = instance.call(x=torch.zeros(2, 4))
+      print(result)
+
     '''
 
     # Extract batch and channel dimensions and apply pooled streams.
@@ -810,6 +1394,20 @@ class SpatialAttn(tf.keras.layers.Layer):
   Spatial attention branch of CBAM using channel aggregation.
   Channel-wise average and max pooling followed by convolution to compute
   spatial attention map that highlights important regions in feature maps.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.TFUNetHelper import SpatialAttn
+
+    # Spatial attention branch of CBAM using channel aggregation.
+    instance = SpatialAttn(kernelSize=7)
+
+    result = instance.call(x=torch.zeros(2, 4))
+    print(result)
+
   '''
 
   def __init__(self, kernelSize: int = 7):
@@ -818,6 +1416,16 @@ class SpatialAttn(tf.keras.layers.Layer):
 
     Parameters:
       kernelSize (int): Size of the convolution kernel for spatial attention. Default 7.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TFUNetHelper import SpatialAttn
+
+      # Initializes a spatial attention block with a convolutional layer to compute spatial attention we...
+      instance = SpatialAttn(kernelSize=7)
+
     '''
 
     super(SpatialAttn, self).__init__()
@@ -831,6 +1439,20 @@ class SpatialAttn(tf.keras.layers.Layer):
       x (tensorflow.Tensor): Input tensor of shape [B, H, W, channels].
     Returns:
       See the description above for the returned value(s).
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.TFUNetHelper import SpatialAttn
+
+      # Forward pass through the spatial attention block, computing a spatial attention map and applying...
+      instance = SpatialAttn(kernelSize=7)
+
+      result = instance.call(x=torch.zeros(2, 4))
+      print(result)
+
     '''
 
     # Aggregate along channel axis using average and max pooling.
@@ -847,6 +1469,20 @@ class CBAM(tf.keras.layers.Layer):
   Convolutional Block Attention Module (channel + spatial attention).
   Sequential channel attention followed by spatial attention to adaptively
   refine feature maps along both channel and spatial dimensions.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.TFUNetHelper import CBAM
+
+    # Convolutional Block Attention Module (channel + spatial attention).
+    instance = CBAM(channels=3)
+
+    result = instance.call(x=torch.zeros(2, 4))
+    print(result)
+
   '''
 
   def __init__(self, channels: int, reduction: int = 16):
@@ -856,6 +1492,16 @@ class CBAM(tf.keras.layers.Layer):
     Parameters:
       channels (int): Number of input/output channels.
       reduction (int): Reduction ratio for the channel attention MLP. Default 16.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TFUNetHelper import CBAM
+
+      # Initializes a CBAM module with channel and spatial attention branches.
+      instance = CBAM(channels=3)
+
     '''
 
     super(CBAM, self).__init__()
@@ -871,6 +1517,20 @@ class CBAM(tf.keras.layers.Layer):
 
     Returns:
       tensorflow.Tensor: Output tensor of shape [B, H, W, channels] after attention refinement.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.TFUNetHelper import CBAM
+
+      # Forward pass through the CBAM module, applying channel attention followed by spatial attention.
+      instance = CBAM(channels=3)
+
+      result = instance.call(x=torch.zeros(2, 4))
+      print(result)
+
     '''
 
     x = self.channelAttn(x)
@@ -898,6 +1558,20 @@ class UNet(tf.keras.Model):
 
   Returns:
     tensorflow.Tensor: Logits tensor of shape [B, H, W, numClasses].
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.TFUNetHelper import UNet
+
+    # Standard 2D U-Net implemented with tf.keras.
+    instance = UNet(inputChannels=3)
+
+    result = instance.call(x=np.zeros((4, 4)))
+    print(result)
+
   '''
 
   # Initialize UNet architecture.
@@ -905,6 +1579,26 @@ class UNet(tf.keras.Model):
     self, inputChannels: int = 3, numClasses: int = 2, baseChannels: int = 64,
     useConvTranspose2d: bool = True
   ):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      inputChannels (int, Optional): Value supplied by the caller. Default is 3.
+      numClasses (int, Optional): Value supplied by the caller. Default is 2.
+      baseChannels (int, Optional): Value supplied by the caller. Default is 64.
+      useConvTranspose2d (bool, Optional): Value supplied by the caller. Default is True.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TFUNetHelper import UNet
+
+      # Initialize the u net instance.
+      instance = UNet()
+      print(instance)
+
+    '''
     super(UNet, self).__init__()
     # Encoder blocks and pooling layers.
     self.enc1 = DoubleConv(inputChannels, baseChannels)
@@ -957,6 +1651,20 @@ class UNet(tf.keras.Model):
 
     Returns:
       the value of `logits`.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.TFUNetHelper import UNet
+
+      # Execute ``call``.
+      instance = UNet(inputChannels=3)
+
+      result = instance.call(x=np.zeros((4, 4)))
+      print(result)
+
     '''
 
     # Encoder forward.
@@ -1028,6 +1736,20 @@ class DynamicUNet(tf.keras.Model):
 
   Returns:
     tensorflow.Tensor: Logits tensor of shape [B, H, W, numClasses].
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.TFUNetHelper import DynamicUNet
+
+    # Configurable U-Net implementation with variable depth.
+    instance = DynamicUNet(inputChannels=3)
+
+    result = instance.call(x=np.zeros((4, 4)))
+    print(result)
+
   '''
 
   # Initialize dynamic UNet components.
@@ -1035,6 +1757,30 @@ class DynamicUNet(tf.keras.Model):
     self, inputChannels: int = 3, numClasses: int = 2, baseChannels: int = 64, depth: int = 4,
     upMode: str = "transpose", norm: str = "batch", dropout: float = 0.0, residual: bool = False
   ):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      inputChannels (int, Optional): Value supplied by the caller. Default is 3.
+      numClasses (int, Optional): Value supplied by the caller. Default is 2.
+      baseChannels (int, Optional): Value supplied by the caller. Default is 64.
+      depth (int, Optional): Value supplied by the caller. Default is 4.
+      upMode (str, Optional): Value supplied by the caller. Default is 'transpose'.
+      norm (str, Optional): Value supplied by the caller. Default is 'batch'.
+      dropout (float, Optional): Value supplied by the caller. Default is 0.0.
+      residual (bool, Optional): Value supplied by the caller. Default is False.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TFUNetHelper import DynamicUNet
+
+      # Initialize the dynamic u net instance.
+      instance = DynamicUNet()
+      print(instance)
+
+    '''
     super(DynamicUNet, self).__init__()
     # Validate arguments.
     assert (depth >= 1)
@@ -1079,6 +1825,20 @@ class DynamicUNet(tf.keras.Model):
 
     Returns:
       the value of `logits`.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.TFUNetHelper import DynamicUNet
+
+      # Execute ``call``.
+      instance = DynamicUNet(inputChannels=3)
+
+      result = instance.call(x=np.zeros((4, 4)))
+      print(result)
+
     '''
 
     # Collect encoder features for skip connections.
@@ -1125,10 +1885,44 @@ class AttentionUNet(tf.keras.Model):
 
   Returns:
     tensorflow.Tensor: Logits tensor of shape [B, H, W, numClasses].
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.TFUNetHelper import AttentionUNet
+
+    # Attention U-Net variant with gating on skip connections.
+    instance = AttentionUNet(inputChannels=3)
+
+    result = instance.call(x=np.zeros((4, 4)))
+    print(result)
+
   '''
 
   # Initialize Attention U-Net.
   def __init__(self, inputChannels=3, numClasses=2, baseChannels=64, useConvTranspose2d=True):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      inputChannels (Any, Optional): Value supplied by the caller. Default is 3.
+      numClasses (Any, Optional): Value supplied by the caller. Default is 2.
+      baseChannels (Any, Optional): Value supplied by the caller. Default is 64.
+      useConvTranspose2d (Any, Optional): Value supplied by the caller. Default is True.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TFUNetHelper import AttentionUNet
+
+      # Initialize the attention u net instance.
+      instance = AttentionUNet()
+      print(instance)
+
+    '''
     super(AttentionUNet, self).__init__()
     # Encoder blocks.
     self.enc1 = DoubleConv(inputChannels, baseChannels)
@@ -1183,6 +1977,20 @@ class AttentionUNet(tf.keras.Model):
 
     Returns:
       the value of `logits`.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.TFUNetHelper import AttentionUNet
+
+      # Execute ``call``.
+      instance = AttentionUNet(inputChannels=3)
+
+      result = instance.call(x=np.zeros((4, 4)))
+      print(result)
+
     '''
 
     # Encoder forward and pooling.
@@ -1239,10 +2047,44 @@ class MobileUNet(tf.keras.Model):
 
   Returns:
     tensorflow.Tensor: Logits tensor of shape [B, H, W, numClasses].
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.TFUNetHelper import MobileUNet
+
+    # Lightweight U-Net using depthwise separable convolutions.
+    instance = MobileUNet(inputChannels=3)
+
+    result = instance.call(x=np.zeros((4, 4)))
+    print(result)
+
   '''
 
   # Initialize MobileUNet using depthwise separable conv blocks.
   def __init__(self, inputChannels=3, numClasses=2, baseChannels=32, useConvTranspose2d=True):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      inputChannels (Any, Optional): Value supplied by the caller. Default is 3.
+      numClasses (Any, Optional): Value supplied by the caller. Default is 2.
+      baseChannels (Any, Optional): Value supplied by the caller. Default is 32.
+      useConvTranspose2d (Any, Optional): Value supplied by the caller. Default is True.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TFUNetHelper import MobileUNet
+
+      # Initialize the mobile u net instance.
+      instance = MobileUNet()
+      print(instance)
+
+    '''
     super(MobileUNet, self).__init__()
     self.enc1 = tf.keras.Sequential(
       [DepthwiseSeparableConv(inputChannels, baseChannels), DepthwiseSeparableConv(baseChannels, baseChannels)])
@@ -1299,6 +2141,20 @@ class MobileUNet(tf.keras.Model):
 
     Returns:
       the value of `logits`.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.TFUNetHelper import MobileUNet
+
+      # Execute ``call``.
+      instance = MobileUNet(inputChannels=3)
+
+      result = instance.call(x=np.zeros((4, 4)))
+      print(result)
+
     '''
 
     e1 = self.enc1(x, training=training)
@@ -1350,10 +2206,44 @@ class ResidualUNet(tf.keras.Model):
 
   Returns:
     tensorflow.Tensor: Logits tensor of shape [B, H, W, numClasses].
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.TFUNetHelper import ResidualUNet
+
+    # Residual U-Net variant built from ResidualBlock components.
+    instance = ResidualUNet(inputChannels=3)
+
+    result = instance.call(x=np.zeros((4, 4)))
+    print(result)
+
   '''
 
   # Initialize ResidualUNet architecture.
   def __init__(self, inputChannels=3, numClasses=2, baseChannels=64, useConvTranspose2d=True):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      inputChannels (Any, Optional): Value supplied by the caller. Default is 3.
+      numClasses (Any, Optional): Value supplied by the caller. Default is 2.
+      baseChannels (Any, Optional): Value supplied by the caller. Default is 64.
+      useConvTranspose2d (Any, Optional): Value supplied by the caller. Default is True.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TFUNetHelper import ResidualUNet
+
+      # Initialize the residual u net instance.
+      instance = ResidualUNet()
+      print(instance)
+
+    '''
     super(ResidualUNet, self).__init__()
     self.enc1 = ResidualBlock(inputChannels, baseChannels)
     self.pool1 = tf.keras.layers.MaxPool2D(2)
@@ -1399,6 +2289,20 @@ class ResidualUNet(tf.keras.Model):
 
     Returns:
       the result of `finalConv(...)`.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.TFUNetHelper import ResidualUNet
+
+      # Execute ``call``.
+      instance = ResidualUNet(inputChannels=3)
+
+      result = instance.call(x=np.zeros((4, 4)))
+      print(result)
+
     '''
 
     e1 = self.enc1(x, training=training)
@@ -1451,10 +2355,45 @@ class SEUNet(tf.keras.Model):
 
   Returns:
     tensorflow.Tensor: Logits tensor of shape [B, H, W, numClasses].
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.TFUNetHelper import SEUNet
+
+    # U-Net with Squeeze-and-Excitation modules applied to encoder and center.
+    instance = SEUNet(inputChannels=3)
+
+    result = instance.call(x=np.zeros((4, 4)))
+    print(result)
+
   '''
 
   # Initialize SE-UNet architecture.
   def __init__(self, inputChannels=3, numClasses=2, baseChannels=64, useConvTranspose2d=True, seReduction=16):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      inputChannels (Any, Optional): Value supplied by the caller. Default is 3.
+      numClasses (Any, Optional): Value supplied by the caller. Default is 2.
+      baseChannels (Any, Optional): Value supplied by the caller. Default is 64.
+      useConvTranspose2d (Any, Optional): Value supplied by the caller. Default is True.
+      seReduction (Any, Optional): Value supplied by the caller. Default is 16.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TFUNetHelper import SEUNet
+
+      # Initialize the seu net instance.
+      instance = SEUNet()
+      print(instance)
+
+    '''
     super(SEUNet, self).__init__()
     self.enc1 = DoubleConv(inputChannels, baseChannels)
     self.se1 = SEBlock(baseChannels, reduction=seReduction)
@@ -1513,6 +2452,20 @@ class SEUNet(tf.keras.Model):
 
     Returns:
       the result of `finalConv(...)`.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.TFUNetHelper import SEUNet
+
+      # Execute ``call``.
+      instance = SEUNet(inputChannels=3)
+
+      result = instance.call(x=np.zeros((4, 4)))
+      print(result)
+
     '''
 
     e1 = self.enc1(x, training=training)
@@ -1573,9 +2526,43 @@ class ResidualAttentionUNet(tf.keras.Model):
 
   Returns:
     tensorflow.Tensor: Logits tensor of shape [B, H, W, numClasses].
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.TFUNetHelper import ResidualAttentionUNet
+
+    # Residual U-Net combined with Attention Gates.
+    instance = ResidualAttentionUNet(inputChannels=3)
+
+    result = instance.call(x=np.zeros((4, 4)))
+    print(result)
+
   '''
 
   def __init__(self, inputChannels=3, numClasses=2, baseChannels=64, useConvTranspose2d=True):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      inputChannels (Any, Optional): Value supplied by the caller. Default is 3.
+      numClasses (Any, Optional): Value supplied by the caller. Default is 2.
+      baseChannels (Any, Optional): Value supplied by the caller. Default is 64.
+      useConvTranspose2d (Any, Optional): Value supplied by the caller. Default is True.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TFUNetHelper import ResidualAttentionUNet
+
+      # Initialize the residual attention u net instance.
+      instance = ResidualAttentionUNet()
+      print(instance)
+
+    '''
     super(ResidualAttentionUNet, self).__init__()
     # Encoder residual blocks and pooling.
     self.enc1 = ResidualBlock(inputChannels, baseChannels)
@@ -1631,6 +2618,20 @@ class ResidualAttentionUNet(tf.keras.Model):
 
     Returns:
       the result of `finalConv(...)`.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.TFUNetHelper import ResidualAttentionUNet
+
+      # Execute ``call``.
+      instance = ResidualAttentionUNet(inputChannels=3)
+
+      result = instance.call(x=np.zeros((4, 4)))
+      print(result)
+
     '''
 
     # Encoder.
@@ -1688,9 +2689,43 @@ class MultiResUNet(tf.keras.Model):
 
   Returns:
     tensorflow.Tensor: Logits tensor of shape [B, H, W, numClasses].
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.TFUNetHelper import MultiResUNet
+
+    # MultiResUNet using MultiResBlock at each stage.
+    instance = MultiResUNet(inputChannels=3)
+
+    result = instance.call(x=np.zeros((4, 4)))
+    print(result)
+
   '''
 
   def __init__(self, inputChannels=3, numClasses=2, baseChannels=64, useConvTranspose2d=True):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      inputChannels (Any, Optional): Value supplied by the caller. Default is 3.
+      numClasses (Any, Optional): Value supplied by the caller. Default is 2.
+      baseChannels (Any, Optional): Value supplied by the caller. Default is 64.
+      useConvTranspose2d (Any, Optional): Value supplied by the caller. Default is True.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TFUNetHelper import MultiResUNet
+
+      # Initialize the multi res u net instance.
+      instance = MultiResUNet()
+      print(instance)
+
+    '''
     super(MultiResUNet, self).__init__()
     # Encoder MultiRes blocks.
     self.enc1 = MultiResBlock(inputChannels, baseChannels)
@@ -1737,6 +2772,20 @@ class MultiResUNet(tf.keras.Model):
 
     Returns:
       the result of `finalConv(...)`.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.TFUNetHelper import MultiResUNet
+
+      # Execute ``call``.
+      instance = MultiResUNet(inputChannels=3)
+
+      result = instance.call(x=np.zeros((4, 4)))
+      print(result)
+
     '''
 
     e1 = self.enc1(x, training=training)
@@ -1788,30 +2837,60 @@ class DenseUNet(tf.keras.Model):
 
   Returns:
     tensorflow.Tensor: Logits tensor of shape [B, H, W, numClasses].
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.TFUNetHelper import DenseUNet
+
+    # DenseUNet integrating DenseBlocks and transition convolutions.
+    instance = DenseUNet(inputChannels=3)
+
+    result = instance.call(x=np.zeros((4, 4)))
+    print(result)
+
   '''
 
   def __init__(self, inputChannels=3, numClasses=2, baseChannels=32, useConvTranspose2d=True):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      inputChannels (Any, Optional): Value supplied by the caller. Default is 3.
+      numClasses (Any, Optional): Value supplied by the caller. Default is 2.
+      baseChannels (Any, Optional): Value supplied by the caller. Default is 32.
+      useConvTranspose2d (Any, Optional): Value supplied by the caller. Default is True.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TFUNetHelper import DenseUNet
+
+      # Initialize the dense u net instance.
+      instance = DenseUNet()
+      print(instance)
+
+    '''
     super(DenseUNet, self).__init__()
     # Growth controls for Dense blocks.
     growth = max(4, baseChannels // 2)
     # Encoder dense blocks and transition convs.
     self.enc1 = DenseBlock(inputChannels, numLayers=3, growthRate=growth)
-    out1 = inputChannels + 3 * growth
     self.trans1 = tf.keras.layers.Conv2D(baseChannels, 1)
     self.pool1 = tf.keras.layers.MaxPool2D(2)
 
     self.enc2 = DenseBlock(baseChannels, numLayers=3, growthRate=growth)
-    out2 = baseChannels + 3 * growth
     self.trans2 = tf.keras.layers.Conv2D(baseChannels * 2, 1)
     self.pool2 = tf.keras.layers.MaxPool2D(2)
 
     self.enc3 = DenseBlock(baseChannels * 2, numLayers=3, growthRate=growth)
-    out3 = baseChannels * 2 + 3 * growth
     self.trans3 = tf.keras.layers.Conv2D(baseChannels * 4, 1)
     self.pool3 = tf.keras.layers.MaxPool2D(2)
 
     self.enc4 = DenseBlock(baseChannels * 4, numLayers=3, growthRate=growth)
-    out4 = baseChannels * 4 + 3 * growth
     self.trans4 = tf.keras.layers.Conv2D(baseChannels * 8, 1)
     self.pool4 = tf.keras.layers.MaxPool2D(2)
 
@@ -1854,6 +2933,20 @@ class DenseUNet(tf.keras.Model):
 
     Returns:
       the result of `finalConv(...)`.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.TFUNetHelper import DenseUNet
+
+      # Execute ``call``.
+      instance = DenseUNet(inputChannels=3)
+
+      result = instance.call(x=np.zeros((4, 4)))
+      print(result)
+
     '''
 
     # Encoder 1.
@@ -1917,9 +3010,44 @@ class R2UNet(tf.keras.Model):
 
   Returns:
     tensorflow.Tensor: Logits tensor of shape [B, H, W, numClasses].
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.TFUNetHelper import R2UNet
+
+    # Recurrent Residual U-Net using recurrent convolution layers.
+    instance = R2UNet(inputChannels=3)
+
+    result = instance.call(x=np.zeros((4, 4)))
+    print(result)
+
   '''
 
   def __init__(self, inputChannels=3, numClasses=2, baseChannels=64, useConvTranspose2d=True, t=2):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      inputChannels (Any, Optional): Value supplied by the caller. Default is 3.
+      numClasses (Any, Optional): Value supplied by the caller. Default is 2.
+      baseChannels (Any, Optional): Value supplied by the caller. Default is 64.
+      useConvTranspose2d (Any, Optional): Value supplied by the caller. Default is True.
+      t (Any, Optional): Value supplied by the caller. Default is 2.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TFUNetHelper import R2UNet
+
+      # Initialize the r 2 u net instance.
+      instance = R2UNet()
+      print(instance)
+
+    '''
     super(R2UNet, self).__init__()
     # Initial conv projections and recurrent conv layers.
     self.in1 = tf.keras.layers.Conv2D(baseChannels, 3, padding="same")
@@ -1974,6 +3102,20 @@ class R2UNet(tf.keras.Model):
 
     Returns:
       the result of `finalConv(...)`.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.TFUNetHelper import R2UNet
+
+      # Execute ``call``.
+      instance = R2UNet(inputChannels=3)
+
+      result = instance.call(x=np.zeros((4, 4)))
+      print(result)
+
     '''
 
     i1 = self.in1(x)
@@ -2031,9 +3173,43 @@ class ASPPUNet(tf.keras.Model):
 
   Returns:
     tensorflow.Tensor: Logits tensor of shape [B, H, W, numClasses].
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.TFUNetHelper import ASPPUNet
+
+    # U-Net with ASPP at the bottleneck.
+    instance = ASPPUNet(inputChannels=3)
+
+    result = instance.call(x=np.zeros((4, 4)))
+    print(result)
+
   '''
 
   def __init__(self, inputChannels=3, numClasses=2, baseChannels=64, useConvTranspose2d=True):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      inputChannels (Any, Optional): Value supplied by the caller. Default is 3.
+      numClasses (Any, Optional): Value supplied by the caller. Default is 2.
+      baseChannels (Any, Optional): Value supplied by the caller. Default is 64.
+      useConvTranspose2d (Any, Optional): Value supplied by the caller. Default is True.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TFUNetHelper import ASPPUNet
+
+      # Initialize the asppu net instance.
+      instance = ASPPUNet()
+      print(instance)
+
+    '''
     super(ASPPUNet, self).__init__()
     # Encoder path.
     self.enc1 = DoubleConv(inputChannels, baseChannels)
@@ -2082,6 +3258,20 @@ class ASPPUNet(tf.keras.Model):
 
     Returns:
       the result of `finalConv(...)`.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.TFUNetHelper import ASPPUNet
+
+      # Execute ``call``.
+      instance = ASPPUNet(inputChannels=3)
+
+      result = instance.call(x=np.zeros((4, 4)))
+      print(result)
+
     '''
 
     e1 = self.enc1(x, training=training)
@@ -2137,10 +3327,47 @@ class TransUNet(tf.keras.Model):
 
   Returns:
     tensorflow.Tensor: Logits tensor of shape [B, H, W, numClasses].
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.TFUNetHelper import TransUNet
+
+    # Transformer-enhanced U-Net with a small transformer stack at the bottleneck.
+    instance = TransUNet(inputChannels=3)
+
+    result = instance.call(x=np.zeros((4, 4)))
+    print(result)
+
   '''
 
   def __init__(self, inputChannels=3, numClasses=2, baseChannels=64, embedDim=256, numHeads=8, numEncoders=2,
                useConvTranspose2d=True):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      inputChannels (Any, Optional): Value supplied by the caller. Default is 3.
+      numClasses (Any, Optional): Value supplied by the caller. Default is 2.
+      baseChannels (Any, Optional): Value supplied by the caller. Default is 64.
+      embedDim (Any, Optional): Value supplied by the caller. Default is 256.
+      numHeads (Any, Optional): Value supplied by the caller. Default is 8.
+      numEncoders (Any, Optional): Value supplied by the caller. Default is 2.
+      useConvTranspose2d (Any, Optional): Value supplied by the caller. Default is True.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TFUNetHelper import TransUNet
+
+      # Initialize the trans u net instance.
+      instance = TransUNet()
+      print(instance)
+
+    '''
     super(TransUNet, self).__init__()
     # Encoder.
     self.enc1 = DoubleConv(inputChannels, baseChannels)
@@ -2192,6 +3419,20 @@ class TransUNet(tf.keras.Model):
 
     Returns:
       the result of `finalConv(...)`.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.TFUNetHelper import TransUNet
+
+      # Execute ``call``.
+      instance = TransUNet(inputChannels=3)
+
+      result = instance.call(x=np.zeros((4, 4)))
+      print(result)
+
     '''
 
     e1 = self.enc1(x, training=training)
@@ -2206,7 +3447,6 @@ class TransUNet(tf.keras.Model):
     patches, (ph, pw) = self.patchEmbed(p4)
     t = self.transformer(patches, training=training)
     b = tf.shape(t)[0]
-    n = tf.shape(t)[1]
     d = tf.shape(t)[2]
     # Reshape transformer output back to spatial grid and project.
     t = tf.reshape(tf.transpose(t, perm=[0, 2, 1]), (b, d, ph, pw))
@@ -2253,9 +3493,43 @@ class CBAMUNet(tf.keras.Model):
 
   Returns:
     tensorflow.Tensor: Logits tensor of shape [B, H, W, numClasses].
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.TFUNetHelper import CBAMUNet
+
+    # U-Net variant applying CBAM attention to encoder skip features.
+    instance = CBAMUNet(inputChannels=3)
+
+    result = instance.call(x=np.zeros((4, 4)))
+    print(result)
+
   '''
 
   def __init__(self, inputChannels=3, numClasses=2, baseChannels=64, useConvTranspose2d=True):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      inputChannels (Any, Optional): Value supplied by the caller. Default is 3.
+      numClasses (Any, Optional): Value supplied by the caller. Default is 2.
+      baseChannels (Any, Optional): Value supplied by the caller. Default is 64.
+      useConvTranspose2d (Any, Optional): Value supplied by the caller. Default is True.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TFUNetHelper import CBAMUNet
+
+      # Initialize the cbamu net instance.
+      instance = CBAMUNet()
+      print(instance)
+
+    '''
     super(CBAMUNet, self).__init__()
     # Encoder.
     self.enc1 = DoubleConv(inputChannels, baseChannels)
@@ -2307,6 +3581,20 @@ class CBAMUNet(tf.keras.Model):
 
     Returns:
       the result of `finalConv(...)`.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.TFUNetHelper import CBAMUNet
+
+      # Execute ``call``.
+      instance = CBAMUNet(inputChannels=3)
+
+      result = instance.call(x=np.zeros((4, 4)))
+      print(result)
+
     '''
 
     e1 = self.enc1(x, training=training)
@@ -2356,9 +3644,43 @@ class EfficientUNet(tf.keras.Model):
 
   Returns:
     tensorflow.Tensor: Logits tensor of shape [B, H, W, numClasses].
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.TFUNetHelper import EfficientUNet
+
+    # Efficient wrapper around MobileUNet.
+    instance = EfficientUNet(inputChannels=3)
+
+    result = instance.call(x=np.zeros((4, 4)))
+    print(result)
+
   '''
 
   def __init__(self, inputChannels=3, numClasses=2, baseChannels=32, useConvTranspose2d=True):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      inputChannels (Any, Optional): Value supplied by the caller. Default is 3.
+      numClasses (Any, Optional): Value supplied by the caller. Default is 2.
+      baseChannels (Any, Optional): Value supplied by the caller. Default is 32.
+      useConvTranspose2d (Any, Optional): Value supplied by the caller. Default is True.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TFUNetHelper import EfficientUNet
+
+      # Initialize the efficient u net instance.
+      instance = EfficientUNet()
+      print(instance)
+
+    '''
     super(EfficientUNet, self).__init__()
     self.model = MobileUNet(inputChannels=inputChannels, numClasses=numClasses, baseChannels=baseChannels,
                             useConvTranspose2d=useConvTranspose2d)
@@ -2375,6 +3697,20 @@ class EfficientUNet(tf.keras.Model):
 
     Returns:
       the result of `model(...)`.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.TFUNetHelper import EfficientUNet
+
+      # Execute ``call``.
+      instance = EfficientUNet(inputChannels=3)
+
+      result = instance.call(x=np.zeros((4, 4)))
+      print(result)
+
     '''
 
     return self.model(x, training=training)
@@ -2398,9 +3734,44 @@ class BoundaryAwareUNet(tf.keras.Model):
 
   Returns:
     Tuple[tensorflow.Tensor, tensorflow.Tensor]: (segmentation_logits, boundary_map)
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.TFUNetHelper import BoundaryAwareUNet
+
+    # Boundary-aware U-Net with explicit boundary detection branch.
+    instance = BoundaryAwareUNet(inputChannels=3)
+
+    result = instance.call(x=np.zeros((4, 4)))
+    print(result)
+
   '''
 
   def __init__(self, inputChannels=3, numClasses=2, baseChannels=64, useConvTranspose2d=True, boundaryWeight=0.5):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      inputChannels (Any, Optional): Value supplied by the caller. Default is 3.
+      numClasses (Any, Optional): Value supplied by the caller. Default is 2.
+      baseChannels (Any, Optional): Value supplied by the caller. Default is 64.
+      useConvTranspose2d (Any, Optional): Value supplied by the caller. Default is True.
+      boundaryWeight (Any, Optional): Value supplied by the caller. Default is 0.5.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TFUNetHelper import BoundaryAwareUNet
+
+      # Initialize the boundary aware u net instance.
+      instance = BoundaryAwareUNet()
+      print(instance)
+
+    '''
     super(BoundaryAwareUNet, self).__init__()
     self.boundaryWeight = boundaryWeight
     # Build encoder and boundary encoder pathways.
@@ -2478,6 +3849,20 @@ class BoundaryAwareUNet(tf.keras.Model):
 
     Returns:
       a sequence.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.TFUNetHelper import BoundaryAwareUNet
+
+      # Execute ``call``.
+      instance = BoundaryAwareUNet(inputChannels=3)
+
+      result = instance.call(x=np.zeros((4, 4)))
+      print(result)
+
     '''
 
     # Encode main path.
@@ -2579,6 +3964,18 @@ class VNet(tf.keras.Model):
 
   Returns:
     tensorflow.Tensor: Logits tensor of shape [B, H, W, numClasses].
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.TFUNetHelper import VNet
+
+    # V-Net style residual encoder-decoder implemented as a lazily-built Model subclass.
+    instance = VNet(inputSize=(256, 256, 1))
+
+    instance.build(input_shape=None)
+
   '''
 
   def __init__(
@@ -2593,8 +3990,33 @@ class VNet(tf.keras.Model):
     noOfLevels=5,
     numClasses: int = 1,
   ):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      inputSize (Any, Optional): Value supplied by the caller. Default is (256, 256, 1).
+      kernelInitializer (Any, Optional): Value supplied by the caller. Default is 'he_normal'.
+      dropoutRatio (Any, Optional): Value supplied by the caller. Default is 0.0.
+      dropoutType (Any, Optional): Value supplied by the caller. Default is 'spatial'.
+      activation (Any, Optional): Value supplied by the caller. Default is 'relu'.
+      applyBatchNorm (Any, Optional): Value supplied by the caller. Default is False.
+      concatenateType (Any, Optional): Value supplied by the caller. Default is 'concatenate'.
+      noOfLevels (Any, Optional): Value supplied by the caller. Default is 5.
+      numClasses (int, Optional): Value supplied by the caller. Default is 1.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TFUNetHelper import VNet
+
+      # Initialize the v net instance.
+      instance = VNet()
+      print(instance)
+
+    '''
     super(VNet, self).__init__()
-    # Store configuration; the internal functional model will be created lazily
+    # Store configuration; the internal functional model will be created lazily.
     # on the first call so that construction does not require input tensors.
     self.inputSize = inputSize
     self.kernelInitializer = kernelInitializer
@@ -2608,6 +4030,21 @@ class VNet(tf.keras.Model):
     self._model = None
 
   def _build_internal_model(self):
+    r'''
+    Reuse the original functional builder's code to construct an inner Model.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TFUNetHelper import VNet
+
+      # Reuse the original functional builder's code to construct an inner Model.
+      instance = VNet()
+      result = instance._build_internal_model()
+      print(result)
+
+    '''
     # Reuse the original functional builder's code to construct an inner Model.
     inputs = tf.keras.Input(shape=self.inputSize)
 
@@ -2625,6 +4062,21 @@ class VNet(tf.keras.Model):
 
       Returns:
         the value of `x`.
+
+      Examples
+      --------
+      .. code-block:: python
+
+        import numpy as np
+        from HMB.TFUNetHelper import ConvBlock
+
+        # Execute ``ConvBlock``.
+        result = ConvBlock(
+        x=np.zeros((4, 4)),
+        filters=None,
+        )
+        print(result)
+
       '''
 
       # Apply a Conv2D layer with specified filters and kernel size.
@@ -2653,6 +4105,21 @@ class VNet(tf.keras.Model):
 
       Returns:
         the value of `out`.
+
+      Examples
+      --------
+      .. code-block:: python
+
+        import numpy as np
+        from HMB.TFUNetHelper import ResidualBlock
+
+        # Execute ``ResidualBlock``.
+        result = ResidualBlock(
+        x=np.zeros((4, 4)),
+        filters=None,
+        )
+        print(result)
+
       '''
 
       # Preserve the shortcut for residual addition.
@@ -2673,17 +4140,48 @@ class VNet(tf.keras.Model):
       # Return the residual output.
       return out
 
-    # Small helper layer that resizes a tensor to match the spatial size of a
-    # reference tensor. Wrapping tf.image.resize in a Keras Layer ensures the
+    # Small helper layer that resizes a tensor to match the spatial size of a.
+    # reference tensor. Wrapping tf.image.resize in a Keras Layer ensures the.
     # op can accept KerasTensors when building the functional model.
     class ResizeToMatch(tf.keras.layers.Layer):
       r'''
       ResizeToMatch: building block of the HMB Helpers Package. Subclass of tf.keras.layers.Layer.
 
       This class implements one self-contained component. Public methods: call.
+
+      Examples
+      --------
+      .. code-block:: python
+
+        import numpy as np
+        from HMB.TFUNetHelper import ResizeToMatch
+
+        # ResizeToMatch: building block of the HMB Helpers Package.
+        instance = ResizeToMatch()
+
+        result = instance.call(inputs=np.zeros((4, 4)))
+        print(result)
+
       '''
 
       def __init__(self, **kwargs):
+        r'''
+        Initialize the instance.
+
+        Parameters:
+          **kwargs (Any): Additional values forwarded by the caller.
+
+        Examples
+        --------
+        .. code-block:: python
+
+          from HMB.TFUNetHelper import ResizeToMatch
+
+          # Initialize the resize to match instance.
+          instance = ResizeToMatch(**kwargs=None)
+          print(instance)
+
+        '''
         super(ResizeToMatch, self).__init__(**kwargs)
 
       def call(self, inputs):
@@ -2697,6 +4195,20 @@ class VNet(tf.keras.Model):
 
         Returns:
           the result of `resize(...)`.
+
+        Examples
+        --------
+        .. code-block:: python
+
+          import numpy as np
+          from HMB.TFUNetHelper import ResizeToMatch
+
+          # Execute ``call``.
+          instance = ResizeToMatch()
+
+          result = instance.call(inputs=np.zeros((4, 4)))
+          print(result)
+
         '''
 
         # inputs is a list or tuple (x, ref) where `x` is resized to match `ref`.
@@ -2773,10 +4285,22 @@ class VNet(tf.keras.Model):
 
     Returns:
       None. The procedure only produces side effects.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TFUNetHelper import VNet
+
+      # Execute ``build``.
+      instance = VNet(inputSize=(256, 256, 1))
+
+      instance.build(input_shape=None)
+
     '''
 
     # Construct the internal functional model during the Keras build phase.
-    # Creating sub-layers here ensures no new state is added after the layer
+    # Creating sub-layers here ensures no new state is added after the layer.
     # is marked as built which would raise an error.
     if (self._model is None):
       self._model = self._build_internal_model()
@@ -2795,6 +4319,20 @@ class VNet(tf.keras.Model):
 
     Returns:
       the result of `_model(...)`.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.TFUNetHelper import VNet
+
+      # Execute ``call``.
+      instance = VNet(inputSize=(256, 256, 1))
+
+      result = instance.call(x=np.zeros((4, 4)))
+      print(result)
+
     '''
 
     # Forward the input through the internal functional model.
@@ -2807,6 +4345,18 @@ class SegNet(tf.keras.Model):
   Memory-efficient encoder-decoder network supporting VGG16, ResNet50,
   MobileNetV2, or Vanilla backbones. Uses Functional API internally for
   optimal graph construction and memory usage.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.TFUNetHelper import SegNet
+
+    # SegNet architecture for multi-class semantic segmentation (Class-based Implementation).
+    instance = SegNet(inputChannels=3)
+
+    instance.BuildEncoderLayers()
+
   '''
 
   def __init__(
@@ -2828,6 +4378,16 @@ class SegNet(tf.keras.Model):
       encoder (str): Backbone type: "VGG16", "ResNet50", "MobileNet", or "Vanilla".
       inputSize (tuple, Optional): Fixed input shape (H, W, C). None = dynamic.
       useBias (bool): Whether Conv layers use bias. Default False (BN compatible).
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TFUNetHelper import SegNet
+
+      # Initialize SegNet with specified configuration.
+      instance = SegNet(inputChannels=3)
+
     '''
 
     # Call parent constructor with a descriptive name.
@@ -2884,7 +4444,7 @@ class SegNet(tf.keras.Model):
       # Mark that a fixed shape functional model should be built.
       self._is_fixed_shape = True
 
-# === Build Model Components: encoder, decoder and head. ===
+    # === Build Model Components: encoder, decoder and head. ===
     # Initialize encoder layers based on selected backbone.
     self.BuildEncoderLayers()
 
@@ -2906,8 +4466,18 @@ class SegNet(tf.keras.Model):
 
     Raises:
       ValueError: If an unsupported encoder type is specified.
-    Returns:
-      None.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TFUNetHelper import SegNet
+
+      # Initialize encoder backbone layers based on selected type.
+      instance = SegNet(inputChannels=3)
+
+      instance.BuildEncoderLayers()
+
     '''
 
     # Route to the encoder initializer for the selected backbone.
@@ -2932,6 +4502,19 @@ class SegNet(tf.keras.Model):
     VGG16-style encoder: 4 blocks returning feature levels at strides 2,4,8,16.
     Returns:
       See the description above for the returned value(s).
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TFUNetHelper import SegNet
+
+      # VGG16-style encoder: 4 blocks returning feature levels at strides 2,4,8,16.
+      instance = SegNet(inputChannels=3)
+
+      result = instance.InitVggEncoder()
+      print(result)
+
     '''
 
     # Local helper to create a VGG block returning convolutional layers and a pooling layer.
@@ -2947,6 +4530,20 @@ class SegNet(tf.keras.Model):
 
       Returns:
         the value of `layersList`.
+
+      Examples
+      --------
+      .. code-block:: python
+
+        from HMB.TFUNetHelper import vggBlock
+
+        # Execute ``vggBlock``.
+        result = vggBlock(
+        filters=None,
+        blockNum=None,
+        )
+        print(result)
+
       '''
 
       # Container for layers in this block.
@@ -2978,8 +4575,18 @@ class SegNet(tf.keras.Model):
   def InitResnet50Encoder(self):
     r'''
     ResNet50 encoder using keras.applications for memory efficiency.
-    Returns:
-      None.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TFUNetHelper import SegNet
+
+      # ResNet50 encoder using keras.applications for memory efficiency.
+      instance = SegNet(inputChannels=3)
+
+      instance.InitResnet50Encoder()
+
     '''
 
     # We'll build this dynamically in RunResnetEncoder to avoid graph duplication.
@@ -2988,8 +4595,18 @@ class SegNet(tf.keras.Model):
   def InitMobilenetEncoder(self):
     r'''
     MobileNetV2 encoder using keras.applications for memory efficiency.
-    Returns:
-      None.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TFUNetHelper import SegNet
+
+      # MobileNetV2 encoder using keras.applications for memory efficiency.
+      instance = SegNet(inputChannels=3)
+
+      instance.InitMobilenetEncoder()
+
     '''
 
     # Placeholder for the lazily constructed MobileNet base model.
@@ -2998,8 +4615,18 @@ class SegNet(tf.keras.Model):
   def InitVanillaEncoder(self):
     r'''
     Vanilla encoder with correct channel progression: in→64→128→256→512.
-    Returns:
-      None.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TFUNetHelper import SegNet
+
+      # Vanilla encoder with correct channel progression: in→64→128→256→512.
+      instance = SegNet(inputChannels=3)
+
+      instance.InitVanillaEncoder()
+
     '''
 
     # Kernel, padding and pooling configuration for vanilla blocks.
@@ -3046,8 +4673,18 @@ class SegNet(tf.keras.Model):
   def BuildDecoderLayers(self):
     r'''
     Build decoder layers with unique names to prevent duplication errors.
-    Returns:
-      None.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TFUNetHelper import SegNet
+
+      # Build decoder layers with unique names to prevent duplication errors.
+      instance = SegNet(inputChannels=3)
+
+      instance.BuildDecoderLayers()
+
     '''
 
     # Decoder configuration tuples: (filters, do_upsample) for 5 stages.
@@ -3079,8 +4716,18 @@ class SegNet(tf.keras.Model):
   def BuildOutputHead(self):
     r'''
     Build final classification head.
-    Returns:
-      None.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TFUNetHelper import SegNet
+
+      # Build final classification head.
+      instance = SegNet(inputChannels=3)
+
+      instance.BuildOutputHead()
+
     '''
 
     # Configure output convolution and activation based on number of classes.
@@ -3109,6 +4756,20 @@ class SegNet(tf.keras.Model):
 
     Returns:
       list of tensorflow.Tensor: List of encoder feature levels for decoder input.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.TFUNetHelper import SegNet
+
+      # Execute VGG encoder and return 4 feature levels.
+      instance = SegNet(inputChannels=3)
+
+      result = instance.RunVggEncoder(x=torch.zeros(2, 4))
+      print(result)
+
     '''
 
     # Container for collected feature maps at pooling milestones.
@@ -3139,6 +4800,20 @@ class SegNet(tf.keras.Model):
 
     Returns:
       list of tensorflow.Tensor: List of encoder feature levels for decoder input.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.TFUNetHelper import SegNet
+
+      # Execute Vanilla encoder and return 4 feature levels.
+      instance = SegNet(inputChannels=3)
+
+      result = instance.RunVanillaEncoder(x=torch.zeros(2, 4))
+      print(result)
+
     '''
 
     # Container for vanilla encoder feature levels.
@@ -3163,6 +4838,20 @@ class SegNet(tf.keras.Model):
 
     Returns:
       list of tensorflow.Tensor: List of encoder feature levels for decoder input.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.TFUNetHelper import SegNet
+
+      # Execute ResNet50 encoder and return 4 feature levels.
+      instance = SegNet(inputChannels=3)
+
+      result = instance.RunResnetEncoder(x=torch.zeros(2, 4))
+      print(result)
+
     '''
 
     # Lazily build a ResNet50 base model on first call to avoid duplicated graphs.
@@ -3205,6 +4894,20 @@ class SegNet(tf.keras.Model):
 
     Returns:
       list of tensorflow.Tensor: List of encoder feature levels for decoder input.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.TFUNetHelper import SegNet
+
+      # Execute MobileNetV2 encoder and return 4 feature levels.
+      instance = SegNet(inputChannels=3)
+
+      result = instance.RunMobilenetEncoder(x=torch.zeros(2, 4))
+      print(result)
+
     '''
 
     # Lazily build MobileNetV2 base the first time this path is executed.
@@ -3246,6 +4949,20 @@ class SegNet(tf.keras.Model):
 
     Returns:
       list of tensorflow.Tensor: List of encoder feature levels for decoder input.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.TFUNetHelper import SegNet
+
+      # Route to appropriate encoder implementation.
+      instance = SegNet(inputChannels=3)
+
+      result = instance.RunEncoder(x=torch.zeros(2, 4))
+      print(result)
+
     '''
 
     # Route to the appropriate encoder runtime method based on selected encoder.
@@ -3270,7 +4987,22 @@ class SegNet(tf.keras.Model):
 
     Returns:
       tensorflow.Tensor: Output tensor after decoder processing.
-    r'''
+    r
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.TFUNetHelper import SegNet
+
+      # Execute decoder pathway from selected level.
+      instance = SegNet(inputChannels=3)
+
+      result = instance.RunDecoder(x=torch.zeros(2, 4))
+      print(result)
+
+    '''
 
     # Execute the decoder stages sequentially.
     for i in range(5):
@@ -3295,8 +5027,18 @@ class SegNet(tf.keras.Model):
   def BuildFunctionalModel(self):
     r'''
     Build static functional model for fixed input shapes (optimization).
-    Returns:
-      None.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TFUNetHelper import SegNet
+
+      # Build static functional model for fixed input shapes (optimization).
+      instance = SegNet(inputChannels=3)
+
+      instance.BuildFunctionalModel()
+
     '''
 
     # Create a Keras Input for the configured fixed input size.
@@ -3321,9 +5063,23 @@ class SegNet(tf.keras.Model):
     Parameters:
       x (tensorflow.Tensor): Input tensor of shape [B, H, W, C].
       training (bool): Whether the model is in training mode (affects BatchNorm and Dropout). Default False.
-      
+
     Returns:
       tensorflow.Tensor: Output tensor of shape [B, H, W, numClasses] with probabilities or logits depending on configuration.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.TFUNetHelper import SegNet
+
+      # Forward pass: route to functional model if fixed shape, else dynamic.
+      instance = SegNet(inputChannels=3)
+
+      result = instance.call(x=torch.zeros(2, 4))
+      print(result)
+
     '''
 
     # If a fixed-shape functional model exists, route inputs there for execution.
@@ -3345,11 +5101,21 @@ class SegNet(tf.keras.Model):
   def build(self, input_shape=None):
     r'''
     Explicitly build model weights (useful for dynamic shapes).
-    
+
     Parameters:
       input_shape (tuple, Optional): Input shape to build the model. If None, a dynamic shape with known channels is used.
-    Returns:
-      None.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TFUNetHelper import SegNet
+
+      # Explicitly build model weights (useful for dynamic shapes).
+      instance = SegNet(inputChannels=3)
+
+      instance.build(input_shape=(1, 2))
+
     '''
 
     # If no input shape was provided use a dynamic 4D shape with known channels.
@@ -3363,9 +5129,22 @@ class SegNet(tf.keras.Model):
   def get_config(self):
     r'''
     Enable model serialization.
-    
+
     Returns:
       dict: Configuration dictionary containing model parameters for reproduction.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TFUNetHelper import SegNet
+
+      # Enable model serialization.
+      instance = SegNet(inputChannels=3)
+
+      result = instance.get_config()
+      print(result)
+
     '''
 
     # Serialize configuration for model reproduction.
@@ -3385,13 +5164,26 @@ class SegNet(tf.keras.Model):
   def from_config(cls, config):
     r'''
     Enable model deserialization.
-    
+
     Parameters:
       cls: The class to instantiate (SegNet).
       config (dict): Configuration dictionary containing model parameters.
 
     Returns:
       SegNet: An instance of SegNet reconstructed from the provided configuration.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TFUNetHelper import SegNet
+
+      # Enable model deserialization.
+      instance = SegNet(inputChannels=3)
+
+      result = instance.from_config(config={"key": "value"})
+      print(result)
+
     '''
 
     # Reconstruct an instance from the serialized configuration.
@@ -3427,7 +5219,19 @@ def CreateUNet(
   Returns:
     tensorflow.keras.Model: Instantiated model ready for training or inference. The returned model accepts NHWC inputs and produces logits in NHWC format (shape [B, H, W, C]).
   Notes:
-    - If an unrecognized `modelType` is provided the function falls back to the'''
+    - If an unrecognized `modelType` is provided the function falls back to the dynamic U-Net.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.TFUNetHelper import CreateUNet
+
+    # Extended factory that supports the UNet family and related variants.
+    result = CreateUNet(inputChannels=3)
+    print(result)
+
+  '''
 
   mt = (modelType or "dynamic")
   mtLower = mt.lower()
@@ -3574,6 +5378,21 @@ def GetUNetModel(modelName: str, inputChannels: int, numClasses: int, baseChanne
 
   Raises:
     ValueError: If `modelName` is not recognized among the known UNet class names in this module.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.TFUNetHelper import GetUNetModel
+
+    # Factory helper to instantiate a specific UNet variant by its CamelCase class name.
+    result = GetUNetModel(
+      modelName="resnet18",
+      inputChannels=3,
+      numClasses=2,
+    )
+    print(result)
+
   '''
 
   if (modelName == "ResidualAttentionUNet"):
@@ -3607,7 +5426,7 @@ def GetUNetModel(modelName: str, inputChannels: int, numClasses: int, baseChanne
   elif (modelName == "AttentionUNet"):
     return AttentionUNet(inputChannels, numClasses, baseChannels)
   elif (modelName == "VNet"):
-    # Build a VNet with dynamic spatial dimensions using inputChannels
+    # Build a VNet with dynamic spatial dimensions using inputChannels.
     return VNet(inputSize=(None, None, inputChannels), numClasses=numClasses)
   elif (modelName == "SegNet"):
     return SegNet(
@@ -3653,8 +5472,13 @@ def ListAvailableUNetModels():
   Returns:
     Any: The computed result (type depends on the inputs).
   List the UNet variant names accepted by :func:`GetUNetModel`.
-  Examples:
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.PyTorchUNetModelsZoo import ListAvailableUNetModels
     ListAvailableUNetModels
+
   '''
 
   # Keep in sync with GetUNetModel's name dispatch.

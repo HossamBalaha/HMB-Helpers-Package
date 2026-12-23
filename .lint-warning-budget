@@ -25,15 +25,21 @@
 # 2026-12-08 (v0.6.0 baseline): 331 findings — mostly star-import shadowing
 # warnings ('may be undefined, or defined from star imports') and intentional
 # optional-dependency import probes.
-# 2026-12-08 (v0.6.0 hardening pass): 331 -> 133. Star imports of typing and
+# 2026-12-08: 331 -> 133. Star imports of typing and
 # HMB-internal modules replaced with explicit imports (also fixed 3 latent
 # NameErrors this exposed), 52 stray f-prefixes removed, unused imports pruned.
 # Remaining findings: intentional tf.keras star imports, demo __main__ locals,
 # and optional-dependency import probes — shrinking further needs case-by-case
 # review, tracked by the ratchet below.
-120
-# 2026-12-08 (improvement round): 133 -> 122. Net cleanup: unused imports
-# removed (fftshift, nltk, math), pm module/dict shadowing resolved, dead locals deleted.
-# 2026-12-12 (v0.7.0 pass): 122 -> 120. Removed the unused bare matplotlib
-# import and the direct wilcoxon import (call sites use stats.wilcoxon), plus
-# three dead locals in the statistical framework class.
+38
+# 2026-12-23: 122 -> 38. Removed 69 unused module-level and function-level
+# imports, 20+ dead locals across the framework modules, dead channel
+# bookkeeping lines in the TF U-Net/attention builders, the vestigial TF
+# Ablation-CAM compute block (kept the documented Score-CAM fallback), a
+# silently-ignored `level` parameter bug in WSIHelper.ReadWSIThumbnail, and
+# four duplicate/unused imports (shutil, os, Conv2D, torch).
+# Remaining 38 findings: intentional tf.keras star imports and their
+# 'may be undefined' shadow notices (TFHelper), demo __main__ block imports,
+# and optional-dependency availability probes (py7zr, rarfile, torch, Axes3D
+# projection registration, the __init__ re-export).
+38

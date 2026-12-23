@@ -10,17 +10,18 @@ emit a digest report as a new PDF through PDFHelper's writer. The audit: the
 planted study ID, the planted site names, and the planted date must all be
 recovered, and the digest PDF must exist with the recovered facts inside.
 Run: python -m HMB.Examples.Document_Digest_Workflow
+
 '''
 
 # Import the operating-system interface for temporary paths.
 import os
 # Import the re module for pattern mining.
 import re
+
 # Import the PDF reading and writing helpers.
 from HMB.PDFHelper import CreatePDF, GetPDFPageCount, ExtractText
 # Import the text mining helpers.
 from HMB.TextHelper import TextHelper, ExtractKeywords
-
 
 # The synthetic source report (a clinical-trial style document with planted facts).
 SOURCE_LINES = [
@@ -75,7 +76,8 @@ def Main():
   # Resolve the enrolled number.
   enrolledNum = enrolled.group(1) if (enrolled) else ""
   # Print the recovered facts.
-  print(f"Stage 3 - mined facts: study={studyId}, sites={sites}, dates={dates}, interim-after={enrolledNum} participants")
+  print(
+    f"Stage 3 - mined facts: study={studyId}, sites={sites}, dates={dates}, interim-after={enrolledNum} participants")
 
   # Stage 4: mine the keywords and the entities.
   keywords = ExtractKeywords(text, k=5, method="frequency")

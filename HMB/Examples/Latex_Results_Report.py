@@ -9,40 +9,41 @@ macros file the paper's prose can \input directly. It audits every emitted
 artifact: valid table syntax with the expected row/column counts, macros
 matching the source values, and a compilable table body. Run:
 python -m HMB.Examples.Latex_Results_Report
+
 '''
 
 # Import the operating-system interface for output paths.
 import os
+
 # Import the LaTeX helpers.
 from HMB.LaTeXHelper import FormatLatexNumber, SaveMultiMetricLatexTable, WriteGeneratedMacros
-
 
 # A synthetic benchmark: method -> dataset -> (mean, std) of macro-F1 x 100.
 BENCHMARK = {
   "Baseline (LogReg)": {
-    "ISIC-2020": (72.41, 1.83),
+    "ISIC-2020"    : (72.41, 1.83),
     "PatchCamelion": (78.95, 1.42),
-    "BreakHis": (81.03, 2.11),
+    "BreakHis"     : (81.03, 2.11),
   },
-  "Random Forest": {
-    "ISIC-2020": (76.88, 1.55),
+  "Random Forest"    : {
+    "ISIC-2020"    : (76.88, 1.55),
     "PatchCamelion": (79.62, 1.91),
-    "BreakHis": (79.47, 1.66),
+    "BreakHis"     : (79.47, 1.66),
   },
-  "XGBoost": {
-    "ISIC-2020": (79.15, 1.27),
+  "XGBoost"          : {
+    "ISIC-2020"    : (79.15, 1.27),
     "PatchCamelion": (83.28, 1.08),
-    "BreakHis": (85.72, 1.39),
+    "BreakHis"     : (85.72, 1.39),
   },
-  "MLP (ours)": {
-    "ISIC-2020": (82.63, 1.12),
+  "MLP (ours)"       : {
+    "ISIC-2020"    : (82.63, 1.12),
     "PatchCamelion": (84.91, 0.98),
-    "BreakHis": (86.45, 1.31),
+    "BreakHis"     : (86.45, 1.31),
   },
-  "ViT-S (ours)": {
-    "ISIC-2020": (87.34, 0.86),
+  "ViT-S (ours)"     : {
+    "ISIC-2020"    : (87.34, 0.86),
     "PatchCamelion": (89.72, 0.74),
-    "BreakHis": (91.08, 0.92),
+    "BreakHis"     : (91.08, 0.92),
   },
 }
 
@@ -75,11 +76,13 @@ def Main():
     # Collect the row.
     rows.append(row)
   # Emit the table through the package helper.
-  SaveMultiMetricLatexTable(rows, tablePath, caption="Benchmark macro-F1 (mean $\\pm$ std over 5 seeds)", label="tab:benchmark", rowLabel="Method")
+  SaveMultiMetricLatexTable(rows, tablePath, caption="Benchmark macro-F1 (mean $\\pm$ std over 5 seeds)",
+                            label="tab:benchmark", rowLabel="Method")
   # Read the emitted table source.
   tableSrc = open(tablePath, encoding="utf-8").read()
   # Print the emit summary.
-  print(f"Stage 2 - table written: {len(tableSrc.splitlines())} lines, {len(rows)} methods, {len(BENCHMARK['MLP (ours)'])} datasets")
+  print(
+    f"Stage 2 - table written: {len(tableSrc.splitlines())} lines, {len(rows)} methods, {len(BENCHMARK['MLP (ours)'])} datasets")
 
   # Stage 3: emit the auto-generated macros for the paper prose.
   macros = {}
@@ -127,7 +130,8 @@ def Main():
   # Aggregate the audit verdict.
   ok = methodsOk and structureOk and macrosOk
   # Print the final verdict.
-  print(f"LaTeX report audit: {'PASS' if (ok) else 'FAIL'} (methods={methodsOk}, structure={structureOk}, macros={macrosOk})")
+  print(
+    f"LaTeX report audit: {'PASS' if (ok) else 'FAIL'} (methods={methodsOk}, structure={structureOk}, macros={macrosOk})")
 
   # Return the artifacts for inspection.
   return {"tablePath": tablePath, "macrosPath": macrosPath, "numMacros": len(macros)}

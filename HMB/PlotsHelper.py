@@ -1,19 +1,25 @@
-import os
-import random
-import pandas
-import numpy as np
-import pandas as pd
-from pathlib import Path
+r'''
+Helper module of the HMB Helpers Package covering plots helper.
+
+'''
+
 import matplotlib.pyplot as plt
-from typing import Any, Optional, Tuple
-from matplotlib import colors as mcolors
+import numpy as np
+import os
+import pandas
+import pandas as pd
+import random
 from matplotlib.patches import Patch
+from pathlib import Path
+from typing import Any, Optional, Tuple
 
 COLORS = [
   "orange", "tab:blue", "tab:green", "tab:red", "tab:purple", "tab:brown",
   "tab:pink", "tab:gray", "tab:olive", "tab:cyan", "gold", "lime", "teal",
   "navy", "maroon", "coral", "darkgreen", "darkblue", "darkred", "darkorange"
 ]
+
+
 def ShuffleColors(seed=None):
   r'''
   Return a shuffled copy of the module color palette (deterministic with a seed).
@@ -27,6 +33,17 @@ def ShuffleColors(seed=None):
 
   Returns:
     list: A new shuffled list of color names.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.PlotsHelper import ShuffleColors
+
+    # Return a shuffled copy of the module color palette (deterministic with a seed).
+    result = ShuffleColors(seed=42)
+    print(result)
+
   '''
 
   colors = list(COLORS)
@@ -46,6 +63,17 @@ def GetRandomCMAPalette(fromAll=False):
 
   Returns:
     str: Name of the randomly selected colormap.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.PlotsHelper import GetRandomCMAPalette
+
+    # Get a random color palette from Matplotlib.
+    result = GetRandomCMAPalette(fromAll=False)
+    print(result)
+
   '''
 
   # Get a list of all available colormap names in Matplotlib.
@@ -76,6 +104,20 @@ def GetCmapColors(cmap, noColors, darkColorsOnly=True, darknessThreshold=0.7):
 
   Returns:
     list: List of unique RGBA color tuples.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.PlotsHelper import GetCmapColors
+
+    # Utility to get a list of unique colors from a matplotlib colormap.
+    result = GetCmapColors(
+      cmap="auto",
+      noColors=1,
+    )
+    print(result)
+
   '''
 
   # Filter out light colors based on perceived brightness (YIQ formula).
@@ -90,6 +132,17 @@ def GetCmapColors(cmap, noColors, darkColorsOnly=True, darknessThreshold=0.7):
 
     Returns:
       a bool.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PlotsHelper import IsDark
+
+      # Execute ``IsDark``.
+      result = IsDark(color=None)
+      print(result)
+
     '''
 
     r, g, b = color[:3]
@@ -148,6 +201,55 @@ def GetCmapColors(cmap, noColors, darkColorsOnly=True, darknessThreshold=0.7):
       repeats = (noColors // len(uniqueColors)) + 1
       extended = (uniqueColors * repeats)[:noColors]
       return extended
+
+
+def Hex2RGB(hexColor: Any, isRGBA: bool = False) -> Any:
+  r'''
+  Convert a hexadecimal color string to an RGB or RGBA tuple.
+
+  Parameters:
+    hexColor (str): Hexadecimal color string (e.g., "#RRGGBB" or "RRGGBB").
+    isRGBA (bool): If True, return an RGBA tuple; otherwise, return an RGB tuple. Default is False.
+
+
+  Returns:
+    tuple: A tuple representing the RGB or RGBA color.
+
+  .. code-block:: python
+
+    from HMB.PlotsHelper import Hex2RGB
+
+    print(Hex2RGB("#FF5733"))  # (255, 87, 51).
+    print(Hex2RGB("#FF5733", isRGBA=True))  # (255, 87, 51, 255).
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.PlotsHelper import Hex2RGB
+
+    # Convert a hexadecimal color string to an RGB or RGBA tuple.
+    result = Hex2RGB(hexColor=None)
+    print(result)
+
+  '''
+
+  hexColor = hexColor.lstrip("#")
+  if (len(hexColor) in (3, 4)):
+    hexColor = ''.join([c * 2 for c in hexColor])
+  if (len(hexColor) == 8):
+    r = int(hexColor[0:2], 16)
+    g = int(hexColor[2:4], 16)
+    b = int(hexColor[4:6], 16)
+    a = int(hexColor[6:8], 16)
+    return (r, g, b, a) if isRGBA else (r, g, b)
+  elif (len(hexColor) == 6):
+    r = int(hexColor[0:2], 16)
+    g = int(hexColor[2:4], 16)
+    b = int(hexColor[4:6], 16)
+    return (r, g, b, 255) if isRGBA else (r, g, b)
+  else:
+    raise ValueError("Invalid hex color length. Expected 3, 4, 6, or 8 characters.")
 
 
 # Define a function to plot a heatmap from 2D data with flexible options.
@@ -226,6 +328,7 @@ def PlotHeatmap(
       annotate=True,
       display=True,
     )
+
   '''
 
   # Compute default figure size when not provided.
@@ -443,6 +546,7 @@ def PlotBarChart(
 
     from HMB.PlotsHelper import PlotBarChart
     PlotBarChart([1.2, 3.4, 2.1], ["A", "B", "C"], title="Counts", annotate=True)
+
   '''
 
   # Validate that values and labels lengths match.
@@ -692,6 +796,7 @@ def PlotHorizontalBarChart(
 
     from HMB.PlotsHelper import PlotHorizontalBarChart
     PlotHorizontalBarChart([10, 5, 7], ["A","B","C"], title="Counts", save=True, fileName="counts.pdf")
+
   '''
 
   # Validate that the provided lists have matching length.
@@ -872,6 +977,7 @@ def PlotPieChart(
 
     from HMB.PlotsHelper import PlotPieChart
     PlotPieChart([30, 70], ["CatA", "CatB"], title="Distribution", save=True, fileName="dist.png")
+
   '''
 
   # Validate that the lengths of values and labels match.
@@ -1027,6 +1133,7 @@ def PlotLineChart(
 
     from HMB.PlotsHelper import PlotLineChart
     PlotLineChart(None, [1, 3, 2, 5], title="Signal", annotate=True)
+
   '''
 
   # Use index sequence for x when None is provided.
@@ -1190,6 +1297,7 @@ def PlotHistogram(
 
     from HMB.PlotsHelper import PlotHistogram
     PlotHistogram([0.1,0.2,0.2,0.3], bins=10, title="Values")
+
   '''
 
   # Return early when data is None or empty.
@@ -1315,6 +1423,25 @@ def GenerateGenericBubblePlot(
 
   Returns:
     bool: True if plot was saved successfully, False otherwise.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import pandas as pd
+    from HMB.PlotsHelper import GenerateGenericBubblePlot
+
+    # Generate a generic bubble plot from structured data.
+    result = GenerateGenericBubblePlot(
+      data=pd.DataFrame({"colA": [1, 2], "colB": [3.0, 4.0]}),
+      xColumn="example",
+      yColumn="example",
+      sizeColumn="example",
+      colorColumn="example",
+      outputPath="path/to/input",
+    )
+    print(result)
+
   '''
 
   # Validate required columns.
@@ -1444,10 +1571,23 @@ def PlotApproachesComplexityComparison(
     baseParams (float|None): Optional base Parameters value for calculating percentage deltas. If None, deltas are not calculated.
     dpi (int): DPI for the saved plot image.
     deviceName (str): Human-readable name for the device type to include in the title (default is "CUDA").
-  
 
-  Returns:
-    None. This function performs its operation (print/save/configure) and returns nothing.'''
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.PlotsHelper import PlotApproachesComplexityComparison
+
+    # Plot a complexity comparison chart for different approaches.
+    PlotApproachesComplexityComparison(
+      approaches=[1, 2, 3],
+      flopsValues=[1, 2, 3],
+      paramsValues=[1, 2, 3],
+      outDir="output",
+    )
+
+  '''
 
   import os
   import numpy as np
@@ -1582,10 +1722,21 @@ def PlotClassDistribution(
     paretoThreshold (float, optional): Percent threshold to mark on cumulative curve (e.g., 80.0). Default is 80.0.
     save (bool, optional): Whether to save the generated figure to outPath. Default is True for backward compatibility.
     display (bool, optional): Whether to display the figure using plt.show. Default is False to avoid blocking scripts.
-  
 
-  Returns:
-    None. This function performs its operation (print/save/configure) and returns nothing.'''
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.PlotsHelper import PlotClassDistribution
+
+    # Plot the distribution of class labels as a bar chart with cumulative percentage overlay.
+    PlotClassDistribution(
+      labelsArray=[1, 2, 3],
+      outPath="path/to/input",
+    )
+
+  '''
 
   # Convert the provided labels into a NumPy array.
   labelsArray = np.array(labelsArray)
@@ -1609,7 +1760,7 @@ def PlotClassDistribution(
   if (orientation == "auto"):
     finalOrientation = ("vertical" if (len(classNames) <= maxVertical) else "horizontal")
 
-  # Prepare a colormap and derive colors for each class using a continuous sampling
+  # Prepare a colormap and derive colors for each class using a continuous sampling.
   # so colors do not repeat even for many classes.
   cmap = plt.get_cmap(colormap)
   colors = cmap(np.linspace(0, 1, len(classNames)))
@@ -1818,10 +1969,18 @@ def SaveMatplotlibFigure(
     - Tight layout is applied to the figure before saving to prevent clipping of labels and other elements,
         but it will avoid calling `tight_layout` if the figure was created with `constrained_layout` to prevent
         layout warnings.
-  
 
-  Returns:
-    None. This function performs its operation (print/save/configure) and returns nothing.'''
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.PlotsHelper import SaveMatplotlibFigure
+
+    # Save a matplotlib figure to disk in both PDF and PNG formats with tight layout.
+    SaveMatplotlibFigure(path="path/to/input")
+
+  '''
 
   import os
 
@@ -1854,8 +2013,8 @@ def SaveMatplotlibFigure(
     pdfPath = pathObj.with_suffix(".pdf")
     pngPath = pathObj.with_suffix(".png")
 
-  # If the figure was created with constrained_layout=True, calling tight_layout
-  # will change the layout and emit a UserWarning. Avoid calling tight_layout
+  # If the figure was created with constrained_layout=True, calling tight_layout.
+  # will change the layout and emit a UserWarning. Avoid calling tight_layout.
   # in that case to prevent repeated "layout has changed to tight" warnings.
   constrained = False
   try:
@@ -1863,8 +2022,8 @@ def SaveMatplotlibFigure(
   except Exception:
     constrained = getattr(fig, "constrained_layout", False)
 
-  # Apply tight_layout while suppressing known UserWarnings about incompatible axes
-  # (for example 3D axes, inset axes, or certain colorbar setups). Use a warnings
+  # Apply tight_layout while suppressing known UserWarnings about incompatible axes.
+  # (for example 3D axes, inset axes, or certain colorbar setups). Use a warnings.
   # filter around the call so the save path is not noisy for users.
   if (not constrained):
     import warnings
@@ -1876,7 +2035,7 @@ def SaveMatplotlibFigure(
         )
         fig.tight_layout()
     except Exception:
-      # If tight_layout fails for any reason, continue and attempt saving the figure
+      # If tight_layout fails for any reason, continue and attempt saving the figure.
       # without tight adjustments to avoid aborting the save routine.
       pass
 
@@ -1932,12 +2091,23 @@ def GenerateDistributionCountFigure(
     - The function will create a grouped bar chart where each group corresponds to a dataset split,
       and each bar within a group corresponds to a class. The height of each bar represents the count of images for that class in that split.
     - The function saves the figure in both PDF and PNG formats in the specified output directory.
-  
 
-  Returns:
-    None. This function performs its operation (print/save/configure) and returns nothing.'''
 
-  from HMB.Initializations import UpdateMatplotlibSettings
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.PlotsHelper import GenerateDistributionCountFigure
+
+    # Generate a bar chart figure showing the distribution of class counts across different dataset sp...
+    GenerateDistributionCountFigure(
+      countDictionary={"key": "value"},
+      classList=[1, 2, 3],
+      outputDirectory="example",
+    )
+
+  '''
+
   # Update the matplotlib settings for publication quality.
   UpdateMatplotlibSettings()
   # Set the default split list if not provided.
@@ -2036,6 +2206,21 @@ class EfficiencyPlotter:
       MemoryProfile.
     outputDirectory (str):  Directory path where plots will be saved.
     dpi (int):  The resolution of the saved plots in dots per inch.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.PlotsHelper import EfficiencyPlotter
+
+    # Class for generating comprehensive visualization plots from model efficiency profiling results.
+    instance = EfficiencyPlotter(
+      resultsDataFrame=None,
+      outputDirectory=None,
+    )
+
+    instance.PlotParetoFrontMultiMetric()
+
   '''
 
   def __init__(
@@ -2043,13 +2228,51 @@ class EfficiencyPlotter:
     resultsDataFrame,
     outputDirectory,
     dpi=720,
+    metricName="Accuracy",
   ):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      resultsDataFrame (Any): Value supplied by the caller.
+      outputDirectory (Any): Value supplied by the caller.
+      dpi (Any, Optional): Value supplied by the caller. Default is 720.
+      metricName (Any, Optional): Value supplied by the caller. Default is 'Accuracy'.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PlotsHelper import EfficiencyPlotter
+
+      # Initialize the efficiency plotter instance.
+      instance = EfficiencyPlotter(resultsDataFrame=None, outputDirectory="path/to/input")
+      print(instance)
+
+    '''
     # Store the results DataFrame for plotting.
     self.resultsDataFrame = resultsDataFrame
     # Convert output directory to Path object.
     self.outputPath = Path(outputDirectory)
     # Store the desired DPI for saved plots.
     self.dpi = dpi
+    # Store the name of the headline metric column used for coloring and ranking (any metric works, for example "Weighted F1").
+    self.metricName = str(metricName)
+    # Resolve the effective metric column: the requested one, else "Accuracy", else the first numeric column.
+    if (self.metricName in self.resultsDataFrame.columns):
+      # Use the requested metric column directly.
+      self.metricColumn = self.metricName
+    elif ("Accuracy" in self.resultsDataFrame.columns):
+      # Fall back to the legacy Accuracy column when the requested metric is absent.
+      self.metricColumn = "Accuracy"
+    else:
+      # Resolve the first numeric column as the last resort.
+      numericColumns = [
+        col for col in self.resultsDataFrame.columns
+        if (pandas.api.types.is_numeric_dtype(self.resultsDataFrame[col]))
+      ]
+      # Fall back to the first numeric column or the requested name (the validation below reports it).
+      self.metricColumn = (numericColumns[0] if (numericColumns) else self.metricName)
     # Create the output directory if it does not exist.
     self.outputPath.mkdir(parents=True, exist_ok=True)
     # Set the plotting style for consistency.
@@ -2057,7 +2280,7 @@ class EfficiencyPlotter:
 
     # Validate that the required columns exist in the DataFrame.
     requiredColumns = [
-      "ModelName", "Accuracy", "AverageLatencyMs", "PeakMemoryMb",
+      "ModelName", self.metricColumn, "AverageLatencyMs", "PeakMemoryMb",
       "TrainingMemoryMb", "TotalGFLOPs", "InferenceSamplesPerSec",
       "ParameterCount", "MemoryProfile"
     ]
@@ -2073,8 +2296,21 @@ class EfficiencyPlotter:
     Create an enhanced Pareto front visualization showing multiple metrics
     when test accuracy is the same across models. Uses latency vs memory
     and adds additional information like GFLOPs and throughput.
-    Returns:
-      None.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PlotsHelper import EfficiencyPlotter
+
+      # Create an enhanced Pareto front visualization showing multiple metrics when test accuracy is the...
+      instance = EfficiencyPlotter(
+      resultsDataFrame=None,
+      outputDirectory=None,
+      )
+
+      instance.PlotParetoFrontMultiMetric()
+
     '''
 
     # Create a figure with subplots for multiple Pareto views.
@@ -2083,14 +2319,15 @@ class EfficiencyPlotter:
     # Extract data for plotting.
     models = self.resultsDataFrame["ModelName"]
     latency = self.resultsDataFrame["AverageLatencyMs"]
-    accuracy = self.resultsDataFrame["Accuracy"]
+    # Read the headline metric through the resolved metric column so any metric name works.
+    accuracy = self.resultsDataFrame[self.metricColumn]
     memory = self.resultsDataFrame["PeakMemoryMb"]
     gflops = self.resultsDataFrame["TotalGFLOPs"]
     throughput = self.resultsDataFrame["InferenceSamplesPerSec"]
 
     # Plot 1: Latency vs Memory (primary trade-off).
     ax1 = axes[0, 0]
-    scatter1 = ax1.scatter(
+    ax1.scatter(
       latency, memory, c=accuracy, cmap="viridis",
       s=200, alpha=0.7, edgecolors="black", linewidth=1.5
     )
@@ -2113,7 +2350,7 @@ class EfficiencyPlotter:
 
     # Plot 2: GFLOPs vs Latency.
     ax2 = axes[0, 1]
-    scatter2 = ax2.scatter(
+    ax2.scatter(
       latency, gflops, c=memory, cmap="plasma",
       s=200, alpha=0.7, edgecolors="black", linewidth=1.5
     )
@@ -2138,7 +2375,7 @@ class EfficiencyPlotter:
 
     # Plot 3: Throughput vs Memory.
     ax3 = axes[1, 0]
-    scatter3 = ax3.scatter(
+    ax3.scatter(
       throughput, memory, c=latency, cmap="coolwarm",
       s=200, alpha=0.7, edgecolors="black", linewidth=1.5
     )
@@ -2174,7 +2411,7 @@ class EfficiencyPlotter:
     latencyNorm = latency / latency.max()
     memoryNorm = memory / memory.max()
     gflopsNorm = gflops / gflops.max()
-    throughputNorm = 1 - (throughput / throughput.max())  # Invert for radar
+    throughputNorm = 1 - (throughput / throughput.max())  # Invert for radar.
     # Plot each model.
     colors = ["#1f77b4", "#ff7f0e", "#2ca02c"]
     for i, model in enumerate(models):
@@ -2209,8 +2446,21 @@ class EfficiencyPlotter:
     r'''
     Create a bar chart comparing the total parameter count across models
     with values displayed above each bar.
-    Returns:
-      None.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PlotsHelper import EfficiencyPlotter
+
+      # Create a bar chart comparing the total parameter count across models with values displayed above...
+      instance = EfficiencyPlotter(
+      resultsDataFrame=None,
+      outputDirectory=None,
+      )
+
+      instance.PlotParameterCount()
+
     '''
 
     # Create a new figure for parameter count visualization.
@@ -2259,8 +2509,21 @@ class EfficiencyPlotter:
     r'''
     Create a bar chart comparing inference latency across models with
     values displayed above each bar.
-    Returns:
-      None.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PlotsHelper import EfficiencyPlotter
+
+      # Create a bar chart comparing inference latency across models with values displayed above each ba...
+      instance = EfficiencyPlotter(
+      resultsDataFrame=None,
+      outputDirectory=None,
+      )
+
+      instance.PlatencyComparison()
+
     '''
 
     # Create a new figure for latency comparison.
@@ -2303,8 +2566,21 @@ class EfficiencyPlotter:
     r'''
     Create a stacked bar chart showing memory breakdown by component
     (parameters, activations, optimizer state, gradients) for each model.
-    Returns:
-      None.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PlotsHelper import EfficiencyPlotter
+
+      # Create a stacked bar chart showing memory breakdown by component (parameters, activations, optim...
+      instance = EfficiencyPlotter(
+      resultsDataFrame=None,
+      outputDirectory=None,
+      )
+
+      instance.PlotMemoryBreakdownStacked()
+
     '''
 
     # Create a new figure for memory breakdown.
@@ -2366,8 +2642,21 @@ class EfficiencyPlotter:
     r'''
     Create a bar chart comparing computational complexity (GFLOPs) across
     models with values displayed above each bar.
-    Returns:
-      None.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PlotsHelper import EfficiencyPlotter
+
+      # Create a bar chart comparing computational complexity (GFLOPs) across models with values display...
+      instance = EfficiencyPlotter(
+      resultsDataFrame=None,
+      outputDirectory=None,
+      )
+
+      instance.PlotGFLOPsComparison()
+
     '''
 
     # Create a new figure for GFLOPs comparison.
@@ -2408,8 +2697,21 @@ class EfficiencyPlotter:
     r'''
     Create a bar chart comparing inference throughput (images/sec) across
     models with values displayed above each bar.
-    Returns:
-      None.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PlotsHelper import EfficiencyPlotter
+
+      # Create a bar chart comparing inference throughput (images/sec) across models with values display...
+      instance = EfficiencyPlotter(
+      resultsDataFrame=None,
+      outputDirectory=None,
+      )
+
+      instance.PlotThroughputComparison()
+
     '''
 
     # Create a new figure for throughput comparison.
@@ -2455,8 +2757,21 @@ class EfficiencyPlotter:
     r'''
     Create a bar chart showing memory efficiency metric: how many parameters
     per MB of memory each model requires.
-    Returns:
-      None.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PlotsHelper import EfficiencyPlotter
+
+      # Create a bar chart showing memory efficiency metric: how many parameters per MB of memory each m...
+      instance = EfficiencyPlotter(
+      resultsDataFrame=None,
+      outputDirectory=None,
+      )
+
+      instance.PlotMemoryEfficiency()
+
     '''
 
     # Create a new figure for memory efficiency.
@@ -2501,8 +2816,21 @@ class EfficiencyPlotter:
     r'''
     Create a grouped bar chart comparing training and inference memory
     consumption across models with values displayed above each bar.
-    Returns:
-      None.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PlotsHelper import EfficiencyPlotter
+
+      # Create a grouped bar chart comparing training and inference memory consumption across models wit...
+      instance = EfficiencyPlotter(
+      resultsDataFrame=None,
+      outputDirectory=None,
+      )
+
+      instance.PlotTrainingVsInferenceMemory()
+
     '''
 
     # Create a new figure for memory comparison.
@@ -2577,8 +2905,21 @@ class EfficiencyPlotter:
     r'''
     Create a correlation heatmap showing the relationships between
     numerical efficiency metrics across the evaluated models.
-    Returns:
-      None.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PlotsHelper import EfficiencyPlotter
+
+      # Create a correlation heatmap showing the relationships between numerical efficiency metrics acro...
+      instance = EfficiencyPlotter(
+      resultsDataFrame=None,
+      outputDirectory=None,
+      )
+
+      instance.PlotMetricsCorrelationHeatmap()
+
     '''
 
     # Import seaborn for the heatmap visualization.
@@ -2624,8 +2965,21 @@ class EfficiencyPlotter:
     r'''
     Create a horizontal bar chart showing the top layers consuming the most
     FLOPs across all evaluated models to identify computational bottlenecks.
-    Returns:
-      None.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PlotsHelper import EfficiencyPlotter
+
+      # Create a horizontal bar chart showing the top layers consuming the most FLOPs across all evaluat...
+      instance = EfficiencyPlotter(
+      resultsDataFrame=None,
+      outputDirectory=None,
+      )
+
+      instance.PlotTopLayersFlops()
+
     '''
 
     # Initialize a list to store layer FLOPs data.
@@ -2702,8 +3056,21 @@ class EfficiencyPlotter:
     r'''
     Create a comprehensive 2x2 dashboard summarizing key efficiency
     trade-offs in a single publication-ready figure.
-    Returns:
-      None.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PlotsHelper import EfficiencyPlotter
+
+      # Create a comprehensive 2x2 dashboard summarizing key efficiency trade-offs in a single publicati...
+      instance = EfficiencyPlotter(
+      resultsDataFrame=None,
+      outputDirectory=None,
+      )
+
+      instance.PlotEfficiencySummaryDashboard()
+
     '''
 
     # Create a figure with a 2x2 grid of subplots.
@@ -2844,12 +3211,24 @@ def PlotScatterPlot(
 
   Notes:
     - The figure is saved as both PNG and PDF.
-  
 
-  Returns:
-    None. This function performs its operation (print/save/configure) and returns nothing.'''
 
-  from HMB.Initializations import UpdateMatplotlibSettings
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.PlotsHelper import PlotScatterPlot
+
+    # Generate and save a scatter plot of two numeric sequences.
+    PlotScatterPlot(
+      x=np.zeros((4, 4)),
+      y=np.zeros((4, 4)),
+      outputDirectory="example",
+    )
+
+  '''
+
   # Update the matplotlib settings for publication quality.
   UpdateMatplotlibSettings()
   # Convert the sequences once and validate their lengths.
@@ -2890,11 +3269,17 @@ def _SetBoxplotTickLabels(kwargs, labels):
   Returns:
     None. This function mutates ``kwargs`` in place.
 
-  Examples:
-    >>> kwargs = {}
-    >>> _SetBoxplotTickLabels(kwargs, ["a", "b"])
-    >>> ("tick_labels" in kwargs) or ("labels" in kwargs)
-    True
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.PlotsHelper import _SetBoxplotTickLabels
+
+    kwargs = {}
+    _SetBoxplotTickLabels(kwargs, ["a", "b"])
+    ("tick_labels" in kwargs) or ("labels" in kwargs)
+    # True
+
   '''
   import matplotlib
   # Prefer the new name on matplotlib >= 3.9 and fall back to the old one.
@@ -2937,12 +3322,23 @@ def PlotBoxPlot(
 
   Notes:
     - The figure is saved as both PNG and PDF.
-  
 
-  Returns:
-    None. This function performs its operation (print/save/configure) and returns nothing.'''
 
-  from HMB.Initializations import UpdateMatplotlibSettings
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.PlotsHelper import PlotBoxPlot
+
+    # Generate and save a box plot for one or more groups of values.
+    PlotBoxPlot(
+      data=np.zeros((4, 4)),
+      outputDirectory="example",
+    )
+
+  '''
+
   # Update the matplotlib settings for publication quality.
   UpdateMatplotlibSettings()
   # Validate the group structure.
@@ -2956,7 +3352,7 @@ def PlotBoxPlot(
   outputPath.mkdir(parents=True, exist_ok=True)
   # Draw the boxes with optional mean markers.
   plt.figure()
-  # Matplotlib 3.9 renamed the boxplot tick-label argument; use the new name on
+  # Matplotlib 3.9 renamed the boxplot tick-label argument; use the new name on.
   # new versions and the old name as a fallback so the helper works everywhere.
   boxplotKwargs = {"showmeans": showMeans, "patch_artist": True}
   if (labels is not None):
@@ -3013,12 +3409,24 @@ def PlotAreaChart(
 
   Notes:
     - The figure is saved as both PNG and PDF.
-  
 
-  Returns:
-    None. This function performs its operation (print/save/configure) and returns nothing.'''
 
-  from HMB.Initializations import UpdateMatplotlibSettings
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.PlotsHelper import PlotAreaChart
+
+    # Generate and save an area chart (filled line plot).
+    PlotAreaChart(
+      x=np.zeros((4, 4)),
+      y=np.zeros((4, 4)),
+      outputDirectory="example",
+    )
+
+  '''
+
   # Update the matplotlib settings for publication quality.
   UpdateMatplotlibSettings()
   # Convert and validate the inputs once.
@@ -3081,12 +3489,23 @@ def PlotViolinPlot(
 
   Notes:
     - The figure is saved as both PNG and PDF.
-  
 
-  Returns:
-    None. This function performs its operation (print/save/configure) and returns nothing.'''
 
-  from HMB.Initializations import UpdateMatplotlibSettings
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.PlotsHelper import PlotViolinPlot
+
+    # Generate and save a violin plot for one or more groups of values.
+    PlotViolinPlot(
+      data=np.zeros((4, 4)),
+      outputDirectory="example",
+    )
+
+  '''
+
   # Update the matplotlib settings for publication quality.
   UpdateMatplotlibSettings()
   # Validate the group structure.
@@ -3117,10 +3536,6 @@ def PlotViolinPlot(
   plt.close()
 
 
-# ---------------------------------------------------------------------------
-# additions: metric and distribution plots that keep raw matplotlib
-# styling so they render identically with or without seaborn.
-# ---------------------------------------------------------------------------
 def PlotRocCurves(curves, title="ROC Curves", figsize=(7, 7), returnFig=False):
   r'''
   Multi-curve ROC plot with AUC in the legend.
@@ -3138,10 +3553,15 @@ def PlotRocCurves(curves, title="ROC Curves", figsize=(7, 7), returnFig=False):
   Raises:
     ValueError: If ``curves`` is empty.
 
-  Examples:
-    >>> fig = PlotRocCurves([("A", [0, 0.5, 1], [0, 0.5, 1], 0.9)], returnFig=True)
-    >>> fig is not None
-    True
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.PlotsHelper import PlotRocCurves
+    fig = PlotRocCurves([("A", [0, 0.5, 1], [0, 0.5, 1], 0.9)], returnFig=True)
+    fig is not None
+    # True
+
   '''
   if (not curves):
     raise ValueError("PlotRocCurves needs at least one curve.")
@@ -3163,53 +3583,8 @@ def PlotRocCurves(curves, title="ROC Curves", figsize=(7, 7), returnFig=False):
   return None
 
 
-def PlotConfusionMatrix(confusionMatrix, classNames=None, normalize=False, title="Confusion Matrix", figsize=(6, 5), returnFig=False):
-  r'''
-  Annotated confusion-matrix heatmap with class names.
-
-  Parameters:
-    confusionMatrix (array-like): The confusion matrix (2D).
-    classNames (list, optional): Tick labels; defaults to 0..n-1.
-    normalize (bool, optional): Row-normalize before plotting. Default is
-    ``False``.
-    title (str, optional): Plot title.
-    figsize (tuple, optional): Figure size. Default is ``(6, 5)``.
-    returnFig (bool, optional): Return the figure. Default is ``False``.
-
-  Returns:
-    matplotlib.figure.Figure or None: The figure when ``returnFig`` is True.
-
-  Examples:
-    >>> fig = PlotConfusionMatrix([[5, 1], [2, 7]], classNames=["cat", "dog"], returnFig=True)
-    >>> fig is not None
-    True
-  '''
-  import numpy as np
-  data = np.asarray(confusionMatrix, dtype=float)
-  if (normalize):
-    rowSum = data.sum(axis=1, keepdims=True); rowSum[rowSum == 0] = 1
-    data = data / rowSum
-  fig, ax = plt.subplots(figsize=figsize)
-  im = ax.imshow(data, cmap="Blues", vmin=0)
-  ax.set_xticks(range(data.shape[1]))
-  ax.set_yticks(range(data.shape[0]))
-  labels = classNames if (classNames) else list(range(data.shape[0]))
-  ax.set_xticklabels(labels)
-  ax.set_yticklabels(labels)
-  ax.set_xlabel("Predicted")
-  ax.set_ylabel("Actual")
-  ax.set_title(title)
-  for r in range(data.shape[0]):
-    for c in range(data.shape[1]):
-      ax.text(c, r, f"{data[r, c]:.2f}", ha="center", va="center",
-              color="white" if (data[r, c] > data.max() / 2) else "black")
-  fig.colorbar(im, ax=ax, fraction=0.046)
-  fig.tight_layout()
-  if (returnFig):
-    return fig
-  plt.show()
-  return None
-
+# PlotConfusionMatrix moved: HMB.PerformanceMetrics.PlotConfusionMatrix is the single canonical.
+# implementation (richer API: normalize, save, dpi, metrics annotations); this duplicate had no callers.
 
 def PlotLearningCurvesComparison(runs, metric="accuracy", title=None, figsize=(7, 4.5), returnFig=False):
   r'''
@@ -3229,10 +3604,15 @@ def PlotLearningCurvesComparison(runs, metric="accuracy", title=None, figsize=(7
   Raises:
     ValueError: If ``runs`` is empty.
 
-  Examples:
-    >>> fig = PlotLearningCurvesComparison([("a", [0.5, 0.6], [0.45, 0.55])], returnFig=True)
-    >>> fig is not None
-    True
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.PlotsHelper import PlotLearningCurvesComparison
+    fig = PlotLearningCurvesComparison([("a", [0.5, 0.6], [0.45, 0.55])], returnFig=True)
+    fig is not None
+    # True
+
   '''
   if (not runs):
     raise ValueError("PlotLearningCurvesComparison needs at least one run.")
@@ -3272,15 +3652,21 @@ def SaveFigureBundle(figure, basePath, formats=("png", "pdf", "svg"), dpi=300):
   Raises:
     ValueError: If ``formats`` is empty.
 
-  Examples:
-    >>> import matplotlib.pyplot as plt
-    >>> import tempfile, os
-    >>> fig, ax = plt.subplots
-    >>> _ = ax.plot([1, 2], [3, 4])
-    >>> with tempfile.TemporaryDirectory as d:
-    ...     out = SaveFigureBundle(fig, os.path.join(d, "plot"))
-    >>> len(out["files"])
-    3
+  Examples
+  --------
+  .. code-block:: python
+
+    import os
+    import tempfile
+    import matplotlib.pyplot as plt
+    from HMB.PlotsHelper import SaveFigureBundle
+
+    fig, ax = plt.subplots()
+    _ = ax.plot([1, 2], [3, 4])
+    with tempfile.TemporaryDirectory() as d:
+      out = SaveFigureBundle(fig, os.path.join(d, "plot"))
+      print(len(out["files"]))  # 3
+
   '''
   if (not formats):
     raise ValueError("SaveFigureBundle needs at least one format.")
@@ -3291,3 +3677,504 @@ def SaveFigureBundle(figure, basePath, formats=("png", "pdf", "svg"), dpi=300):
     files.append(path)
     sizes.append(os.path.getsize(path))
   return {"files": files, "bytes": sizes}
+
+
+# Okabe-Ito colourblind-safe qualitative palette for publication figures.
+OKABE_ITO_PALETTE = [
+  "#0072B2",  # Blue.
+  "#D55E00",  # Vermillion.
+  "#009E73",  # Bluish green.
+  "#CC79A7",  # Reddish purple.
+  "#E69F00",  # Orange.
+  "#56B4E9",  # Sky blue.
+  "#F0E442",  # Yellow.
+  "#000000",  # Black.
+]
+
+# Journal column widths in inches for single, one-and-a-half, and double columns.
+SINGLE_COLUMN_INCHES = 3.5
+ONE_HALF_COLUMN_INCHES = 5.0
+DOUBLE_COLUMN_INCHES = 7.2
+
+
+def ApplyPublicationStyle():
+  r'''
+  Apply the journal-grade rcParams used by publication figures.
+
+  The style sets a colourblind-safe Okabe-Ito color cycle, an 8 point base
+  font, despined axes, editable PDF text (fonttype 42), and a 600 dpi save
+  default, matching the visual conventions of mainstream journals.
+
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import matplotlib.pyplot as plt
+    from HMB.PlotsHelper import ApplyPublicationStyle
+
+    ApplyPublicationStyle()
+    _ = plt.plot([1, 2], [3, 4])
+
+  '''
+
+  # Reset the rcParams to the pristine defaults.
+  plt.rcdefaults()
+  # Apply the publication rcParams.
+  plt.rcParams.update({
+    "font.family"       : "sans-serif",
+    "font.sans-serif"   : ["Arial", "Helvetica", "DejaVu Sans"],
+    "font.size"         : 8,
+    "axes.titlesize"    : 9,
+    "axes.labelsize"    : 8,
+    "xtick.labelsize"   : 7,
+    "ytick.labelsize"   : 7,
+    "legend.fontsize"   : 7,
+    "legend.frameon"    : False,
+    "axes.linewidth"    : 0.8,
+    "axes.spines.top"   : False,
+    "axes.spines.right" : False,
+    "xtick.direction"   : "out",
+    "ytick.direction"   : "out",
+    "xtick.major.width" : 0.8,
+    "ytick.major.width" : 0.8,
+    "xtick.major.size"  : 3.0,
+    "ytick.major.size"  : 3.0,
+    "lines.linewidth"   : 1.2,
+    "lines.markersize"  : 4.0,
+    "grid.linewidth"    : 0.5,
+    "grid.alpha"        : 0.3,
+    "figure.dpi"        : 150,
+    "savefig.dpi"       : 600,
+    "savefig.bbox"      : "tight",
+    "savefig.pad_inches": 0.02,
+    "pdf.fonttype"      : 42,
+    "ps.fonttype"       : 42,
+    "axes.prop_cycle"   : plt.matplotlib.cycler(color=OKABE_ITO_PALETTE),
+  })
+
+
+def AddPanelLabel(axis, letter, offsetX=-0.14, offsetY=1.06, fontSize=11):
+  r'''
+  Place a bold uppercase panel letter at the top-left of an axes.
+
+  Parameters:
+    axis (matplotlib.axes.Axes): The panel axes to label.
+    letter (str): The panel letter (for example "A").
+    offsetX (float): X offset in axes coordinates. Default: -0.14.
+    offsetY (float): Y offset in axes coordinates. Default: 1.06.
+    fontSize (int): Font size of the letter. Default: 11.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.PlotsHelper import AddPanelLabel
+
+    # Place a bold uppercase panel letter at the top-left of an axes.
+    AddPanelLabel(
+      axis=0,
+      letter="example",
+    )
+
+  '''
+
+  # Draw the bold uppercase letter at the requested offset.
+  axis.text(offsetX, offsetY, str(letter).upper(), transform=axis.transAxes, fontsize=fontSize, fontweight="bold",
+            va="top", ha="left")
+
+
+def LabelPanels(axesList, startLetter="A", **labelKwargs):
+  r'''
+  Label a sequence of axes with consecutive panel letters (A, B, C, ...).
+
+  Parameters:
+    axesList (iterable): The panel axes to label.
+    startLetter (str): The letter of the first panel. Default: "A".
+    **labelKwargs: Extra keyword arguments forwarded to AddPanelLabel.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.PlotsHelper import LabelPanels
+
+    # Label a sequence of axes with consecutive panel letters (A, B, C, ...).
+    LabelPanels(axesList=[1, 2, 3])
+
+  '''
+
+  # Resolve the ordinal of the starting letter.
+  startCode = ord(str(startLetter).upper())
+  # Iterate the axes with their positions.
+  for position, axis in enumerate(axesList):
+    # Label the current panel with the consecutive letter.
+    AddPanelLabel(axis, chr(startCode + position), **labelKwargs)
+
+
+def GetSignificanceStars(pValue):
+  r'''
+  Convert a p-value into the conventional significance annotation stars.
+
+  Parameters:
+    pValue (float): The p-value to annotate.
+
+  Returns:
+    str: One of "****", "***", "**", "*", or "ns".
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.PlotsHelper import GetSignificanceStars
+
+    # Convert a p-value into the conventional significance annotation stars.
+    result = GetSignificanceStars(pValue=0.5)
+    print(result)
+
+  '''
+
+  # Resolve a missing p-value as not applicable.
+  if ((pValue is None) or (not np.isfinite(pValue))):
+    # Return the not-applicable marker.
+    return "n.a."
+  # Resolve four-star significance.
+  if (pValue < 1e-4):
+    # Return four stars.
+    return "****"
+  # Resolve three-star significance.
+  if (pValue < 1e-3):
+    # Return three stars.
+    return "***"
+  # Resolve two-star significance.
+  if (pValue < 1e-2):
+    # Return two stars.
+    return "**"
+  # Resolve one-star significance.
+  if (pValue < 5e-2):
+    # Return one star.
+    return "*"
+  # Resolve non-significance.
+  return "ns"
+
+
+def AnnotateSignificanceBracket(axis, x1, x2, y, text, heightFraction=0.02, color="black", fontSize=8):
+  r'''
+  Draw a significance bracket between two x positions with an annotation.
+
+  Parameters:
+    axis (matplotlib.axes.Axes): The target axes.
+    x1 (float): Left x position of the bracket.
+    x2 (float): Right x position of the bracket.
+    y (float): Baseline y position of the bracket.
+    text (str): Annotation text (for example the stars of GetSignificanceStars).
+    heightFraction (float): Bracket height as a fraction of the y span. Default: 0.02.
+    color (str): Bracket color. Default: "black".
+    fontSize (int): Annotation font size. Default: 8.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.PlotsHelper import AnnotateSignificanceBracket
+
+    # Draw a significance bracket between two x positions with an annotation.
+    AnnotateSignificanceBracket(
+      axis=0,
+      x1=0.5,
+      x2=0.5,
+      y=np.zeros((4, 4)),
+      text="A short example text.",
+    )
+
+  '''
+
+  # Resolve the y span of the axes.
+  ySpan = axis.get_ylim()[1] - axis.get_ylim()[0]
+  # Resolve the bracket height in data units.
+  bracketHeight = heightFraction * ySpan
+  # Draw the bracket segments.
+  axis.plot([x1, x1, x2, x2], [y, y + bracketHeight, y + bracketHeight, y], lw=0.8, c=color)
+  # Place the annotation above the bracket.
+  axis.text((x1 + x2) / 2.0, y + bracketHeight, text, ha="center", va="bottom", fontsize=fontSize, color=color)
+
+
+def DespineAxis(axis, keepSides=("left", "bottom")):
+  r'''
+  Hide every spine of an axes except the sides listed in keepSides.
+
+  Parameters:
+    axis (matplotlib.axes.Axes): The target axes.
+    keepSides (tuple): Sides to keep visible. Default: ("left", "bottom").
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.PlotsHelper import DespineAxis
+
+    # Hide every spine of an axes except the sides listed in keepSides.
+    DespineAxis(axis=0)
+
+  '''
+
+  # Iterate the four possible sides.
+  for side in ("top", "right", "left", "bottom"):
+    # Toggle the visibility of the current side.
+    axis.spines[side].set_visible(side in keepSides)
+
+
+def DrawSchematicBox(axis, x, y, width, height, text, faceColor="#EAF2FA", edgeColor="#0072B2", fontSize=7,
+                     lineWidth=0.9, radius=0.02, textColor="black", bold=False):
+  r'''
+  Draw a rounded schematic box with centered multi-line text on an axes.
+
+  Parameters:
+    axis (matplotlib.axes.Axes): The target axes (use 0-1 coordinates).
+    x (float): Left edge of the box.
+    y (float): Bottom edge of the box.
+    width (float): Box width.
+    height (float): Box height.
+    text (str): Centered text (newlines allowed).
+    faceColor (str): Fill color. Default: "#EAF2FA".
+    edgeColor (str): Edge color. Default: "#0072B2".
+    fontSize (int): Text font size. Default: 7.
+    lineWidth (float): Edge line width. Default: 0.9.
+    radius (float): Corner rounding size. Default: 0.02.
+    textColor (str): Text color. Default: "black".
+    bold (bool): Render the text bold. Default: False.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.PlotsHelper import DrawSchematicBox
+
+    # Draw a rounded schematic box with centered multi-line text on an axes.
+    DrawSchematicBox(
+      axis=0,
+      x=np.zeros((4, 4)),
+      y=np.zeros((4, 4)),
+      width=256,
+      height=256,
+      text="A short example text.",
+    )
+
+  '''
+
+  # Import the rounded box patch.
+  from matplotlib.patches import FancyBboxPatch
+  # Build the rounded patch with the requested geometry.
+  patch = FancyBboxPatch((x, y), width, height, boxstyle="round,pad=0.004,rounding_size=" + str(radius),
+                         linewidth=lineWidth, edgecolor=edgeColor, facecolor=faceColor, mutation_aspect=1.0)
+  # Attach the patch to the axes.
+  axis.add_patch(patch)
+  # Draw the centered text inside the box.
+  axis.text(x + width / 2.0, y + height / 2.0, text, ha="center", va="center", fontsize=fontSize, color=textColor,
+            fontweight=("bold" if (bold) else "normal"), linespacing=1.35)
+
+
+def DrawSchematicArrow(axis, x1, y1, x2, y2, color="#4D4D4D", lineWidth=0.9, arrowStyle="-|>", curve=0.0):
+  r'''
+  Draw a schematic arrow between two points on an axes.
+
+  Parameters:
+    axis (matplotlib.axes.Axes): The target axes (use 0-1 coordinates).
+    x1 (float): Source x coordinate.
+    y1 (float): Source y coordinate.
+    x2 (float): Target x coordinate.
+    y2 (float): Target y coordinate.
+    color (str): Arrow color. Default: "#4D4D4D".
+    lineWidth (float): Arrow line width. Default: 0.9.
+    arrowStyle (str): Arrow style string. Default: "-|>".
+    curve (float): Curvature of the connection. Default: 0.0.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.PlotsHelper import DrawSchematicArrow
+
+    # Draw a schematic arrow between two points on an axes.
+    DrawSchematicArrow(
+      axis=0,
+      x1=0.5,
+      y1=0.5,
+      x2=0.5,
+      y2=0.5,
+    )
+
+  '''
+
+  # Import the fancy arrow patch.
+  from matplotlib.patches import FancyArrowPatch
+  # Build the curved arrow patch.
+  arrow = FancyArrowPatch((x1, y1), (x2, y2), arrowstyle=arrowStyle, mutation_scale=8, linewidth=lineWidth, color=color,
+                          connectionstyle="arc3,rad=" + str(curve))
+  # Attach the arrow to the axes.
+  axis.add_patch(arrow)
+
+
+def UpdateMatplotlibSettings(
+  fontSize=16,
+  dpi=720,
+  figSize=None,
+  silent=True,
+  snsStyle="whitegrid",
+):
+  r'''
+  Update Matplotlib settings for better visualization.
+  This function sets various parameters in Matplotlib to improve the appearance of plots.
+  It configures figure resolution, font styles, grid settings, and line properties.
+
+  Parameters:
+    fontSize (int): The default font size to use for plot elements.
+    dpi (int): The dots per inch (DPI) setting for figure resolution.
+    figSize (tuple): The default figure size (width, height) in inches. If None, the default Matplotlib size is used.
+    silent (bool): If True, suppresses the output of the updated settings. If False, prints the updated settings to
+      the console.
+    snsStyle (str): The Seaborn style to set for the plots (e.g., "whitegrid", "darkgrid", "ticks", etc.).
+
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.PlotsHelper import UpdateMatplotlibSettings
+
+    # Update Matplotlib settings for better visualization.
+    UpdateMatplotlibSettings(fontSize=16)
+
+  '''
+
+  import seaborn as sns
+  import matplotlib as mpl
+  from cycler import cycler
+  import matplotlib.pyplot as plt
+
+  # Preferred serif fonts (preserve original preferences, but we'll fall back to system-available serifs).
+  fontSerif = [
+    "Times New Roman", "Georgia", "Garamond", "Palatino", "Bookman", "New Century Schoolbook",
+    # Common Linux-friendly fallbacks (checked at runtime).
+    "DejaVu Serif", "Liberation Serif", "Noto Serif", "FreeSerif",
+  ]
+
+  # Set the default Seaborn style for the plots.
+  # Ensure grid is enabled and set the requested seaborn style.
+  sns.set(style=snsStyle, rc={"axes.grid": True})
+  sns.set_context(
+    "paper",
+    rc={
+      "font.size"       : fontSize,
+      "axes.titlesize"  : fontSize,
+      "axes.labelsize"  : fontSize,
+      "xtick.labelsize" : fontSize,
+      "ytick.labelsize" : fontSize,
+      "legend.fontsize" : fontSize,
+      "figure.titlesize": fontSize,
+    }
+  )
+
+  # Update Matplotlib settings for better visualization.
+  params = {
+    "figure.dpi"                   : dpi,  # Set figure DPI for better resolution.
+    "figure.facecolor"             : "white",  # Set figure background color.
+    # Enable automatic layout adjustments to avoid calling `tight_layout` repeatedly.
+    # which can trigger "The figure layout has changed to tight" warnings.
+    "figure.autolayout"            : True,
+    # Disable constrained_layout by default to avoid conflicts with `tight_layout`.
+    "figure.constrained_layout.use": False,
+
+    "savefig.dpi"                  : dpi,  # Set savefig DPI for better resolution.
+    "savefig.bbox"                 : "tight",  # Save figures with tight bounding box.
+    "savefig.pad_inches"           : 0.05,  # Set padding around saved figures.
+
+    "font.family"                  : "serif",  # Use serif font family.
+    "font.size"                    : fontSize,  # Set default font size.
+
+    "axes.titlesize"               : fontSize,  # Set title font size.
+    "axes.labelsize"               : fontSize,  # Set axis label font size.
+    "axes.grid"                    : True,  # Enable grid by default.
+    "axes.facecolor"               : "white",  # Set axes background color.
+
+    "xtick.labelsize"              : fontSize,  # Set x-tick label font size.
+    "ytick.labelsize"              : fontSize,  # Set y-tick label font size.
+
+    "legend.fontsize"              : fontSize,  # Set legend font size.
+    "legend.frameon"               : True,  # Enable legend frame.
+    "legend.framealpha"            : 0.9,  # Set legend frame transparency.
+
+    "grid.alpha"                   : 0.2,  # Set grid transparency.
+    "grid.linestyle"               : "--",  # Set grid line style.
+    "grid.linewidth"               : 0.5,  # Set grid line width.
+    "grid.color"                   : "gray",  # Set grid color.
+    "grid.which"                   : "both",  # Show grid on both major and minor ticks.
+    "grid.axis"                    : "both",  # Show grid on both x and y axes.
+    "grid.zorder"                  : 0,  # Set grid z-order to be behind other plot elements.
+
+    "lines.linewidth"              : 1.5,  # Publication-quality default line width.
+    "lines.markersize"             : 6,  # Set default marker size.
+
+    "axes.axisbelow"               : True,  # Ensure grid is behind other plot elements.
+    "axes.edgecolor"               : "black",  # Set axes edge color.
+    "axes.linewidth"               : 1.0,  # Set axes line width.
+
+    "figure.titlesize"             : fontSize,  # Set figure title font size.
+    "legend.loc"                   : "best",  # Set legend location to best.
+  }
+
+  if (figSize is not None):
+    params["figure.figsize"] = figSize  # Set default figure size if provided.
+
+  # Filter out any parameters that are not recognized by Matplotlib to avoid warnings.
+  validParams = {key: value for key, value in params.items() if (key in plt.rcParams)}
+
+  # Update Matplotlib rcParams with the defined settings.
+  plt.rcParams.update(validParams)
+
+  # Choose which serif fonts to set based on what is actually installed on the system.
+  # This avoids warnings like "Generic family 'serif' not found because none of the following families were found: ..."
+  try:
+    import matplotlib.font_manager as font_manager
+    installed = {f.name for f in font_manager.fontManager.ttflist}
+    # Keep only preferred serifs that are actually available, preserving order.
+    availableSerifs = [f for f in fontSerif if (f in installed)]
+    if (availableSerifs):
+      try:
+        mpl.rcParams["font.serif"] = availableSerifs
+      except Exception:
+        mpl.rcParams["font.family"] = "serif"
+    else:
+      # Try a few well-known system serif names explicitly, otherwise fall back to sans-serif to avoid warnings.
+      for fallback in ("DejaVu Serif", "Liberation Serif", "Noto Serif", "FreeSerif"):
+        if (fallback in installed):
+          mpl.rcParams["font.serif"] = [fallback]
+          break
+      else:
+        mpl.rcParams["font.family"] = "sans-serif"
+  except Exception:
+    # If font inspection fails for any reason, leave Matplotlib defaults in place.
+    pass
+
+  # Set a colorblind-friendly palette and apply it to the axes color cycle when possible.
+  colorPalette = sns.color_palette("colorblind")
+  plt.rcParams["axes.prop_cycle"] = cycler("color", colorPalette)
+
+  # Embed fonts in vector outputs for publication (Type 42 = TrueType).
+  try:
+    mpl.rcParams["pdf.fonttype"] = 42
+    mpl.rcParams["ps.fonttype"] = 42
+  except Exception:
+    pass
+
+  if (not silent):
+    print("Matplotlib settings updated for better visualization.")
+    for key, value in validParams.items():
+      print(f"{key}: {value}")
+
+  # Set the grid to be behind other plot elements.
+  plt.rcParams["axes.axisbelow"] = True
+  if (not silent):
+    print("Grid will be displayed behind other plot elements.")

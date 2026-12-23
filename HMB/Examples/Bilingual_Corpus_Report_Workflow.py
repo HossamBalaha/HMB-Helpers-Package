@@ -12,17 +12,18 @@ routing must send every document to its correct branch, the Arabic
 normalization must collapse the planted variants, and the English branch's
 top keyword must be a planted topical term. Run:
 python -m HMB.Examples.Bilingual_Corpus_Report_Workflow
+
 '''
 
 # Import the numpy library.
 import numpy as np
-# Import the text helpers.
-from HMB.TextHelper import TextHelper, ExtractKeywords
+
 # Import the Arabic helpers.
 from HMB.ArabicTextHelper import ArabicTextHelper
-# Import the descriptive statistics helper.
-from HMB.StatisticalAnalysisHelper import DescriptiveTable
+# Import the text helpers.
+from HMB.TextHelper import TextHelper, ExtractKeywords
 
+# Import the descriptive statistics helper.
 
 # The bilingual corpus (3 English + 3 Arabic documents with planted topics).
 CORPUS = [
@@ -79,7 +80,8 @@ def Main():
   # Resolve the equivalence flag.
   variantsCollapsed = (len(set(canon)) == 1)
   # Print the normalization result.
-  print(f"Stage 2 - Arabic branch cleaned: {len(arabicClean)} docs; variant collapse {'verified' if (variantsCollapsed) else 'FAILED'} ({canon[0]!r})")
+  print(
+    f"Stage 2 - Arabic branch cleaned: {len(arabicClean)} docs; variant collapse {'verified' if (variantsCollapsed) else 'FAILED'} ({canon[0]!r})")
 
   # Stage 3: mine the English branch (keywords + similarity).
   englishDocs = [doc for (declared, doc) in CORPUS if (declared == "English")]
@@ -96,7 +98,8 @@ def Main():
   pairSims = {(i, j): float(np.asarray(textHelper.CosineSimilarity(englishDocs[i], englishDocs[j]))[0, 1])
               for i in range(3) for j in range(3) if (i < j)}
   # Print the pair table.
-  print(f"  English pair similarities: " + ", ".join(f"({i},{j})={s:.3f}" for (i, j), s in pairSims.items()) + " (0,1 share cargo/terminal; 2 is transit)")
+  print(f"  English pair similarities: " + ", ".join(
+    f"({i},{j})={s:.3f}" for (i, j), s in pairSims.items()) + " (0,1 share cargo/terminal; 2 is transit)")
 
   # Stage 4: per-branch summary statistics (word counts through the descriptive table).
   # Compute the word counts per document.
@@ -109,7 +112,8 @@ def Main():
   # Compute the English mean.
   englishMean = float(np.mean(englishCounts))
   # Print the branch summary.
-  print(f"Stage 4 - branch word counts: Arabic mean={arabicMean:.1f} (n={len(arabicCounts)}), English mean={englishMean:.1f} (n={len(englishCounts)})")
+  print(
+    f"Stage 4 - branch word counts: Arabic mean={arabicMean:.1f} (n={len(arabicCounts)}), English mean={englishMean:.1f} (n={len(englishCounts)})")
 
   # Audit: routing correct, Arabic variants collapsed, and the planted topical
   # vocabulary (cargo/terminal/metro) must dominate the English keyword ranking.
@@ -119,7 +123,8 @@ def Main():
   # Aggregate the verdict.
   ok = routingCorrect and variantsCollapsed and topIsTopical and outranksGeneric
   # Print the final verdict.
-  print(f"Bilingual corpus audit: {'PASS' if (ok) else 'FAIL'} (routing={routingCorrect}, variants collapsed={variantsCollapsed}, topical keywords rank={topIsTopical})")
+  print(
+    f"Bilingual corpus audit: {'PASS' if (ok) else 'FAIL'} (routing={routingCorrect}, variants collapsed={variantsCollapsed}, topical keywords rank={topIsTopical})")
 
   # Return the artifacts for inspection.
   return {"routes": routes, "keywordList": keywordList, "pairSims": pairSims, "ok": ok}

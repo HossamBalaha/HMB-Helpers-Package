@@ -12,6 +12,7 @@ archive can be routed per source. The audit: the planted defect families
 must land in the reject/review verdicts and the cluster structure must
 separate the two planted styles. Run:
 python -m HMB.Examples.Image_Folder_Triage_Workflow
+
 '''
 
 # Import the numpy library.
@@ -20,12 +21,13 @@ import numpy as np
 import os
 # Import the PIL image interface.
 from PIL import Image
-# Import the canonical image-suffix whitelist.
-from HMB.Initializations import IMAGE_SUFFIXES
-# Import the no-reference quality scorer.
-from HMB.ImagesHelper import ComputeImageQualityMetrics, ChangeBrightness, AddGaussianNoise
 # Import the PIL filter for the blur degradation.
 from PIL import ImageFilter
+
+# Import the no-reference quality scorer.
+from HMB.ImagesHelper import ComputeImageQualityMetrics, ChangeBrightness, AddGaussianNoise
+# Import the canonical image-suffix whitelist.
+from HMB.Initializations import IMAGE_SUFFIXES
 # Import the KMeans clustering routine.
 from HMB.MachineLearningHelper import PerformClustering
 
@@ -91,9 +93,11 @@ def Main():
       # Score the image quality.
       metrics = ComputeImageQualityMetrics(img)
       # Collect the record.
-      records.append({"name": fname, "sharpness": metrics["sharpness"], "brightness": metrics["brightness"], "contrast": metrics["contrast"]})
+      records.append({"name"    : fname, "sharpness": metrics["sharpness"], "brightness": metrics["brightness"],
+                      "contrast": metrics["contrast"]})
   # Print the scoring summary.
-  print(f"Stage 2 - scored {len(records)} images: sharpness {min(r['sharpness'] for r in records):.0f}..{max(r['sharpness'] for r in records):.0f}, brightness {min(r['brightness'] for r in records):.0f}..{max(r['brightness'] for r in records):.0f}")
+  print(
+    f"Stage 2 - scored {len(records)} images: sharpness {min(r['sharpness'] for r in records):.0f}..{max(r['sharpness'] for r in records):.0f}, brightness {min(r['brightness'] for r in records):.0f}..{max(r['brightness'] for r in records):.0f}")
 
   # Stage 3: triage verdicts from the quality fingerprints.
   # Triage rules (style-aware): flat slots are legitimately low-sharpness, so a
@@ -119,7 +123,8 @@ def Main():
     # Increment.
     counts[r["verdict"]] += 1
   # Print the triage summary.
-  print(f"Stage 3 - triage verdicts: {counts} (review queue: {sorted(r['name'] for r in records if (r['verdict'] == 'REVIEW'))})")
+  print(
+    f"Stage 3 - triage verdicts: {counts} (review queue: {sorted(r['name'] for r in records if (r['verdict'] == 'REVIEW'))})")
 
   # Stage 4: cluster the accepted images by their quality fingerprints.
   accepted = [r for r in records if (r["verdict"] == "ACCEPT")]
@@ -158,7 +163,8 @@ def Main():
   # Aggregate the audit verdict.
   ok = defectsFlagged and consistent and (len(parityLabel) == 2)
   # Print the final verdict.
-  print(f"Image folder triage audit: {'PASS' if (ok) else 'FAIL'} (defects flagged={defectsFlagged}, styles separated={consistent})")
+  print(
+    f"Image folder triage audit: {'PASS' if (ok) else 'FAIL'} (defects flagged={defectsFlagged}, styles separated={consistent})")
 
   # Return the artifacts for inspection.
   return {"records": records, "counts": counts, "labels": list(labels)}

@@ -1,5 +1,41 @@
-import cv2, PIL
+r'''
+Helper module of the HMB Helpers Package covering images comparison metrics.
+
+'''
+
+import PIL
+import cv2
 import numpy as np
+
+
+def _HasOpenCV():
+  r'''
+  Probe for an importable OpenCV without raising.
+
+  Thin delegator to the canonical ``HMB.ImagesHelper._HasOpenCV``; the import
+  stays inside the function because this module is itself imported at module
+  level by ImagesHelper (for the BRISQUE re-export), so a module-level import
+  here would create a cycle.
+
+  Returns:
+    bool: True when `import cv2` succeeded at least once in this process.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.ImagesComparisonMetrics import _HasOpenCV
+
+    # Probe for an importable OpenCV without raising.
+    result = _HasOpenCV()
+    print(result)
+
+  '''
+
+  # Import the canonical probe lazily to avoid the module-level cycle.
+  from HMB.ImagesHelper import _HasOpenCV as _CanonicalProbe
+  # Delegate to the canonical implementation.
+  return _CanonicalProbe()
 
 
 def MutualInformation(image1, image2, bins=100):
@@ -24,6 +60,21 @@ def MutualInformation(image1, image2, bins=100):
     float: The computed mutual information value.
   Raises:
     ValueError: See the parameter validation above.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.ImagesComparisonMetrics import MutualInformation
+
+    # Compute the mutual information between two images.
+    result = MutualInformation(
+      image1=np.zeros((4, 4)),
+      image2=np.zeros((4, 4)),
+    )
+    print(result)
+
   '''
 
   from scipy.stats import entropy
@@ -35,9 +86,24 @@ def MutualInformation(image1, image2, bins=100):
   # Sparse histograms can lead to unreliable entropy estimates and noisy mutual information values.
 
   def _ComputeEntropy(hist):
-    # Normalize the histogram to get probabilities
+    r'''
+    Normalize the histogram to get probabilities.
+
+    Parameters:
+      hist (Any): Value supplied by the caller.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      # Normalize the histogram to get probabilities (called inside its enclosing scope).
+      result = _ComputeEntropy(hist=None)
+      print(result)
+
+    '''
+    # Normalize the histogram to get probabilities.
     probabilities = hist / float(hist.sum())
-    # Compute entropy using scipy.stats.entropy
+    # Compute entropy using scipy.stats.entropy.
     return entropy(probabilities)
 
   # Convert the first input image into a NumPy array.
@@ -119,6 +185,21 @@ def MutualInformationColor(image1, image2, bins=100):
 
   Returns:
     float: The average mutual information across all color channels.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.ImagesComparisonMetrics import MutualInformationColor
+
+    # Compute the mutual information between two color images by averaging over all channels.
+    result = MutualInformationColor(
+      image1=np.zeros((4, 4)),
+      image2=np.zeros((4, 4)),
+    )
+    print(result)
+
   '''
 
   # Split the images into their respective color channels.
@@ -158,6 +239,21 @@ def NormalizedMutualInformation(image1, image2):
 
   Returns:
     float: The computed normalized mutual information value.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.ImagesComparisonMetrics import NormalizedMutualInformation
+
+    # Compute the normalized mutual information (NMI) between two images.
+    result = NormalizedMutualInformation(
+      image1=np.zeros((4, 4)),
+      image2=np.zeros((4, 4)),
+    )
+    print(result)
+
   '''
 
   from sklearn.metrics import normalized_mutual_info_score
@@ -173,6 +269,22 @@ def NormalizedMutualInformation(image1, image2):
   # If inputs are continuous, quantize them into discrete labels so sklearn's NMI behaves without warnings.
   # Use 256 bins as a reasonable default for image intensity quantization.
   def _Quantize(arr, nbins=256):
+    r'''
+    Run the quantize step.
+
+    Parameters:
+      arr (Any): Value supplied by the caller.
+      nbins (Any, Optional): Value supplied by the caller. Default is 256.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      # Run the quantize step (called inside its enclosing scope).
+      result = _Quantize(arr=None)
+      print(result)
+
+    '''
     if (arr.size == 0):
       return arr.astype(int)
     lo = arr.min()
@@ -216,6 +328,21 @@ def StructuralSimilarity(image1, image2, winSize=7):
     float: The computed SSIM score.
   Raises:
     ValueError: See the parameter validation above.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.ImagesComparisonMetrics import StructuralSimilarity
+
+    # Compute the structural similarity index (SSIM) between two images.
+    result = StructuralSimilarity(
+      image1=np.zeros((4, 4)),
+      image2=np.zeros((4, 4)),
+    )
+    print(result)
+
   '''
 
   from skimage.metrics import structural_similarity as ssim
@@ -279,6 +406,21 @@ def NormalizedCrossCorrelation(image1, image2):
     float: The computed NCC value.
   Raises:
     ValueError: See the parameter validation above.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.ImagesComparisonMetrics import NormalizedCrossCorrelation
+
+    # Compute the normalized cross-correlation (NCC) between two images.
+    result = NormalizedCrossCorrelation(
+      image1=np.zeros((4, 4)),
+      image2=np.zeros((4, 4)),
+    )
+    print(result)
+
   '''
 
   # Convert the first input image into a NumPy array.
@@ -304,7 +446,7 @@ def NormalizedCrossCorrelation(image1, image2):
   eps = 1e-8  # Small constant to avoid division by zero.
   image1 = (image1 - np.mean(image1)) / (np.std(image1) + eps)
 
-  # Normalize the second image
+  # Normalize the second image.
   image2 = (image2 - np.mean(image2)) / (np.std(image2) + eps)
 
   # Calculate the Normalized Cross-Correlation (NCC).
@@ -338,6 +480,21 @@ def HistogramComparison(image1, image2, bins=256, eps=1e-10):
     float: The computed histogram intersection value (0 to 1).
   Raises:
     ValueError: See the parameter validation above.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.ImagesComparisonMetrics import HistogramComparison
+
+    # Compute the histogram intersection between two images.
+    result = HistogramComparison(
+      image1=np.zeros((4, 4)),
+      image2=np.zeros((4, 4)),
+    )
+    print(result)
+
   '''
 
   # Convert the first input image into a NumPy array.
@@ -411,6 +568,21 @@ def UniversalQualityIndex(image1, image2):
     float: The computed UQI value.
   Raises:
     ValueError: See the parameter validation above.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.ImagesComparisonMetrics import UniversalQualityIndex
+
+    # Compute the universal quality index (UQI) between two images.
+    result = UniversalQualityIndex(
+      image1=np.zeros((4, 4)),
+      image2=np.zeros((4, 4)),
+    )
+    print(result)
+
   '''
 
   # Convert the first input image into a NumPy array.
@@ -445,7 +617,7 @@ def UniversalQualityIndex(image1, image2):
   mean2 = np.mean(img2Flat)
 
   # Compute the variance of the flattened first image.
-  # Variance measures the spread or variability of pixel
+  # Variance measures the spread or variability of pixel.
   # intensity values around the mean, indicating texture or contrast.
   var1 = np.var(img1Flat)
 
@@ -465,7 +637,7 @@ def UniversalQualityIndex(image1, image2):
     return 0.0
 
   # Compute the Universal Quality Index (UQI) using the formula:
-  # UQI = (4 * covariance * mean1 * mean2) / ((variance1 + variance2) * (mean1^2 + mean2^2))
+  # UQI = (4 * covariance * mean1 * mean2) / ((variance1 + variance2) * (mean1^2 + mean2^2)).
   # This metric evaluates the similarity between the two images based on their means, variances, and covariance.
   # Higher UQI values indicate greater similarity, with a maximum value of 1 for identical images.
   uqi = (4.0 * covar * mean1 * mean2) / ((var1 + var2) * (mean1 ** 2 + mean2 ** 2))
@@ -494,6 +666,21 @@ def CosineSimilarityImages(image1, image2):
     float: The computed cosine similarity value (-1 to 1).
   Raises:
     ValueError: See the parameter validation above.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.ImagesComparisonMetrics import CosineSimilarityImages
+
+    # Compute the cosine similarity between two images.
+    result = CosineSimilarityImages(
+      image1=np.zeros((4, 4)),
+      image2=np.zeros((4, 4)),
+    )
+    print(result)
+
   '''
 
   from sklearn.metrics.pairwise import cosine_similarity
@@ -566,6 +753,21 @@ def PeakSignalToNoiseRatio(image1, image2, eps=1e-10):
     float: The computed PSNR value in decibels (dB).
   Raises:
     ValueError: See the parameter validation above.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.ImagesComparisonMetrics import PeakSignalToNoiseRatio
+
+    # Compute the peak signal-to-noise ratio (PSNR) between two images.
+    result = PeakSignalToNoiseRatio(
+      image1=np.zeros((4, 4)),
+      image2=np.zeros((4, 4)),
+    )
+    print(result)
+
   '''
 
   # Convert the first input image into a NumPy array.
@@ -606,7 +808,7 @@ def PeakSignalToNoiseRatio(image1, image2, eps=1e-10):
   maxPixel = max(image1.max(), image2.max())
 
   # Calculate the Peak Signal-to-Noise Ratio (PSNR) using the formula:
-  # PSNR = 20 * log10(MAX_PIXEL / sqrt(MSE))
+  # PSNR = 20 * log10(MAX_PIXEL / sqrt(MSE)).
   # PSNR quantifies the quality of the image by comparing the maximum possible signal power to the noise level (MSE).
   # Higher PSNR values indicate better image quality and greater similarity between the two images.
   psnr = 20.0 * np.log10(maxPixel / np.sqrt(mse + eps))
@@ -628,6 +830,21 @@ def FeatureBasedSimilarity(image1, image2):
     float: The computed feature-based similarity score (0 to 1).
   Raises:
     ValueError: See the parameter validation above.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.ImagesComparisonMetrics import FeatureBasedSimilarity
+
+    # Compute the feature-based similarity between two images using SIFT keypoints and descriptors.
+    result = FeatureBasedSimilarity(
+      image1=np.zeros((4, 4)),
+      image2=np.zeros((4, 4)),
+    )
+    print(result)
+
   '''
 
   # Convert the first input image into a NumPy array.
@@ -663,7 +880,7 @@ def FeatureBasedSimilarity(image1, image2):
   keypoints2, descriptors2 = sift.detectAndCompute(image2, None)
 
   # Handle edge cases where no keypoints are detected.
-  # OpenCV returns None on some builds and empty containers on others, so
+  # OpenCV returns None on some builds and empty containers on others, so.
   # both spellings must short-circuit to keep the normalization divide safe.
   if (descriptors1 is None or descriptors2 is None or len(keypoints1) == 0 or len(keypoints2) == 0):
     # If either image has no keypoints, return a similarity score of 0.0,
@@ -679,14 +896,14 @@ def FeatureBasedSimilarity(image1, image2):
   # This helps identify robust matches by comparing distances between descriptors.
   matches = bf.knnMatch(descriptors1, descriptors2, k=2)
 
-  # # Create a FLANN-based matcher
-  # FLANN_INDEX_KDTREE = 1
-  # index_params = dict(algorithm=FLANN_INDEX_KDTREE, trees=5)
-  # search_params = dict(checks=50) # Higher checks improve accuracy at the cost of speed
-  # flann = cv2.FlannBasedMatcher(index_params, search_params)
+  # # Create a FLANN-based matcher.
+  # FLANN_INDEX_KDTREE = 1.
+  # index_params = dict(algorithm=FLANN_INDEX_KDTREE, trees=5).
+  # search_params = dict(checks=50) # Higher checks improve accuracy at the cost of speed.
+  # flann = cv2.FlannBasedMatcher(index_params, search_params).
   #
-  # # Perform k-nearest neighbors (k=2) matching
-  # matches = flann.knnMatch(descriptors1, descriptors2, k=2)
+  # # Perform k-nearest neighbors (k=2) matching.
+  # matches = flann.knnMatch(descriptors1, descriptors2, k=2).
 
   # Filter the matches using the Lowe's ratio test to identify "good" matches.
   # A match is considered good if the distance to the closest neighbor is significantly smaller than the distance to the second-closest neighbor.
@@ -722,6 +939,21 @@ def MeanSquaredError(image1, image2):
     float: The computed MSE value.
   Raises:
     ValueError: See the parameter validation above.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.ImagesComparisonMetrics import MeanSquaredError
+
+    # Compute the mean squared error (MSE) between two images.
+    result = MeanSquaredError(
+      image1=np.zeros((4, 4)),
+      image2=np.zeros((4, 4)),
+    )
+    print(result)
+
   '''
 
   # Convert the first input image into a NumPy array.
@@ -775,6 +1007,21 @@ def NormalizedMeanSquaredError(image1, image2):
     float: The computed NMSE value.
   Raises:
     ValueError: See the parameter validation above.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.ImagesComparisonMetrics import NormalizedMeanSquaredError
+
+    # Compute the normalized mean squared error (NMSE) between two images.
+    result = NormalizedMeanSquaredError(
+      image1=np.zeros((4, 4)),
+      image2=np.zeros((4, 4)),
+    )
+    print(result)
+
   '''
 
   # Convert the first input image into a NumPy array.
@@ -835,6 +1082,21 @@ def EarthMoversDistance(image1, image2):
     float: The computed Earth Mover's Distance value.
   Raises:
     ValueError: See the parameter validation above.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.ImagesComparisonMetrics import EarthMoversDistance
+
+    # Compute the Earth Mover's Distance (EMD) between two images.
+    result = EarthMoversDistance(
+      image1=np.zeros((4, 4)),
+      image2=np.zeros((4, 4)),
+    )
+    print(result)
+
   '''
 
   from scipy.stats import wasserstein_distance
@@ -889,12 +1151,42 @@ def SpectralResidual(image1, image2):
     float: The computed spectral residual similarity value.
   Raises:
     ValueError: See the parameter validation above.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.ImagesComparisonMetrics import SpectralResidual
+
+    # Compute the spectral residual similarity (SRS) between two images.
+    result = SpectralResidual(
+      image1=np.zeros((4, 4)),
+      image2=np.zeros((4, 4)),
+    )
+    print(result)
+
   '''
 
   from scipy.fftpack import fft2, ifft2
 
   # Define a helper function to compute the spectral residual of an image.
   def _SpectralResidual(image):
+    r'''
+    Convert the input image into a NumPy array for numerical processing.
+
+    Parameters:
+      image (Any): Value supplied by the caller.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      # Convert the input image into a NumPy array for numerical processing (called inside its enclosing scope).
+      result = _SpectralResidual(image=None)
+      print(result)
+
+    '''
     # Convert the input image into a NumPy array for numerical processing.
     # This ensures compatibility with Fourier Transform operations.
     image = np.asarray(image)
@@ -973,12 +1265,42 @@ def PhaseCongruency(image1, image2):
     float: The computed phase congruency similarity value.
   Raises:
     ValueError: See the parameter validation above.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.ImagesComparisonMetrics import PhaseCongruency
+
+    # Compute the phase congruency similarity between two images.
+    result = PhaseCongruency(
+      image1=np.zeros((4, 4)),
+      image2=np.zeros((4, 4)),
+    )
+    print(result)
+
   '''
 
   from skimage.filters import prewitt
 
   # Define a helper function to compute the phase congruency of an image.
   def _PhaseCongruency(image):
+    r'''
+    Approximate phase congruency using the Prewitt filter.
+
+    Parameters:
+      image (Any): Value supplied by the caller.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      # Approximate phase congruency using the Prewitt filter (called inside its enclosing scope).
+      result = _PhaseCongruency(image=None)
+      print(result)
+
+    '''
     # Approximate phase congruency using the Prewitt filter.
     # Phase congruency measures the alignment of edges and corners in an image.
     pc = prewitt(np.array(image))
@@ -1029,6 +1351,21 @@ def NoiseQualityMeasure(image1, image2):
     float: The computed noise quality measure value.
   Raises:
     ValueError: See the parameter validation above.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.ImagesComparisonMetrics import NoiseQualityMeasure
+
+    # Compute the noise quality measure (NQM) between two images.
+    result = NoiseQualityMeasure(
+      image1=np.zeros((4, 4)),
+      image2=np.zeros((4, 4)),
+    )
+    print(result)
+
   '''
 
   # Convert the first input image into a NumPy array.
@@ -1055,7 +1392,7 @@ def NoiseQualityMeasure(image1, image2):
   noise = image1 - image2
 
   # Compute the Noise Quality Measure (NQM) using the formula:
-  # NQM = 20 * log10(MAX_IMAGE1 / STD_NOISE)
+  # NQM = 20 * log10(MAX_IMAGE1 / STD_NOISE).
   # NQM evaluates the quality of the second image by comparing the maximum intensity of the first image to the standard deviation of the noise.
   nqm = 20.0 * np.log10(np.max(image1) / np.std(noise))
 
@@ -1082,6 +1419,21 @@ def HellingerDistance(image1, image2):
     float: The computed Hellinger distance value.
   Raises:
     ValueError: See the parameter validation above.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.ImagesComparisonMetrics import HellingerDistance
+
+    # Compute the Hellinger distance between two images.
+    result = HellingerDistance(
+      image1=np.zeros((4, 4)),
+      image2=np.zeros((4, 4)),
+    )
+    print(result)
+
   '''
 
   # Convert the first input image into a NumPy array.
@@ -1162,6 +1514,21 @@ def BhattacharyyaDistance(image1, image2):
     float: The computed Bhattacharyya distance value.
   Raises:
     ValueError: See the parameter validation above.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.ImagesComparisonMetrics import BhattacharyyaDistance
+
+    # Compute the Bhattacharyya distance between two images.
+    result = BhattacharyyaDistance(
+      image1=np.zeros((4, 4)),
+      image2=np.zeros((4, 4)),
+    )
+    print(result)
+
   '''
 
   # Convert the first input image into a NumPy array.
@@ -1235,6 +1602,21 @@ def PerceptualHash(image1, image2):
     int: The computed Hamming distance between the perceptual hashes.
   Raises:
     ValueError: See the parameter validation above.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.ImagesComparisonMetrics import PerceptualHash
+
+    # Compute the perceptual hash (pHash) Hamming distance between two images.
+    result = PerceptualHash(
+      image1=np.zeros((4, 4)),
+      image2=np.zeros((4, 4)),
+    )
+    print(result)
+
   '''
 
   from imagehash import phash
@@ -1287,6 +1669,21 @@ def JensenShannonDivergence(image1, image2):
     float: The computed Jensen-Shannon divergence value.
   Raises:
     ValueError: See the parameter validation above.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.ImagesComparisonMetrics import JensenShannonDivergence
+
+    # Compute the Jensen-Shannon divergence (JSD) between two images.
+    result = JensenShannonDivergence(
+      image1=np.zeros((4, 4)),
+      image2=np.zeros((4, 4)),
+    )
+    print(result)
+
   '''
 
   from scipy.spatial.distance import jensenshannon
@@ -1348,6 +1745,21 @@ def KLDivergence(image1, image2, eps=1e-10):
     float: The computed KL divergence value.
   Raises:
     ValueError: See the parameter validation above.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.ImagesComparisonMetrics import KLDivergence
+
+    # Compute the Kullback-Leibler (KL) divergence between two images.
+    result = KLDivergence(
+      image1=np.zeros((4, 4)),
+      image2=np.zeros((4, 4)),
+    )
+    print(result)
+
   '''
 
   from scipy.stats import entropy
@@ -1436,6 +1848,21 @@ def GradientMagnitudeSimilarityDeviation(image1, image2, eps=1e-10):
     float: The computed GMSD value.
   Raises:
     ValueError: See the parameter validation above.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.ImagesComparisonMetrics import GradientMagnitudeSimilarityDeviation
+
+    # Compute the gradient magnitude similarity deviation (GMSD) between two images.
+    result = GradientMagnitudeSimilarityDeviation(
+      image1=np.zeros((4, 4)),
+      image2=np.zeros((4, 4)),
+    )
+    print(result)
+
   '''
 
   # Convert the first input image into a NumPy array.
@@ -1502,6 +1929,21 @@ def SpectralAngleMapper(image1, image2):
     float: The computed SAM value.
   Raises:
     ValueError: See the parameter validation above.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.ImagesComparisonMetrics import SpectralAngleMapper
+
+    # Compute the spectral angle mapper (SAM) between two images.
+    result = SpectralAngleMapper(
+      image1=np.zeros((4, 4)),
+      image2=np.zeros((4, 4)),
+    )
+    print(result)
+
   '''
 
   # Convert the first input image into a NumPy array.
@@ -1552,8 +1994,8 @@ def SpectralAngleMapper(image1, image2):
   return sam
 
 
-# Module placement note: BRISQUE is a no-reference *single-image* quality
-# metric that lives here for historical reasons; HMB.ImagesHelper re-exports
+# Module placement note: BRISQUE is a no-reference *single-image* quality.
+# metric that lives here for historical reasons; HMB.ImagesHelper re-exports.
 # it for callers who prefer the quality-assessment grouping.
 def BRISQUE(image):
   r'''
@@ -1564,6 +2006,18 @@ def BRISQUE(image):
 
   Returns:
     float: The computed BRISQUE score (lower is better quality).
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.ImagesComparisonMetrics import BRISQUE
+
+    # Compute the BRISQUE (Blind/Referenceless Image Spatial Quality Evaluator) score for an image.
+    result = BRISQUE(image=np.zeros((4, 4)))
+    print(result)
+
   '''
 
   from brisque import BRISQUE
@@ -1592,6 +2046,21 @@ def SummaryTable(image1, image2):
 
   Returns:
     dict: Dictionary mapping metric names to their computed values.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.ImagesComparisonMetrics import SummaryTable
+
+    # Compute a summary table of various similarity and dissimilarity metrics between two images.
+    result = SummaryTable(
+      image1=np.zeros((4, 4)),
+      image2=np.zeros((4, 4)),
+    )
+    print(result)
+
   '''
 
   mi = MutualInformation(image1, image2, bins=150)  # Updated.
@@ -1642,10 +2111,10 @@ def SummaryTable(image1, image2):
     "KLD (D)"    : kld,
     "SAM (D)"    : sam,
 
-  # "PSNR (X)" : psnr,
-  # "FBS (X)" : featureBasedSimilarity,
-  # "BRISQUE (D)": bri,
-  # "GMSD (D)" : gmsd,
+    # "PSNR (X)" : psnr,
+    # "FBS (X)" : featureBasedSimilarity,
+    # "BRISQUE (D)": bri,
+    # "GMSD (D)" : gmsd,
   }
   return scores
 
@@ -1670,6 +2139,21 @@ def IsSimilarityAccepted(
 
   Returns:
     tuple: (bool, str) indicating if the images are similar and a summary string.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.ImagesComparisonMetrics import IsSimilarityAccepted
+
+    # Determine if two images are similar based on Mutual Information, Cosine Similarity, and Perceptu...
+    result = IsSimilarityAccepted(
+      image1=np.zeros((4, 4)),
+      image2=np.zeros((4, 4)),
+    )
+    print(result)
+
   '''
 
   # If the inputs are of type PIL.Image, convert them to NumPy arrays for processing.
@@ -1698,7 +2182,7 @@ def IsSimilarityAccepted(
       return True, s
 
   # if (mi >= 0.35 and cosSim >= 0.75 and pHash <= 20):
-  # return True, s
+  # return True, s.
   return False, s
 
 
@@ -1730,6 +2214,21 @@ def ORBFeatureMatchCount(image1, image2, maxKeypoints=500, ratioThreshold=0.75):
 
   Returns:
     int: Number of good (ratio-test passing) keypoint matches.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.ImagesComparisonMetrics import ORBFeatureMatchCount
+
+    # Count matched ORB keypoints between two images with Lowe's ratio test.
+    result = ORBFeatureMatchCount(
+      image1=np.zeros((4, 4)),
+      image2=np.zeros((4, 4)),
+    )
+    print(result)
+
   '''
 
   # Convert both inputs into NumPy arrays.
@@ -1757,7 +2256,7 @@ def ORBFeatureMatchCount(image1, image2, maxKeypoints=500, ratioThreshold=0.75):
   # Request the two nearest neighbours per descriptor for the ratio test.
   knnMatches = matcher.knnMatch(descriptors1, descriptors2, k=2)
   # Keep matches whose best distance is clearly better than the second best.
-  # OpenCV returns a 1-tuple when a descriptor has fewer than two candidates
+  # OpenCV returns a 1-tuple when a descriptor has fewer than two candidates.
   # (small images, near-duplicates), so the unpack is guarded per match.
   goodMatches = [
     knn[0] for knn in knnMatches
@@ -1778,6 +2277,21 @@ def HammingHashDistance(image1, image2, hashSize=8):
 
   Returns:
     int: Hamming distance between the two hashes (0 = perceptually identical).
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.ImagesComparisonMetrics import HammingHashDistance
+
+    # Compute the Hamming distance between perceptual hashes (pHash-style) of two images.
+    result = HammingHashDistance(
+      image1=np.zeros((4, 4)),
+      image2=np.zeros((4, 4)),
+    )
+    print(result)
+
   '''
 
   # Convert both inputs into NumPy arrays.
@@ -1801,6 +2315,18 @@ def HammingHashDistance(image1, image2, hashSize=8):
 
     Returns:
       the result of `flatten(...)`.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.ImagesComparisonMetrics import ComputeHash
+
+      # Execute ``ComputeHash``.
+      result = ComputeHash(image=np.zeros((4, 4)))
+      print(result)
+
     '''
 
     # Resize the image to the hash grid (plus one row/col for the DCT usage pattern).
@@ -1819,6 +2345,8 @@ def HammingHashDistance(image1, image2, hashSize=8):
   hash2 = ComputeHash(image2)
   # The Hamming distance counts differing bits.
   return int(np.count_nonzero(hash1 != hash2))
+
+
 import os  # Standard library for file and directory operations.
 
 
@@ -1846,6 +2374,21 @@ def MultiScaleSSIM(image1, image2, weights=None, winSize=7, dataRange=255):
 
   Notes:
     - Uses :func:`StructuralSimilarity` for each scale's SSIM component.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.ImagesComparisonMetrics import MultiScaleSSIM
+
+    # Compute the multi-scale structural similarity (MS-SSIM) between two images.
+    result = MultiScaleSSIM(
+      image1=np.zeros((4, 4)),
+      image2=np.zeros((4, 4)),
+    )
+    print(result)
+
   '''
 
   # Default weights from Wang et al. (2003).
@@ -1916,6 +2459,21 @@ def ComputeDifferenceMap(image1, image2, normalize=True):
 
   Raises:
     ValueError: If the images differ in shape.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.ImagesComparisonMetrics import ComputeDifferenceMap
+
+    # Compute a per-pixel absolute difference map between two images.
+    result = ComputeDifferenceMap(
+      image1=np.zeros((4, 4)),
+      image2=np.zeros((4, 4)),
+    )
+    print(result)
+
   '''
 
   # Convert PIL inputs to numpy arrays once.
@@ -1956,6 +2514,20 @@ def BatchCompareImages(referencePath, candidatePaths, metric="ssim", **metricKwa
   Raises:
     FileNotFoundError: If the reference image does not exist.
     ValueError: If the metric name is unknown.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.ImagesComparisonMetrics import BatchCompareImages
+
+    # Compare one reference image against a list of candidates with a shared metric.
+    result = BatchCompareImages(
+      referencePath="path/to/input",
+      candidatePaths=[1, 2, 3],
+    )
+    print(result)
+
   '''
 
   # Import OpenCV lazily; it is already a package dependency.
@@ -1971,17 +2543,85 @@ def BatchCompareImages(referencePath, candidatePaths, metric="ssim", **metricKwa
   # Metric dispatch to the module's own implementations.
   if (metric == "ssim"):
     def Evaluate(a, b, **kw):
+      r'''
+      Run the evaluate step.
+
+      Parameters:
+        a (Any): Value supplied by the caller.
+        b (Any): Value supplied by the caller.
+        **kw (Any): Additional values forwarded by the caller.
+
+      Examples
+      --------
+      .. code-block:: python
+
+        # Run the evaluate step (called inside its enclosing scope).
+        result = Evaluate(a=None, b=None, **kw=None)
+        print(result)
+
+      '''
       value = StructuralSimilarity(a, b, **kw)
       return float(value) if (np.isscalar(value)) else float(np.mean(value))
   elif (metric == "psnr"):
     def Evaluate(a, b, **kw):
+      r'''
+      Run the evaluate step.
+
+      Parameters:
+        a (Any): Value supplied by the caller.
+        b (Any): Value supplied by the caller.
+        **kw (Any): Additional values forwarded by the caller.
+
+      Examples
+      --------
+      .. code-block:: python
+
+        # Run the evaluate step (called inside its enclosing scope).
+        result = Evaluate(a=None, b=None, **kw=None)
+        print(result)
+
+      '''
       mse = float(np.mean((a.astype(np.float64) - b.astype(np.float64)) ** 2))
       return float("inf") if (mse == 0) else float(10 * np.log10(255.0 ** 2 / mse))
   elif (metric == "mse"):
     def Evaluate(a, b, **kw):
+      r'''
+      Run the evaluate step.
+
+      Parameters:
+        a (Any): Value supplied by the caller.
+        b (Any): Value supplied by the caller.
+        **kw (Any): Additional values forwarded by the caller.
+
+      Examples
+      --------
+      .. code-block:: python
+
+        # Run the evaluate step (called inside its enclosing scope).
+        result = Evaluate(a=None, b=None, **kw=None)
+        print(result)
+
+      '''
       return float(np.mean((a.astype(np.float64) - b.astype(np.float64)) ** 2))
   else:
     def Evaluate(a, b, **kw):
+      r'''
+      Load the reference once (grayscale keeps metrics well-defined).
+
+      Parameters:
+        a (Any): Value supplied by the caller.
+        b (Any): Value supplied by the caller.
+        **kw (Any): Additional values forwarded by the caller.
+
+      Examples
+      --------
+      .. code-block:: python
+
+        # Load the reference once (grayscale keeps metrics well-defined) (called inside its enclosing scope).
+        result = Evaluate(a=None, b=None, **kw=None)
+        print(result)
+
+      '''
       return float(np.mean(np.abs(a.astype(np.float64) - b.astype(np.float64))))
   # Load the reference once (grayscale keeps metrics well-defined).
   reference = _cv2.imread(str(referencePath), _cv2.IMREAD_GRAYSCALE)
@@ -1994,24 +2634,6 @@ def BatchCompareImages(referencePath, candidatePaths, metric="ssim", **metricKwa
       continue
     results.append({"path": str(path), "metric": metric, "value": Evaluate(reference, candidate, **metricKwargs)})
   return results
-
-
-def _HasOpenCV():
-  r'''
-  Probe for an importable OpenCV without raising.
-
-  Returns:
-    bool: True when `import cv2` succeeded at least once in this process.
-
-  Examples:
-    >>> isinstance(_HasOpenCV, bool)
-    True
-  '''
-  try:
-    import cv2 as _cv2Probe
-    return (_cv2Probe is not None)
-  except Exception:
-    return False
 
 
 def _ToGrayscaleArray(image):
@@ -2027,10 +2649,16 @@ def _ToGrayscaleArray(image):
   Raises:
     ValueError: If the input cannot be interpreted as an image.
 
-  Examples:
-    >>> from PIL import Image
-    >>> int(_ToGrayscaleArray(Image.new("L", (8, 8), 128))[0, 0])
-    128
+  Examples
+  --------
+  .. code-block:: python
+
+    from PIL import Image
+    from HMB.ImagesComparisonMetrics import _ToGrayscaleArray
+
+    int(_ToGrayscaleArray(Image.new("L", (8, 8), 128))[0, 0])
+    # 128
+
   '''
   import numpy as np
   from PIL import Image as _PILImage
@@ -2057,10 +2685,16 @@ def _AsRGB(grayOrColor):
   Returns:
     numpy.ndarray: Always a 3D (H, W, 3) uint8 array.
 
-  Examples:
-    >>> import numpy as np
-    >>> _AsRGB(np.zeros((4, 4), dtype="uint8")).shape
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.ImagesComparisonMetrics import _AsRGB
+
+    _AsRGB(np.zeros((4, 4), dtype="uint8")).shape
     (4, 4, 3)
+
   '''
   import numpy as np
   arr = np.asarray(grayOrColor)
@@ -2084,11 +2718,17 @@ def _ChannelHistograms(image):
   Raises:
     ValueError: If the input cannot be interpreted as an image.
 
-  Examples:
-    >>> import numpy as np
-    >>> h = _ChannelHistograms(np.zeros((4, 4, 3), dtype="uint8"))
-    >>> round(float(h.sum), 6)
-    3.0
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.ImagesComparisonMetrics import _ChannelHistograms
+
+    h = _ChannelHistograms(np.zeros((4, 4, 3), dtype="uint8"))
+    round(float(h.sum()), 6)
+    # 3.0
+
   '''
   import numpy as np
   from PIL import Image as _PILImage
@@ -2121,10 +2761,16 @@ def _PSNRValue(a, b):
   Returns:
     float: PSNR in dB; `inf` for identical images.
 
-  Examples:
-    >>> import numpy as np
-    >>> _PSNRValue(np.full((4, 4), 8, "uint8"), np.full((4, 4), 8, "uint8"))
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.ImagesComparisonMetrics import _PSNRValue
+
+    _PSNRValue(np.full((4, 4), 8, "uint8"), np.full((4, 4), 8, "uint8"))
     inf
+
   '''
   import numpy as np
   x = np.asarray(a, dtype=float)
@@ -2135,11 +2781,6 @@ def _PSNRValue(a, b):
   return float(20.0 * np.log10(255.0) - 10.0 * np.log10(mse))
 
 
-# ---------------------------------------------------------------------------
-# additions: keypoint and histogram-pair similarity metrics that do
-# not need pixel alignment. OpenCV stays a lazy import (the ORB path needs
-# it; the histogram path works on numpy alone).
-# ---------------------------------------------------------------------------
 def FeatureSimilarity(image1, image2, nFeatures=500, ratioThreshold=0.75):
   r'''
   ORB keypoint-match similarity score between two images.
@@ -2159,13 +2800,19 @@ def FeatureSimilarity(image1, image2, nFeatures=500, ratioThreshold=0.75):
   Raises:
     ValueError: If OpenCV is unavailable or the images are empty.
 
-  Examples:
-    >>> import numpy as np
-    >>> rng = np.random.default_rng(3)
-    >>> img = rng.integers(0, 256, (128, 128)).astype("uint8")
-    >>> result = FeatureSimilarity(img, img)
-    >>> result["score"]
-    1.0
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.ImagesComparisonMetrics import FeatureSimilarity
+
+    rng = np.random.default_rng(3)
+    img = rng.integers(0, 256, (128, 128)).astype("uint8")
+    result = FeatureSimilarity(img, img)
+    result["score"]
+    # 1.0
+
   '''
   if (not _HasOpenCV()):
     raise ValueError("FeatureSimilarity requires OpenCV (pip install hmb-helpers[cv]).")
@@ -2201,12 +2848,18 @@ def ColorHistogramSimilarity(image1, image2, metric="intersection"):
   Raises:
     ValueError: If ``metric`` is unknown or the images are empty.
 
-  Examples:
-    >>> import numpy as np
-    >>> a = np.full((16, 16, 3), 120, dtype="uint8")
-    >>> result = ColorHistogramSimilarity(a, a)
-    >>> result["value"]
-    1.0
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.ImagesComparisonMetrics import ColorHistogramSimilarity
+
+    a = np.full((16, 16, 3), 120, dtype="uint8")
+    result = ColorHistogramSimilarity(a, a)
+    result["value"]
+    # 1.0
+
   '''
   h1 = _ChannelHistograms(image1)
   h2 = _ChannelHistograms(image2)
@@ -2243,25 +2896,32 @@ def FSIM(image1, image2):
   Raises:
     ValueError: If the images have different shapes.
 
-  Examples:
-    >>> import numpy as np
-    >>> rng = np.random.default_rng(3)
-    >>> img = rng.integers(0, 256, (128, 128)).astype("uint8")
-    >>> FSIM(img, img)["fsim"]
-    1.0
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.ImagesComparisonMetrics import FSIM
+
+    rng = np.random.default_rng(3)
+    img = rng.integers(0, 256, (128, 128)).astype("uint8")
+    FSIM(img, img)["fsim"]
+    # 1.0
+
   '''
   import numpy as np
   g1 = _ToGrayscaleArray(image1).astype(float)
   g2 = _ToGrayscaleArray(image2).astype(float)
   if (g1.shape != g2.shape):
     raise ValueError("FSIM requires images of the same shape.")
-  # Gradient magnitude as the (Sobel-like) feature map; numpy.gradient is
+  # Gradient magnitude as the (Sobel-like) feature map; numpy.gradient is.
   # the OpenCV-free differentiator.
   gx1, gy1 = np.gradient(g1)
   gx2, gy2 = np.gradient(g2)
   f1 = np.sqrt(gx1 ** 2 + gy1 ** 2)
   f2 = np.sqrt(gx2 ** 2 + gy2 ** 2)
-  hi = np.maximum(f1, f2); hi[hi == 0] = 1e-12
+  hi = np.maximum(f1, f2);
+  hi[hi == 0] = 1e-12
   s = (2 * f1 * f2 + 1e-12) / (f1 ** 2 + f2 ** 2 + 1e-12)
   pc = np.maximum(f1, f2) / hi  # relative feature salience as the weight.
   value = float((s * pc).sum() / pc.sum()) if (pc.sum() > 0) else 1.0
@@ -2282,19 +2942,25 @@ def ComputeAllMetrics(image1, image2, metrics=None):
     dict: Metric name -> value; metrics that raise are reported as
     ``{"error": str}`` instead of failing the whole call.
 
-  Examples:
-    >>> import numpy as np
-    >>> rng = np.random.default_rng(3)
-    >>> img = rng.integers(0, 256, (128, 128)).astype("uint8")
-    >>> table = ComputeAllMetrics(img, img)
-    >>> table["fsim"]
-    1.0
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.ImagesComparisonMetrics import ComputeAllMetrics
+
+    rng = np.random.default_rng(3)
+    img = rng.integers(0, 256, (128, 128)).astype("uint8")
+    table = ComputeAllMetrics(img, img)
+    table["fsim"]
+    # 1.0
+
   '''
   import numpy as np
   runners = {
-    "mse"             : lambda a, b: float(np.mean((a.astype(float) - b.astype(float)) ** 2)),
-    "psnr"            : lambda a, b: _PSNRValue(a, b),
-    "fsim"            : lambda a, b: FSIM(a, b)["fsim"],
+    "mse"                  : lambda a, b: float(np.mean((a.astype(float) - b.astype(float)) ** 2)),
+    "psnr"                 : lambda a, b: _PSNRValue(a, b),
+    "fsim"                 : lambda a, b: FSIM(a, b)["fsim"],
     "histogramIntersection": lambda a, b: ColorHistogramSimilarity(a, b)["value"],
   }
   wanted = list(metrics) if (metrics is not None) else list(runners)
@@ -2331,16 +2997,35 @@ def ComputeHaarPSI(image1, image2):
     (alias of the score for the ComputeAllMetrics table), and "raw" (the
     unclamped score).
 
-  Examples:
-    >>> import numpy as np
-    >>> img = np.full((64, 64), 128, dtype=np.uint8)
-    >>> ComputeHaarPSI(img, img)["haarPsi"]
-    1.0
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.ImagesComparisonMetrics import ComputeHaarPSI
+
+    img = np.full((64, 64), 128, dtype=np.uint8)
+    ComputeHaarPSI(img, img)["haarPsi"]
+    # 1.0
+
   '''
   import numpy as np
   # Convert both inputs to float luminance arrays.
   def toGray(image):
-    r'''Convert an image to a float luminance array.'''
+    r'''
+    Convert an image to a float luminance array.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.ImagesComparisonMetrics import toGray
+
+      # Convert an image to a float luminance array.
+      toGray(image=np.zeros((4, 4)))
+
+    '''
     arr = np.asarray(image)
     if (arr.ndim == 3):
       # Average color channels when the image is not grayscale already.
@@ -2358,7 +3043,23 @@ def ComputeHaarPSI(image1, image2):
 
   # Define the 2-D Haar-like filters at the first scale.
   def haarFilter(reference, signal):
-    r'''Compute first-scale Haar responses and their local magnitude.'''
+    r'''
+    Compute first-scale Haar responses and their local magnitude.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.ImagesComparisonMetrics import haarFilter
+
+      # Compute first-scale Haar responses and their local magnitude.
+      haarFilter(
+      reference=None,
+      signal=np.zeros((4, 4)),
+      )
+
+    '''
     # Vertical and horizontal first-scale Haar responses (like a Sobel surrogate).
     vertical = np.zeros_like(reference)
     horizontal = np.zeros_like(reference)
@@ -2382,7 +3083,7 @@ def ComputeHaarPSI(image1, image2):
   total = (2.0 * weights + 2.0)
   score = float(np.clip(pooled.sum() / max(total.sum(), 1e-12), 0.0, 1.0))
   return {
-    "haarPsi"  : score,
+    "haarPsi"   : score,
     "similarity": score,
-    "raw"      : score,
+    "raw"       : score,
   }

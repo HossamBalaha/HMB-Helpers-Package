@@ -3,14 +3,13 @@ from HMB.Initializations import CheckInstalledModules
 if __name__ == "__main__":
   CheckInstalledModules(["pandas", "numpy", "matplotlib", "shap", "sklearn"])
 
-# ------------------------------------------------------------------------- #
-
 import os
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
-from HMB.Utils import fprint
-from HMB.Initializations import IgnoreWarnings, DoRandomSeeding, UpdateMatplotlibSettings
+from HMB.LoggingHelper import fprint
+from HMB.Initializations import IgnoreWarnings, DoRandomSeeding
+from HMB.PlotsHelper import UpdateMatplotlibSettings
 from HMB.MachineLearningHelper import (
   OptunaTuningClassification,
   OptunaTuningClassificationTesting,
@@ -59,7 +58,7 @@ if (__name__ == "__main__"):
   # Restricted metrics for statistics.
   RESTRICTED_METRICS_FOR_STATISTICS = [
     "Precision", "Recall", "F1", "Accuracy", "Specificity", "BAC",
-  # "MCC", "Youden", "Yule", "Average", "Average 9"
+    # "MCC", "Youden", "Yule", "Average", "Average 9"
   ]
 
   # The target column name in the CSV files; change if your target column has a different name.
@@ -68,7 +67,7 @@ if (__name__ == "__main__"):
   # You can file mapping of system names to more descriptive names if needed,
   # e.g., {"System A": "Random Forest", "System B": "XGBoost"}.
   MAPPING = {
-  # Change the keys to match the actual system names in your CSV files and the values to the desired display names.
+    # Change the keys to match the actual system names in your CSV files and the values to the desired display names.
     "Features_Fundus_Mar_25_V3_Mod"  : "All",
     "Features_GLCM_Fundus_Mar_25_V3" : "GLCM",
     "Features_LBP_Fundus_Mar_25_V3"  : "LBP",
@@ -115,7 +114,7 @@ if (__name__ == "__main__"):
         dropFirstColumn=DROP_FIRST_COLUMN,
         dropNAColumns=DROP_NA_COLUMNS,
         encodeCategorical=ENCODE_CATEGORICAL,
-      # To avoid saving a large number of figures for all trials; set to True if you want to save them.
+        # To avoid saving a large number of figures for all trials; set to True if you want to save them.
         saveFigures=False,
         eps=1e-8,
         loadStudy=False,
@@ -323,7 +322,7 @@ if (__name__ == "__main__"):
     reportingFolder = os.path.join(BASE_DIR, "Reporting")
     os.makedirs(reportingFolder, exist_ok=True)
 
-# ======================================================================================= #
+    # ======================================================================================= #
     # Reporting the final table for all systems and metrics in a well-formatted manner.
     # This will use the output in the "Testing Results" folder.
     # Initialize container to collect per-system final history DataFrames.
@@ -383,9 +382,9 @@ if (__name__ == "__main__"):
       f.write(mergedDf.to_latex(index=False, float_format="%.2f"))
     fprint(f"\u2713 Merged testing results summary saved as LaTeX table to: {mergedLatexFile}")
     # fprint(f"\u2713 Merged Testing Results Summary:\n{mergedDf}")
-# ======================================================================================= #
+    # ======================================================================================= #
 
-# ======================================================================================= #
+    # ======================================================================================= #
     finalSummary = {}
     # Report the trials history for all systems in a well-formatted manner.
     # This will use the output in the "Trial Results" folder.
@@ -461,7 +460,7 @@ if (__name__ == "__main__"):
       f.write(top1Df.to_latex(float_format="%.2f"))
     fprint(f"\u2713 All systems merged trials history top-1 summary saved as LaTeX table to: {top1LatexFile}")
 
-# ======================================================================================= #
+    # ======================================================================================= #
 
     # Final message to indicate the entire reporting phase is done.
     fprint("\u2713 Reporting phase completed.")

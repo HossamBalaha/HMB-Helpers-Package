@@ -3,8 +3,6 @@ from HMB.Initializations import CheckInstalledModules
 if __name__ == "__main__":
   CheckInstalledModules(["torch", "numpy", "matplotlib", "PIL", "tensorboard", "sklearn"])
 
-# ------------------------------------------------------------------------- #
-
 import os, torch, cv2, argparse, builtins
 import numpy as np
 import torch.nn as nn
@@ -14,56 +12,69 @@ from HMB.PyTorchHelper import GetOptimizer, PyTorchUNetSegmentationTrainingPipel
 from HMB.DatasetsHelper import CreateSegmentationDataLoaders
 from HMB.Initializations import IgnoreWarnings, DoRandomSeeding
 from HMB.PyTorchUNetModelsZoo import GetUNetModel
-from HMB.Utils import DumpJsonFile, fprint
+from HMB.SerializationHelper import DumpJsonFile
+from HMB.LoggingHelper import fprint
 
 # Define default hyperparameters dictionary with CamelCase keys.
 # This dictionary uses camelCase variable name to follow project conventions.
 defaultHparams = {
-# Model name to use.
+  # Model name to use.
   "ModelName"       : "ResidualAttentionUNet",
-# Data directory containing images and masks.
+  # Data directory containing images and masks.
   "DataDir"         : "Data",
-# Output directory for logs and checkpoints.
+  # Output directory for logs and checkpoints.
   "OutputDir"       : "OutputV2",
-# Phase to run: Train or Infer.
+  # Phase to run: Train or Infer.
   "Phase"           : "Train",
-# Number of training epochs.
+  # Number of training epochs.
   "NumEpochs"       : 50,
-# Batch size for training.
+  # Batch size for training.
   "BatchSize"       : 16,
-# Image size (square) used for training and validation.
+  # Image size (square) used for training and validation.
   "ImageSize"       : 128,
-# Learning rate for optimizer.
+  # Learning rate for optimizer.
   "LearningRate"    : 1e-4,
-# Weight decay for optimizer.
+  # Weight decay for optimizer.
   "WeightDecay"     : 1e-6,
-# Optimizer name.
+  # Optimizer name.
   "Optimizer"       : "adamw",
-# Scheduler name.
+  # Scheduler name.
   "Scheduler"       : "ReduceLROnPlateau",
-# Number of data loader worker processes.
+  # Number of data loader worker processes.
   "NumWorkers"      : 1,
-# Random seed for reproducibility.
+  # Random seed for reproducibility.
   "Seed"            : np.random.randint(0, 10000),
-# Number of segmentation classes.
+  # Number of segmentation classes.
   "NumClasses"      : 1,
-# Device to run on.
+  # Device to run on.
   "Device"          : "cuda",
-# Resume from checkpoint path if any.
+  # Resume from checkpoint path if any.
   "ResumeCheckpoint": "",
-# Whether to use automatic mixed precision.
+  # Whether to use automatic mixed precision.
   "UseAMP"          : False,
-# Whether to log to Weights & Biases.
+  # Whether to log to Weights & Biases.
   "UseWandB"        : False,
-# Maximum number of checkpoints to keep.
+  # Maximum number of checkpoints to keep.
   "MaxCheckpoints"  : 5,
-# DPI for saving evaluation figures.
+  # DPI for saving evaluation figures.
   "DPI"             : 720,
 }
 
 
 # Parse command-line arguments and return the hparams dictionary.
 def ParseArgs():
+  r'''
+  Create an argument parser with a description.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    # Create an argument parser with a description (called inside its enclosing scope).
+    result = ParseArgs()
+    print(result)
+
+  '''
   # Create an argument parser with a description.
   parser = argparse.ArgumentParser(description="Training and evaluation CLI for segmentation.")
   # Add arguments corresponding to keys in defaultHparams.
@@ -179,6 +190,23 @@ def ParseArgs():
 
 # Save hparams dict to a JSON file in the specified output directory.
 def SaveHparams(hparams: dict, outputDir: str, outputFileName: str = "ExpConfig.json"):
+  r'''
+  Ensure the output directory exists.
+
+  Parameters:
+    hparams (dict): Value supplied by the caller.
+    outputDir (str): Value supplied by the caller.
+    outputFileName (str, Optional): Value supplied by the caller. Default is 'ExpConfig.json'.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    # Ensure the output directory exists (called inside its enclosing scope).
+    result = SaveHparams(hparams={}, outputDir="value")
+    print(result)
+
+  '''
   # Ensure the output directory exists.
   os.makedirs(outputDir, exist_ok=True)
   # Compose the full path for the config file.
@@ -191,6 +219,18 @@ def SaveHparams(hparams: dict, outputDir: str, outputFileName: str = "ExpConfig.
 
 # Define the main Run function which executes training or inference phases.
 def Run():
+  r'''
+  Parse command-line arguments into a hyperparameters dictionary.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    # Parse command-line arguments into a hyperparameters dictionary (called inside its enclosing scope).
+    result = Run()
+    print(result)
+
+  '''
   # Parse command-line arguments into a hyperparameters dictionary.
   hparams = ParseArgs()
 

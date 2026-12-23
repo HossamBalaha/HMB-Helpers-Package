@@ -12,6 +12,7 @@ except LookupError:
 class TestTextHelper(unittest.TestCase):
   r'''
   Unit tests for TextHelper functions that are deterministic and lightweight.
+
   '''
 
   def test_clean_text_basic(self):

@@ -1,5 +1,9 @@
+r'''
+Helper module of the HMB Helpers Package covering py torch helper.
+
+'''
+
 import copy
-import csv
 import hashlib
 import json
 import matplotlib.pyplot as plt
@@ -13,7 +17,6 @@ from PIL import Image, ImageFilter
 from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
-from torch.amp import autocast, GradScaler
 from typing import Any, Dict, List, Optional, Tuple, Union
 
 from HMB.ImagesHelper import (
@@ -31,10 +34,11 @@ from HMB.ImagesHelper import (
   PixelateImage,
   SaturateImage,
 )
+from HMB.LoggingHelper import fprint
+from HMB.NumericHelper import SafeTrapz
 from HMB.PerformanceMetrics import PlotConfusionMatrix, ComputeBrierScore
 from HMB.PlotsHelper import PlotHeatmap, PlotBarChart, COLORS
-from HMB.Utils import DumpJsonFile, AppendOrCreateNewCSV, SafeTrapz
-from HMB.Utils import fprint
+from HMB.SerializationHelper import DumpJsonFile, AppendOrCreateNewCSV
 
 
 def GetParamCount(model, restrictGrad=True, formatMillions=True):
@@ -48,6 +52,20 @@ def GetParamCount(model, restrictGrad=True, formatMillions=True):
 
   Returns:
     int: Total number of parameters in the model, optionally restricted to those that require gradients.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchHelper import GetParamCount
+
+    model = torch.nn.Linear(8, 2)
+
+    # Get the total number of parameters in a PyTorch model, optionally restricting to only those that...
+    result = GetParamCount(model=model)
+    print(result)
+
   '''
 
   if (restrictGrad):
@@ -73,6 +91,17 @@ def GetPyTorchDeviceName(device):
 
   Returns:
     str: A human-readable name for the device (e.g., "CPU", "NVIDIA GeForce RTX 3080").
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.PyTorchHelper import GetPyTorchDeviceName
+
+    # Get a human-readable name for a PyTorch device.
+    result = GetPyTorchDeviceName(device="cpu")
+    print(result)
+
   '''
 
   # Check if the device type is CUDA to include specific device name in title.
@@ -102,10 +131,21 @@ def SaveModel(model, filename="model.pth"):
   Parameters:
     model (torch.nn.Module): The model to save.
     filename (str): The name of the file to save the model to.
-  
 
-  Returns:
-    None. This function performs its operation (print/save/configure) and returns nothing.'''
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchHelper import SaveModel
+
+    model = torch.nn.Linear(8, 2)
+
+    # Save the model state to a file for later use.
+    SaveModel(model=model)
+
+  '''
 
   # Save the model's state dictionary to the specified file.
   torch.save(model.state_dict(), filename)
@@ -122,10 +162,18 @@ def SavePyTorchDict(modelDict, filename="model.pth"):
   Parameters:
     modelDict (dict): The state dictionary to save.
     filename (str): The name of the file to save the state dictionary to.
-  
 
-  Returns:
-    None. This function performs its operation (print/save/configure) and returns nothing.'''
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.PyTorchHelper import SavePyTorchDict
+
+    # Save a PyTorch state dictionary to a file for later use.
+    SavePyTorchDict(modelDict={"key": "value"})
+
+  '''
 
   # Save the state dictionary to the specified file.
   torch.save(modelDict, filename)
@@ -146,6 +194,20 @@ def LoadModel(model, filename="model.pth", device="cuda", weightsOnly=False):
 
   Returns:
     torch.nn.Module: The model with loaded state.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchHelper import LoadModel
+
+    model = torch.nn.Linear(8, 2)
+
+    # Load the model state from a file and move it to the specified device.
+    result = LoadModel(model=model)
+    print(result)
+
   '''
 
   # Check if the model file exists before loading.
@@ -206,6 +268,17 @@ def LoadPyTorchDict(filename="model.pth", device="cuda", weightsOnly=False):
 
   Returns:
     dict: The loaded state dictionary.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.PyTorchHelper import LoadPyTorchDict
+
+    # Load a PyTorch state dictionary from a file and map it to the specified device.
+    result = LoadPyTorchDict(filename="model.pth")
+    print(result)
+
   '''
 
   # Check if the state dictionary file exists before loading.
@@ -236,10 +309,25 @@ def SaveCheckpoint(model, optimizer, filename="chk.pth.tar", epoch=None, hparams
     filename (str): The name of the file to save the checkpoint to.
     epoch (int, optional): The current epoch number to save in the checkpoint.
     hparams (dict, optional): Hyperparameters to save in the checkpoint.
-  
 
-  Returns:
-    None. This function performs its operation (print/save/configure) and returns nothing.'''
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchHelper import SaveCheckpoint
+
+    model = torch.nn.Linear(8, 2)
+    optimizer = torch.optim.SGD(model.parameters(), lr=0.01)
+
+    # Save model and optimizer state to a checkpoint file.
+    SaveCheckpoint(
+      model=model,
+      optimizer=optimizer,
+    )
+
+  '''
 
   # Create a dictionary containing model and optimizer state.
   checkpoint = {
@@ -277,11 +365,32 @@ def LoadCheckpoint(checkpointFile, model, optimizer, lr, device, strict=True, ve
     verbose (bool): If True, it will print the handling messages.
 
   Note:
-    Key reconciliation uses a similarity threshold of 0.85. Weights are only mapped if the source 
+    Key reconciliation uses a similarity threshold of 0.85. Weights are only mapped if the source
     and target tensor shapes match exactly to prevent parameter corruption.
-    
+
   Returns:
     dict: The loaded checkpoint dictionary containing state_dict, optimizer, and other metadata. Returns None if the checkpoint file does not exist.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchHelper import LoadCheckpoint
+
+    model = torch.nn.Linear(8, 2)
+    optimizer = torch.optim.SGD(model.parameters(), lr=0.01)
+
+    # Load model and optimizer states from a specified checkpoint file with automatic key reconciliati...
+    result = LoadCheckpoint(
+      checkpointFile="path/to/input",
+      model=model,
+      optimizer=optimizer,
+      lr=0.001,
+      device="cpu",
+    )
+    print(result)
+
   '''
 
   import difflib
@@ -413,6 +522,20 @@ def GetOptimizer(model, optimizerType="adamw", learningRate=1e-4, weightDecay=1e
 
   Returns:
     torch.optim.Optimizer: The created optimizer.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchHelper import GetOptimizer
+
+    model = torch.nn.Linear(8, 2)
+
+    # Create and return a PyTorch optimizer for the given model.
+    result = GetOptimizer(model=model)
+    print(result)
+
   '''
 
   import torch.optim as optim
@@ -460,10 +583,44 @@ class SophiaG(torch.optim.Optimizer):
     betas (tuple): coefficients used for computing running averages of gradient and its square.
     rho (float): clipping parameter for the Sophia update rule.
     weight_decay (float): weight decay coefficient.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.PyTorchHelper import SophiaG
+
+    # SophiaG Optimizer implementation to avoid external package conflicts.
+    instance = SophiaG(params=None)
+
+    result = instance.step(closure=lambda x: x)
+    print(result)
+
   '''
 
   # Initialize the optimizer.
   def __init__(self, params, lr=1e-4, betas=(0.965, 0.99), rho=1e-1, weight_decay=1e-1):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      params (Any): Value supplied by the caller.
+      lr (Any, Optional): Value supplied by the caller. Default is 0.0001.
+      betas (Any, Optional): Value supplied by the caller. Default is (0.965, 0.99).
+      rho (Any, Optional): Value supplied by the caller. Default is 0.1.
+      weight_decay (Any, Optional): Value supplied by the caller. Default is 0.1.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchHelper import SophiaG
+
+      # Initialize the sophia g instance.
+      instance = SophiaG(params=None)
+      print(instance)
+
+    '''
     # Validate the learning rate parameter.
     if (not 0.0 <= lr):
       # Raise an error for an invalid learning rate.
@@ -492,6 +649,19 @@ class SophiaG(torch.optim.Optimizer):
 
     Returns:
       torch.Tensor or None: the computed loss if closure is provided, otherwise None.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchHelper import SophiaG
+
+      # Perform a single optimization step.
+      instance = SophiaG(params=None)
+
+      result = instance.step(closure=lambda x: x)
+      print(result)
+
     '''
 
     # Initialize the loss variable to None.
@@ -576,6 +746,24 @@ class PyTorchCrossAttentionHead(nn.Module):
   r'''
   A PyTorch module implementing a cross-attention head for transformer architectures.
   This module computes cross-attention between input embeddings and optional metadata embeddings.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchHelper import PyTorchCrossAttentionHead
+
+    # A PyTorch module implementing a cross-attention head for transformer architectures.
+    instance = PyTorchCrossAttentionHead(
+      hiddenSize=1,
+      attentionHeadSize=1,
+      dropout=0.1,
+    )
+
+    result = instance(x=torch.zeros(2, 4))
+    print(result)
+
   '''
 
   def __init__(self, hiddenSize, attentionHeadSize, dropout, bias=True, metadataDim=None):
@@ -588,6 +776,20 @@ class PyTorchCrossAttentionHead(nn.Module):
       dropout (float): Dropout rate to apply to attention probabilities.
       bias (bool): Whether to include bias terms in linear projections (default: True).
       metadataDim (int): Dimensionality of the metadata input. If None, metadata projections are not created.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchHelper import PyTorchCrossAttentionHead
+
+      # Initialize the `CrossAttentionHead` module.
+      instance = PyTorchCrossAttentionHead(
+      hiddenSize=1,
+      attentionHeadSize=1,
+      dropout=0.1,
+      )
+
     '''
 
     # Call the parent class constructor.
@@ -622,6 +824,24 @@ class PyTorchCrossAttentionHead(nn.Module):
       tuple: A tuple containing:
         - context (torch.Tensor): The output of the cross-attention mechanism, of shape (batchSize, seqLen, attentionHeadSize).
         - probs (torch.Tensor): The attention probabilities, of shape (batchSize, seqLen + 1) where the last token corresponds to metadata.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchHelper import PyTorchCrossAttentionHead
+
+      # Compute cross-attention between input embeddings and metadata.
+      instance = PyTorchCrossAttentionHead(
+      hiddenSize=1,
+      attentionHeadSize=1,
+      dropout=0.1,
+      )
+
+      result = instance(x=torch.zeros(2, 4))
+      print(result)
+
     '''
 
     # Project queries from input embeddings.
@@ -661,6 +881,20 @@ def CreateTimmModel(modelName, numClasses, pretrained=True):
 
   Returns:
     torch.nn.Module: The created timm model instance.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.PyTorchHelper import CreateTimmModel
+
+    # Create a classification model using the timm library.
+    result = CreateTimmModel(
+      modelName="resnet18",
+      numClasses=2,
+    )
+    print(result)
+
   '''
 
   import timm
@@ -691,6 +925,21 @@ def MixupFn(inputs, targets, alpha=0.4, numClasses=None):
     tuple: Mixed inputs and mixed targets.
       - mixedInputs (torch.Tensor): Mixed input data.
       - mixedTargets (torch.Tensor): Mixed target labels.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchHelper import MixupFn
+
+    # Apply MixUp data augmentation to inputs and targets.
+    result = MixupFn(
+      inputs=torch.zeros(2, 4),
+      targets=torch.zeros(2, 4),
+    )
+    print(result)
+
   '''
 
   if (alpha <= 0):
@@ -733,6 +982,21 @@ def MixupCriterion(logits, softTargets):
 
   Returns:
     torch.Tensor: Computed MixUp loss.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchHelper import MixupCriterion
+
+    # Compute the MixUp loss given logits and soft targets.
+    result = MixupCriterion(
+      logits=torch.zeros(2, 4),
+      softTargets=torch.zeros(2, 4),
+    )
+    print(result)
+
   '''
 
   logProbs = F.log_softmax(logits, dim=1)
@@ -755,6 +1019,21 @@ class ExponentialMovingAverage(object):
     decay (float): Decay rate for EMA. Default is 0.9999.
     device (str or torch.device, optional): Device to store EMA weights. If None,
       uses the same device as the model provided during update.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchHelper import ExponentialMovingAverage
+
+    model = torch.nn.Linear(8, 2)
+
+    # Implements Exponential Moving Average (EMA) for model parameters and buffers.
+    instance = ExponentialMovingAverage(model=model)
+
+    instance.update(model=model)
+
   '''
 
   def __init__(
@@ -763,6 +1042,25 @@ class ExponentialMovingAverage(object):
     decay: float = 0.9999,
     device: Optional[Union[str, torch.device]] = None
   ):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      model (Optional, Optional): Value supplied by the caller. Default is None.
+      decay (float, Optional): Value supplied by the caller. Default is 0.9999.
+      device (Optional, Optional): Value supplied by the caller. Default is None.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchHelper import ExponentialMovingAverage
+
+      # Initialize the exponential moving average instance.
+      instance = ExponentialMovingAverage()
+      print(instance)
+
+    '''
     self.decay = float(decay)
     self.num_updates: int = 0
     self.device: Optional[torch.device] = torch.device(device) if (device is not None) else None
@@ -776,6 +1074,21 @@ class ExponentialMovingAverage(object):
   def _initialize_module(self, model: torch.nn.Module) -> None:
     r'''
     Internal method to initialize the EMA module as a deep copy of the provided model.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchHelper import ExponentialMovingAverage
+
+      model = torch.nn.Linear(8, 2)
+
+      # Internal method to initialize the EMA module as a deep copy of the provided model.
+      instance = ExponentialMovingAverage(model=model)
+
+      instance._initialize_module(model=model)
+
     '''
 
     self.module = copy.deepcopy(model)
@@ -795,8 +1108,21 @@ class ExponentialMovingAverage(object):
 
     Parameters:
       model (torch.nn.Module): Model with current parameters to update EMA from.
-    Returns:
-      None.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchHelper import ExponentialMovingAverage
+
+      model = torch.nn.Linear(8, 2)
+
+      # Update EMA weights and buffers using the current model parameters.
+      instance = ExponentialMovingAverage(model=model)
+
+      instance.update(model=model)
+
     '''
 
     if (self.module is None):
@@ -833,8 +1159,21 @@ class ExponentialMovingAverage(object):
 
     Parameters:
       device (str or torch.device): Device to move EMA weights to.
-    Returns:
-      None.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchHelper import ExponentialMovingAverage
+
+      model = torch.nn.Linear(8, 2)
+
+      # Move EMA weights to the specified device.
+      instance = ExponentialMovingAverage(model=model)
+
+      instance.to(device="cpu")
+
     '''
 
     self.device = torch.device(device)
@@ -847,6 +1186,22 @@ class ExponentialMovingAverage(object):
 
     Returns:
       dict: State dictionary containing decay, num_updates, and module_state_dict.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchHelper import ExponentialMovingAverage
+
+      model = torch.nn.Linear(8, 2)
+
+      # Get the state dictionary for EMA.
+      instance = ExponentialMovingAverage(model=model)
+
+      result = instance.state_dict()
+      print(result)
+
     '''
 
     sd = {
@@ -862,8 +1217,21 @@ class ExponentialMovingAverage(object):
 
     Parameters:
       sd (dict): State dictionary to load.
-    Returns:
-      None.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchHelper import ExponentialMovingAverage
+
+      model = torch.nn.Linear(8, 2)
+
+      # Load the state dictionary for EMA.
+      instance = ExponentialMovingAverage(model=model)
+
+      instance.load_state_dict(sd={"key": "value"})
+
     '''
 
     self.decay = float(sd.get("decay", self.decay))
@@ -887,8 +1255,21 @@ class ExponentialMovingAverage(object):
 
     Parameters:
       model (torch.nn.Module): Model to apply EMA weights to.
-    Returns:
-      None.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchHelper import ExponentialMovingAverage
+
+      model = torch.nn.Linear(8, 2)
+
+      # Apply EMA weights and buffers to the given model, backing up original weights.
+      instance = ExponentialMovingAverage(model=model)
+
+      instance.apply_shadow(model=model)
+
     '''
 
     if (self.module is None):
@@ -917,8 +1298,21 @@ class ExponentialMovingAverage(object):
 
     Parameters:
       model (torch.nn.Module): Model to restore original weights to.
-    Returns:
-      None.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchHelper import ExponentialMovingAverage
+
+      model = torch.nn.Linear(8, 2)
+
+      # Restore original model weights and buffers from backup.
+      instance = ExponentialMovingAverage(model=model)
+
+      instance.restore(model=model)
+
     '''
 
     if (self._backup is None and self._buffer_backup is None):
@@ -932,7 +1326,7 @@ class ExponentialMovingAverage(object):
           param.data.copy_(orig.to(param.device))
       self._backup = None
 
-    # Restore Buffers
+    # Restore Buffers.
     if (self._buffer_backup is not None):
       for name, orig in self._buffer_backup.items():
         buffer = dict(model.named_buffers()).get(name)
@@ -948,6 +1342,21 @@ class ExponentialMovingAverage(object):
       model (torch.nn.Module): Model with current parameters to update EMA from.
     Returns:
       See the description above for the returned value(s).
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchHelper import ExponentialMovingAverage
+
+      model = torch.nn.Linear(8, 2)
+
+      # Alias for update method.
+      instance = ExponentialMovingAverage(model=model)
+
+      instance.update_from(model=model)
+
     '''
 
     return self.update(model)
@@ -980,10 +1389,23 @@ def ApplyDynamicQuantizationTorch(modelPath: str, outputPath: str, exampleInput=
 
   Returns:
     str | None: Returns the ``outputPath`` on success, ``None`` on failure.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.PyTorchHelper import ApplyDynamicQuantizationTorch
+
+    # Apply dynamic quantization to a PyTorch model checkpoint and save a portable TorchScript file.
+    result = ApplyDynamicQuantizationTorch(
+      modelPath="path/to/input",
+      outputPath="output",
+    )
+    print(result)
+
   '''
 
-  # NOTE: dynamic quantization path is exercised by Test_PyTorchHelper; the
-  # earlier TODO marker was resolved when the quantization tests were added.
+  # NOTE: the dynamic quantization path is exercised by the PyTorch test suite.
 
   if (not os.path.exists(modelPath)):
     fprint(f"Model file not found: {modelPath}")
@@ -1006,6 +1428,22 @@ def ApplyDynamicQuantizationTorch(modelPath: str, outputPath: str, exampleInput=
         CustomUnpickler: building block of the HMB Helpers Package. Subclass of WeightsUnpickler.
 
         This class implements one self-contained component. Public methods: find_class.
+
+        Examples
+        --------
+        .. code-block:: python
+
+          from HMB.PyTorchHelper import CustomUnpickler
+
+          # CustomUnpickler: building block of the HMB Helpers Package.
+          instance = CustomUnpickler()
+
+          result = instance.find_class(
+          module=None,
+          name=None,
+          )
+          print(result)
+
         '''
 
         def find_class(self, module, name):
@@ -1020,6 +1458,22 @@ def ApplyDynamicQuantizationTorch(modelPath: str, outputPath: str, exampleInput=
 
           Returns:
             the result of `find_class(...)`.
+
+          Examples
+          --------
+          .. code-block:: python
+
+            from HMB.PyTorchHelper import CustomUnpickler
+
+            # Execute ``find_class``.
+            instance = CustomUnpickler()
+
+            result = instance.find_class(
+            module=None,
+            name=None,
+            )
+            print(result)
+
           '''
 
           import pickle
@@ -1043,9 +1497,9 @@ def ApplyDynamicQuantizationTorch(modelPath: str, outputPath: str, exampleInput=
 
   modelObj = None
 
-  # If checkpoint is a mapping and contains a model/module inside
+  # If checkpoint is a mapping and contains a model/module inside.
   if (isinstance(ckpt, dict)):
-    # Common keys that may contain a module or state_dict
+    # Common keys that may contain a module or state_dict.
     # Prefer an actual nn.Module object if saved directly.
     if ("model" in ckpt and hasattr(ckpt["model"], "state_dict")):
       modelObj = ckpt["model"]
@@ -1132,6 +1586,99 @@ def ApplyDynamicQuantizationTorch(modelPath: str, outputPath: str, exampleInput=
     return None
 
 
+def _MeanIgnoringNone(values):
+  r'''
+  Compute the arithmetic mean while ignoring None entries produced by failed predictions.
+
+  Parameters:
+    values (Any): Value supplied by the caller.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    # Compute the arithmetic mean while ignoring None entries produced by failed predictions (called inside its enclosing scope).
+    result = _MeanIgnoringNone(values=None)
+    print(result)
+
+  '''
+  # Compute the arithmetic mean while ignoring None entries produced by failed predictions.
+  numericValues = [float(v) for v in values if (v is not None)]
+  if (not numericValues):
+    # Return None when no numeric value exists.
+    return None
+  # Return the mean of the numeric entries.
+  return float(np.mean(numericValues))
+
+
+def _ResolveRobustnessMetric(weightedMetrics, metricKey):
+  r'''
+  Retrieve a metric value from the weighted metrics dictionary while tolerating a missing key or an empty payload.
+
+  Parameters:
+    weightedMetrics (Any): Value supplied by the caller.
+    metricKey (Any): Value supplied by the caller.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    # Retrieve a metric value from the weighted metrics dictionary while tolerating a missing key or an empty payload (called inside its enclosing scope).
+    result = _ResolveRobustnessMetric(weightedMetrics=None, metricKey=None)
+    print(result)
+
+  '''
+  # Retrieve a metric value from the weighted metrics dictionary while tolerating a missing key or an empty payload.
+  if (not isinstance(weightedMetrics, dict)):
+    # Return None when the metrics payload is not a dictionary.
+    return None
+  # Return the stored value when the metric key exists.
+  if (metricKey in weightedMetrics):
+    # Return the stored metric value.
+    return weightedMetrics[metricKey]
+  # Return None when the metric key is absent.
+  return None
+
+
+def _ResolveRobustnessAccuracy(weightedMetrics, predsIndices, gtsIndices):
+  r'''
+  Resolve the headline accuracy with a strict fallback chain: "Weighted Accuracy", then "Accuracy", then a direct recount from the collected predictions.
+
+  Parameters:
+    weightedMetrics (Any): Value supplied by the caller.
+    predsIndices (Any): Value supplied by the caller.
+    gtsIndices (Any): Value supplied by the caller.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    # Resolve the headline accuracy with a strict fallback chain: "Weighted Accuracy", then "Accuracy", then a direct recount from the collected predictions (called inside its enclosing scope).
+    result = _ResolveRobustnessAccuracy(weightedMetrics=None, predsIndices=None, gtsIndices=None)
+    print(result)
+
+  '''
+  # Resolve the headline accuracy with a strict fallback chain: "Weighted Accuracy", then "Accuracy", then a direct recount from the collected predictions.
+  # This guard removes the historical KeyError on "Accuracy" whenever the evaluator produced only weighted keys or an empty metrics payload.
+  if (isinstance(weightedMetrics, dict)):
+    # Prefer the weighted accuracy key when present.
+    if ("Weighted Accuracy" in weightedMetrics):
+      # Return the weighted accuracy value.
+      return weightedMetrics["Weighted Accuracy"]
+    # Fall back to the plain accuracy key when present.
+    if ("Accuracy" in weightedMetrics):
+      # Return the plain accuracy value.
+      return weightedMetrics["Accuracy"]
+  # Recompute the accuracy directly from the collected prediction and ground-truth indices as the last resort.
+  if (predsIndices and gtsIndices and (len(predsIndices) == len(gtsIndices))):
+    # Count the matching predictions.
+    numCorrect = sum(1 for pred, gt in zip(predsIndices, gtsIndices) if (pred == gt))
+    # Return the recounted accuracy.
+    return float(numCorrect) / float(len(gtsIndices))
+  # Return zero when no predictions were collected at all.
+  return 0.0
+
+
 def EvaluateModelOnPerturbations(
   model,
   run,
@@ -1182,9 +1729,11 @@ def EvaluateModelOnPerturbations(
       return value, the function writes these artifacts to `storeDir` (e.g. "RobustnessReport.json",
       "RobustnessResults.csv", "RobustnessSummary.csv", and "Interpretation.txt").
 
-  Example
-  -------
+  Examples
+  --------
   .. code-block:: python
+
+    from HMB.PyTorchHelper import EvaluateModelOnPerturbations
 
     EvaluateModelOnPerturbations(
       model=myModel,
@@ -1196,6 +1745,7 @@ def EvaluateModelOnPerturbations(
       maxSamples=500,
       subset="test"
     )
+
   '''
 
   from HMB.PyTorchTrainingPipeline import GenericImageryEvaluatePredictPlotSubset
@@ -1269,13 +1819,12 @@ def EvaluateModelOnPerturbations(
   )
 
   results["ClassNames"] = classNames
-  baselineAcc = (
-    weightedMetrics["Weighted Accuracy"]
-    if ("Weighted Accuracy" in weightedMetrics)
-    else weightedMetrics["Accuracy"]
-  )
-  baselineEce = weightedMetrics["ECE"]
-  duration = weightedMetrics["Total Evaluation Time (s)"]
+
+  # Resolve the headline accuracy, the ECE, and the duration from the weighted metrics dictionary while tolerating a missing or empty metrics payload.
+  baselineAcc = _ResolveRobustnessAccuracy(weightedMetrics, allPredsIndices, allGtsIndices)
+  baselineEce = _ResolveRobustnessMetric(weightedMetrics, "ECE")
+  duration = _ResolveRobustnessMetric(weightedMetrics, "Total Evaluation Time (s)")
+  baselineMeanConf = _MeanIgnoringNone(allPredsConfs)
   confmat = cm.tolist() if (isinstance(cm, np.ndarray)) else cm
 
   baselineEntry = {
@@ -1290,9 +1839,9 @@ def EvaluateModelOnPerturbations(
         "ConfusionMatrix": confmat,
         "Confidences"    : allPredsConfs,
         "Correctness"    : [el["correctness"] for el in predictionsRecords],
-        "MeanConfidence" : float(np.mean(allPredsConfs)) if (allPredsConfs) else None,
+        "MeanConfidence" : _MeanIgnoringNone(allPredsConfs),
         "Brier"          : ComputeBrierScore(allPredsConfs, [el["correctness"] for el in predictionsRecords]),
-        "ConfAccGap"     : (float(np.mean(allPredsConfs)) - baselineAcc) if allPredsConfs else None,
+        "ConfAccGap"     : ((baselineMeanConf - baselineAcc) if (baselineMeanConf is not None) else None),
         "ClasswiseAcc"   : {},  # Will be filled below if needed.
         "PredsCsvPath"   : str(predsCsvPath),
         "WeightedMetrics": weightedMetrics,
@@ -1343,19 +1892,15 @@ def EvaluateModelOnPerturbations(
         preprocessFn=preprocessFn,
       )
 
-      accuracy = (
-        _weightedMetrics["Weighted Accuracy"]
-        if ("Weighted Accuracy" in _weightedMetrics)
-        else _weightedMetrics["Accuracy"]
-      )
-      duration = _weightedMetrics["Total Evaluation Time (s)"]
-      ece = _weightedMetrics["ECE"]
+      accuracy = _ResolveRobustnessAccuracy(_weightedMetrics, _allPredsIndices, _allGtsIndices)
+      duration = _ResolveRobustnessMetric(_weightedMetrics, "Total Evaluation Time (s)")
+      ece = _ResolveRobustnessMetric(_weightedMetrics, "ECE")
       confmat = _cm.tolist() if isinstance(_cm, np.ndarray) else _cm
 
       # Compute per-level auxiliary metrics.
       confidencesLevel = _allPredsConfs
       correctnessLevel = [el["correctness"] for el in _predictionsRecords]
-      meanConfLevel = float(np.mean(confidencesLevel)) if (confidencesLevel) else None
+      meanConfLevel = _MeanIgnoringNone(confidencesLevel)
       brierLevel = ComputeBrierScore(confidencesLevel, correctnessLevel)
       confAccGap = (meanConfLevel - accuracy) if (meanConfLevel is not None) else None
 
@@ -1461,7 +2006,7 @@ def EvaluateModelOnPerturbations(
     gaps = [d["ConfAccGap"] for d in details if (d["ConfAccGap"] is not None)]
     meanConfAccGap = float(np.mean(gaps)) if gaps else None
 
-    # Compute classwise drops vs baseline
+    # Compute classwise drops vs baseline.
     classwiseDrops = {}
     if ("ClasswiseAcc" in details[0] and baselineClasswise):
       for cls in baselineClasswise:
@@ -1970,14 +2515,14 @@ def EvaluateModelOnPerturbations(
       allClassDrops[cls].append(drop_val)
 
   if (allClassDrops):
-    # Compute mean drop per class
+    # Compute mean drop per class.
     meanDrops = {cls: np.mean(drops) for cls, drops in allClassDrops.items()}
-    # Sort by drop (largest first)
+    # Sort by drop (largest first).
     topFragile = sorted(meanDrops.items(), key=lambda x: x[1], reverse=True)[:5]
     lines.append("- Top fragile classes (mean accuracy drop under perturbation):")
     for cls, drop in topFragile:
       lines.append(f"  - Class '{cls}': -{drop:.1%}")
-    # Suggest action
+    # Suggest action.
     lines.append(
       "  => Recommendation: Inspect misclassifications for these classes, augment training data with "
       "perturbed examples of these classes, or use class-balanced robust training."
@@ -1987,7 +2532,7 @@ def EvaluateModelOnPerturbations(
 
   # Notes and cautions to help interpret the results.
   lines.extend([
-  # Notes and cautions to help interpret the results.
+    # Notes and cautions to help interpret the results.
     "",
     "Notes and cautions:",
     "- ECE (expected calibration error) values, when present, "
@@ -1996,7 +2541,7 @@ def EvaluateModelOnPerturbations(
     "aim for >=30 samples per level when possible.",
     "- If making deployment decisions, always re-evaluate accuracy on ",
     "your target environment and downstream tasks.",
-  # Add an explanatory section describing the step and benefits.
+    # Add an explanatory section describing the step and benefits.
     "",
     "Interpretation Help:",
     "- What this step does: Evaluates how model accuracy and calibration change under controlled data ",
@@ -2009,7 +2554,7 @@ def EvaluateModelOnPerturbations(
     "temperature scaling. Validate any mitigation on a held-out test set before deployment.",
     "- How to use results: Use the per-perturbation and per-level breakdown to prioritize which corruptions ",
     "to simulate during training and which to collect more real-world data for.",
-  # Additional decision-oriented guidance and ranking.
+    # Additional decision-oriented guidance and ranking.
     "",
     "Decision guide and ranking:",
     "- Quick decision thresholds (example): <5% worst-drop=OK for deployment, "
@@ -2019,8 +2564,8 @@ def EvaluateModelOnPerturbations(
   ])
 
   # Build a simple ranking of perturbations by max drop from baseline for human prioritization.
-  # ranked = sorted(perturbSummaries, key=lambda x: (baselineAcc - x[3]), reverse=True)
-  # ranked = sorted(perturbSummaries, key=lambda x: (baselineAcc - (x["WorstAcc"] or 0.0)), reverse=True)
+  # ranked = sorted(perturbSummaries, key=lambda x: (baselineAcc - x[3]), reverse=True).
+  # ranked = sorted(perturbSummaries, key=lambda x: (baselineAcc - (x["WorstAcc"] or 0.0)), reverse=True).
   # Build a simple ranking of perturbations by max drop from baseline.
   ranked = sorted(
     perturbSummaries,
@@ -2070,6 +2615,24 @@ def MeasureLatency(model, device, inputsList, runs=100, warmup=10, useCudaEvents
 
   Returns:
     tuple: A tuple containing the mean latency (in milliseconds), standard deviation of latency, and a dictionary of additional statistics (min, max, percentiles).
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchHelper import MeasureLatency
+
+    model = torch.nn.Linear(8, 2)
+
+    # Measures the latency of a PyTorch model's forward pass on a specified device, with options for w...
+    result = MeasureLatency(
+      model=model,
+      device="cpu",
+      inputsList=[1, 2, 3],
+    )
+    print(result)
+
   '''
 
   # Ensure the model is set to evaluation mode.
@@ -2156,6 +2719,23 @@ def ComputeProfileFLOPs(model, inputsList, doCPU=True, formatGigas=True):
 
   Returns:
     float or None: The calculated FLOPs for the model if profiling is successful, or None if thop is not available or if profiling fails for any reason.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchHelper import ComputeProfileFLOPs
+
+    model = torch.nn.Linear(8, 2)
+
+    # Attempts to profile the FLOPs of a PyTorch model using the thop library, with an option to run o...
+    result = ComputeProfileFLOPs(
+      model=model,
+      inputsList=[1, 2, 3],
+    )
+    print(result)
+
   '''
 
   # Attempt to import the profile function from the thop library.
@@ -2200,15 +2780,29 @@ def EnableMixedPrecision(model: nn.Module) -> torch.amp.GradScaler:
 
   Returns:
     torch.amp.GradScaler: Scaler for gradient scaling during backward pass.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchHelper import EnableMixedPrecision
+
+    model = torch.nn.Linear(8, 2)
+
+    # Enable automatic mixed precision training for GPU acceleration.
+    result = EnableMixedPrecision(model=model)
+    print(result)
+
   '''
 
   # Verify CUDA availability for mixed precision training.
   if (not torch.cuda.is_available()):
     import warnings
     warnings.warn("EnableMixedPrecision: CUDA not available, returning dummy scaler.")
-    return torch.amp.GradScaler("cuda", enabled=False)  # ✅ Updated to new API
+    return torch.amp.GradScaler("cuda", enabled=False)  # ✅ Updated to new API.
   # Return gradient scaler configured for mixed precision.
-  return torch.amp.GradScaler("cuda")  # ✅ Updated to new API
+  return torch.amp.GradScaler("cuda")  # ✅ Updated to new API.
 
 
 class EarlyStopping:
@@ -2223,9 +2817,39 @@ class EarlyStopping:
     minDelta (float): Minimum change in monitored metric to qualify as improvement.
     mode (str): Optimization direction: "min" for loss, "max" for accuracy, "auto" to infer.
     verbose (bool): Print status messages when stopping criteria are met.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.PyTorchHelper import EarlyStopping
+
+    # Early stopping callback to halt training when validation metric plateaus.
+    instance = EarlyStopping(patience=10)
+
   '''
 
   def __init__(self, patience: int = 10, minDelta: float = 0.0, mode: str = "auto", verbose: bool = True):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      patience (int, Optional): Value supplied by the caller. Default is 10.
+      minDelta (float, Optional): Value supplied by the caller. Default is 0.0.
+      mode (str, Optional): Value supplied by the caller. Default is 'auto'.
+      verbose (bool, Optional): Value supplied by the caller. Default is True.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchHelper import EarlyStopping
+
+      # Initialize the early stopping instance.
+      instance = EarlyStopping()
+      print(instance)
+
+    '''
     # Validate callback parameters.
     if (patience < 1):
       raise ValueError(f"`patience` must be at least 1, got {patience}")
@@ -2244,6 +2868,27 @@ class EarlyStopping:
     self.earlyStop = False
 
   def __call__(self, currentScore: float) -> bool:
+    r'''
+    Call the instance with the given arguments.
+
+    Parameters:
+      currentScore (float): Value supplied by the caller.
+
+    Returns:
+      bool: The value produced by this callable.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchHelper import EarlyStopping
+
+      # Call the instance with the given arguments.
+      instance = EarlyStopping()
+      result = instance.__call__(currentScore=1.0)
+      print(result)
+
+    '''
     # Evaluate current metric against stopping criteria.
     # Determine optimization direction if in auto mode.
     if (self.mode == "auto"):
@@ -2290,12 +2935,46 @@ class CheckpointSaver:
     monitor (str): Metric name to monitor for saving decisions.
     mode (str): Optimization direction: "min" for loss, "max" for accuracy.
     verbose (bool): Print messages when checkpoints are saved.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.PyTorchHelper import CheckpointSaver
+
+    # Model checkpointing utility for saving best/latest weights.
+    instance = CheckpointSaver(savePath="output")
+
+    result = instance.GetBestCheckpointPath()
+    print(result)
+
   '''
 
   def __init__(
     self, savePath: str, saveBestOnly: bool = True,
     monitor: str = "val_loss", mode: str = "min", verbose: bool = True
   ):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      savePath (str): Value supplied by the caller.
+      saveBestOnly (bool, Optional): Value supplied by the caller. Default is True.
+      monitor (str, Optional): Value supplied by the caller. Default is 'val_loss'.
+      mode (str, Optional): Value supplied by the caller. Default is 'min'.
+      verbose (bool, Optional): Value supplied by the caller. Default is True.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchHelper import CheckpointSaver
+
+      # Initialize the checkpoint saver instance.
+      instance = CheckpointSaver(savePath="value")
+      print(instance)
+
+    '''
     # Validate checkpoint parameters.
     if (not savePath):
       raise ValueError("savePath must be a non-empty string")
@@ -2313,6 +2992,29 @@ class CheckpointSaver:
     self.bestCheckpointPath = None
 
   def __call__(self, model: nn.Module, currentMetric: float, epoch: int) -> str:
+    r'''
+    Call the instance with the given arguments.
+
+    Parameters:
+      model (Module): Value supplied by the caller.
+      currentMetric (float): Value supplied by the caller.
+      epoch (int): Value supplied by the caller.
+
+    Returns:
+      str: The value produced by this callable.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchHelper import CheckpointSaver
+
+      # Call the instance with the given arguments.
+      instance = CheckpointSaver()
+      result = instance.__call__(model=None, currentMetric=1.0, epoch=1)
+      print(result)
+
+    '''
     # Evaluate whether to save checkpoint based on metric.
     # Determine if current metric represents improvement.
     currentMetricRounded = round(currentMetric, 4)  # Round to avoid floating-point issues.
@@ -2357,6 +3059,19 @@ class CheckpointSaver:
 
     Returns:
       str: Path to the best checkpoint file, or None if no best checkpoint exists.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchHelper import CheckpointSaver
+
+      # Get the path of the best checkpoint saved so far.
+      instance = CheckpointSaver(savePath="output")
+
+      result = instance.GetBestCheckpointPath()
+      print(result)
+
     '''
 
     return self.bestCheckpointPath
@@ -2383,6 +3098,18 @@ def PreparePredTensorToNumpy(
 
   Returns:
     numpy.ndarray: Numpy array of shape [B, H, W] containing class indices.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchHelper import PreparePredTensorToNumpy
+
+    # Utility to convert model output tensor after the sigmoid/softmax activation to a numpy array of ...
+    result = PreparePredTensorToNumpy(predTensor=torch.zeros(2, 4))
+    print(result)
+
   '''
 
   # Convert the prediction tensor to a numpy array.
@@ -2420,6 +3147,20 @@ class PyTorchVideoTransforms:
   PyTorch's DataLoader.
   It also provides a method to visualize the transformed video frames in a grid format, which can be useful
   for debugging and verification of the transformations applied to the video data.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchHelper import PyTorchVideoTransforms
+
+    # Composable video transformation pipeline.
+    instance = PyTorchVideoTransforms(isTrain=True)
+
+    result = instance.InverseTransform(inputTensor=torch.zeros(2, 4))
+    print(result)
+
   '''
 
   # Initialize the transformation pipeline with specified parameters.
@@ -2438,6 +3179,16 @@ class PyTorchVideoTransforms:
       mean: Normalization mean values per channel. Default is ImageNet mean (0.485, 0.456, 0.406).
       std: Normalization std values per channel. Default is ImageNet std (0.229, 0.224, 0.225).
       targetSize: Target (height, width) for resizing. Default is (224, 224).
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchHelper import PyTorchVideoTransforms
+
+      # Initialize transformation pipeline.
+      instance = PyTorchVideoTransforms(isTrain=True)
+
     '''
 
     # Assign the training mode flag to the instance variable.
@@ -2463,6 +3214,20 @@ class PyTorchVideoTransforms:
 
     Returns:
       Transformed tensor of shape (C, T, H, W).
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.PyTorchHelper import PyTorchVideoTransforms
+
+      # Apply transformation pipeline to video.
+      instance = PyTorchVideoTransforms(isTrain=True)
+
+      result = instance(inputVideo=np.zeros((4, 4)))
+      print(result)
+
     '''
 
     import torchvision.transforms as T
@@ -2472,7 +3237,7 @@ class PyTorchVideoTransforms:
     videoTensor = torch.from_numpy(inputVideo).permute(0, 3, 1, 2).float() / 255.0
     # Resize each frame in the video sequence to the target dimensions.
     videoTensor = torch.stack([
-    # Apply resizing operation to each individual frame.
+      # Apply resizing operation to each individual frame.
       Fv.resize(frame, self.targetSize, antialias=True)
       for frame in videoTensor
     ])
@@ -2482,7 +3247,7 @@ class PyTorchVideoTransforms:
       if (torch.rand(1) > 0.5):
         # Apply horizontal flipping consistently across all video frames.
         videoTensor = torch.stack([
-    # Flip each frame horizontally along the vertical axis.
+          # Flip each frame horizontally along the vertical axis.
           Fv.hflip(frame)
           for frame in videoTensor
         ])
@@ -2494,7 +3259,7 @@ class PyTorchVideoTransforms:
       )
       # Apply the identical crop to every frame in the sequence.
       videoTensor = torch.stack([
-      # Crop each frame using the generated coordinates.
+        # Crop each frame using the generated coordinates.
         Fv.crop(frame, cropI, cropJ, cropH, cropW)
         for frame in videoTensor
       ])
@@ -2517,11 +3282,25 @@ class PyTorchVideoTransforms:
 
     Returns:
       Denormalized numpy array of shape (T, H, W, C) with values in [0, 255].
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchHelper import PyTorchVideoTransforms
+
+      # Convert a normalized tensor back to a standard numpy array.
+      instance = PyTorchVideoTransforms(isTrain=True)
+
+      result = instance.InverseTransform(inputTensor=torch.zeros(2, 4))
+      print(result)
+
     '''
 
     # Create a clone to prevent modification of the original tensor.
     denormTensor = inputTensor.clone().detach()
-    # Permute dimensions back to (T, C, H, W) for single videos
+    # Permute dimensions back to (T, C, H, W) for single videos.
     # or (B, T, C, H, W) for batches.
     if (denormTensor.dim() == 4):
       denormTensor = denormTensor.permute(1, 2, 3, 0)
@@ -2557,11 +3336,24 @@ class PyTorchVideoTransforms:
 
     Returns:
       Batched dictionary with stacked tensors.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchHelper import PyTorchVideoTransforms
+
+      # Collate function for DataLoader.
+      instance = PyTorchVideoTransforms(isTrain=True)
+
+      result = instance.CollateFn(sampleBatch=[1, 2, 3])
+      print(result)
+
     '''
 
     # Stack the pixel value tensors from each sample in the batch.
     pixelValues = torch.stack([
-    # Extract pixel values from the current sample dictionary.
+      # Extract pixel values from the current sample dictionary.
       currentSample["PixelValues"]
       for currentSample in sampleBatch
     ])
@@ -2571,15 +3363,15 @@ class PyTorchVideoTransforms:
       pixelValues = pixelValues.permute(0, 2, 1, 3, 4)
     # Stack the label tensors from each sample in the batch.
     labelValues = torch.stack([
-    # Extract labels from the current sample dictionary.
+      # Extract labels from the current sample dictionary.
       currentSample["Labels"]
       for currentSample in sampleBatch
     ])
     # Return the batched dictionary containing pixel values and labels.
     return {
-    # Batched tensor of shape (B, C, T, H, W) or (B, T, C, H, W) depending on the input format.
+      # Batched tensor of shape (B, C, T, H, W) or (B, T, C, H, W) depending on the input format.
       "PixelValues": pixelValues,
-    # Batched tensor of shape (B, num_classes) containing the labels for each sample in the batch.
+      # Batched tensor of shape (B, num_classes) containing the labels for each sample in the batch.
       "Labels"     : labelValues,
     }
 
@@ -2594,8 +3386,19 @@ class PyTorchVideoTransforms:
     Parameters:
       inputTensor: Video tensor of shape (C, T, H, W) or numpy array (T, H, W, C).
       savePath: Optional file path to save the generated visualization image.
-    Returns:
-      None.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchHelper import PyTorchVideoTransforms
+
+      # Display or save a grid of video frames for inspection.
+      instance = PyTorchVideoTransforms(isTrain=True)
+
+      instance.VisualizeVideo(inputTensor=torch.zeros(2, 4))
+
     '''
 
     # Convert the tensor to a numpy array if necessary.
@@ -2605,9 +3408,9 @@ class PyTorchVideoTransforms:
       visualArray = np.transpose(visualArray, (1, 2, 3, 0))
     else:
       visualArray = inputTensor
-    # If the data are floats and outside the [0,1] display range, assume
-    # they are normalized (e.g. ImageNet mean/std) and attempt to denormalize
-    # so matplotlib.imshow doesn't clip the images. We use ImageNet
+    # If the data are floats and outside the [0,1] display range, assume.
+    # they are normalized (e.g. ImageNet mean/std) and attempt to denormalize.
+    # so matplotlib.imshow doesn't clip the images. We use ImageNet.
     # statistics as a sensible default.
     if (isinstance(visualArray, np.ndarray) and visualArray.dtype.kind == "f"):
       vmin = float(np.nanmin(visualArray))
@@ -2617,11 +3420,11 @@ class PyTorchVideoTransforms:
           # Denormalize the array using ImageNet statistics.
           mean = np.array((0.485, 0.456, 0.406), dtype=visualArray.dtype)
           std = np.array((0.229, 0.224, 0.225), dtype=visualArray.dtype)
-          # visualArray shape is (T, H, W, C)
+          # visualArray shape is (T, H, W, C).
           visualArray = (visualArray * std.reshape(1, 1, 1, 3) + mean.reshape(1, 1, 1, 3))
           visualArray = np.clip(visualArray, 0.0, 1.0)
         except Exception:
-          # If denormalization fails for any reason, fall back to clipping
+          # If denormalization fails for any reason, fall back to clipping.
           visualArray = np.clip(visualArray, 0.0, 1.0)
     # Calculate the number of frames for grid layout.
     frameCount = visualArray.shape[0]
@@ -2679,20 +3482,23 @@ class GradientReversalFunction(torch.autograd.Function):
     # Define a simple model that uses the gradient reversal function.
     class SimpleModel(nn.Module):
       def __init__(self):
-        super(SimpleModel, self).__init__
-        self.reversal = GradientReversalFunction
+        super(SimpleModel, self).__init__()
+        self.reversal = GradientReversalFunction.apply
 
       def forward(self, x):
         return self.reversal(x, 1.0)
 
     # Create an instance of the model and a sample input tensor.
-    model = SimpleModel
+    model = SimpleModel()
     inputTensor = torch.randn(5, 10, requires_grad=True)
+
     # Perform a forward pass through the model.
     output = model(inputTensor)
+
     # Compute a simple loss and perform backpropagation.
-    loss = output.sum
-    loss.backward
+    loss = output.sum()
+    loss.backward()
+
   '''
 
   @staticmethod
@@ -2707,6 +3513,24 @@ class GradientReversalFunction(torch.autograd.Function):
 
     Returns:
       torch.Tensor: The input tensor unchanged.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchHelper import GradientReversalFunction
+
+      # Identity forward pass.
+      instance = GradientReversalFunction()
+
+      result = instance(
+      ctx="example",
+      inputTensor=torch.zeros(2, 4),
+      lambdaCoefficient=0.5,
+      )
+      print(result)
+
     '''
 
     # Save the coefficient for the backward pass.
@@ -2725,6 +3549,23 @@ class GradientReversalFunction(torch.autograd.Function):
 
     Returns:
       tuple: (reversedGrad, None) because the coefficient is not differentiable.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchHelper import GradientReversalFunction
+
+      # Reverse the gradient signal.
+      instance = GradientReversalFunction()
+
+      result = instance.backward(
+      ctx="example",
+      gradOutput=torch.zeros(2, 4),
+      )
+      print(result)
+
     '''
 
     # Reverse the incoming gradient.
@@ -2751,20 +3592,23 @@ class GradientReversalLayer(nn.Module):
     # Define a simple model that uses the gradient reversal layer.
     class SimpleModel(nn.Module):
       def __init__(self):
-        super(SimpleModel, self).__init__
+        super(SimpleModel, self).__init__()
         self.reversalLayer = GradientReversalLayer(lambdaSchedule=lambda step: 1.0 / (1.0 + step * 0.01))
 
       def forward(self, x):
         return self.reversalLayer(x)
 
     # Create an instance of the model and a sample input tensor.
-    model = SimpleModel
+    model = SimpleModel()
     inputTensor = torch.randn(5, 10, requires_grad=True)
+
     # Perform a forward pass through the model.
     output = model(inputTensor)
+
     # Compute a simple loss and perform backpropagation.
-    loss = output.sum
-    loss.backward
+    loss = output.sum()
+    loss.backward()
+
   '''
 
   def __init__(self, lambdaSchedule=lambda stepIndex: 1.0):
@@ -2773,6 +3617,16 @@ class GradientReversalLayer(nn.Module):
 
     Parameters:
       lambdaSchedule (callable): Function from step integer to float coefficient.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchHelper import GradientReversalLayer
+
+      # Initialize the schedule.
+      instance = GradientReversalLayer(lambdaSchedule=lambda x: x)
+
     '''
 
     # Call the parent constructor.
@@ -2791,6 +3645,20 @@ class GradientReversalLayer(nn.Module):
 
     Returns:
       torch.Tensor: Output tensor with reversed gradients during backprop.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchHelper import GradientReversalLayer
+
+      # Apply the gradient reversal.
+      instance = GradientReversalLayer(lambdaSchedule=lambda x: x)
+
+      result = instance(inputTensor=torch.zeros(2, 4))
+      print(result)
+
     '''
 
     # Compute the current coefficient.
@@ -2805,8 +3673,18 @@ class GradientReversalLayer(nn.Module):
   def ResetStep(self):
     r'''
     Reset the step counter to zero (e.g. at the start of an epoch).
-    Returns:
-      None.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchHelper import GradientReversalLayer
+
+      # Reset the step counter to zero (e.g.
+      instance = GradientReversalLayer(lambdaSchedule=lambda x: x)
+
+      instance.ResetStep()
+
     '''
 
     # Reset the counter.
@@ -2830,6 +3708,20 @@ def LoadPretrainedViTWeights(
 
   Returns:
     torch.nn.Module: The model with transferred weights.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchHelper import LoadPretrainedViTWeights
+
+    model = torch.nn.Linear(8, 2)
+
+    # Load pretrained ImageNet weights into custom ViT models.
+    result = LoadPretrainedViTWeights(model=model)
+    print(result)
+
   '''
 
   # Load the pretrained ViT model from timm with ImageNet weights using the helper function.
@@ -2844,15 +3736,15 @@ def LoadPretrainedViTWeights(
   modelDict = model.state_dict()
   # Define the mapping from pretrained ViT keys to custom model keys.
   keyMapping = {
-  # Map the patch embedding projection weights.
+    # Map the patch embedding projection weights.
     "patch_embed.proj.weight": "patchEmbed.weight",
-  # Map the patch embedding projection bias.
+    # Map the patch embedding projection bias.
     "patch_embed.proj.bias"  : "patchEmbed.bias",
-  # Map the class token parameter.
+    # Map the class token parameter.
     "cls_token"              : "clsToken",
-  # Map the final layer normalization weights.
+    # Map the final layer normalization weights.
     "norm.weight"            : "norm.weight",
-  # Map the final layer normalization bias.
+    # Map the final layer normalization bias.
     "norm.bias"              : "norm.bias",
   }
   # Iterate through the key mapping to transfer compatible weights.
@@ -2979,6 +3871,17 @@ def GetAutoDevice(preferCuda=True):
 
   Returns:
     str: One of "cuda", "mps", or "cpu".
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.PyTorchHelper import GetAutoDevice
+
+    # Pick the best available torch device: CUDA, MPS, or CPU.
+    result = GetAutoDevice(preferCuda=True)
+    print(result)
+
   '''
 
   # Check CUDA availability first when preferred.
@@ -3000,6 +3903,20 @@ def ModelSummary(model):
 
   Returns:
     str: A multi-line summary listing each layer name/type with its parameter count, plus totals.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchHelper import ModelSummary
+
+    model = torch.nn.Linear(8, 2)
+
+    # Return a human-readable summary of a PyTorch model as a string.
+    result = ModelSummary(model=model)
+    print(result)
+
   '''
 
   # Collect per-layer parameter counts in declaration order.
@@ -3045,8 +3962,13 @@ def GetScheduler(schedulerName, optimizer, **kwargs):
   Raises:
     ValueError: If the scheduler name is unknown.
 
-  Examples:
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.PyTorchHelper import GetScheduler
     scheduler = GetScheduler("steplr", optimizer, step_size=10, gamma=0.1)
+
   '''
 
   # Import the schedulers through torch.
@@ -3054,19 +3976,19 @@ def GetScheduler(schedulerName, optimizer, **kwargs):
 
   # Name registry: friendly lowercase key -> class.
   registry = {
-    "lambdalr": lr_scheduler.LambdaLR,
-    "multiplicative": lr_scheduler.MultiplicativeLR,
-    "steplr": lr_scheduler.StepLR,
-    "multistep": lr_scheduler.MultiStepLR,
-    "constant": lr_scheduler.ConstantLR,
-    "linear": lr_scheduler.LinearLR,
-    "exponential": lr_scheduler.ExponentialLR,
-    "polynomial": lr_scheduler.PolynomialLR,
-    "cosineannealing": lr_scheduler.CosineAnnealingLR,
+    "lambdalr"                   : lr_scheduler.LambdaLR,
+    "multiplicative"             : lr_scheduler.MultiplicativeLR,
+    "steplr"                     : lr_scheduler.StepLR,
+    "multistep"                  : lr_scheduler.MultiStepLR,
+    "constant"                   : lr_scheduler.ConstantLR,
+    "linear"                     : lr_scheduler.LinearLR,
+    "exponential"                : lr_scheduler.ExponentialLR,
+    "polynomial"                 : lr_scheduler.PolynomialLR,
+    "cosineannealing"            : lr_scheduler.CosineAnnealingLR,
     "cosineannealingwarmrestarts": lr_scheduler.CosineAnnealingWarmRestarts,
-    "onecycle": lr_scheduler.OneCycleLR,
-    "reducelronplateau": lr_scheduler.ReduceLROnPlateau,
-    "cyclic": lr_scheduler.CyclicLR,
+    "onecycle"                   : lr_scheduler.OneCycleLR,
+    "reducelronplateau"          : lr_scheduler.ReduceLROnPlateau,
+    "cyclic"                     : lr_scheduler.CyclicLR,
   }
   # Also accept the exact class name.
   key = str(schedulerName).lower().replace(" ", "").replace("_", "").replace("-", "")
@@ -3085,8 +4007,13 @@ def ListAvailableSchedulers():
   Returns:
     list: Sorted friendly names usable with the factory.
 
-  Examples:
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.PyTorchHelper import ListAvailableSchedulers
     ListAvailableSchedulers
+
   '''
 
   # Keep in sync with GetScheduler's registry.
@@ -3113,14 +4040,41 @@ class WarmupScheduler:
     warmupFactor (float): Starting LR as a fraction of the base LR. Default is 1e-3.
     wrappedScheduler (torch.optim.lr_scheduler.LRScheduler, optional): Scheduler activated after warmup; ``None`` keeps the base LR constant. Default is None.
 
-  Examples:
-    >>> optimizer = torch.optim.SGD(model.parameters, lr=0.1)
-    >>> scheduler = WarmupScheduler(optimizer, warmupSteps=100, warmupFactor=0.01)
-    >>> scheduler.step
-    1
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchHelper import WarmupScheduler
+
+    model = torch.nn.Linear(4, 2)
+    optimizer = torch.optim.SGD(model.parameters(), lr=0.1)
+    scheduler = WarmupScheduler(optimizer, warmupSteps=100, warmupFactor=0.01)
+    scheduler.step()
+
   '''
 
   def __init__(self, optimizer, warmupSteps, warmupFactor=1e-3, wrappedScheduler=None):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      optimizer (Any): Value supplied by the caller.
+      warmupSteps (Any): Value supplied by the caller.
+      warmupFactor (Any, Optional): Value supplied by the caller. Default is 0.001.
+      wrappedScheduler (Any, Optional): Value supplied by the caller. Default is None.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchHelper import WarmupScheduler
+
+      # Initialize the warmup scheduler instance.
+      instance = WarmupScheduler(optimizer=None, warmupSteps=None)
+      print(instance)
+
+    '''
     # Store the optimizer under management.
     self.optimizer = optimizer
     # Store the number of warmup steps.
@@ -3143,6 +4097,26 @@ class WarmupScheduler:
 
     Returns:
       int: The number of steps taken so far (including this one).
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchHelper import WarmupScheduler
+
+      model = torch.nn.Linear(8, 2)
+      optimizer = torch.optim.SGD(model.parameters(), lr=0.01)
+
+      # Advance one step, applying warmup scaling or the wrapped scheduler.
+      instance = WarmupScheduler(
+      optimizer=optimizer,
+      warmupSteps=None,
+      )
+
+      result = instance.step()
+      print(result)
+
     '''
     # Advance the internal step counter.
     self.currentStep += 1
@@ -3164,6 +4138,26 @@ class WarmupScheduler:
 
     Returns:
       list: The current LR of every parameter group.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchHelper import WarmupScheduler
+
+      model = torch.nn.Linear(8, 2)
+      optimizer = torch.optim.SGD(model.parameters(), lr=0.01)
+
+      # Return the learning rates of the managed parameter groups.
+      instance = WarmupScheduler(
+      optimizer=optimizer,
+      warmupSteps=None,
+      )
+
+      result = instance.get_last_lr()
+      print(result)
+
     '''
     return [group["lr"] for group in self.optimizer.param_groups]
 
@@ -3186,10 +4180,15 @@ def GradientAccumulationSupport(accumulateSteps=1, divideBySteps=True):
   Returns:
     object: A stateful accumulator object for the loop (a small nested class).
 
-  Examples:
-    >>> accumulator = GradientAccumulationSupport(accumulateSteps=4)
-    >>> [accumulator.shouldStep for _ in range(8)]
-    [False, False, False, True, False, False, False, True]
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.PyTorchHelper import GradientAccumulationSupport
+    accumulator = GradientAccumulationSupport(accumulateSteps=4)
+    [accumulator.shouldStep for _ in range(8)]
+    # [False, False, False, True, False, False, False, True]
+
   '''
 
   # Guard against a non-positive accumulation window.
@@ -3197,9 +4196,45 @@ def GradientAccumulationSupport(accumulateSteps=1, divideBySteps=True):
     raise ValueError("GradientAccumulationSupport requires accumulateSteps >= 1.")
 
   class Accumulator:
-    r'''Stateful micro-batch counter for one training epoch.'''
+    r'''
+    Stateful micro-batch counter for one training epoch.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchHelper import Accumulator
+
+      # Stateful micro-batch counter for one training epoch.
+      instance = Accumulator(
+      steps=None,
+      divide=None,
+      )
+
+      result = instance.lossScale()
+      print(result)
+
+    '''
 
     def __init__(self, steps, divide):
+      r'''
+      Initialize the instance.
+
+      Parameters:
+        steps (Any): Value supplied by the caller.
+        divide (Any): Value supplied by the caller.
+
+      Examples
+      --------
+      .. code-block:: python
+
+        from HMB.PyTorchHelper import Accumulator
+
+        # Initialize the accumulator instance.
+        instance = Accumulator(steps=None, divide=None)
+        print(instance)
+
+      '''
       # Store the accumulation window.
       self.steps = int(steps)
       # Store the loss-scaling preference.
@@ -3208,18 +4243,52 @@ def GradientAccumulationSupport(accumulateSteps=1, divideBySteps=True):
       self.counter = 0
 
     def lossScale(self):
-      r'''Return the factor to multiply the micro-batch loss by.
+      r'''
+      Return the factor to multiply the micro-batch loss by.
 
       Returns:
         float: 1/accumulateSteps when dividing, else 1.0.
+
+      Examples
+      --------
+      .. code-block:: python
+
+        from HMB.PyTorchHelper import Accumulator
+
+        # Return the factor to multiply the micro-batch loss by.
+        instance = Accumulator(
+        steps=None,
+        divide=None,
+        )
+
+        result = instance.lossScale()
+        print(result)
+
       '''
       return (1.0 / self.steps) if (self.divide and self.steps > 1) else 1.0
 
     def shouldStep(self):
-      r'''Advance the counter and report whether the optimizer should step now.
+      r'''
+      Advance the counter and report whether the optimizer should step now.
 
       Returns:
         bool: True on every accumulateSteps-th micro-batch (every batch when steps == 1).
+
+      Examples
+      --------
+      .. code-block:: python
+
+        from HMB.PyTorchHelper import Accumulator
+
+        # Advance the counter and report whether the optimizer should step now.
+        instance = Accumulator(
+        steps=None,
+        divide=None,
+        )
+
+        result = instance.shouldStep()
+        print(result)
+
       '''
       self.counter += 1
       return (self.counter % self.steps == 0)
@@ -3253,8 +4322,13 @@ def ExportModelToONNX(model, filePath, inputSize=None, inputTensor=None, opsetVe
     ValueError: If neither inputSize nor inputTensor is provided.
     ModuleNotFoundError: If the ONNX exporter packages (onnxscript, onnx) are not installed; the message names the missing packages and the install command.
 
-  Examples:
-    >>> ExportModelToONNX(model, "model.onnx", inputSize=(3, 224, 224))  # doctest: +SKIP
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.PyTorchHelper import ExportModelToONNX
+    ExportModelToONNX(model, "model.onnx", inputSize=(3, 224, 224))
+
   '''
   # Build the example input from the shape or the provided tensor.
   if (inputTensor is None):
@@ -3271,10 +4345,10 @@ def ExportModelToONNX(model, filePath, inputSize=None, inputTensor=None, opsetVe
       kwargs["opset_version"] = int(opsetVersion)
     # Ensure the destination directory exists.
     os.makedirs(os.path.dirname(os.path.abspath(str(filePath))) or ".", exist_ok=True)
-    # Preflight the exporter's optional dependencies before torch surfaces them
-    # from deep inside its internals: torch>=2.15's dynamo exporter imports
-    # onnxscript, and both exporters serialize the graph through onnx. Without
-    # a preflight the user sees a raw traceback from torch internals instead
+    # Preflight the exporter's optional dependencies before torch surfaces them.
+    # from deep inside its internals: torch>=2.15's dynamo exporter imports.
+    # onnxscript, and both exporters serialize the graph through onnx. Without.
+    # a preflight the user sees a raw traceback from torch internals instead.
     # of an actionable message naming the missing package.
     missingPackages = []
     for candidate in ("onnxscript", "onnx"):
@@ -3291,8 +4365,8 @@ def ExportModelToONNX(model, filePath, inputSize=None, inputTensor=None, opsetVe
     try:
       torch.onnx.export(model, inputTensor, str(filePath), **kwargs)
     except ModuleNotFoundError as missing:
-      # Torch 2.15+ imports onnxscript inside its dynamo exporter; without it
-      # the modern path dies. Fall back to the legacy TorchScript exporter
+      # Torch 2.15+ imports onnxscript inside its dynamo exporter; without it.
+      # the modern path dies. Fall back to the legacy TorchScript exporter.
       # and re-raise a clear error when even that is unavailable.
       if (missing.name != "onnxscript"):
         raise
@@ -3346,8 +4420,13 @@ def TestTimeAugmentation(image, model, transform=None, augmentations=8, aggregat
   Raises:
     ValueError: If augmentation parameters are invalid.
 
-  Examples:
-    >>> prediction = TestTimeAugmentation(image, model, augmentations=8)  # doctest: +SKIP
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.PyTorchHelper import TestTimeAugmentation
+    prediction = TestTimeAugmentation(image, model, augmentations=8)
+
   '''
   # Validate the aggregation mode.
   if (aggregation not in ("mean", "median")):
@@ -3369,8 +4448,24 @@ def TestTimeAugmentation(image, model, transform=None, augmentations=8, aggregat
       ("transposeFlipV", "transposeFlipH"),
       ("transposeFlipHV", "transposeFlipHV"),
     ]
+
     def applyVariant(tensor, name):
-      r'''Apply one named dihedral operation to a CHW tensor.'''
+      r'''
+      Apply one named dihedral operation to a CHW tensor.
+
+      Examples
+      --------
+      .. code-block:: python
+
+        from HMB.PyTorchHelper import applyVariant
+
+        # Apply one named dihedral operation to a CHW tensor.
+        applyVariant(
+        tensor=None,
+        name=None,
+        )
+
+      '''
       # Apply one named dihedral operation to a CHW tensor.
       if (name == "identity"):
         return tensor
@@ -3389,6 +4484,7 @@ def TestTimeAugmentation(image, model, transform=None, augmentations=8, aggregat
       if (name == "transposeFlipHV"):
         return torch.flip(tensor.transpose(1, 2), dims=[1, 2])
       raise ValueError(f"Unknown TTA variant {name!r}.")
+
     chosen = variants[:augmentations]
   else:
     # Honor a custom (augment, inverse) transform pair.
@@ -3423,7 +4519,7 @@ def TestTimeAugmentation(image, model, transform=None, augmentations=8, aggregat
         # Forward the augmented copy through the model.
         augmented = applyVariant(image.unsqueeze(0), name)
         output = model(augmented)
-        # Undo the augmentation on the prediction layout when the output
+        # Undo the augmentation on the prediction layout when the output.
         # preserves the augmented spatial layout.
         if (output.ndim >= 3 and tuple(output.shape[-2:]) == tuple(augmented.shape[-2:])):
           output = applyVariant(output, inverseName)

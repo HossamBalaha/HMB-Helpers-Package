@@ -3,7 +3,7 @@ API Index
 
 **Every public callable, one page per module.** This index mirrors
 ``HMB/__init__.py``: the tables below list each module's public surface —
-49 modules, 860+ documented callables and classes — so you can jump
+55 modules, 1,000+ documented callables and classes — so you can jump
 straight from a module to its documentation page.
 
 The tables are generated from the module files; when a new helper is added,
@@ -26,12 +26,26 @@ Core utilities
 
    * - Module
      - Documentation page
-   * - ``HMB.Utils``
-     - :doc:`Utils <Utils>`
+   * - ``HMB.LoggingHelper``
+     - :doc:`LoggingHelper <LoggingHelper>`
+   * - ``HMB.FileSystemHelper``
+     - :doc:`FileSystemHelper <FileSystemHelper>`
+   * - ``HMB.NumericHelper``
+     - :doc:`NumericHelper <NumericHelper>`
+   * - ``HMB.CollectionsHelper``
+     - :doc:`CollectionsHelper <CollectionsHelper>`
+   * - ``HMB.TimingHelper``
+     - :doc:`TimingHelper <TimingHelper>`
    * - ``HMB.StringsHelper``
      - :doc:`StringsHelper <StringsHelper>`
    * - ``HMB.Initializations``
      - :doc:`Initializations <Initializations>`
+   * - ``HMB.GPUHelper``
+     - :doc:`GPUHelper <GPUHelper>`
+   * - ``HMB.PlotsHelper``
+     - :doc:`PlotsHelper <PlotsHelper>`
+   * - ``HMB.SerializationHelper``
+     - :doc:`SerializationHelper <SerializationHelper>`
 
 Imaging
 --------

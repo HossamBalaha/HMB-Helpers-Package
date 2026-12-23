@@ -41,7 +41,7 @@ on the repo sidebar).
 - **Example scripts**: ``HMB/Examples``.
 - **Documentation source**: ``source/`` (build with Sphinx into ``build/html``).
 - **Tests**: Run via ``tests/run_tests.py`` (see README for examples).
-- **Package version**: 0.7.0 (`Changelog <https://github.com/HossamBalaha/HMB-Helpers-Package/releases>`_).
+- **Package version**: 0.8.0 (`Changelog <https://github.com/HossamBalaha/HMB-Helpers-Package/releases>`_).
 
 General
 -------
@@ -466,8 +466,8 @@ Utilities and behavior
 
 **Q:** How do I silence the package's console output during a long pipeline?
 
-**A:** All package printing goes through ``HMB.Utils.fprint``. Call
-``HMB.Utils.SetVerbosity(0)`` to silence it, ``SetVerbosity(1)`` to restore
+**A:** All package printing goes through ``HMB.LoggingHelper.fprint``. Call
+``HMB.LoggingHelper.SetVerbosity(0)`` to silence it, ``SetVerbosity(1)`` to restore
 the default (identical to the historical behavior), or ``SetVerbosity(2)``
 for the reserved debug level. ``GetVerbosity()`` returns the current level.
 

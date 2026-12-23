@@ -1,21 +1,40 @@
 # Import the operating system interface.
-import os
-# Import the pickle serialization module.
-import pickle
 # Import the garbage collection module.
 import gc
-# Import the PyTorch package.
-import torch
+import os
 # Import the pandas package.
 import pandas
+# Import the pickle serialization module.
+import pickle
+# Import the PyTorch package.
+import torch
 # Import the tqdm progress bar with a CamelCase alias.
 from tqdm import tqdm as Tqdm
+
 # Import the embedding model helper from the local package.
 from HMB.ImagesToEmbeddings import TransformersEmbeddingModel
 
 
 # Define a function that builds a Phikon V2 embedding lookup table.
 def CreateLookupTablePhikonV2(datasetFolder, storageKeyword, modelName="owkin/phikon-v2", device=None):
+  r'''
+  Verify that the dataset folder exists.
+
+  Parameters:
+    datasetFolder (Any): Value supplied by the caller.
+    storageKeyword (Any): Value supplied by the caller.
+    modelName (Any, Optional): Value supplied by the caller. Default is 'owkin/phikon-v2'.
+    device (Any, Optional): Value supplied by the caller. Default is None.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    # Verify that the dataset folder exists (called inside its enclosing scope).
+    result = CreateLookupTablePhikonV2(datasetFolder=None, storageKeyword=None)
+    print(result)
+
+  '''
   # Verify that the dataset folder exists.
   if (not os.path.isdir(datasetFolder)):
     # Raise an error for the missing dataset folder.

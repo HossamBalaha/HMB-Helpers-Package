@@ -1,3 +1,8 @@
+r'''
+Helper module of the HMB Helpers Package covering compressions helper.
+
+'''
+
 import os
 
 
@@ -7,6 +12,21 @@ class CompressionsHelper(object):
   This class provides methods to extract common archive formats such as `.tar`, `.zip`, `.7z`, and `.rar`.
   It uses the standard library for `.tar` and `.zip` files, and optional third-party libraries for `.7z` and `.rar` files.
   If the required third-party library is not installed, an ImportError will be raised.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.CompressionsHelper import CompressionsHelper
+
+    # Convenience wrappers to extract various archive formats.
+    instance = CompressionsHelper()
+
+    instance.ExtractFileUsingTarfile(
+      archivePath="path/to/input",
+      destinationPath="path/to/input",
+    )
+
   '''
 
   def ExtractFileUsingTarfile(self, archivePath, destinationPath):
@@ -16,14 +36,27 @@ class CompressionsHelper(object):
     Parameters:
       archivePath (str): Path to the `.tar`, `.tar.gz`, or `.tar.bz2` file.
       destinationPath (str): Directory to extract files into. Will be created if missing.
-      
+
     Note:
       - This method uses the standard library `tarfile` module.
       - Extraction always applies the `data` filter (PEP 706), which blocks
         tar-slip attacks (absolute paths, `..` traversal, devices, and links
         escaping the destination).
-    Returns:
-      None.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.CompressionsHelper import CompressionsHelper
+
+      # Extract a tar/tar.gz/tar.bz2 archive.
+      instance = CompressionsHelper()
+
+      instance.ExtractFileUsingTarfile(
+      archivePath="path/to/input",
+      destinationPath="path/to/input",
+      )
+
     '''
 
     import tarfile
@@ -31,7 +64,7 @@ class CompressionsHelper(object):
     # Create destination if it doesn't exist.
     os.makedirs(destinationPath, exist_ok=True)
 
-    # Determine the mode based on file extension
+    # Determine the mode based on file extension.
     if (archivePath.endswith(".tar.gz") or archivePath.endswith(".tgz")):
       mode = "r:gz"
     elif (archivePath.endswith(".tar.bz2") or archivePath.endswith(".tbz2")):
@@ -41,11 +74,11 @@ class CompressionsHelper(object):
 
     # Open and extract with the data filter.
     with tarfile.open(archivePath, mode) as tar:
-    # The data filter strips/refuses the dangerous member types and paths.
-    # It is the default from Python 3.12 and backported to 3.9.4+/3.8.4+;
-    # where the parameter is unavailable, extract member-by-member through
-      # a validated absolute path so no branch ever calls unfiltered
-      # extractall (CodeQL py/tarslip: the safety must not depend on the
+      # The data filter strips/refuses the dangerous member types and paths.
+      # It is the default from Python 3.12 and backported to 3.9.4+/3.8.4+;
+      # where the parameter is unavailable, extract member-by-member through.
+      # a validated absolute path so no branch ever calls unfiltered.
+      # extractall (CodeQL py/tarslip: the safety must not depend on the.
       # interpreter version).
       try:
         tar.extractall(path=destinationPath, filter="data")
@@ -53,7 +86,7 @@ class CompressionsHelper(object):
         destinationReal = os.path.realpath(destinationPath)
         for member in tar.getmembers():
           # Reject devices, links, absolute names, and traversal outright:
-          # links are refused because tar.extract would recreate them even
+          # links are refused because tar.extract would recreate them even.
           # with set_attrs=False, and a link can point outside the destination.
           if (
             member.isdev() or member.islnk() or member.issym()
@@ -79,8 +112,21 @@ class CompressionsHelper(object):
     Parameters:
       path (str): Path to the `.zip` file.
       destination (str): Directory to extract files into. Will be created if missing.
-    Returns:
-      None.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.CompressionsHelper import CompressionsHelper
+
+      # Extract a ZIP archive using the standard library `zipfile`.
+      instance = CompressionsHelper()
+
+      instance.ExtractFileUsingZipfile(
+      path="path/to/input",
+      destination="output",
+      )
+
     '''
 
     import zipfile
@@ -98,8 +144,21 @@ class CompressionsHelper(object):
     Parameters:
       path (str): Path to the `.7z` file.
       destination (str): Directory to extract files into. Will be created if missing.
-    Returns:
-      None.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.CompressionsHelper import CompressionsHelper
+
+      # Extract a 7-zip (.7z) archive using the optional `py7zr` package.
+      instance = CompressionsHelper()
+
+      instance.ExtractFileUsing7zfile(
+      path="path/to/input",
+      destination="output",
+      )
+
     '''
 
     try:
@@ -119,8 +178,21 @@ class CompressionsHelper(object):
     Parameters:
       path (str): Path to the `.rar` file.
       destination (str): Directory to extract files into. Will be created if missing.
-    Returns:
-      None.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.CompressionsHelper import CompressionsHelper
+
+      # Extract a RAR archive using the optional `rarfile` package.
+      instance = CompressionsHelper()
+
+      instance.ExtractFileUsingRarfile(
+      path="path/to/input",
+      destination="output",
+      )
+
     '''
 
     try:
@@ -140,8 +212,21 @@ class CompressionsHelper(object):
     Parameters:
       path (str): Path to the `.rar` file.
       destination (str): Directory to extract files into. Will be created if missing.
-    Returns:
-      None.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.CompressionsHelper import CompressionsHelper
+
+      # Extract a RAR archive using the optional `unrar` package (alternate to rarfile).
+      instance = CompressionsHelper()
+
+      instance.ExtractFileUsingUnrar(
+      path="path/to/input",
+      destination="output",
+      )
+
     '''
 
     try:
@@ -162,8 +247,21 @@ class CompressionsHelper(object):
     Parameters:
       path (str): Path to the archive file.
       destination (str): Directory to extract files into. Will be created if missing.
-    Returns:
-      None.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.CompressionsHelper import CompressionsHelper
+
+      # Extract an archive with a third-party `unzip` package if available.
+      instance = CompressionsHelper()
+
+      instance.ExtractFileUsingUnzip(
+      path="path/to/input",
+      destination="output",
+      )
+
     '''
     try:
       import unzip
@@ -181,8 +279,21 @@ class CompressionsHelper(object):
     Parameters:
       source (str): Path to the directory or file to compress.
       destination (str): Path to the output `.zip` file.
-    Returns:
-      None.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.CompressionsHelper import CompressionsHelper
+
+      # Compress a directory or file into a ZIP archive using the standard library `zipfile`.
+      instance = CompressionsHelper()
+
+      instance.CompressFileUsingZipfile(
+      source="example",
+      destination="output",
+      )
+
     '''
 
     import zipfile
@@ -205,8 +316,21 @@ class CompressionsHelper(object):
     Parameters:
       source (str): Path to the directory or file to compress.
       destination (str): Path to the output `.7z` file.
-    Returns:
-      None.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.CompressionsHelper import CompressionsHelper
+
+      # Compress a directory or file into a 7-zip (.7z) archive using the optional `py7zr` package.
+      instance = CompressionsHelper()
+
+      instance.CompressFileUsing7zfile(
+      source="example",
+      destination="output",
+      )
+
     '''
 
     try:
@@ -229,8 +353,21 @@ class CompressionsHelper(object):
       source (str): Path to the directory or file to compress.
       destination (str): Path to the output `.tar`, `.tar.gz`, `.tar.bz2`, or `.tar.xz` file.
       mode (str): Compression mode. Default is "w:gz".
-    Returns:
-      None.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.CompressionsHelper import CompressionsHelper
+
+      # Compress a directory or file into a tar archive using the standard library `tarfile`.
+      instance = CompressionsHelper()
+
+      instance.CompressFileUsingTarfile(
+      source="example",
+      destination="output",
+      )
+
     '''
 
     import tarfile
@@ -249,8 +386,21 @@ class CompressionsHelper(object):
     Parameters:
       source (str): Path to the directory or file to compress.
       destination (str): Path to the output `.rar` file.
-    Returns:
-      None.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.CompressionsHelper import CompressionsHelper
+
+      # Compress a directory or file into a RAR archive using the optional `rarfile` package.
+      instance = CompressionsHelper()
+
+      instance.CompressFileUsingRarfile(
+      source="example",
+      destination="output",
+      )
+
     '''
 
     try:
@@ -268,7 +418,6 @@ class CompressionsHelper(object):
       else:
         rf.write(source, os.path.basename(source))
 
-
   def TestArchiveIntegrity(self, archivePath):
     r'''
     Verify that an archive can be fully read without corruption.
@@ -284,8 +433,16 @@ class CompressionsHelper(object):
     Returns:
       dict: {"isValid": bool, "backend": backend name, "memberCount": int, "error": error message or None}.
 
-    Examples:
-      report = CompressionsHelper.TestArchiveIntegrity("backup.zip")
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.CompressionsHelper import CompressionsHelper
+
+      helper = CompressionsHelper()
+      report = helper.TestArchiveIntegrity("backup.zip")
+      print(report)
+
     '''
 
     # Normalize the path once.
@@ -312,7 +469,8 @@ class CompressionsHelper(object):
           # testzip reads every member's CRC.
           badMember = archive.testzip()
           if (badMember is not None):
-            return {"isValid": False, "backend": "zipfile", "memberCount": len(archive.namelist()), "error": f"Bad CRC in {badMember}"}
+            return {"isValid": False, "backend": "zipfile", "memberCount": len(archive.namelist()),
+                    "error"  : f"Bad CRC in {badMember}"}
           return {"isValid": True, "backend": "zipfile", "memberCount": len(archive.namelist()), "error": None}
       except Exception as error:
         return {"isValid": False, "backend": "zipfile", "memberCount": 0, "error": str(error)}
@@ -329,7 +487,8 @@ class CompressionsHelper(object):
         return {"isValid": False, "backend": "py7zr", "memberCount": 0, "error": str(error)}
     # RAR has no reliable pure-Python integrity test; extraction is the check.
     if (archivePath.lower().endswith((".rar", ".cbr"))):
-      return {"isValid": False, "backend": "rarfile", "memberCount": 0, "error": "RAR integrity testing is not supported; extract to verify"}
+      return {"isValid": False, "backend": "rarfile", "memberCount": 0,
+              "error"  : "RAR integrity testing is not supported; extract to verify"}
     # Unknown archive type.
     return {"isValid": False, "backend": None, "memberCount": 0, "error": f"Unrecognized archive type: {archivePath}"}
 
@@ -339,6 +498,19 @@ class CompressionsHelper(object):
 
     Returns:
       bool: True when `py7zr` can be imported, False otherwise.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.CompressionsHelper import CompressionsHelper
+
+      # Check whether the optional `py7zr` backend for 7-zip archives is importable.
+      instance = CompressionsHelper()
+
+      result = instance.Is7zAvailable()
+      print(result)
+
     '''
 
     # Try to import the optional 7-zip backend.
@@ -355,6 +527,19 @@ class CompressionsHelper(object):
 
     Returns:
       bool: True when `rarfile` can be imported, False otherwise.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.CompressionsHelper import CompressionsHelper
+
+      # Check whether the optional `rarfile` backend for RAR archives is importable.
+      instance = CompressionsHelper()
+
+      result = instance.IsRarAvailable()
+      print(result)
+
     '''
 
     # Try to import the optional RAR backend.
@@ -377,10 +562,23 @@ class CompressionsHelper(object):
 
     Raises:
       ValueError: If the archive extension is unsupported or the archive cannot be opened.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.CompressionsHelper import CompressionsHelper
+
+      # Report the file entries contained in a ZIP, TAR, 7z, or RAR archive.
+      instance = CompressionsHelper()
+
+      result = instance.GetArchiveInfo(archivePath="path/to/input")
+      print(result)
+
     '''
 
-    # Resolve the lowercase extension once for dispatch; compound TAR
-    # suffixes (.tar.gz, .tar.bz2, ...) need the double extension checked
+    # Resolve the lowercase extension once for dispatch; compound TAR.
+    # suffixes (.tar.gz, .tar.bz2, ...) need the double extension checked.
     # before the simple one, because splitext(".tar.gz") yields ".gz".
     archiveName = str(archivePath).lower()
     ext = os.path.splitext(archiveName)[1]
@@ -430,6 +628,19 @@ class CompressionsHelper(object):
 
     Returns:
       str: One of "zip", "tar", "7z", "rar", "gzip", or "unknown".
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.CompressionsHelper import CompressionsHelper
+
+      # Determine the archive format of a file from its extension.
+      instance = CompressionsHelper()
+
+      result = instance.GetArchiveFormat(archivePath="path/to/input")
+      print(result)
+
     '''
 
     # Resolve the lowercase name once for suffix matching.
@@ -451,8 +662,6 @@ class CompressionsHelper(object):
     # Nothing matched.
     return "unknown"
 
-
-
   def ExtractArchive(self, archivePath, destinationPath, removeTopLevel=False):
     r'''
     Extract an archive of any supported format into a directory.
@@ -472,15 +681,23 @@ class CompressionsHelper(object):
     dict: A dictionary with keys "format" (the detected format), "destination"
     (the extraction directory), and "fileCount" (number of extracted files).
 
-    Examples:
-    >>> import tempfile, zipfile, os
-    >>> with tempfile.TemporaryDirectory as tmp:
-    ...   archive = os.path.join(tmp, "demo.zip")
-    ...   with zipfile.ZipFile(archive, "w") as zf:
-    ...     zf.writestr("hello.txt", "hi")
-    ...   result = CompressionsHelper.ExtractArchive(archive, os.path.join(tmp, "out"))
-    ...   result["format"]
-    'zip'
+    Examples
+    --------
+    .. code-block:: python
+
+      import os
+      import tempfile
+      import zipfile
+      from HMB.CompressionsHelper import CompressionsHelper
+
+      with tempfile.TemporaryDirectory() as tmp:
+        archive = os.path.join(tmp, "demo.zip")
+        with zipfile.ZipFile(archive, "w") as zf:
+          zf.writestr("hello.txt", "hi")
+        helper = CompressionsHelper()
+        result = helper.ExtractArchive(archive, os.path.join(tmp, "out"))
+        print(result["format"])  # zip
+
     '''
 
     import os
@@ -525,7 +742,7 @@ class CompressionsHelper(object):
     for _, _, files in os.walk(destinationPath):
       fileCount += len(files)
     return {
-      "format"    : archiveFormat,
+      "format"     : archiveFormat,
       "destination": destinationPath,
-      "fileCount" : fileCount,
+      "fileCount"  : fileCount,
     }

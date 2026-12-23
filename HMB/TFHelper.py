@@ -1,17 +1,23 @@
-import os
-import numpy as np
-import pandas as pd
-from PIL import Image
-import tensorflow as tf
+r'''
+Helper module of the HMB Helpers Package covering tf helper.
+
+'''
+
 import matplotlib.pyplot as plt
-from tensorflow.keras.models import *
+import numpy as np
+import os
+import pandas as pd
+import tensorflow as tf
+from PIL import Image
+from tensorflow.keras.backend import clear_session
 from tensorflow.keras.layers import *
+from tensorflow.keras.models import *
 from tensorflow.keras.optimizers import *
-from tensorflow.nn import depth_to_space
 from tensorflow.keras.utils import Sequence
 from tensorflow.keras.utils import get_custom_objects
-from tensorflow.keras.backend import clear_session
-from HMB.Utils import fprint
+from tensorflow.nn import depth_to_space
+
+from HMB.LoggingHelper import fprint
 
 
 def MCDropoutPredictions(model, genObj, steps, T=30):
@@ -27,6 +33,22 @@ def MCDropoutPredictions(model, genObj, steps, T=30):
 
   Returns:
     numpy.ndarray: Array of shape (noSamples, noClasses, T) with all predictions.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.TFHelper import MCDropoutPredictions
+
+    # Run T stochastic forward passes with dropout enabled (model called with training=True).
+    result = MCDropoutPredictions(
+      model=torch.zeros(2, 4),
+      genObj=torch.zeros(2, 4),
+      steps=1,
+    )
+    print(result)
+
   '''
 
   # Validate T is at least 1.
@@ -78,6 +100,18 @@ def ComputeUncertaintyStats(predsAll, eps=1e-12):
 
   Returns:
     dict: Dictionary with computed statistics including entropy and mutual information.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.TFHelper import ComputeUncertaintyStats
+
+    # Given predsAll of shape (noSamples, noClasses, T), compute uncertainty metrics.
+    result = ComputeUncertaintyStats(predsAll=np.zeros((4, 4)))
+    print(result)
+
   '''
   # Compute mean probability across T draws.
   meanProbs = np.mean(predsAll, axis=2)
@@ -132,10 +166,26 @@ def SaveTopUncertainImages(
     topN (int): Number of top uncertain images to save.
     imgSize (tuple): (height, width) for resizing images.
     dpi (int): Dots per inch for saved figure.
-  
 
-  Returns:
-    None. This function performs its operation (print/save/configure) and returns nothing.'''
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    import pandas as pd
+    from HMB.TFHelper import SaveTopUncertainImages
+
+    # Save a grid of the top-N images ranked by mutual information for inspection.
+    SaveTopUncertainImages(
+      testDf=pd.DataFrame({"colA": [1, 2], "colB": [3.0, 4.0]}),
+      meanProbs=np.zeros((4, 4)),
+      mutualInfo=np.zeros((4, 4)),
+      storePath="path/to/input",
+      labelEncoder=None,
+    )
+
+  '''
 
   import matplotlib.pyplot as plt
 
@@ -214,6 +264,23 @@ def AggregateClasswiseUncertainty(exportDf, meanProbs, mutualInfo):
 
   Returns:
     pandas.DataFrame: DataFrame with class-wise aggregated uncertainty metrics.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    import pandas as pd
+    from HMB.TFHelper import AggregateClasswiseUncertainty
+
+    # Return a DataFrame with class-wise mean mutual information and mean confidence.
+    result = AggregateClasswiseUncertainty(
+      exportDf=pd.DataFrame({"colA": [1, 2], "colB": [3.0, 4.0]}),
+      meanProbs=np.zeros((4, 4)),
+      mutualInfo=np.zeros((4, 4)),
+    )
+    print(result)
+
   '''
 
   # Create copy of export DataFrame.
@@ -244,6 +311,18 @@ def ComputeEnergyScore(logits):
 
   Returns:
     numpy.ndarray: Shape (N,) energy scores (lower = more in-distribution).
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.TFHelper import ComputeEnergyScore
+
+    # Compute energy score = -logsumexp(logits) per sample for OOD detection.
+    result = ComputeEnergyScore(logits=np.zeros((4, 4)))
+    print(result)
+
   '''
 
   # Use numerically stable logsumexp.
@@ -263,6 +342,20 @@ def FindGlobalPoolingLayer(model):
 
   Returns:
     keras.models.Model: Keras model object.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import tensorflow as tf
+    from HMB.TFHelper import FindGlobalPoolingLayer
+
+    model = tf.keras.Sequential([tf.keras.layers.Dense(2)])
+
+    # Find global pooling layer.
+    result = FindGlobalPoolingLayer(model=model)
+    print(result)
+
   '''
 
   from tensorflow.keras.layers import GlobalAveragePooling2D, GlobalMaxPooling2D
@@ -314,6 +407,22 @@ def BuildPretrainedAttentionModel(
 
   Returns:
     model (tensorflow.keras.Model): compiled model ready to load weights and predict.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.TFHelper import BuildPretrainedAttentionModel
+
+    # Reconstruct model architecture used in training so weights can be loaded.
+    result = BuildPretrainedAttentionModel(
+      baseModelString="example",
+      attentionBlockStr="example",
+      inputShape=(1, 2),
+      numClasses=2,
+    )
+    print(result)
+
   '''
 
   from tensorflow.keras.models import Model
@@ -520,6 +629,7 @@ def CreateFitPretrainedAttentionModel(
       storageDir="History",
       verbose=1
     )
+
   '''
 
   from tensorflow.keras.losses import SparseCategoricalCrossentropy, BinaryCrossentropy
@@ -581,7 +691,7 @@ def CreateFitPretrainedAttentionModel(
     trainGenNew,  # Training data generator.
     validation_data=validGenNew,  # Validation data generator.
     epochs=totalEpochs,  # Total number of epochs.
-  # Start from last epoch + 1. If initialEpochs was 0, this will start from epoch 1.
+    # Start from last epoch + 1. If initialEpochs was 0, this will start from epoch 1.
     initial_epoch=history.epoch[-1] + 1 if (initialEpochs > 0) else 0,
     callbacks=callbacks,  # Callbacks for training.
     verbose=verbose,  # Verbosity level.
@@ -650,12 +760,23 @@ def TrainPretrainedAttentionModelFromDataFrame(
     storageDir (str): Directory where training history and results will be saved.
     dpi (int): Dots per inch for saving figures.
     verbose (int): Verbosity level for training (0 = silent, 1 = progress bar, 2 = one line per epoch).
-  
 
-  Returns:
-    None. This function performs its operation (print/save/configure) and returns nothing.'''
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import pandas as pd
+    from HMB.TFHelper import TrainPretrainedAttentionModelFromDataFrame
+
+    # Perform training, evaluation, and reporting for the model.
+    TrainPretrainedAttentionModelFromDataFrame(dataFrame=pd.DataFrame({"colA": [1, 2], "colB": [3.0, 4.0]}))
+
+  '''
   # Avoid a shared mutable default; copy per call.
-  columnsMap = dict(columnsMap) if (columnsMap is not None) else {"imagePath": "image_path", "categoryEncoded": "category_encoded", "split": "split"}
+  columnsMap = dict(columnsMap) if (columnsMap is not None) else {"imagePath"      : "image_path",
+                                                                  "categoryEncoded": "category_encoded",
+                                                                  "split"          : "split"}
 
   # Verify that the dataFrame contains the required columns.
   requiredColumns = set(columnsMap.values())
@@ -666,10 +787,10 @@ def TrainPretrainedAttentionModelFromDataFrame(
   from sklearn.metrics import confusion_matrix, classification_report
   from tensorflow.keras.preprocessing.image import ImageDataGenerator
   from tensorflow.keras.callbacks import ModelCheckpoint, EarlyStopping, ReduceLROnPlateau
-  from HMB.Utils import WritePickleFile
-  from HMB.Initializations import (
-    DoRandomSeeding, EnsureCUDAAvailable, ClearTensorFlowSession, UpdateMatplotlibSettings
-  )
+  from HMB.SerializationHelper import WritePickleFile
+  from HMB.Initializations import DoRandomSeeding
+  from HMB.GPUHelper import EnsureCUDAAvailable, ClearTensorFlowSession
+  from HMB.PlotsHelper import UpdateMatplotlibSettings
   from HMB.PerformanceMetrics import PlotConfusionMatrix, CalculatePerformanceMetrics, HistoryPlotter
 
   ClearTensorFlowSession()
@@ -779,14 +900,14 @@ def TrainPretrainedAttentionModelFromDataFrame(
       mode="min",  # Maximize validation accuracy.
       verbose=verbose,  # Verbose output when saving best model.
     ),
-  # Stop early on no improvement.
+    # Stop early on no improvement.
     EarlyStopping(
       monitor=monitor,  # Monitor validation accuracy.
       patience=earlyStoppingPatience,  # Number of epochs with no improvement before stopping.
       restore_best_weights=True,  # Restore best weights after stopping.
       verbose=verbose,  # Verbose output when stopping early.
     ),
-  # Reduce LR on plateau.
+    # Reduce LR on plateau.
     ReduceLROnPlateau(
       monitor=monitor,  # Monitor validation loss.
       factor=0.5,  # Reduce LR by this factor.
@@ -1014,12 +1135,26 @@ def EvaluatePretrainedAttentionModelFromDataFrame(
     verbose (int): Verbosity level for evaluation (0 = silent, 1 = progress bar, 2 = one line per epoch).
     ensureCUDA (bool): Whether to check for CUDA availability and raise an error if not found.
     T (int): Number of stochastic forward passes for MC-dropout uncertainty estimation (if applicable).
-  
 
-  Returns:
-    None. This function performs its operation (print/save/configure) and returns nothing.'''
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import pandas as pd
+    from HMB.TFHelper import EvaluatePretrainedAttentionModelFromDataFrame
+
+    # Evaluate a trained model on the test set and save results.
+    EvaluatePretrainedAttentionModelFromDataFrame(
+      dataFrame=pd.DataFrame({"colA": [1, 2], "colB": [3.0, 4.0]}),
+      modelPath="path/to/input",
+    )
+
+  '''
   # Avoid a shared mutable default; copy per call.
-  columnsMap = dict(columnsMap) if (columnsMap is not None) else {"imagePath": "image_path", "categoryEncoded": "category_encoded", "split": "split"}
+  columnsMap = dict(columnsMap) if (columnsMap is not None) else {"imagePath"      : "image_path",
+                                                                  "categoryEncoded": "category_encoded",
+                                                                  "split"          : "split"}
 
   # Verify that the dataFrame contains the required columns.
   requiredColumns = set(columnsMap.values())
@@ -1033,10 +1168,9 @@ def EvaluatePretrainedAttentionModelFromDataFrame(
   import pandas as pd
   from sklearn.metrics import confusion_matrix, classification_report
   from tensorflow.keras.preprocessing.image import ImageDataGenerator
-  from HMB.Initializations import (
-    DoRandomSeeding, EnsureCUDAAvailable, ClearTensorFlowSession,
-    UpdateMatplotlibSettings
-  )
+  from HMB.Initializations import DoRandomSeeding
+  from HMB.GPUHelper import EnsureCUDAAvailable, ClearTensorFlowSession
+  from HMB.PlotsHelper import UpdateMatplotlibSettings
   from HMB.PerformanceMetrics import (
     PlotConfusionMatrix, CalculatePerformanceMetrics,
     PlotROCAUCCurve, PlotPRCCurve, PlotClasswisePRFBar,
@@ -1548,6 +1682,20 @@ def StatisticsPretrainedAttentionModelFromDataFrame(
 
   Returns:
     dict: A dictionary containing the aggregated performance metrics and results from all trials.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.TFHelper import StatisticsPretrainedAttentionModelFromDataFrame
+
+    # Analyze the results from multiple trials of inference using a saved preprocessing + model object...
+    result = StatisticsPretrainedAttentionModelFromDataFrame(
+      trialResultsPath="path/to/input",
+      statisticsStoragePath="path/to/input",
+    )
+    print(result)
+
   '''
 
   from sklearn.metrics import confusion_matrix
@@ -1558,7 +1706,7 @@ def StatisticsPretrainedAttentionModelFromDataFrame(
   fprint(f"\n\u2728 Starting statistics analysis for trial results in: {trialResultsPath}")
   fprint(f"\u2728 Aggregated performance plots and statistics will be saved in: {statisticsStoragePath}\n")
 
-  # Check first if the folder contains multiple trial result folders with the expected structure or just a single
+  # Check first if the folder contains multiple trial result folders with the expected structure or just a single.
   # trial result folder.
   isFound = len([
     el for el in os.listdir(trialResultsPath)
@@ -1755,8 +1903,8 @@ def StatisticsPretrainedAttentionModelFromDataFrame(
 
     # Save the calculated metrics for each trial to a CSV file for comparison.
     # Example of the file structure (if you have a single system):
-    # Precision, Recall, F1, Accuracy, Specificity, Average
-    # Metric, Metric, Metric, Metric, Metric, Metric
+    # Precision, Recall, F1, Accuracy, Specificity, Average.
+    # Metric, Metric, Metric, Metric, Metric, Metric.
     # 0.5556, 0.5556, 0.5556, 0.6667, 0.7333, 0.6133,
     # 0.7692, 0.5556, 0.6452, 0.7708, 0.9000, 0.7282,
     # 0.8333, 0.2778, 0.4167, 0.7083, 0.9667, 0.6406,
@@ -1772,7 +1920,7 @@ def StatisticsPretrainedAttentionModelFromDataFrame(
       [kHistory[trial]["metrics"][f"Weighted {metric}"] for metric in firstRow]
       for trial in trialFiles
     ]
-    # Create a DataFrame to store the metrics for each trial, with the first row containing metric names and the
+    # Create a DataFrame to store the metrics for each trial, with the first row containing metric names and the.
     # second row containing the keyword "Metric".
     dfMetrics = pd.DataFrame(
       data=metricValues,
@@ -1840,7 +1988,7 @@ def StatisticsPretrainedAttentionModelFromDataFrame(
       "reportDF"                  : reportDF,
       "dfMetrics"                 : dfMetrics,
       "averageMetrics"            : {
-    # Calculate the average of the metric values across all trials, skipping the first two rows (header and "Metric" row).
+        # Calculate the average of the metric values across all trials, skipping the first two rows (header and "Metric" row).
         metric: dfMetrics[metric][1:].mean()
         for metric in firstRow
       },
@@ -1863,17 +2011,17 @@ def StatisticsPretrainedAttentionModelFromDataFrame(
       "separate entries for each model with their respective trial results and analyses."
     )
 
-    # Now we need to report the statistics summary across the different top experiments (if there are multiple)
+    # Now we need to report the statistics summary across the different top experiments (if there are multiple).
     # for easier comparison.
     for k in allHistory.keys():
-    # Example of the file structure (if you have multiple systems):
-    # System A, , , , , , System B, , , , ,
-    # Precision, Recall, F1, Accuracy, Specificity, Average, Precision, Recall, F1, Accuracy, Specificity, Average
-    # 0.5556, 0.5556, 0.5556, 0.6667, 0.7333, 0.6133, 0.5556, 0.5556, 0.5556, 0.6667, 0.7333, 0.6133
-    # 0.7692, 0.5556, 0.6452, 0.7708, 0.9000, 0.7282, 0.7692, 0.5556, 0.6452, 0.7708, 0.9000, 0.7282
-      # 0.8333, 0.2778, 0.4167, 0.7083, 0.9667, 0.6406, 0.8333, 0.2778, 0.4167, 0.7083, 0.9667, 0.6406
-      # 0.5882, 0.5556, 0.5714, 0.6875, 0.7667, 0.6339, 0.5882, 0.5556, 0.5714, 0.6875, 0.7667, 0.6339
-      # 0.8000, 0.6667, 0.7273, 0.8125, 0.9000, 0.7813, 0.8000, 0.6667, 0.7273, 0.8125, 0.9000, 0.7813
+      # Example of the file structure (if you have multiple systems):
+      # System A, , , , , , System B, , , , ,
+      # Precision, Recall, F1, Accuracy, Specificity, Average, Precision, Recall, F1, Accuracy, Specificity, Average.
+      # 0.5556, 0.5556, 0.5556, 0.6667, 0.7333, 0.6133, 0.5556, 0.5556, 0.5556, 0.6667, 0.7333, 0.6133.
+      # 0.7692, 0.5556, 0.6452, 0.7708, 0.9000, 0.7282, 0.7692, 0.5556, 0.6452, 0.7708, 0.9000, 0.7282.
+      # 0.8333, 0.2778, 0.4167, 0.7083, 0.9667, 0.6406, 0.8333, 0.2778, 0.4167, 0.7083, 0.9667, 0.6406.
+      # 0.5882, 0.5556, 0.5714, 0.6875, 0.7667, 0.6339, 0.5882, 0.5556, 0.5714, 0.6875, 0.7667, 0.6339.
+      # 0.8000, 0.6667, 0.7273, 0.8125, 0.9000, 0.7813, 0.8000, 0.6667, 0.7273, 0.8125, 0.9000, 0.7813.
       systems = list(allHistory.keys())
       metricsNames = allHistory[systems[0]]["dfMetrics"].columns.tolist()
       fprint("Systems:", systems)
@@ -1897,7 +2045,7 @@ def StatisticsPretrainedAttentionModelFromDataFrame(
         dataRows,
         columns=systemsRow,
       )
-      # Insert the metricsRowNames as the first row in the DataFrame at index 0 (after the header); pushes the
+      # Insert the metricsRowNames as the first row in the DataFrame at index 0 (after the header); pushes the.
       # metric values down by one row.
       finalDf.loc[-1] = metricsRow  # Add the first row with system names.
       finalDf.index = finalDf.index + 1  # Shift the index to accommodate the new row.
@@ -1913,7 +2061,7 @@ def StatisticsPretrainedAttentionModelFromDataFrame(
       finalDf.to_csv(allSystemsMetricsComparisonFile, index=False)
       # Store as Latex table as well for easier inclusion in reports and papers.
       allSystemsMetricsComparisonLatexFile = os.path.join(newFolderName, "All_Systems_Metrics_Comparison.tex")
-      with open(allSystemsMetricsComparisonLatexFile, "w") as f:
+      with open(allSystemsMetricsComparisonLatexFile, "w", encoding="utf-8") as f:
         f.write(finalDf.to_latex(index=False))
       fprint(f"All systems metrics comparison saved to: {allSystemsMetricsComparisonFile}")
 
@@ -1958,7 +2106,7 @@ def StatisticsPretrainedAttentionModelFromDataFrame(
       reportDF.to_csv(reportCsvPath, index=False)
       # Save the report as Latex table as well for easier inclusion in reports and papers.
       reportLatexPath = os.path.join(newFolderName, "All_Systems_Statistical_Analysis_Report.tex")
-      with open(reportLatexPath, "w") as f:
+      with open(reportLatexPath, "w", encoding="utf-8") as f:
         f.write(reportDF.to_latex(index=False))
       fprint(f"\u2713 Statistical analysis report saved: {reportCsvPath}")
       fprint(f"Generated combined performance metric plots for {k} and saved to: {newFolderName}")
@@ -2009,6 +2157,22 @@ def ImageToViTPatches(image, noOfPatches, patchSize):
 
   Returns:
     numpy.ndarray: A numpy array of shape (noOfPatches, patchSize*patchSize*3) containing the flattened patch embeddings for each image. Each row corresponds to a patch, and the columns represent the pixel values of the patch flattened into a vector (patchSize*patchSize*3, where 3 is the number of color channels).
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.TFHelper import ImageToViTPatches
+
+    # Convert an image to flattened patch embeddings suitable for Vision Transformer input.
+    result = ImageToViTPatches(
+      image=np.zeros((4, 4)),
+      noOfPatches=1,
+      patchSize=256,
+    )
+    print(result)
+
   '''
 
   import patchify
@@ -2050,12 +2214,55 @@ class ViTPatchDataGeneratorFromDataFrame(Sequence):
     A batch of data in the form (images, labels) where:
       - images: A numpy array of shape (batchSize, noOfPatches, embedDimension) containing the flattened patch embeddings for each image in the batch.
       - labels: A numpy array of shape (batchSize, numClasses) for "categorical" classMode or (batchSize, 1) for "sparse" classMode containing the corresponding labels for each image in the batch.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import pandas as pd
+    from HMB.TFHelper import ViTPatchDataGeneratorFromDataFrame
+
+    df = pd.DataFrame({"colA": [1, 2], "colB": [3.0, 4.0]})
+
+    # Keras Sequence generator for Vision Transformer training using a pandas DataFrame.
+    instance = ViTPatchDataGeneratorFromDataFrame(
+      dataFrame=df,
+      inputShape=None,
+      batchSize=8,
+    )
+
+    instance.on_epoch_end()
+
   '''
 
   def __init__(
     self, dataFrame, inputShape, batchSize, classMode="categorical",
     noOfPatches=256, patchSize=16, embedDimension=768, shuffle=False,
   ):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      dataFrame (Any): Value supplied by the caller.
+      inputShape (Any): Value supplied by the caller.
+      batchSize (Any): Value supplied by the caller.
+      classMode (Any, Optional): Value supplied by the caller. Default is 'categorical'.
+      noOfPatches (Any, Optional): Value supplied by the caller. Default is 256.
+      patchSize (Any, Optional): Value supplied by the caller. Default is 16.
+      embedDimension (Any, Optional): Value supplied by the caller. Default is 768.
+      shuffle (Any, Optional): Value supplied by the caller. Default is False.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TFHelper import ViTPatchDataGeneratorFromDataFrame
+
+      # Initialize the vi t patch data generator from data frame instance.
+      instance = ViTPatchDataGeneratorFromDataFrame(dataFrame=None, inputShape=None, batchSize=1)
+      print(instance)
+
+    '''
     # Validate required DataFrame columns.
     requiredCols = {"image_path", "label"}
     if (not requiredCols.issubset(dataFrame.columns)):
@@ -2096,6 +2303,25 @@ class ViTPatchDataGeneratorFromDataFrame(Sequence):
   def __len__(self):
     r'''
     Return number of batches per epoch.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import pandas as pd
+      from HMB.TFHelper import ViTPatchDataGeneratorFromDataFrame
+
+      df = pd.DataFrame({"colA": [1, 2], "colB": [3.0, 4.0]})
+
+      # Return number of batches per epoch.
+      instance = ViTPatchDataGeneratorFromDataFrame(
+      dataFrame=df,
+      inputShape=None,
+      batchSize=8,
+      )
+
+      print(len(instance))
+
     '''
     return self.numImages // self.batchSize
 
@@ -2105,15 +2331,35 @@ class ViTPatchDataGeneratorFromDataFrame(Sequence):
 
     Parameters:
       image (numpy.ndarray): A preprocessed image array of shape (height, width, channels) that is compatible with the expected input shape of the Vision Transformer model.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      import pandas as pd
+      from HMB.TFHelper import ViTPatchDataGeneratorFromDataFrame
+
+      df = pd.DataFrame({"colA": [1, 2], "colB": [3.0, 4.0]})
+
+      # Extract and flatten non-overlapping patches from a preprocessed image.
+      instance = ViTPatchDataGeneratorFromDataFrame(
+      dataFrame=df,
+      inputShape=None,
+      batchSize=8,
+      )
+
+      instance._image_to_patches(image=np.zeros((4, 4)))
+
     '''
 
     import patchify
 
     # Extract patches using patchify: returns (grid_h, grid_w, 1, ph, pw, c).
     patches = patchify.patchify(image, (self.patchSize, self.patchSize, 3), step=self.patchSize)
-    # Reshape to flat list: (num_patches, patchSize, patchSize, 3)
+    # Reshape to flat list: (num_patches, patchSize, patchSize, 3).
     patches = patches.reshape(-1, self.patchSize, self.patchSize, 3)
-    # Truncate or pad to expected number of patches
+    # Truncate or pad to expected number of patches.
     if (len(patches) < self.noOfPatches):
       # Pad with zeros if insufficient patches (edge case for non-divisible dimensions).
       padding = np.zeros((self.noOfPatches - len(patches), self.patchSize, self.patchSize, 3))
@@ -2129,6 +2375,25 @@ class ViTPatchDataGeneratorFromDataFrame(Sequence):
 
     Parameters:
       index (int): Index of the batch to generate.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import pandas as pd
+      from HMB.TFHelper import ViTPatchDataGeneratorFromDataFrame
+
+      df = pd.DataFrame({"colA": [1, 2], "colB": [3.0, 4.0]})
+
+      # Generate one batch of data.
+      instance = ViTPatchDataGeneratorFromDataFrame(
+      dataFrame=df,
+      inputShape=None,
+      batchSize=8,
+      )
+
+      print(instance[0])
+
     '''
 
     import cv2
@@ -2136,7 +2401,7 @@ class ViTPatchDataGeneratorFromDataFrame(Sequence):
     # Select batch indices.
     batchIndices = self.indices[index * self.batchSize: (index + 1) * self.batchSize]
 
-    # Pre-allocate batch arrays (use empty for slight efficiency gain)
+    # Pre-allocate batch arrays (use empty for slight efficiency gain).
     images = np.empty((self.batchSize, self.noOfPatches, self.embedDimension), dtype=np.float32)
 
     if (self.classMode == "categorical"):
@@ -2179,12 +2444,54 @@ class ViTPatchDataGeneratorFromDataFrame(Sequence):
     return images / 255.0, labels
 
   def on_epoch_end(self):
-    '''Callback invoked at the end of each epoch for shuffling.'''
+    r'''
+    Callback invoked at the end of each epoch for shuffling.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import pandas as pd
+      from HMB.TFHelper import ViTPatchDataGeneratorFromDataFrame
+
+      df = pd.DataFrame({"colA": [1, 2], "colB": [3.0, 4.0]})
+
+      # Callback invoked at the end of each epoch for shuffling.
+      instance = ViTPatchDataGeneratorFromDataFrame(
+      dataFrame=df,
+      inputShape=None,
+      batchSize=8,
+      )
+
+      instance.on_epoch_end()
+
+    '''
     if self.shuffle:
       np.random.shuffle(self.indices)
 
   def get_class_indices(self):
-    '''Return the mapping from class names to integer indices.'''
+    r'''
+    Return the mapping from class names to integer indices.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import pandas as pd
+      from HMB.TFHelper import ViTPatchDataGeneratorFromDataFrame
+
+      df = pd.DataFrame({"colA": [1, 2], "colB": [3.0, 4.0]})
+
+      # Return the mapping from class names to integer indices.
+      instance = ViTPatchDataGeneratorFromDataFrame(
+      dataFrame=df,
+      inputShape=None,
+      batchSize=8,
+      )
+
+      instance.get_class_indices()
+
+    '''
     return self.classIndices.copy()
 
 
@@ -2193,6 +2500,22 @@ class ViTPatchDataGeneratorFromFolder(Sequence):
   Keras Sequence generator for Vision Transformer training using images from a folder structure.
   This generator loads images from a specified folder structure, extracts non-overlapping patches,
   flattens them to embedding vectors, and yields batches compatible with the VisionTransformer model architecture.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.TFHelper import ViTPatchDataGeneratorFromFolder
+
+    # Keras Sequence generator for Vision Transformer training using images from a folder structure.
+    instance = ViTPatchDataGeneratorFromFolder(
+      folder="path/to/input",
+      inputShape=(1, 2),
+      batchSize=8,
+    )
+
+    instance.on_epoch_end()
+
   '''
 
   def __init__(
@@ -2211,6 +2534,20 @@ class ViTPatchDataGeneratorFromFolder(Sequence):
       patchSize (int): Size of each square patch (default 16, resulting in 16x16 patches).
       embedDimension (int): Dimension of the flattened patch embeddings (default 768 for ViT-Base).
       shuffle (bool): Whether to shuffle the data at the end of each epoch (default False).
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TFHelper import ViTPatchDataGeneratorFromFolder
+
+      # Initialize the data generator with the specified parameters.
+      instance = ViTPatchDataGeneratorFromFolder(
+      folder="path/to/input",
+      inputShape=(1, 2),
+      batchSize=8,
+      )
+
     '''
 
     self.folder = folder
@@ -2239,6 +2576,21 @@ class ViTPatchDataGeneratorFromFolder(Sequence):
     np.random.shuffle(self.indices)
 
   def __len__(self):
+    r'''
+    Return the number of elements held by the instance.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TFHelper import ViTPatchDataGeneratorFromFolder
+
+      # Return the number of elements held by the instance.
+      instance = ViTPatchDataGeneratorFromFolder()
+      result = instance.__len__()
+      print(result)
+
+    '''
     return self.numImages // self.batchSize
 
   def __getitem__(self, index):
@@ -2252,6 +2604,23 @@ class ViTPatchDataGeneratorFromFolder(Sequence):
       tuple: A tuple (images, labels) where:
         - images: A numpy array of shape (batchSize, noOfPatches, embedDimension) containing the flattened patch embeddings for each image in the batch.
         - labels: A numpy array of shape (batchSize, numClasses) for "categorical" classMode or (batchSize, 1) for "sparse" classMode containing the corresponding labels for each image in the batch.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TFHelper import ViTPatchDataGeneratorFromFolder
+
+      # Generate one batch of data.
+      instance = ViTPatchDataGeneratorFromFolder(
+      folder="path/to/input",
+      inputShape=(1, 2),
+      batchSize=8,
+      )
+
+      print(instance[0])
+      print(result)
+
     '''
 
     import cv2
@@ -2288,16 +2657,62 @@ class ViTPatchDataGeneratorFromFolder(Sequence):
 
     Returns:
       None. The procedure only produces side effects.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TFHelper import ViTPatchDataGeneratorFromFolder
+
+      # Execute ``on_epoch_end``.
+      instance = ViTPatchDataGeneratorFromFolder(
+      folder="path/to/input",
+      inputShape=(1, 2),
+      batchSize=8,
+      )
+
+      instance.on_epoch_end()
+
     '''
 
     if (self.shuffle):
       np.random.shuffle(self.indices)
 
   def __iter__(self):
+    r'''
+    Return an iterator over the elements of the instance.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TFHelper import ViTPatchDataGeneratorFromFolder
+
+      # Return an iterator over the elements of the instance.
+      instance = ViTPatchDataGeneratorFromFolder()
+      result = instance.__iter__()
+      print(result)
+
+    '''
     for index in range(0, len(self)):
       yield self.__getitem__(index)
 
   def __next__(self):
+    r'''
+    Return the next element of the iteration.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TFHelper import ViTPatchDataGeneratorFromFolder
+
+      # Return the next element of the iteration.
+      instance = ViTPatchDataGeneratorFromFolder()
+      result = instance.__next__()
+      print(result)
+
+    '''
     return self.__iter__()
 
 
@@ -2328,6 +2743,21 @@ def Conv2DBlock(
 
   Returns:
     tensorflow.keras.layers.Layer: Output Keras tensor after applying the convolutional block with the specified options.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.TFHelper import Conv2DBlock
+
+    # Shorthand helper to apply a Conv2D followed optionally by BatchNormalization and Activation.
+    result = Conv2DBlock(
+      inputLayer=torch.zeros(2, 4),
+      filters=1,
+    )
+    print(result)
+
   '''
 
   # Apply convolution.
@@ -2362,6 +2792,21 @@ def DropoutBlock(inputLayer, dropoutRatio, dropoutType="spatial"):
 
   Returns:
     tensorflow.keras.layers.Layer: Output Keras tensor after applying the specified dropout. If dropoutRatio is 0.0, returns inputLayer unchanged.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.TFHelper import DropoutBlock
+
+    # Apply either spatial or standard dropout according to the requested type.
+    result = DropoutBlock(
+      inputLayer=torch.zeros(2, 4),
+      dropoutRatio=0.5,
+    )
+    print(result)
+
   '''
 
   # Apply the requested dropout type if dropoutRatio is greater than 0. Otherwise, return the input layer unchanged.
@@ -2400,6 +2845,21 @@ def DownSamplingBlock(
 
   Returns:
     tensorflow.keras.layers.Layer:  Keras tensor after applying the requested downsampling operation.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.TFHelper import DownSamplingBlock
+
+    # Generic downsampling block supporting different strategies.
+    result = DownSamplingBlock(
+      inputLayer=torch.zeros(2, 4),
+      filters=1,
+    )
+    print(result)
+
   '''
 
   # Check if max pooling or strided convolution.
@@ -2437,6 +2897,20 @@ class SubpixelConv2D(Layer):
 
   Notes:
     The layer is registered in Keras custom objects for model (de)serialization.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.TFHelper import SubpixelConv2D
+
+    # Keras Layer implementing sub-pixel convolution upsampling via depth_to_space.
+    instance = SubpixelConv2D(scale=2)
+
+    result = instance.call(inputs=torch.zeros(2, 4))
+    print(result)
+
   '''
 
   def __init__(self, scale=2, **kwargs):
@@ -2446,6 +2920,16 @@ class SubpixelConv2D(Layer):
     Parameters:
       scale (int): Upscaling factor (default 2).
       **kwargs: Additional keyword arguments for the base Layer class.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TFHelper import SubpixelConv2D
+
+      # Initialize the SubpixelConv2D layer.
+      instance = SubpixelConv2D(scale=2)
+
     '''
 
     # Scale is the upscaling ratio, a single integer.
@@ -2461,6 +2945,20 @@ class SubpixelConv2D(Layer):
 
     Returns:
       tensorflow.Tensor: Output tensor after applying depth_to_space, with shape (batch, height*scale, width*scale, channels/(scale^2)).
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.TFHelper import SubpixelConv2D
+
+      # Forward pass of the SubpixelConv2D layer.
+      instance = SubpixelConv2D(scale=2)
+
+      result = instance.call(inputs=torch.zeros(2, 4))
+      print(result)
+
     '''
 
     # Upscaling is done by depth to space operation.
@@ -2477,15 +2975,28 @@ class SubpixelConv2D(Layer):
 
     Returns:
       tuple: Output shape after applying depth_to_space, with shape (batch, height*scale, width*scale, channels/(scale^2)).
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TFHelper import SubpixelConv2D
+
+      # Compute the output shape of the SubpixelConv2D layer based on the input shape and the scaling fa...
+      instance = SubpixelConv2D(scale=2)
+
+      result = instance.compute_output_shape(inputShape=(1, 2))
+      print(result)
+
     '''
 
     return (
-      inputShape[0],  # Batch
-    # Height
+      inputShape[0],  # Batch.
+      # Height.
       inputShape[1] * self.scale if inputShape[1] else None,
-    # Width
+      # Width.
       inputShape[2] * self.scale if inputShape[2] else None,
-      int(inputShape[3] / (self.scale ** 2))  # Channels
+      int(inputShape[3] / (self.scale ** 2))  # Channels.
     )
 
   def get_config(self):
@@ -2494,6 +3005,19 @@ class SubpixelConv2D(Layer):
 
     Returns:
       dict: Configuration dictionary containing the scale factor and any additional parameters from the base Layer class.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TFHelper import SubpixelConv2D
+
+      # Return the configuration of the SubpixelConv2D layer for serialization.
+      instance = SubpixelConv2D(scale=2)
+
+      result = instance.get_config()
+      print(result)
+
     '''
 
     config = super(SubpixelConv2D, self).get_config()
@@ -2531,6 +3055,21 @@ def UpSamplingBlock(
 
   Returns:
     tensorflow.keras.layers.Layer: Keras tensor after applying the requested upsampling operation.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.TFHelper import UpSamplingBlock
+
+    # Flexible upsampling block supporting standard Upsampling2D + Conv, Conv2DTranspose, or Subpixel ...
+    result = UpSamplingBlock(
+      inputLayer=torch.zeros(2, 4),
+      filters=1,
+    )
+    print(result)
+
   '''
 
   # Check if up sampling or transposed convolution.
@@ -2597,20 +3136,36 @@ def AttentionLayer(
 
   Returns:
     tensorflow.keras.layers.Layer: The result of applying the attention gating to `input1`, where `input1` is multiplied by the attention mask computed from both inputs. The output has the same shape as `input1` but with its features modulated by the attention mechanism.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.TFHelper import AttentionLayer
+
+    # Lightweight attention gating layer inspired by attention U-Net style blocks.
+    result = AttentionLayer(
+      input1=torch.zeros(2, 4),
+      input2=torch.zeros(2, 4),
+      filters=1,
+    )
+    print(result)
+
   '''
 
   configs = {
-  # Kernel size for the internal convolutions that project both inputs to a common feature space.
+    # Kernel size for the internal convolutions that project both inputs to a common feature space.
     "kernelSize"       : kernelSize,
-  # Padding mode for the internal convolutions (e.g., "same" to preserve spatial dimensions).
+    # Padding mode for the internal convolutions (e.g., "same" to preserve spatial dimensions).
     "padding"          : padding,
-  # Strides for the internal convolutions (e.g., (1, 1) for no spatial downsampling).
+    # Strides for the internal convolutions (e.g., (1, 1) for no spatial downsampling).
     "strides"          : strides,
-  # Kernel initializer for the internal convolutional layers (e.g., "he_normal" for good initialization in ReLU networks).
+    # Kernel initializer for the internal convolutional layers (e.g., "he_normal" for good initialization in ReLU networks).
     "kernelInitializer": kernelInitializer,
-  # Whether to apply activation after the internal convolutions (set to False here since we apply ReLU explicitly after summing).
+    # Whether to apply activation after the internal convolutions (set to False here since we apply ReLU explicitly after summing).
     "applyActivation"  : False,
-  # Whether to apply batch normalization in the internal convolutions (set to False for simplicity in this attention block).
+    # Whether to apply batch normalization in the internal convolutions (set to False for simplicity in this attention block).
     "applyBatchNorm"   : False,
   }
 
@@ -2647,17 +3202,32 @@ def AttentionConcatenate(convLayer, skipConnection):
 
   Returns:
     tensorflow.keras.layers.Layer: The result of concatenating `convLayer` with the attention-gated version of `skipConnection`. This allows the model to focus on relevant features from the skip connection when merging with the decoder features.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.TFHelper import AttentionConcatenate
+
+    # Apply attention gating to the `skipConnection` and concatenate the gated features with `convLaye...
+    result = AttentionConcatenate(
+      convLayer=torch.zeros(2, 4),
+      skipConnection=torch.zeros(2, 4),
+    )
+    print(result)
+
   '''
 
   # Number of filters for the attention layer is typically set to the number of filters in the `convLayer`
   # to ensure compatibility when applying the attention mechanism.
   filters = convLayer.get_shape().as_list()[-1]
   # Apply attention gating to the skip connection using the `convLayer` as the gating signal.
-  # The `AttentionLayer` computes an attention mask that modulates the `skipConnection` features based on
+  # The `AttentionLayer` computes an attention mask that modulates the `skipConnection` features based on.
   # their relevance to the `convLayer` features.
   attention = AttentionLayer(skipConnection, convLayer, filters)
   # Concatenate the original `convLayer` features with the attention-gated `skipConnection` features.
-  # This allows the model to combine the decoder features with the most relevant information from the
+  # This allows the model to combine the decoder features with the most relevant information from the.
   # encoder skip connection, enhancing the feature representation for subsequent layers.
   attConc = concatenate([convLayer, attention])
   return attConc
@@ -2678,6 +3248,21 @@ def ConcatenateBlock(
 
   Returns:
     tensorflow.keras.layers.Layer: The result of merging `inputLayer` and `forwardLayer` using the specified concatenation strategy. If "concatenate", it performs a simple concatenation along the channel axis. If "attention", it applies attention gating to `forwardLayer` before concatenating with `inputLayer`, allowing the model to focus on relevant features from the skip connection.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.TFHelper import ConcatenateBlock
+
+    # Concatenate helper that supports plain concatenation or attention-based concatenation.
+    result = ConcatenateBlock(
+      inputLayer=torch.zeros(2, 4),
+      forwardLayer=torch.zeros(2, 4),
+    )
+    print(result)
+
   '''
 
   # Check if concatenation or attention.
@@ -2722,6 +3307,18 @@ def DownResidualBlock(
     tuple: (downsampledOutput, outputBeforeDownSampling)
       - downsampledOutput: Keras tensor after residual + downsampling conv.
       - outputBeforeDownSampling: Keras tensor of the residual output prior to downsampling (for skip connections).
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.TFHelper import DownResidualBlock
+
+    # Residual block for the encoder (downsampling) path.
+    result = DownResidualBlock(inputLayer=torch.zeros(2, 4))
+    print(result)
+
   '''
 
   conv = inputLayer
@@ -2801,6 +3398,21 @@ def UpResidualBlock(
 
   Returns:
     tensorflow.keras.layers.Layer: Keras tensor after applying the up residual block, which includes merging with the skip connection, convolutional processing, and optional upsampling. The output has enhanced features due to the residual connection and the merged skip features, and is ready for further processing in the decoder path.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.TFHelper import UpResidualBlock
+
+    # Residual block for the decoder (upsampling) path.
+    result = UpResidualBlock(
+      inputLayer=torch.zeros(2, 4),
+      forwardLayer=torch.zeros(2, 4),
+    )
+    print(result)
+
   '''
 
   filters = 16 * (2 ** stage)  # Number of filters.
@@ -2870,6 +3482,17 @@ def BuildOptimizer(optimizerSpec):
 
   Returns:
     tensorflow.keras.optimizers.Optimizer: A new instance of the specified Keras optimizer.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.TFHelper import BuildOptimizer
+
+    # Build a Keras optimizer instance from a flexible specification.
+    result = BuildOptimizer(optimizerSpec=None)
+    print(result)
+
   '''
 
   # Always return a fresh optimizer instance for each trial/model.
@@ -2905,11 +3528,42 @@ def TFDataset(X, y, batchSize=8):
 
   Returns:
     tensorflow.data.Dataset: A TensorFlow dataset that yields batches of parsed data, shuffled and prefetched for optimized training. The dataset is set to repeat indefinitely, so it can be used directly in model training loops without needing to specify the number of epochs in the dataset itself.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.TFHelper import TFDataset
+
+    # Create a TensorFlow dataset from the given data and batch size, with shuffling, parsing, batchin...
+    result = TFDataset(
+      X=np.zeros((4, 4)),
+      y=np.zeros((4, 4)),
+    )
+    print(result)
+
   '''
 
   from HMB.ImagesHelper import ReadImage, ReadMask
 
   def _TFParse(X, y):
+    r'''
+    Read the image and mask.
+
+    Parameters:
+      X (Any): Value supplied by the caller.
+      y (Any): Value supplied by the caller.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      # Read the image and mask (called inside its enclosing scope).
+      result = _TFParse(X=None, y=None)
+      print(result)
+
+    '''
     # Read the image and mask.
     image = tf.numpy_function(ReadImage, [X], tf.float64)
     mask = tf.numpy_function(ReadMask, [y], tf.float64)
@@ -2975,18 +3629,54 @@ def CompileTrainTFUNetModel(
     testSize (float): Ratio of the dataset to be used as the test set when splitting the data. The remaining will be used for training and validation.
     randomState (int): Random state for reproducibility when splitting the dataset.
     metrics (list): List of metrics to evaluate during training and validation.
-  
+
 
   Returns:
-    Any: The computed result (type depends on the inputs).'''
+    Any: The computed result (type depends on the inputs).
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.TFHelper import CompileTrainTFUNetModel
+
+    # Compile and train a TFUNet model with the given parameters, and store the results.
+    result = CompileTrainTFUNetModel(
+      model=torch.zeros(2, 4),
+      trialNo=1,
+      inputSize=256,
+      imagesList="example",
+      masksList="example",
+      hyperparameters={"key": "value"},
+    )
+    print(result)
+
+  '''
   # Avoid a shared mutable default; copy per call.
   metrics = list(metrics) if (metrics is not None) else ["accuracy"]
 
-  from HMB.ImagesHelper import ReadImage, ReadMask
   from sklearn.model_selection import train_test_split
   from tensorflow.keras.callbacks import ModelCheckpoint, EarlyStopping, ReduceLROnPlateau, CSVLogger, TensorBoard
 
   def _LoadData(imagesList, masksList, testSize=0.2):
+    r'''
+    Split the dataset into training and testing sets.
+
+    Parameters:
+      imagesList (Any): Value supplied by the caller.
+      masksList (Any): Value supplied by the caller.
+      testSize (Any, Optional): Value supplied by the caller. Default is 0.2.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      # Split the dataset into training and testing sets (called inside its enclosing scope).
+      result = _LoadData(imagesList=None, masksList=None)
+      print(result)
+
+    '''
     # Split the dataset into training and testing sets.
     xTrain, xTest, yTrain, yTest = train_test_split(
       imagesList,  # Images.
@@ -3007,6 +3697,22 @@ def CompileTrainTFUNetModel(
     return xTrain, xVal, xTest, yTrain, yVal, yTest
 
   def _HyperparameterToString(key, value):
+    r'''
+    Create the output directory for the trial.
+
+    Parameters:
+      key (Any): Value supplied by the caller.
+      value (Any): Value supplied by the caller.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      # Create the output directory for the trial (called inside its enclosing scope).
+      result = _HyperparameterToString(key=None, value=None)
+      print(result)
+
+    '''
     if (key.lower() == "optimizer"):
       optimizer = BuildOptimizer(value)
       config = optimizer.get_config()
@@ -3056,8 +3762,8 @@ def CompileTrainTFUNetModel(
     ),
     EarlyStopping(
       monitor="val_loss",
-  # Set the minimum change in the monitored quantity
-  # to be considered an improvement.
+      # Set the minimum change in the monitored quantity.
+      # to be considered an improvement.
       patience=int(epochs * 0.1) + 1,
       restore_best_weights=True,
       verbose=0,
@@ -3087,7 +3793,7 @@ def CompileTrainTFUNetModel(
     model.load_weights(pretrainedWeights)
 
   # Print the model summary.
-  # model.summary
+  # model.summary.
 
   # Train the model.
   history = model.fit(
@@ -3181,8 +3887,13 @@ def GetTFDeviceName(preferGPU=True):
   Returns:
     dict: {"deviceName": device string, "isGPU": bool, "gpuCount": int}.
 
-  Examples:
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.TFHelper import GetTFDeviceName
     info = GetTFDeviceName
+
   '''
 
   # Query TensorFlow's visible devices once.
@@ -3190,7 +3901,6 @@ def GetTFDeviceName(preferGPU=True):
   if (preferGPU and gpus):
     return {"deviceName": gpus[0].name, "isGPU": True, "gpuCount": len(gpus)}
   return {"deviceName": tf.config.list_physical_devices("CPU")[0].name, "isGPU": False, "gpuCount": len(gpus)}
-
 
 
 def CreateOptimizerByName(optimizerName, learningRate=0.001):
@@ -3219,6 +3929,7 @@ def CreateOptimizerByName(optimizerName, learningRate=0.001):
 
     # Build an optimizer from a configuration string.
     optimizer = CreateOptimizerByName("rmsprop", 0.01)
+
   '''
 
   # Normalise the optimizer name.
@@ -3286,9 +3997,30 @@ class PeriodicTestMetricsCallback(tf.keras.callbacks.Callback):
     callback = PeriodicTestMetricsCallback(X, y, logsPeriod=2)
     model.fit(X, y, epochs=4, batch_size=16, callbacks=[callback], verbose=0)
     print(callback.LatestMetrics["Weighted F1"] > 0)
+
   '''
 
   def __init__(self, testX, testY, logsPeriod=50, verbose=True):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      testX (Any): Value supplied by the caller.
+      testY (Any): Value supplied by the caller.
+      logsPeriod (Any, Optional): Value supplied by the caller. Default is 50.
+      verbose (Any, Optional): Value supplied by the caller. Default is True.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TFHelper import PeriodicTestMetricsCallback
+
+      # Initialize the periodic test metrics callback instance.
+      instance = PeriodicTestMetricsCallback(testX=None, testY=None)
+      print(instance)
+
+    '''
     # Call the parent constructor.
     super().__init__()
     # Store the held-out features.
@@ -3303,6 +4035,25 @@ class PeriodicTestMetricsCallback(tf.keras.callbacks.Callback):
     self.LatestMetrics = {}
 
   def on_epoch_end(self, epoch, logs=None):
+    r'''
+    Skip the epochs that are not evaluation multiples.
+
+    Parameters:
+      epoch (Any): Value supplied by the caller.
+      logs (Any, Optional): Value supplied by the caller. Default is None.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TFHelper import PeriodicTestMetricsCallback
+
+      # Skip the epochs that are not evaluation multiples.
+      instance = PeriodicTestMetricsCallback()
+      result = instance.on_epoch_end(epoch=None)
+      print(result)
+
+    '''
     # Skip the epochs that are not evaluation multiples.
     if (((epoch + 1) % self.logsPeriod) != 0):
       # Skip this epoch.
@@ -3327,6 +4078,7 @@ class PeriodicTestMetricsCallback(tf.keras.callbacks.Callback):
             f"Weighted Recall={results['Weighted Recall']:.4f}, Weighted Specificity={results['Weighted Specificity']:.4f}, "
             f"Weighted F1={results['Weighted F1']:.4f}, Weighted Accuracy={results['Weighted Accuracy']:.4f}, "
             f"Weighted Average={results['Weighted Average']:.4f}")
+
 
 def PlotPredictionDistribution(sampleIdx, predsAll, outPath, classes=None):
   r'''
@@ -3360,6 +4112,7 @@ def PlotPredictionDistribution(sampleIdx, predsAll, outPath, classes=None):
     rng = np.random.default_rng(0)
     predsAll = rng.dirichlet([2.0, 1.0, 1.0], size=(10, 30)).transpose(0, 2, 1)
     PlotPredictionDistribution(0, predsAll, "sample0_distribution.png")
+
   '''
 
   # Import the plotting backend.

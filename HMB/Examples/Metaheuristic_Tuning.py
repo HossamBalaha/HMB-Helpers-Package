@@ -10,12 +10,14 @@ best-of-run trajectories are printed, and the convergence curves are saved
 through the package's plotting helper. It audits that every optimizer lands
 near the global optimum and that the ranking is reported. Run:
 python -m HMB.Examples.Metaheuristic_Tuning
+
 '''
 
 # Import the numpy library.
 import numpy as np
 # Import the operating-system interface for output paths.
 import os
+
 # Import the metaheuristics and the convergence plotter.
 from HMB.MetaheuristicsHelper import (
   SimulatedAnnealingOptimizer,
@@ -50,7 +52,8 @@ def Main():
   seed = 7
 
   # Run simulated annealing.
-  sa = SimulatedAnnealingOptimizer(Rastrigin, lower, upper, initialTemperature=200.0, coolingRate=0.995, iterations=saIterations, randomSeed=seed)
+  sa = SimulatedAnnealingOptimizer(Rastrigin, lower, upper, initialTemperature=200.0, coolingRate=0.995,
+                                   iterations=saIterations, randomSeed=seed)
   # Run particle swarm optimization.
   pso = ParticleSwarmOptimizer(Rastrigin, lower, upper, iterations=iterations, randomSeed=seed)
   # Run the grey wolf optimizer.
@@ -90,9 +93,11 @@ def Main():
   # Collect the histories for the plot (SA and GWO run on longer chains).
   histories = [results[n]["history"] for n in ("SA", "PSO", "GWO", "DE")]
   # Draw the convergence curves.
-  PlotConvergenceCurve(histories, labels=["SA", "PSO", "GWO", "DE"], outputDirectory=workDir, fileName="rastrigin_convergence")
+  PlotConvergenceCurve(histories, labels=["SA", "PSO", "GWO", "DE"], outputDirectory=workDir,
+                       fileName="rastrigin_convergence")
   # Print the budget note (the example's teaching point).
-  print("Stage 3 - note: budgets differ per optimizer - SA's single chain and GWO's encircling dynamics need more steps than PSO/DE swarms on rugged landscapes.")
+  print(
+    "Stage 3 - note: budgets differ per optimizer - SA's single chain and GWO's encircling dynamics need more steps than PSO/DE swarms on rugged landscapes.")
 
   # Audit: every optimizer must land below 2.0 (near the global minimum 0)
   # on this rugged benchmark, and the convergence plot must be written.

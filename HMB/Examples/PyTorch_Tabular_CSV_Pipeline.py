@@ -1,28 +1,48 @@
-import torch, os, argparse, json, shutil, tqdm
+import argparse
+import json
 import numpy as np
+import os
 import pandas as pd
+import shutil
+import torch
+import tqdm
 from pathlib import Path
 from sklearn.metrics import confusion_matrix
 from sklearn.model_selection import train_test_split
 from torch.utils.data import TensorDataset, DataLoader
-from HMB.Utils import fprint
-from HMB.PyTorchHelper import LoadModel
-from HMB.PyTorchTabularModelsZoo import GetModel
+
 from HMB.DatasetsHelper import TabularPreprocessor, SafeReadCsv
-from HMB.PyTorchClassificationLosses import FocalLossAlt
-from HMB.Initializations import UpdateMatplotlibSettings, DoRandomSeeding
-from HMB.PyTorchTrainingPipeline import PyTorchClassificationTrainingPipeline
-from HMB.PyTorchTrainingPipeline import GenericTabularEvaluatePredictPlotSubset
-from HMB.Utils import ReadProjectConfig, SafeParseProbabilities, SimpleSerializeForJson
 from HMB.ExplainabilityHelper import ComputeShapValues, ShapSummaryPlot, TrainSurrogateTree
-from HMB.StatisticalAnalysisHelper import ExtractDataFromSummaryFile, PlotMetrics, StatisticalAnalysis
+from HMB.Initializations import DoRandomSeeding
+from HMB.LoggingHelper import fprint
 from HMB.PerformanceMetrics import (
   CalculatePerformanceMetrics, PlotMultiTrialROCAUC,
   PlotMultiTrialPRCurve, HistoryPlotter
 )
+from HMB.PerformanceMetrics import SafeParseProbabilities
+from HMB.PlotsHelper import UpdateMatplotlibSettings
+from HMB.PyTorchClassificationLosses import FocalLossAlt
+from HMB.PyTorchHelper import LoadModel
+from HMB.PyTorchTabularModelsZoo import GetModel
+from HMB.PyTorchTrainingPipeline import GenericTabularEvaluatePredictPlotSubset
+from HMB.PyTorchTrainingPipeline import PyTorchClassificationTrainingPipeline
+from HMB.SerializationHelper import ReadProjectConfig, SimpleSerializeForJson
+from HMB.StatisticalAnalysisHelper import ExtractDataFromSummaryFile, PlotMetrics, StatisticalAnalysis
 
 
 def GetArgs():
+  r'''
+  Run the get args step.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    # Run the get args step (called inside its enclosing scope).
+    result = GetArgs()
+    print(result)
+
+  '''
   parser = argparse.ArgumentParser(description="Run the ML pipeline with configurable settings.")
   parser.add_argument(
     "--dataDir",
@@ -99,6 +119,21 @@ def GetArgs():
 
 
 def ValidateArgs(args):
+  r'''
+  Validate data directory exists
+
+  Parameters:
+    args (Any): Value supplied by the caller.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    # Validate data directory exists (called inside its enclosing scope).
+    result = ValidateArgs(args=None)
+    print(result)
+
+  '''
   # Validate data directory exists
   if (not os.path.isdir(args.dataDir)):
     raise ValueError(f"Data directory does not exist: {args.dataDir}")
@@ -128,6 +163,25 @@ def WeightedMajorityVote(
   uniqueClasses=None,
   verbose=False,
 ):
+  r'''
+  Convert the input weights list into a numpy array for mathematical operations.
+
+  Parameters:
+    predsList (Any): Value supplied by the caller.
+    weightsList (Any): Value supplied by the caller.
+    probsList (Any, Optional): Value supplied by the caller. Default is None.
+    uniqueClasses (Any, Optional): Value supplied by the caller. Default is None.
+    verbose (Any, Optional): Value supplied by the caller. Default is False.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    # Convert the input weights list into a numpy array for mathematical operations (called inside its enclosing scope).
+    result = WeightedMajorityVote(predsList=None, weightsList=None)
+    print(result)
+
+  '''
   # Convert the input weights list into a numpy array for mathematical operations.
   weightsArr = np.array(weightsList, dtype=float)
   if (verbose):
@@ -197,6 +251,21 @@ def WeightedMajorityVote(
 
 
 def LoadPredictionsFile(path):
+  r'''
+  Run the load predictions file step.
+
+  Parameters:
+    path (Any): Value supplied by the caller.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    # Run the load predictions file step (called inside its enclosing scope).
+    result = LoadPredictionsFile(path="path/to/input")
+    print(result)
+
+  '''
   if (not os.path.exists(path)):
     raise FileNotFoundError(f"Predictions file not found: {path}")
 
@@ -256,6 +325,23 @@ def FuseModelsFromData(
   models,
   outModelName="FusedModel"
 ):
+  r'''
+  Print the dataset directory currently being processed.
+
+  Parameters:
+    experimentPath (Any): Value supplied by the caller.
+    models (Any): Value supplied by the caller.
+    outModelName (Any, Optional): Value supplied by the caller. Default is 'FusedModel'.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    # Print the dataset directory currently being processed (called inside its enclosing scope).
+    result = FuseModelsFromData(experimentPath="path/to/input", models=None)
+    print(result)
+
+  '''
   # Print the dataset directory currently being processed.
   fprint(f"Processing dataset folder: {experimentPath}.")
   # Initialize a list to store models that actually exist in the directory.
@@ -582,6 +668,24 @@ def RunStatisticalPhase(
   configs,
   saveDirLocal,
 ):
+  r'''
+  Check if the save directory for the statistical phase exists.
+
+  Parameters:
+    modelName (Any): Value supplied by the caller.
+    csvPath (Any): Value supplied by the caller.
+    configs (Any): Value supplied by the caller.
+    saveDirLocal (Any): Value supplied by the caller.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    # Check if the save directory for the statistical phase exists (called inside its enclosing scope).
+    result = RunStatisticalPhase(modelName="value", csvPath="path/to/input", configs=None, saveDirLocal="path/to/input")
+    print(result)
+
+  '''
   # Check if the save directory for the statistical phase exists.
   if (not os.path.exists(saveDirLocal)):
     # Print a message indicating the save directory is missing.
@@ -940,6 +1044,26 @@ def RunCrossExperimentStatisticalAnalysis(
   groupBy="model",
   saveDir="Experiments"
 ):
+  r'''
+  Print a header for the cross-experiment statistical analysis.
+
+  Parameters:
+    experimentsRoot (Any): Value supplied by the caller.
+    modelsNames (Any): Value supplied by the caller.
+    csvFiles (Any): Value supplied by the caller.
+    configs (Any): Value supplied by the caller.
+    groupBy (Any, Optional): Value supplied by the caller. Default is 'model'.
+    saveDir (Any, Optional): Value supplied by the caller. Default is 'Experiments'.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    # Print a header for the cross-experiment statistical analysis (called inside its enclosing scope).
+    result = RunCrossExperimentStatisticalAnalysis(experimentsRoot=None, modelsNames="value", csvFiles="path/to/input", configs=None)
+    print(result)
+
+  '''
   # Print a header for the cross-experiment statistical analysis.
   fprint("\n" + ("=" * 80))
   # Announce the start of the cross-experiment analysis.
@@ -1241,6 +1365,7 @@ def RunCrossExperimentStatisticalAnalysis(
   # Print a final message indicating the completion of the analysis.
   fprint(f"\nCross-experiment analysis completed. Results saved to: {crossStatsDir}.")
 
+
 def RunTabularPipelineForCSV(
   modelName,
   csvPath,
@@ -1251,6 +1376,28 @@ def RunTabularPipelineForCSV(
   trainPath=None,
   testPath=None,
 ):
+  r'''
+  Ensure deterministic behavior by setting random seeds.
+
+  Parameters:
+    modelName (Any): Value supplied by the caller.
+    csvPath (Any): Value supplied by the caller.
+    configs (Any): Value supplied by the caller.
+    saveDirLocal (Any): Value supplied by the caller.
+    labelColumn (Any, Optional): Value supplied by the caller. Default is 'Label'.
+    dropFirstColumn (Any, Optional): Value supplied by the caller. Default is False.
+    trainPath (Any, Optional): Value supplied by the caller. Default is None.
+    testPath (Any, Optional): Value supplied by the caller. Default is None.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    # Ensure deterministic behavior by setting random seeds (called inside its enclosing scope).
+    result = RunTabularPipelineForCSV(modelName="value", csvPath="path/to/input", configs=None, saveDirLocal="path/to/input")
+    print(result)
+
+  '''
   # Ensure deterministic behavior by setting random seeds.
   DoRandomSeeding()
 
@@ -1729,6 +1876,26 @@ def RunExplainabilityPhase(
   labelColumn="Label",
   dropFirstColumn=False,
 ):
+  r'''
+  Explainability phase uses saved artifacts (preprocessor + checkpoint) to compute SHAP and surrogate rules.
+
+  Parameters:
+    modelName (Any): Value supplied by the caller.
+    csvPath (Any): Value supplied by the caller.
+    configs (Any): Value supplied by the caller.
+    saveDirLocal (Any): Value supplied by the caller.
+    labelColumn (Any, Optional): Value supplied by the caller. Default is 'Label'.
+    dropFirstColumn (Any, Optional): Value supplied by the caller. Default is False.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    # Explainability phase uses saved artifacts (preprocessor + checkpoint) to compute SHAP and surrogate rules (called inside its enclosing scope).
+    result = RunExplainabilityPhase(modelName="value", csvPath="path/to/input", configs=None, saveDirLocal="path/to/input")
+    print(result)
+
+  '''
   # Explainability phase uses saved artifacts (preprocessor + checkpoint) to compute SHAP and surrogate rules.
   if (not os.path.exists(saveDirLocal)):
     fprint(f"Explainability: save directory not found: {saveDirLocal}")

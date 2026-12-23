@@ -1,16 +1,23 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
+  <!-- Google tag (GTM-WLS2GCJ8): analytics broadcast across every site page; disclosed in the footer and DISCLAIMER.md. -->
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WLS2GCJ8"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+  </script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>HMB Helpers Package — 49 Helper Modules for Imaging, Deep Learning &amp; Text | hmb-helpers</title>
-  <meta name="description" content="HMB Helpers Package (hmb-helpers) is a comprehensive suite of 49 helper modules for image processing, segmentation, deep learning workflows, text/PDF utilities, and scientific computing in PyTorch, TensorFlow, and beyond — 919 tests, 96k+ lines of code, MIT licensed.">
+  <title>HMB Helpers Package — 55 Helper Modules for Imaging, Deep Learning &amp; Text | hmb-helpers</title>
+  <meta name="description" content="HMB Helpers Package (hmb-helpers) is a comprehensive suite of 55 helper modules for image processing, segmentation, deep learning workflows, text/PDF utilities, and scientific computing in PyTorch, TensorFlow, and beyond — 936 test cases, 110k+ lines of code, MIT licensed.">
   <meta name="author" content="Hossam Magdy Balaha">
   <meta name="keywords" content="python, pytorch, tensorflow, image processing, segmentation, deep learning, computer vision, medical imaging, whole slide images, YOLO, text processing, PDF, scientific computing, machine learning, helpers, utilities">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://hossambalaha.github.io/HMB-Helpers-Package/">
   <meta property="og:title" content="HMB Helpers Package">
-  <meta property="og:description" content="A comprehensive suite of 49 helper modules for image processing, segmentation, deep learning workflows, text/PDF utilities, and scientific computing in PyTorch, TensorFlow, and beyond.">
+  <meta property="og:description" content="A comprehensive suite of 55 helper modules for image processing, segmentation, deep learning workflows, text/PDF utilities, and scientific computing in PyTorch, TensorFlow, and beyond.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://hossambalaha.github.io/HMB-Helpers-Package/">
   <meta property="og:image" content="https://hossambalaha.github.io/HMB-Helpers-Package/Favicons/android-chrome-512x512.png">
@@ -18,7 +25,8 @@
   <meta name="twitter:image" content="https://hossambalaha.github.io/HMB-Helpers-Package/Favicons/android-chrome-512x512.png">
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="HMB Helpers Package">
-  <meta name="twitter:description" content="49 helper modules, 919 tests, 96k+ lines of code for imaging, deep learning, and text/PDF utilities in PyTorch, TensorFlow, and beyond — MIT licensed.">
+  <meta name="twitter:description" content="55 helper modules, 936 test cases, 110k+ lines of code for imaging, deep learning, and text/PDF utilities in PyTorch, TensorFlow, and beyond — MIT licensed.">
+  <meta name="msapplication-config" content="/HMB-Helpers-Package/browserconfig.xml">
   <meta name="theme-color" content="#f6f8fb" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#0b1220" media="(prefers-color-scheme: dark)">
   <link rel="icon" href="Favicons/favicon.ico" sizes="any">
@@ -39,8 +47,8 @@
         "@type": "SoftwareApplication",
         "name": "HMB Helpers Package",
         "alternateName": "hmb-helpers",
-        "softwareVersion": "0.7.0",
-        "description": "A comprehensive suite of 49 helper modules for image processing, segmentation, deep learning workflows, text/PDF utilities, and scientific computing in PyTorch, TensorFlow, and beyond.",
+        "softwareVersion": "0.8.0",
+        "description": "A comprehensive suite of 55 helper modules for image processing, segmentation, deep learning workflows, text/PDF utilities, and scientific computing in PyTorch, TensorFlow, and beyond.",
         "url": "https://hossambalaha.github.io/HMB-Helpers-Package/",
         "applicationCategory": "DeveloperApplication",
         "operatingSystem": "Windows, macOS, Linux",
@@ -329,7 +337,6 @@
 
     .star-btn svg { fill: currentColor; }
 
-
     /* ── Layout helpers ───────────────────────────────────────── */
     .wrap {
       max-width: var(--maxw);
@@ -341,7 +348,6 @@
 
     /* Anchored sections clear the sticky header when jumped to. */
     section[id] { scroll-margin-top: 84px; }
-
 
     section:nth-of-type(even) { background: var(--bg-soft); }
 
@@ -705,7 +711,6 @@
       white-space: nowrap;
     }
 
-
     /* ── Module filter ─────────────────────────────────────────── */
     .module-filter {
       display: flex;
@@ -987,6 +992,114 @@
       .cta-row .btn { flex: 1 1 100%; }
       .badge-row { margin-bottom: 1.2rem; }
     }
+        /* ── API search modal ─────────────────────────────────── */
+    .search-toggle {
+      display: inline-flex; align-items: center; gap: 0.35rem;
+      color: var(--muted); background: transparent; border: 1px solid var(--line);
+      border-radius: 9px; padding: 0.4rem 0.6rem; font-size: 0.84rem;
+      cursor: pointer; transition: color .15s ease, background .15s ease, border-color .15s ease;
+    }
+    .search-toggle:hover { color: var(--text); background: var(--card); border-color: var(--accent-line); }
+    .search-toggle kbd {
+      font-size: 0.68rem; padding: 0.05rem 0.3rem; border-radius: 5px;
+      border: 1px solid var(--line); background: var(--bg-soft); color: var(--muted);
+    }
+    .search-toggle-label { display: inline; }
+    @media (max-width: 720px) { .search-toggle-label { display: none; } }
+
+    .search-overlay {
+      position: fixed; inset: 0; background: rgba(10, 16, 30, 0.55);
+      backdrop-filter: blur(2px);
+      display: none; align-items: flex-start; justify-content: center;
+      padding: 8vh 1rem 1rem; z-index: 200;
+    }
+    .search-overlay.active { display: flex; }
+    .search-panel {
+      width: min(48rem, 100%); max-height: 82vh; display: flex; flex-direction: column;
+      background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+      box-shadow: var(--shadow); overflow: hidden;
+    }
+    .search-input-row { display: flex; align-items: center; gap: 0.6rem; padding: 0.75rem 0.9rem; border-bottom: 1px solid var(--line); }
+    .search-input { flex: 1; border: none; outline: none; background: transparent; color: var(--text); font-size: 1.02rem; font-family: inherit; min-width: 0; }
+    .search-ic { color: var(--muted); flex: none; }
+    .search-modes { display: flex; gap: 0.3rem; flex: none; }
+    .mode-btn {
+      font-size: 0.74rem; font-weight: 600; padding: 0.3rem 0.55rem; border-radius: 7px;
+      border: 1px solid var(--line); background: var(--bg-soft); color: var(--muted); cursor: pointer;
+    }
+    .mode-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .search-results { flex: 1; overflow-y: auto; }
+    .search-hint {
+      display: flex; justify-content: space-between; gap: 1rem; align-items: center;
+      padding: 0.5rem 0.95rem; border-top: 1px solid var(--line);
+      color: var(--muted); font-size: 0.76rem;
+    }
+    .search-hint kbd {
+      font-size: 0.68rem; padding: 0.02rem 0.28rem; border-radius: 4px;
+      border: 1px solid var(--line); background: var(--bg-soft); color: var(--muted);
+    }
+    .search-stat { white-space: nowrap; }
+    .search-empty { padding: 1.3rem 1rem; color: var(--muted); font-size: 0.88rem; text-align: center; }
+
+    .sr-record { border-bottom: 1px solid var(--line); }
+    .sr-record:last-child { border-bottom: none; }
+    .sr-head {
+      display: flex; align-items: center; gap: 0.55rem; width: 100%; text-align: left;
+      padding: 0.62rem 0.95rem; background: transparent; border: none; cursor: pointer;
+      font-family: inherit; color: var(--text);
+    }
+    .sr-head:hover, .sr-head.selected { background: var(--accent-soft); }
+    .sr-caret { color: var(--muted); flex: none; transition: transform .15s ease; }
+    .sr-record.open .sr-caret { transform: rotate(90deg); }
+    .sr-kind {
+      flex: none; font-size: 0.62rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;
+      padding: 0.14rem 0.38rem; border-radius: 5px;
+    }
+    .sr-kind.function { background: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent-line); }
+    .sr-kind.class { background: var(--violet-soft); color: var(--violet); }
+    .sr-kind.constant { background: var(--amber-soft); color: var(--amber); }
+    .sr-title { font-weight: 650; font-size: 0.92rem; }
+    .sr-title mark, .sr-summary mark { background: rgba(255, 221, 0, 0.45); color: inherit; border-radius: 3px; padding: 0 2px; }
+    html[data-theme="dark"] .sr-title mark, html[data-theme="dark"] .sr-summary mark { background: rgba(255, 221, 0, 0.28); }
+    .sr-module { color: var(--muted); font-size: 0.76rem; margin-left: auto; flex: none; }
+    .sr-subrow { display: block; padding: 0 0.95rem 0.55rem 2.4rem; color: var(--muted); font-size: 0.8rem; line-height: 1.35; }
+    .sr-summary { display: block; margin: 0.05rem 0 0.2rem; }
+    .sr-score { font-size: 0.68rem; color: var(--muted); }
+    .sr-body { display: none; padding: 0.15rem 0.95rem 0.85rem 0.95rem; }
+    .sr-record.open .sr-body { display: block; }
+    .sr-signature {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.78rem; color: var(--code-text);
+      background: var(--bg-code); border: 1px solid var(--line); border-radius: 8px;
+      padding: 0.5rem 0.65rem; overflow-x: auto; white-space: pre; margin-bottom: 0.6rem;
+    }
+    .sr-section-label { font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); margin: 0.45rem 0 0.28rem; }
+    .sr-params { width: 100%; border-collapse: collapse; font-size: 0.78rem; }
+    .sr-params th { text-align: left; color: var(--muted); font-weight: 600; padding: 0.22rem 0.5rem 0.22rem 0; }
+    .sr-params td { padding: 0.22rem 0.5rem 0.22rem 0; vertical-align: top; }
+    .sr-params td:first-child { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--text); white-space: nowrap; }
+    .sr-params td:nth-child(2) { color: var(--muted); font-size: 0.72rem; }
+    .sr-returns { font-size: 0.8rem; color: var(--text); }
+    .sr-example {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.76rem; line-height: 1.5; color: var(--code-text);
+      background: var(--bg-code); border: 1px solid var(--line); border-radius: 8px;
+      padding: 0.55rem 0.7rem; overflow-x: auto; white-space: pre; margin: 0.1rem 0 0.15rem;
+    }
+    .sr-actions { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.6rem; align-items: center; }
+    .sr-actions .sep { flex: 1; }
+    .sr-ai-label { font-size: 0.7rem; color: var(--muted); font-weight: 600; margin-right: 0.15rem; }
+    .sr-btn {
+      display: inline-flex; align-items: center; gap: 0.32rem;
+      font-size: 0.74rem; font-weight: 600; text-decoration: none; cursor: pointer;
+      padding: 0.34rem 0.6rem; border-radius: 7px; border: 1px solid var(--line);
+      background: var(--card); color: var(--text);
+    }
+    .sr-btn:hover { border-color: var(--accent-line); background: var(--accent-soft); }
+    .sr-btn.sr-doc { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .sr-btn.sr-doc:hover { background: var(--accent); opacity: 0.9; }
+    .sr-btn.sr-copy { margin-left: 0; }
+    .sr-dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
   </style>
 </head>
 <body>
@@ -1011,6 +1124,11 @@
         <a href="#support">Support</a>
       </nav>
       <div class="header-actions">
+        <button class="search-toggle" id="api-search-open" type="button" aria-label="Search the package API" title="Search the package API (press /)">
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4.2-4.2"/></svg>
+          <span class="search-toggle-label">Search</span>
+          <kbd>/</kbd>
+        </button>
         <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle light / dark theme" title="Toggle light / dark theme">
           <span class="icon-moon" aria-hidden="true">🌙</span>
           <span class="icon-sun" aria-hidden="true">☀️</span>
@@ -1032,23 +1150,23 @@
     <section class="hero" id="overview">
       <div class="wrap hero-grid">
         <div>
-          <span class="version-eyebrow">✦ v0.7.0 · Released 2026-12-12 · MIT License</span>
+          <span class="version-eyebrow">✦ v0.8.0 · Released 2026-12-22 · MIT License</span>
           <h1>
             HMB<br>
             <span class="thin">Helpers Package</span>
           </h1>
           <p class="subtitle">
-            <strong>49 helper modules for imaging, deep learning, and text — in one
+            <strong>55 helper modules for imaging, deep learning, and text — in one
             well-tested package.</strong> From whole-slide images and YOLO pipelines to
             PyTorch training loops, Arabic text processing, PDF utilities, and scientific
             computing in PyTorch, TensorFlow, and beyond.
           </p>
           <div class="badge-row" role="list" aria-label="Project badges">
-            <span class="badge" role="listitem"><span class="badge-label">PyPI</span><span class="badge-value blue">v0.7.0</span></span>
+            <span class="badge" role="listitem"><span class="badge-label">PyPI</span><span class="badge-value blue">v0.8.0</span></span>
             <span class="badge" role="listitem"><span class="badge-label">license</span><span class="badge-value green">MIT</span></span>
             <span class="badge" role="listitem"><span class="badge-label">python</span><span class="badge-value blue">3.10+</span></span>
-            <span class="badge" role="listitem"><span class="badge-label">tests</span><span class="badge-value brightgreen">893 passing</span></span>
-            <span class="badge" role="listitem"><span class="badge-label">modules</span><span class="badge-value blue">49</span></span>
+            <span class="badge" role="listitem"><span class="badge-label">tests</span><span class="badge-value brightgreen">936 cases</span></span>
+            <span class="badge" role="listitem"><span class="badge-label">modules</span><span class="badge-value blue">55</span></span>
             <span class="badge" role="listitem"><span class="badge-label">DOI</span><span class="badge-value orange">10.5281/zenodo.19860289</span></span>
           </div>
           <div class="cta-row">
@@ -1078,9 +1196,9 @@ pip install hmb-helpers
 pip install "hmb-helpers[cv,pytorch]"</pre>
           </div>
           <div class="install-stats" role="list" aria-label="Package facts">
-            <div class="install-stat" role="listitem"><b>49</b><span>Helper modules</span></div>
-            <div class="install-stat" role="listitem"><b>893+</b><span>Tests passing</span></div>
-            <div class="install-stat" role="listitem"><b>96k+</b><span>Lines of code</span></div>
+            <div class="install-stat" role="listitem"><b>55</b><span>Helper modules</span></div>
+            <div class="install-stat" role="listitem"><b>941</b><span>Test cases</span></div>
+            <div class="install-stat" role="listitem"><b>110k+</b><span>Lines of code</span></div>
             <div class="install-stat" role="listitem"><b>3</b><span>Frameworks — PyTorch, TensorFlow, scikit-learn</span></div>
           </div>
 
@@ -1090,7 +1208,7 @@ pip install "hmb-helpers[cv,pytorch]"</pre>
               <button class="copy-btn" id="copy-quickstart" type="button" data-copy-target="quickstart-block" aria-label="Copy the quickstart code">Copy</button>
             </div>
             <pre id="quickstart-block"><span class="c"># 3-line quickstart after `pip install hmb-helpers`</span>
-from HMB.Utils import fprint
+from HMB.LoggingHelper import fprint
 from HMB.ImagesHelper import ReadImage
 fprint(ReadImage("slide.png"))</pre>
           </div>
@@ -1101,18 +1219,19 @@ fprint(ReadImage("slide.png"))</pre>
       </div>
     </section>
 
-  <!-- ── What's new in 0.7.0 ─────────────────────────────── -->
+  <!-- ── What's new in 0.8.0 ─────────────────────────────── -->
   <section id="whats-new" aria-labelledby="whats-new-title">
     <div class="wrap">
       <span class="kicker">Release highlights</span>
-      <h2 id="whats-new-title">What's new in 0.7.0</h2>
+      <h2 id="whats-new-title">What's new in 0.8.0</h2>
       <div class="facts" role="list" aria-label="Release highlights">
         <div class="fact"><b>5</b><span>Modules added: tabular zoos, training pipeline, inference server</span></div>
         <div class="fact"><b>36</b><span>Example scripts with full companion guides in the docs</span></div>
         <div class="fact"><b>60+</b><span>New helpers: leakage-safe tabular layer, SHAP explainers, metaheuristics</span></div>
-        <div class="fact"><b>893+</b><span>Tests passing</span></div>
+        <div class="fact"><b>936</b><span>Test cases</span></div>
       </div>
-      <div class="release-grid" role="list" aria-label="What's new in 0.7.0 by theme">
+      <div class="release-grid" role="list" aria-label="What's new in 0.8.0 by theme">
+        <div class="release-card" role="listitem"><h3>0.8.0 &mdash; Reliability &amp; Statistics</h3><ul><li>Robustness evaluator metric guards (no more <code>KeyError: 'Accuracy'</code>).</li><li>Actionable UMAP import guard (<code>umap-learn</code> vs the stub package).</li><li>ViT model-name alias resolution in <code>BuildViTModel</code>.</li><li>shutup-safe warnings shim fixing matplotlib <code>tight_layout</code> crashes.</li><li>New statistics suite: Nadeau-Bengio t-test, DeLong, group bootstrap, permutation, TOST, cluster paired test.</li><li>Verified writes, stage markers, heartbeats, GPU probing, and triple-format table export.</li><li>Publication figure kit, tabular fusion blocks, uncertainty multi-task loss, SAM/EMA/R-Drop, baseline zoo.</li><li>Organization pass: mid-code banners swept, every docstring example made runnable with canonical imports, and the second relocations round (colors to <code>PlotsHelper</code>, NLP setup to <code>TextHelper</code>, probability parsing to <code>PerformanceMetrics</code>, carbon estimation to <code>ResourceMonitorHelper</code>, env-variable reads to <code>Initializations</code>).</li></ul></div>
         <article class="release-card" role="listitem">
           <span class="rc-icon" aria-hidden="true">🧪</span>
           <h3>Leakage-safe tabular ML</h3>
@@ -1161,9 +1280,9 @@ fprint(ReadImage("slide.png"))</pre>
           reduce boilerplate and promote reproducibility in scientific projects.
         </p>
         <div class="facts">
-          <div class="fact"><b>49</b><span>Helper modules</span></div>
-          <div class="fact"><b>893+</b><span>Tests passing</span></div>
-          <div class="fact"><b>96k+</b><span>Lines of code</span></div>
+          <div class="fact"><b>55</b><span>Helper modules</span></div>
+          <div class="fact"><b>936</b><span>Test cases</span></div>
+          <div class="fact"><b>110k+</b><span>Lines of code</span></div>
           <div class="fact"><b>3</b><span>Frameworks — PyTorch, TensorFlow, scikit-learn</span></div>
         </div>
         <ul class="check-list">
@@ -1181,12 +1300,12 @@ fprint(ReadImage("slide.png"))</pre>
     <section id="modules">
       <div class="wrap">
         <span class="kicker">Features &amp; modules</span>
-        <h2>Six groups, 49 modules, one package</h2>
+        <h2>Seven groups, 55 modules, one package</h2>
 
   <div class="module-filter">
     <input id="module-filter" type="search" placeholder="Filter modules… (e.g. pytorch, text, audio)"
       aria-label="Filter the module list">
-    <span id="filter-count" class="filter-count" aria-live="polite">49 listed · 49 total</span>
+    <span id="filter-count" class="filter-count" aria-live="polite">55 listed · 55 total</span>
   </div>
         <p class="section-lead">
           From image loading to metaheuristic optimization — each group is a focused
@@ -1272,14 +1391,12 @@ fprint(ReadImage("slide.png"))</pre>
           <article class="group-card">
             <span class="icon" aria-hidden="true">🧰</span>
             <h3>Utilities</h3>
-            <p>Everyday utilities — file I/O and configuration, data compression,
-              system resource monitoring, and dataset detection and validation.</p>
+            <p>Everyday utilities — data compression, plotting, dataset validation,
+              audio/video handling, app widgets, and serving.</p>
             <div class="module-chips">
-              <code>Utils</code>
               <code>CompressionsHelper</code>
               <code>ResourceMonitorHelper</code>
               <code>DatasetsHelper</code>
-          <code>Initializations</code>
           <code>PlotsHelper</code>
           <code>AgentsHelper</code>
           <code>AudioHelper</code>
@@ -1288,6 +1405,24 @@ fprint(ReadImage("slide.png"))</pre>
           <code>VectorsHelper</code>
           <code>AttentionMapsHelper</code>
           <code>InferenceServerHelper</code>
+        </div>
+          </article>
+          <article class="group-card">
+            <span class="icon" aria-hidden="true">🏗️</span>
+            <h3>Foundation</h3>
+            <p>The base layer every other module builds on — safe console output and
+              logging, filesystem and download helpers, numeric primitives, container
+              shaping, timers and retries, safe serialization, GPU leases, environment
+              seeding, and the environment reports.</p>
+            <div class="module-chips">
+              <code>LoggingHelper</code>
+              <code>FileSystemHelper</code>
+              <code>NumericHelper</code>
+              <code>CollectionsHelper</code>
+              <code>TimingHelper</code>
+          <code>SerializationHelper</code>
+          <code>GPUHelper</code>
+          <code>Initializations</code>
         </div>
           </article>
         </div>
@@ -1323,7 +1458,7 @@ emptyRatio = GetEmptyPercentage(img, shape=(256, 256))
 print(f"Empty background: {emptyRatio:.2f}%")</pre>
         </div>
         <p class="section-lead" style="margin-top: 1.1rem;">
-          The same one-import ergonomics apply across all 49 modules — from
+          The same one-import ergonomics apply across all 55 modules — from
           <code style="font-family: inherit;">TextGenerationMetrics</code> (ROUGE, BLEU, METEOR)
           to <code style="font-family: inherit;">ImageSegmentationMetrics</code> (IoU, Dice, pixel
           accuracy). Browse the full API in the
@@ -1344,6 +1479,14 @@ print(f"Empty background: {emptyRatio:.2f}%")</pre>
         </p>
         <div class="doc-grid">
           <article class="doc-card">
+            <span class="icon" aria-hidden="true">🔎</span>
+            <h3>Search the API</h3>
+            <p>Press <kbd>/</kbd> anywhere on this page (or the Search button in the header) to look up
+              all 1,018 public symbols — functions, classes, and constants — by name or docstring.
+              Exact and fuzzy (typo-tolerant) modes, with usage examples and per-symbol AI/web search.</p>
+            <div class="links"><a href="#" id="docs-search-link">Open the search →</a></div>
+          </article>
+<article class="doc-card">
             <span class="icon" aria-hidden="true">📚</span>
             <h3>Read the Docs</h3>
             <p>Complete Sphinx documentation for every module — API reference, examples,
@@ -1403,7 +1546,7 @@ print(f"Empty background: {emptyRatio:.2f}%")</pre>
           <div class="metric" role="listitem"><b>Top 2%</b><span>Scientists globally — Stanford &amp; Elsevier (2025, 2026)</span></div>
           <div class="metric" role="listitem"><b>H-30</b><span>Hirsch index</span></div>
           <div class="metric" role="listitem"><b>3,000+</b><span>Citations</span></div>
-          <div class="metric" role="listitem"><b>49</b><span>Modules in this package</span></div>
+          <div class="metric" role="listitem"><b>55</b><span>Modules in this package</span></div>
         </div>
       </div>
     </section>
@@ -1418,12 +1561,7 @@ print(f"Empty background: {emptyRatio:.2f}%")</pre>
           datasets, and engineering platforms, all open on GitHub.
         </p>
         <div class="projects">
-          <article class="project">
-            <span class="tag ide">IDE</span>
-            <h3>Praxam</h3>
-            <p>Local-first polyglot IDE with AI integration and a time-travel debugger.</p>
-            <div class="links"><a href="https://github.com/HossamBalaha/Praxam" target="_blank" rel="noopener">GitHub</a></div>
-          </article>
+
           <article class="project">
             <span class="tag education">Education</span>
             <h3>AnatoLab</h3>
@@ -1463,7 +1601,7 @@ print(f"Empty background: {emptyRatio:.2f}%")</pre>
           <span class="kicker">Support this work</span>
           <h2>Buy the author a coffee ☕</h2>
           <p style="color: var(--muted); font-size: 0.95rem;">
-            Building and maintaining 49 documented, tested modules — plus releases,
+            Building and maintaining 55 documented, tested modules — plus releases,
             errata, and support — takes hundreds of hours. Sponsoring is
             <strong style="color: var(--text);">entirely optional</strong>: the package
             stays free and open-source (MIT) whether you sponsor or not.
@@ -1582,13 +1720,13 @@ print(f"Empty background: {emptyRatio:.2f}%")</pre>
           <span class="icon" aria-hidden="true">🧰</span>
           <h3>Utilities</h3>
           <p>Files, downloads, retries, archives, environment reports, and general helpers.</p>
-          <div class="links"><a href="https://hmb-helpers-package.readthedocs.io/en/latest/Utils.html" target="_blank" rel="noopener">Utils →</a></div>
+          <div class="links"><a href="https://hmb-helpers-package.readthedocs.io/en/latest/FileSystemHelper.html" target="_blank" rel="noopener">FileSystem →</a> <a href="https://hmb-helpers-package.readthedocs.io/en/latest/LoggingHelper.html" target="_blank" rel="noopener">Logging →</a></div>
         </article>
       </div>
       <p class="release-more">
         Looking for the full list? The
         <a href="https://hmb-helpers-package.readthedocs.io/en/latest/modules.html" target="_blank" rel="noopener">API reference index</a>
-        covers all 49 modules.
+        covers all 55 modules.
       </p>
     </div>
   </section>
@@ -1628,6 +1766,7 @@ print(f"Empty background: {emptyRatio:.2f}%")</pre>
       </div>
       <div class="footer-bottom">
         <span>© 2026 Hossam Magdy Balaha · Released under the MIT License.</span>
+        <span>Site analytics: Google Analytics via Google Tag Manager (GTM-WLS2GCJ8) — aggregated, cookie-less page-view measurement; see the <a href="https://github.com/HossamBalaha/HMB-Helpers-Package/blob/main/DISCLAIMER.md" target="_blank" rel="noopener">disclaimer</a>.</span>
         <span>Landing site for hmb-helpers · <a href="https://hossambalaha.github.io/" target="_blank" rel="noopener">hossambalaha.github.io</a></span>
       </div>
     </div>
@@ -1718,13 +1857,12 @@ print(f"Empty background: {emptyRatio:.2f}%")</pre>
         });
         if (countBadge) {
           countBadge.textContent = needle
-            ? `${shown} of 49 modules`
-            : `${items.length} listed · 49 total`;
+            ? `${shown} of 55 modules`
+            : `${items.length} listed · 55 total`;
         }
       });
     })();
   </script>
-
 
   <script>
     // Live GitHub star count for the header badge (graceful: stays "Star" if the API is unreachable).
@@ -1743,4 +1881,28 @@ print(f"Empty background: {emptyRatio:.2f}%")</pre>
     })();
   </script>
 
+  <!-- ── API search modal ──────────────────────────────────── -->
+  <div class="search-overlay" id="search-overlay" role="dialog" aria-modal="true" aria-label="Search the HMB Helpers Package API">
+    <div class="search-panel">
+      <div class="search-input-row">
+        <svg class="search-ic" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4.2-4.2"/></svg>
+        <input type="search" class="search-input" id="search-input"
+               placeholder="Search modules, classes, functions, docstrings — e.g. confusion matrix, chi2, augmentation"
+               aria-label="Search query" autocomplete="off" spellcheck="false">
+        <div class="search-modes" role="group" aria-label="Search mode">
+          <button type="button" class="mode-btn active" id="mode-exact" aria-pressed="true">Exact</button>
+          <button type="button" class="mode-btn" id="mode-similar" aria-pressed="false">Similar</button>
+        </div>
+      </div>
+      <div class="search-results" id="search-results" role="listbox" aria-label="Search results">
+        <div class="search-empty">Type to search <b>1019 public symbols</b> across the 55 modules — names, docstrings, parameters, and examples.</div>
+      </div>
+      <div class="search-hint">
+        <span><kbd>&uarr;</kbd><kbd>&darr;</kbd> navigate &middot; <kbd>Enter</kbd> expand &middot; <kbd>Esc</kbd> close</span>
+        <span class="search-stat" id="search-stat"></span>
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/js/api-search.js" defer></script>
 </html>

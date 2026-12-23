@@ -8,19 +8,20 @@ when SSIM, mutual information, perceptual hashing, and ORB keypoint matching
 agree - and when they do not - so a practitioner can pick the right metric
 for duplicate detection vs. semantic search. Run:
 python -m HMB.Examples.Image_Similarity
+
 '''
 
 # Import the numpy library.
 import numpy as np
 # Import the PIL image interface.
 from PIL import Image
+
 # Import the similarity metrics suite.
 from HMB.ImagesComparisonMetrics import (
   StructuralSimilarity,
   NormalizedMutualInformation,
   PerceptualHash,
   ORBFeatureMatchCount,
-  BatchCompareImages,
 )
 
 
@@ -58,11 +59,11 @@ def Main():
 
   # Score every candidate against the master with four metric families.
   candidates = {
-    "copy": copyImg,
-    "rotated": rotatedImg,
-    "jpeg": jpegImg,
+    "copy"      : copyImg,
+    "rotated"   : rotatedImg,
+    "jpeg"      : jpegImg,
     "brightened": brightImg,
-    "noise": noiseImg,
+    "noise"     : noiseImg,
   }
   # Print the ranking header.
   print(f"Stage 1 - similarity matrix:")
@@ -85,7 +86,9 @@ def Main():
     print(f"{name:<11} {ssim:>7.4f} {nmi:>7.4f} {hashPair:>10} {orbMatches:>12}")
 
   # Rank the candidates by SSIM (the duplicate-detection workhorse).
-  rankings = sorted(candidates, key=lambda n: -StructuralSimilarity(np.asarray(candidates[n].convert("L"), dtype=np.float64), master.astype(np.float64)))
+  rankings = sorted(candidates,
+                    key=lambda n: -StructuralSimilarity(np.asarray(candidates[n].convert("L"), dtype=np.float64),
+                                                        master.astype(np.float64)))
   # Print the SSIM ranking.
   print(f"Stage 2 - SSIM ranking: {rankings}")
   # Print the stage-3 cross-metric narrative.

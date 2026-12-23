@@ -1,7 +1,7 @@
 # Timm Statistics, Analysis, and Ablations (`Timm_Statistics_Analysis_Ablations.py`)
 
 > **Companion example:** [`HMB/Examples/Timm_Statistics_Analysis_Ablations.py`](https://github.com/HossamBalaha/HMB-Helpers-Package/blob/main/HMB/Examples/Timm_Statistics_Analysis_Ablations.py)
-> **Modules used:** `HMB.PerformanceMetrics`, `HMB.StatisticalAnalysisHelper`, `HMB.ExplainabilityHelper`, `HMB.PyTorchHelper`, `HMB.PyTorchModelMemoryProfiler`, `HMB.Utils`
+> **Modules used:** `HMB.PerformanceMetrics`, `HMB.StatisticalAnalysisHelper`, `HMB.ExplainabilityHelper`, `HMB.PyTorchHelper`, `HMB.PyTorchModelMemoryProfiler`, `HMB.LoggingHelper`
 > **Audience:** researchers who have finished training (e.g. with `Timm_FineTune_Classification.py`) and must now prove their comparison is rigorous.
 
 ---

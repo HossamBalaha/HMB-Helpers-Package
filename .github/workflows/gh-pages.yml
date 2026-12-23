@@ -1,9 +1,12 @@
 # Deploy the project site (docs/) to GitHub Pages.
 #
 # The site files are hand-maintained under docs/ (index.html, 404.html,
-# sitemap.xml, robots.txt, Favicons/). This workflow validates them, injects
-# the current version/test-count metadata from HMB/version.py so the site can
-# never go stale, and publishes with the official Pages actions.
+# sitemap.xml, robots.txt, Favicons/). The validate job gates the committed
+# tree (files exist, links resolve, the search index is not stale); the
+# deploy job then prepares the live tree (search index regeneration, Zenodo
+# citation injection, version metadata from HMB/version.py, and the
+# analytics broadcast to every page) and publishes with the official Pages
+# actions, so the deployed site can never go stale.
 name: GitHub Pages
 
 on:
@@ -11,7 +14,9 @@ on:
     branches: [main]
     paths:
       - "docs/**"
+      - "HMB/**"
       - "HMB/version.py"
+      - "tools/update_zenodo_citation.py"
       - ".github/workflows/gh-pages.yml"
   workflow_dispatch:
 
@@ -32,10 +37,22 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Check the committed search index is not stale
+        run: |
+          set -euo pipefail
+          cp docs/assets/data/search-index.js /tmp/search-index.before.js
+          python3 tools/build_search_index.py
+          if ! diff -q /tmp/search-index.before.js docs/assets/data/search-index.js > /dev/null; then
+            echo "::error::docs/assets/data/search-index.js is stale. Run 'python3 tools/build_search_index.py' and commit the regenerated file."
+            diff /tmp/search-index.before.js docs/assets/data/search-index.js | head -5 || true
+            exit 1
+          fi
+          echo "Committed search index matches the code (fresh)."
+
       - name: Check required site files exist
         run: |
           set -euo pipefail
-          for f in docs/index.html docs/404.html docs/robots.txt docs/sitemap.xml docs/.nojekyll; do
+          for f in docs/index.html docs/404.html docs/robots.txt docs/sitemap.xml docs/.nojekyll docs/assets/js/api-search.js docs/assets/data/search-index.js; do
             test -f "$f" || { echo "Missing required site file: $f"; exit 1; }
           done
 
@@ -63,6 +80,73 @@ jobs:
           print("All local links and assets resolve; external links are HTTPS.")
           PY
 
+      - name: Check the analytics tag is present on every committed page
+        run: |
+          set -euo pipefail
+          missing=""
+          for page in docs/index.html docs/404.html; do
+            grep -q "GTM-WLS2GCJ8" "$page" || missing="$missing $page"
+          done
+          if [ -n "$missing" ]; then
+            echo "::error::Analytics tag missing from:$missing"
+            exit 1
+          fi
+          echo "Analytics tag present on every committed site page."
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: validate
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      # The live-tree preparation steps run in the deploy job so the published
+      # artifact actually carries them (the validate job works on its own
+      # checkout; changes there would never reach the uploaded artifact).
+
+      - name: Regenerate the API search index
+        run: |
+          set -euo pipefail
+          python3 tools/build_search_index.py
+          test -f docs/assets/data/search-index.js
+
+      - name: Fetch the latest Zenodo release and inject the citation
+        run: |
+          set -euo pipefail
+          python3 tools/update_zenodo_citation.py
+
+      - name: Broadcast the analytics tag to every site page
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          snippet = """  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WLS2GCJ8"></script>
+          <script>
+            window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+            gtag('js', new Date());
+          </script>
+          """
+          injected = 0
+          for page in Path("docs").rglob("*.html"):
+              text = page.read_text(encoding="utf-8")
+              if ("GTM-WLS2GCJ8" not in text):
+                  head = text.find("<head>")
+                  if (head == -1):
+                      raise SystemExit(f"{page}: no <head> element to host the analytics tag")
+                  insert = head + len("<head>")
+                  text = text[:insert] + "\n" + snippet + text[insert:]
+                  page.write_text(text, encoding="utf-8")
+                  injected += 1
+          print(f"Analytics tag broadcast to {injected} additional page(s); every page now carries GTM-WLS2GCJ8.")
+          PY
+
       - name: Inject version metadata from HMB/version.py
         run: |
           set -euo pipefail
@@ -87,18 +171,8 @@ jobs:
           print(f"Injected version v{version} ({n1} refs) and lastmod {today} ({n2} entries).")
           PY
 
-  deploy:
-    name: Deploy to GitHub Pages
-    needs: validate
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - uses: actions/checkout@v4
-
       - name: Configure Pages
-        uses: actions/configure-pages@v5
+        uses: actions/configure-pages@v6
         with:
           # Create the Pages site if it does not exist yet: without this the
           # action fails with "Get Pages site failed ... Not Found" on a repo
@@ -106,10 +180,10 @@ jobs:
           enablement: true
 
       - name: Upload site artifact
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v5
         with:
           path: docs
 
       - name: Deploy
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5

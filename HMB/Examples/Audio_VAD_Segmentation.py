@@ -8,12 +8,14 @@ renders mel spectrograms of the full recording and of one recovered segment
 window. It is a complete voice-activity-detection (VAD) style pipeline:
 audio in, audited segment boundaries and spectrogram images out. Run:
 python -m HMB.Examples.Audio_VAD_Segmentation
+
 '''
 
 # Import the numpy library.
 import numpy as np
 # Import the operating-system interface for temporary paths.
 import os
+
 # Import the audio segmenter, spectrogram renderer, and file-info helper.
 from HMB.AudioHelper import SplitAudio, ComputeSpectrogram, AudioFileInfo
 
@@ -64,7 +66,8 @@ def Main():
   # Report the recording metadata through the package's file-info helper.
   info = AudioFileInfo(wavPath)
   # Print the audited metadata.
-  print(f"Stage 1 - recording metadata: duration={info['duration']} s, sampleRate={info['sampleRate']}, frames={info['frames']}")
+  print(
+    f"Stage 1 - recording metadata: duration={info['duration']} s, sampleRate={info['sampleRate']}, frames={info['frames']}")
 
   # Segment the recording by silence thresholds (VAD-style boundary recovery).
   result = SplitAudio(wavPath, method="silence", minSilence=0.4, minSegment=0.5, topDb=30)

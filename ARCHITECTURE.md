@@ -6,7 +6,7 @@ documentation pipeline, the testing layout, and the packaging flow of the HMB He
 
 # Architecture Overview — HMB Helpers Package
 
-This document describes how the repository is organized, how the 49 modules are grouped, how dependencies are
+This document describes how the repository is organized, how the 55 modules are grouped, how dependencies are
 managed, and how versioning, documentation, testing, and packaging fit together.
 
 ---
@@ -15,7 +15,7 @@ managed, and how versioning, documentation, testing, and packaging fit together.
 
 ```
 HMB-Helpers-Package/
-├── HMB/                        The importable Python package (49 modules).
+├── HMB/                        The importable Python package (55 modules).
 │   ├── Examples/               Runnable example scripts + platform wrappers (BAT Files, SH Files).
 │   ├── __init__.py             Package initializer; imports the version from HMB/version.py.
 │   ├── version.py              Single source of truth for the package version.
@@ -36,17 +36,18 @@ HMB-Helpers-Package/
 ├── .github/workflows/          Continuous integration (core tests, build, and twine checks).
 ├── .readthedocs.yaml           Read the Docs build configuration.
 ├── README.md / CHANGELOG.md / CONTRIBUTING.md / ARCHITECTURE.md / SECURITY.md / ATTRIBUTION.md / DISCLAIMER.md
+├── KNOWN-ISSUES.md / IP_NOTICE.md / FEATURE-MATRIX.md   Known limits, IP notice, and the code-first feature inventory
 ├── LICENSE / COPYRIGHT / NOTICE / CITATION.cff
 └── build/ dist/ *.egg-info/    Build outputs (generated, not versioned; excluded from releases).
 ```
 
 ## Module Map
 
-The `HMB` package groups its 49 modules by domain:
+The `HMB` package groups its 55 modules by domain:
 
 | Domain                               | Modules                                                                                                                                                                                                                   |
 |--------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| **Core utilities**                   | `Utils`, `Initializations`, `CompressionsHelper`, `ResourceMonitorHelper`, `MetaheuristicsHelper`, `VotingHelper`                                                                                                         |
+| **Core utilities**                   | `LoggingHelper`, `FileSystemHelper`, `NumericHelper`, `CollectionsHelper`, `TimingHelper`, `Initializations`, `SerializationHelper`, `GPUHelper`, `CompressionsHelper`, `ResourceMonitorHelper`, `MetaheuristicsHelper`, `VotingHelper`                                                    |
 | **Image processing**                 | `ImagesHelper`, `ImagesNormalization`, `ImagesComparisonMetrics`, `ImageSegmentationMetrics`, `ImagesToEmbeddings`, `DataAugmentationHelper`, `HandCraftedFeatures`, `AttentionMapsHelper`                                |
 | **Medical imaging & spatial**        | `WSIHelper` (whole slide images, H&E stain processing), `SpatialAnalysisHelper` (tile graphs, Moran's I, risk foci)                                                                                                       |
 | **Deep learning — PyTorch**          | `PyTorchHelper`, `PyTorchTrainingPipeline`, `PyTorchClassificationModelsZoo`, `PyTorchUNetModelsZoo`, `PyTorchTabularModelsZoo`, `PyTorchClassificationLosses`, `PyTorchSegmentationLosses`, `PyTorchModelMemoryProfiler` |
@@ -61,8 +62,8 @@ The dependency philosophy in one picture:
 
 ```mermaid
 flowchart TB
-    U["Your scripts and notebooks"] --> H["HMB Helpers Package - 49 modules"]
-    H --> C["Core utilities<br/>Utils - Initializations - Compressions<br/>Resources - Metaheuristics - Voting"]
+    U["Your scripts and notebooks"] --> H["HMB Helpers Package - 55 modules"]
+    H --> C["Core utilities<br/>Logging - FileSystem - Numeric<br/>Collections - Timing - Serialization<br/>Initializations - GPU"]
     H --> I["Imaging and vision<br/>Images - metrics - WSI<br/>augmentation - hand-crafted features"]
     H --> D["Deep learning extras<br/>PyTorch and TensorFlow helpers<br/>model zoos - losses - pipelines"]
     H --> T["Text, PDF, audio, video<br/>TextHelper - Arabic - PDF<br/>Audio - Videos"]
@@ -129,12 +130,12 @@ corresponding helpers are used.
 
 ## Current Inventory
 
-- Modules under `HMB/`: **49** (plus `Examples` demo subpackage).
+- Modules under `HMB/`: **55** (plus `Examples` demo subpackage).
 - Public and private functions defined in package code: **1653**.
 - Classes defined in package code: **246**.
 - Fully documented public API: every public function and class carries a docstring
   (0 undocumented public symbols).
-- Typing pilot: `HMB/Utils.py` fully annotated and mypy-clean.
+- Typing pilot: the core utility modules are fully annotated and mypy-clean.
 - Test suite: 675+ tests in `tests/` (framework-gated tests skip cleanly when the
   deep-learning stack is absent).
 - Lint ratchet: `.lint-warning-budget` at 133 non-undefined pyflakes findings and

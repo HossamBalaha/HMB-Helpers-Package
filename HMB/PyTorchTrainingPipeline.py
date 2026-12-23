@@ -1,18 +1,34 @@
-import os, tqdm, torch, cv2, time, copy, math, shutil, csv, json
-import numpy as np
-import pandas as pd
-from typing import Any, Dict, List, Optional, Set, Tuple, Type
-from PIL import Image
-import torch.nn as nn
-from pathlib import Path
-import torch.optim as optim
+r'''
+Helper module of the HMB Helpers Package covering py torch training pipeline.
+
+'''
+
+import csv
+import cv2
+import json
+import math
 import matplotlib.pyplot as plt
-from torch.amp import autocast, GradScaler
+import numpy as np
+import os
+import pandas as pd
+import shutil
+import time
+import torch
+import torch.nn as nn
+import torch.optim as optim
+import tqdm
+from PIL import Image
+from pathlib import Path
 from sklearn.metrics import confusion_matrix
-from torch.utils.data import TensorDataset, DataLoader
+from torch.amp import autocast, GradScaler
 from torch.optim.lr_scheduler import ReduceLROnPlateau, StepLR
-from HMB.Utils import fprint
+from torch.utils.data import TensorDataset, DataLoader
+from typing import Any, Dict, List, Optional, Set, Tuple, Type
+
+from HMB import ImageSegmentationMetrics as ISM
+from HMB.DatasetsHelper import PyTorchCustomDataset, TabularPreprocessor
 from HMB.Initializations import IMAGE_SUFFIXES
+from HMB.LoggingHelper import fprint
 from HMB.PerformanceMetrics import (
   CalculatePerformanceMetrics,
   ComputeBrierScore,
@@ -32,13 +48,11 @@ from HMB.PerformanceMetrics import (
   RiskCoverageCurve,
   SampleMonteCarloDirichletFromProbs,
 )
-from HMB.DatasetsHelper import PyTorchCustomDataset, TabularPreprocessor
 from HMB.PyTorchHelper import (
   SavePyTorchDict, LoadPyTorchDict, LoadModel,
   EnableMixedPrecision, EarlyStopping, CheckpointSaver, PreparePredTensorToNumpy
 )
-from HMB import ImageSegmentationMetrics as ISM
-from HMB.Utils import DumpJsonFile
+from HMB.SerializationHelper import DumpJsonFile
 
 
 def TrainEvaluateClassificationModel(
@@ -111,6 +125,7 @@ def TrainEvaluateClassificationModel(
     from torch import nn, optim
     from torch.amp import GradScaler
     from torch.utils.data import DataLoader
+    from HMB import PyTorchHelper
     from HMB.PyTorchTrainingPipeline import TrainEvaluateClassificationModel
 
     # Prepare the data loaders.
@@ -120,16 +135,16 @@ def TrainEvaluateClassificationModel(
 
     # Create the model.
     # Replace with actual model creation code.
-    model = pth.CreateTimmModel("resnet18", numClasses=10, pretrained=True)
+    model = PyTorchHelper.CreateTimmModel("resnet18", numClasses=10, pretrained=True)
 
     # Define loss function, optimizer, scaler, and scheduler.
-    criterion = nn.CrossEntropyLoss
-    optimizer = optim.AdamW(model.parameters, lr=1e-4, weight_decay=1e-4)
-    scaler = GradScaler
+    criterion = nn.CrossEntropyLoss()
+    optimizer = optim.AdamW(model.parameters(), lr=1e-4, weight_decay=1e-4)
+    scaler = GradScaler()
     scheduler = optim.lr_scheduler.StepLR(optimizer, step_size=7, gamma=0.1)
 
     # Define device.
-    device = torch.device("cuda" if torch.cuda.is_available else "cpu")
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
     # Train and evaluate the model.
     history = TrainEvaluateClassificationModel(
@@ -155,7 +170,10 @@ def TrainEvaluateClassificationModel(
       useMixupFn=False,
       mixUpAlpha=0.5,
       useEma=False,
-      saveEvery=None'''
+      saveEvery=None,
+    )
+
+  '''
 
   from HMB.PerformanceMetrics import HistoryPlotter
 
@@ -328,7 +346,7 @@ def TrainEvaluateClassificationModel(
       monitorMetric = avgValEpochLoss if (judgeBy == "val_loss") else avgValEpochAccuracy
       checkpointSaver(model=model, currentMetric=monitorMetric, epoch=epoch + 1)
     elif (conditionToSave):
-      # SaveModel(model, bestModelStoragePath)
+      # SaveModel(model, bestModelStoragePath).
       SavePyTorchDict({
         "model_state_dict"     : model.state_dict(),
         "ema_state_dict"       : ema.state_dict() if (useEma and ema is not None) else None,
@@ -401,23 +419,23 @@ def TrainEvaluateClassificationModel(
   if (finalModelStoragePath):
     # Save the final model state directly to ensure the file always exists.
     SavePyTorchDict({
-  # Store the model state dictionary using CamelCase for the dict key.
+      # Store the model state dictionary using CamelCase for the dict key.
       "ModelStateDict"    : model.state_dict(),
-  # Store the EMA state dictionary if EMA is used.
+      # Store the EMA state dictionary if EMA is used.
       "EmaStateDict"      : ema.state_dict() if (useEma and ema is not None) else None,
-  # Store the EMA module state dictionary if EMA is used.
+      # Store the EMA module state dictionary if EMA is used.
       "EmaModuleStateDict": ema.module.state_dict() if (useEma and ema is not None) else None,
-  # Store the optimizer state dictionary if the optimizer exists.
+      # Store the optimizer state dictionary if the optimizer exists.
       "OptimizerStateDict": optimizer.state_dict() if (optimizer is not None) else None,
-  # Store the current epoch number.
+      # Store the current epoch number.
       "Epoch"             : numEpochs,
-  # Store the scaler state dictionary if the scaler exists.
+      # Store the scaler state dictionary if the scaler exists.
       "ScalerStateDict"   : scaler.state_dict() if (scaler is not None) else None,
-  # Store the best validation loss achieved during training.
+      # Store the best validation loss achieved during training.
       "BestValLoss"       : bestValLoss,
-  # Store the best validation accuracy achieved during training.
+      # Store the best validation accuracy achieved during training.
       "BestValAccuracy"   : bestValAccuracy,
-    # Pass the final model storage path to the dictionary saving function.
+      # Pass the final model storage path to the dictionary saving function.
     }, filename=finalModelStoragePath)
     # Check if verbose logging is enabled for the training pipeline.
     if (verbose):
@@ -498,7 +516,33 @@ def TrainOneEpoch(
     verbose (bool, optional): Verbosity flag to control logging. Defaults to True.
   Returns:
     Any: The computed result (type depends on the inputs).
-'''
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchTrainingPipeline import TrainOneEpoch
+
+    model = torch.nn.Linear(8, 2)
+    loader = [(torch.zeros(8, 4), torch.zeros(8, 1))]
+    criterion = torch.nn.CrossEntropyLoss()
+    optimizer = torch.optim.SGD(model.parameters(), lr=0.01)
+
+    # Train the model for one epoch.
+    result = TrainOneEpoch(
+      model=model,
+      dataLoader=loader,
+      criterion=criterion,
+      device="cpu",
+      epoch=1,
+      noOfClasses=1,
+      numEpochs=10,
+      optimizer=optimizer,
+    )
+    print(result)
+
+  '''
 
   # Set the model to training mode.
   model.train()
@@ -635,7 +679,29 @@ def EvaluateOneEpoch(
     Any: The computed result (type depends on the inputs).
     device (torch.device): Device to run evaluation on (CPU or GPU).
     noOfClasses (int): Number of classes in the classification task.
-'''
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchTrainingPipeline import EvaluateOneEpoch
+
+    model = torch.nn.Linear(8, 2)
+    loader = [(torch.zeros(8, 4), torch.zeros(8, 1))]
+    criterion = torch.nn.CrossEntropyLoss()
+
+    # Evaluate the model for one epoch.
+    result = EvaluateOneEpoch(
+      model=model,
+      dataLoader=loader,
+      criterion=criterion,
+      device="cpu",
+      noOfClasses=1,
+    )
+    print(result)
+
+  '''
 
   # Set the model to evaluation mode.
   model.eval()
@@ -738,7 +804,24 @@ def ImageryInferenceWithPlots(
     expDirs (list, optional): List of experiment directories.
     overallResultsPath (str, optional): Output CSV file for overall results.
   Returns:
-    None. This function prints/saves its results and returns nothing.'''
+    None. This function prints/saves its results and returns nothing.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchTrainingPipeline import ImageryInferenceWithPlots
+
+    model = torch.nn.Linear(8, 2)
+
+    # Perform inference on all experiment directories and generate performance plots.
+    ImageryInferenceWithPlots(
+      dataDir="path/to/input",
+      model=model,
+    )
+
+  '''
   # Avoid a shared mutable default; copy per call.
   expDirs = list(expDirs) if (expDirs is not None) else []
 
@@ -788,11 +871,11 @@ def ImageryInferenceWithPlots(
     if (modelCheckpointName):
       modelPath = os.path.join(expDirPath, modelCheckpointName)
       # Load model checkpoint name from experiment directory.
-      # stateDict = LoadPyTorchDict(modelPath, device=device)
+      # stateDict = LoadPyTorchDict(modelPath, device=device).
       # if (stateDict and isinstance(stateDict, dict) and "model_state_dict" in stateDict):
-      # model.load_state_dict(stateDict["model_state_dict"])
+      # model.load_state_dict(stateDict["model_state_dict"]).
       # else:
-      # model.load_state_dict(stateDict)
+      # model.load_state_dict(stateDict).
       # You can use LoadModel function if preferred.
       model = LoadModel(model, modelPath, device=device)
 
@@ -1004,7 +1087,24 @@ def GenericImageryEvaluatePredictPlotSubset(
     maxSamples (int | None): Maximum number of samples to evaluate. If None, evaluates all samples. Defaults to None.
     preprocessFn (callable | None): Optional preprocessing function to apply to each PIL image before prediction. Defaults to None.
     dpi (int): DPI for saved figures. Defaults to 720.
-'''
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchTrainingPipeline import GenericImageryEvaluatePredictPlotSubset
+
+    model = torch.nn.Linear(8, 2)
+
+    # Evaluate a trained classification model on a specified dataset subset (train/val/test/all), coll...
+    result = GenericImageryEvaluatePredictPlotSubset(
+      datasetDir="path/to/input",
+      model=model,
+    )
+    print(result)
+
+  '''
 
   # Record the start time for total evaluation duration.
   startAll = time.perf_counter()
@@ -1457,7 +1557,25 @@ def GenericTabularEvaluatePredictPlotSubset(
     fontSize (int): Font size for plot labels and annotations. Defaults to 13.
     device: Optional device to run model on (e.g., "cpu" or "cuda"). If None, uses CPU. Defaults to None.
     figSize: Tuple[int, int]: Figure size for plots. Defaults to (8, 8).
-'''
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchTrainingPipeline import GenericTabularEvaluatePredictPlotSubset
+
+    model = torch.nn.Linear(8, 2)
+
+    # Evaluate a trained classification model on a tabular dataset subset, collect predictions, comput...
+    result = GenericTabularEvaluatePredictPlotSubset(
+      dataPath="path/to/input",
+      dataLabelIsEncoded=True,
+      model=model,
+    )
+    print(result)
+
+  '''
 
   from HMB.Initializations import DoRandomSeeding
 
@@ -1556,7 +1674,8 @@ def GenericTabularEvaluatePredictPlotSubset(
     if (dataLabelIsEncoded):
       # Replace the target column content with string representations to ensure compatibility with the label encoder.
       # The content should be the real labels as strings, not numeric indices.
-      encClasses = preprocessor.labelEncoder.classes_ if (getattr(preprocessor, "labelEncoder", None) is not None) else []
+      encClasses = preprocessor.labelEncoder.classes_ if (
+        getattr(preprocessor, "labelEncoder", None) is not None) else []
       if (len(encClasses) > 0):
         numericLabels = preprocessor.labelEncoder.transform(preprocessor.labelEncoder.classes_)
         # Create a mapping from encoder classes to their string representations.
@@ -1640,9 +1759,9 @@ def GenericTabularEvaluatePredictPlotSubset(
     fprint(f"Limiting evaluation to the first {len(X)} samples as per configuration.")
 
   # # Randomly sample without replacement.
-  # sampleIdx = np.random.choice(len(X), size=maxSamplesToEval, replace=False)
-  # X = X[sampleIdx]
-  # y = y[sampleIdx]
+  # sampleIdx = np.random.choice(len(X), size=maxSamplesToEval, replace=False).
+  # X = X[sampleIdx].
+  # y = y[sampleIdx].
 
   # Initialize containers for collected data.
   allPredsIndices: List[int] = []
@@ -2184,6 +2303,33 @@ class PyTorchClassificationTrainingPipeline:
     - TensorBoard summaries are written to outputDir/Logs.
     - Checkpoints are written to outputDir/Checkpoints via SaveCheckpoint wrapper.
     - Metric functions used for evaluation are mapped from HMB.PerformanceMetrics.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchTrainingPipeline import PyTorchClassificationTrainingPipeline
+
+    model = torch.nn.Linear(8, 2)
+    loader = [(torch.zeros(8, 4), torch.zeros(8, 1))]
+    optimizer = torch.optim.SGD(model.parameters(), lr=0.01)
+    criterion = torch.nn.CrossEntropyLoss()
+
+    # Trainer helper for training, validating and evaluating a classification model using PyTorch.
+    instance = PyTorchClassificationTrainingPipeline(
+      model=model,
+      trainLoader=loader,
+      valLoader=loader,
+      allLoader=None,
+      optimizer=optimizer,
+      scheduler=None,
+      lossFn=criterion,
+      noOfClasses=1,
+    )
+
+    instance.Train(numEpochs=10)
+
   '''
 
   # Initialize the trainer with model, dataloaders, optimizer, scheduler, and hparams.
@@ -2234,6 +2380,31 @@ class PyTorchClassificationTrainingPipeline:
       verbose (bool): Whether to print verbose logs during training and validation (default: True).
       saveDataFrames (bool): Whether to save train/val/test/all DataFrames to outputDir for reference (default: True).
       configs (dict | None): Optional configuration dictionary to save to outputDir/ConfigsUsed.json (default: None).
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchTrainingPipeline import PyTorchClassificationTrainingPipeline
+
+      model = torch.nn.Linear(8, 2)
+      loader = [(torch.zeros(8, 4), torch.zeros(8, 1))]
+      optimizer = torch.optim.SGD(model.parameters(), lr=0.01)
+      criterion = torch.nn.CrossEntropyLoss()
+
+      # Initialize the PyTorch Classification Trainer.
+      instance = PyTorchClassificationTrainingPipeline(
+      model=model,
+      trainLoader=loader,
+      valLoader=loader,
+      allLoader=None,
+      optimizer=optimizer,
+      scheduler=None,
+      lossFn=criterion,
+      noOfClasses=1,
+      )
+
     '''
 
     from torch.utils.tensorboard import SummaryWriter
@@ -2270,9 +2441,9 @@ class PyTorchClassificationTrainingPipeline:
     # Ensure the metrics directory exists.
     os.makedirs(self.metricsDir, exist_ok=True)
     # Create predictions output directory inside the output directory.
-    # self.predsDir = os.path.join(self.outputDir, "Preds")
+    # self.predsDir = os.path.join(self.outputDir, "Preds").
     # Ensure the predictions directory exists.
-    # os.makedirs(self.predsDir, exist_ok=True)
+    # os.makedirs(self.predsDir, exist_ok=True).
     # Create data output directory for saving DataFrames.
     self.dataDir = os.path.join(self.outputDir, "Data")
     if (self.saveDataFrames):
@@ -2324,6 +2495,33 @@ class PyTorchClassificationTrainingPipeline:
   def _SaveConfigs(self):
     r'''
     Save the configuration dictionary to outputDir/ConfigsUsed.json.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchTrainingPipeline import PyTorchClassificationTrainingPipeline
+
+      model = torch.nn.Linear(8, 2)
+      loader = [(torch.zeros(8, 4), torch.zeros(8, 1))]
+      optimizer = torch.optim.SGD(model.parameters(), lr=0.01)
+      criterion = torch.nn.CrossEntropyLoss()
+
+      # Save the configuration dictionary to outputDir/ConfigsUsed.json.
+      instance = PyTorchClassificationTrainingPipeline(
+      model=model,
+      trainLoader=loader,
+      valLoader=loader,
+      allLoader=None,
+      optimizer=optimizer,
+      scheduler=None,
+      lossFn=criterion,
+      noOfClasses=1,
+      )
+
+      instance._SaveConfigs()
+
     '''
 
     if (self.configs is None):
@@ -2337,7 +2535,7 @@ class PyTorchClassificationTrainingPipeline:
     # Save to JSON file.
     configPath = os.path.join(self.outputDir, "ConfigsUsed.json")
     try:
-      with open(configPath, "w") as f:
+      with open(configPath, "w", encoding="utf-8") as f:
         json.dump(configsCopy, f, indent=4)
       if (self.verbose):
         fprint(f"Saved configs to {configPath}")
@@ -2354,8 +2552,38 @@ class PyTorchClassificationTrainingPipeline:
       valDF (pd.DataFrame): Validation DataFrame with features and labels.
       testDF (pd.DataFrame): Test DataFrame with features and labels.
       allDF (pd.DataFrame | None): Optional combined DataFrame of all splits.
-    Returns:
-      None.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import pandas as pd
+      import torch
+      from HMB.PyTorchTrainingPipeline import PyTorchClassificationTrainingPipeline
+
+      model = torch.nn.Linear(8, 2)
+      loader = [(torch.zeros(8, 4), torch.zeros(8, 1))]
+      optimizer = torch.optim.SGD(model.parameters(), lr=0.01)
+      criterion = torch.nn.CrossEntropyLoss()
+
+      # Save train, validation, test, and all DataFrames to outputDir/Data/.
+      instance = PyTorchClassificationTrainingPipeline(
+      model=model,
+      trainLoader=loader,
+      valLoader=loader,
+      allLoader=None,
+      optimizer=optimizer,
+      scheduler=None,
+      lossFn=criterion,
+      noOfClasses=1,
+      )
+
+      instance.SaveDataFrames(
+      trainDF=pd.DataFrame({"colA": [1, 2], "colB": [3.0, 4.0]}),
+      valDF=pd.DataFrame({"colA": [1, 2], "colB": [3.0, 4.0]}),
+      testDF=pd.DataFrame({"colA": [1, 2], "colB": [3.0, 4.0]}),
+      )
+
     '''
 
     if (not self.saveDataFrames):
@@ -2383,6 +2611,34 @@ class PyTorchClassificationTrainingPipeline:
 
     Returns:
       str: The file path of the saved checkpoint.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchTrainingPipeline import PyTorchClassificationTrainingPipeline
+
+      model = torch.nn.Linear(8, 2)
+      loader = [(torch.zeros(8, 4), torch.zeros(8, 1))]
+      optimizer = torch.optim.SGD(model.parameters(), lr=0.01)
+      criterion = torch.nn.CrossEntropyLoss()
+
+      # Save the current model and optimizer state to a checkpoint file.
+      instance = PyTorchClassificationTrainingPipeline(
+      model=model,
+      trainLoader=loader,
+      valLoader=loader,
+      allLoader=None,
+      optimizer=optimizer,
+      scheduler=None,
+      lossFn=criterion,
+      noOfClasses=1,
+      )
+
+      result = instance.SaveCheckpoint(epoch=1)
+      print(result)
+
     '''
 
     from HMB.PyTorchHelper import SaveCheckpoint
@@ -2401,6 +2657,34 @@ class PyTorchClassificationTrainingPipeline:
 
     Returns:
       int: The epoch number restored from the checkpoint (0 if not found).
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchTrainingPipeline import PyTorchClassificationTrainingPipeline
+
+      model = torch.nn.Linear(8, 2)
+      loader = [(torch.zeros(8, 4), torch.zeros(8, 1))]
+      optimizer = torch.optim.SGD(model.parameters(), lr=0.01)
+      criterion = torch.nn.CrossEntropyLoss()
+
+      # Load a checkpoint from disk and restore the model and optimizer states.
+      instance = PyTorchClassificationTrainingPipeline(
+      model=model,
+      trainLoader=loader,
+      valLoader=loader,
+      allLoader=None,
+      optimizer=optimizer,
+      scheduler=None,
+      lossFn=criterion,
+      noOfClasses=1,
+      )
+
+      result = instance.LoadCheckpoint(filePath="path/to/input")
+      print(result)
+
     '''
 
     from HMB.PyTorchHelper import LoadCheckpoint
@@ -2422,8 +2706,33 @@ class PyTorchClassificationTrainingPipeline:
 
     Parameters:
       numEpochs (int): Total number of epochs to train the model.
-    Returns:
-      None.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchTrainingPipeline import PyTorchClassificationTrainingPipeline
+
+      model = torch.nn.Linear(8, 2)
+      loader = [(torch.zeros(8, 4), torch.zeros(8, 1))]
+      optimizer = torch.optim.SGD(model.parameters(), lr=0.01)
+      criterion = torch.nn.CrossEntropyLoss()
+
+      # Run the training loop for the specified number of epochs, including training, validation, loggin...
+      instance = PyTorchClassificationTrainingPipeline(
+      model=model,
+      trainLoader=loader,
+      valLoader=loader,
+      allLoader=None,
+      optimizer=optimizer,
+      scheduler=None,
+      lossFn=criterion,
+      noOfClasses=1,
+      )
+
+      instance.Train(numEpochs=10)
+
     '''
 
     # Loop over epochs from 1 to numEpochs inclusive.
@@ -2485,6 +2794,34 @@ class PyTorchClassificationTrainingPipeline:
 
     Returns:
       tuple: (avgTrainLoss, avgTrainAccuracy) for the epoch.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchTrainingPipeline import PyTorchClassificationTrainingPipeline
+
+      model = torch.nn.Linear(8, 2)
+      loader = [(torch.zeros(8, 4), torch.zeros(8, 1))]
+      optimizer = torch.optim.SGD(model.parameters(), lr=0.01)
+      criterion = torch.nn.CrossEntropyLoss()
+
+      # Run a single training epoch over the training dataset and return the average loss and accuracy.
+      instance = PyTorchClassificationTrainingPipeline(
+      model=model,
+      trainLoader=loader,
+      valLoader=loader,
+      allLoader=None,
+      optimizer=optimizer,
+      scheduler=None,
+      lossFn=criterion,
+      noOfClasses=1,
+      )
+
+      result = instance.TrainEpoch(epoch=1)
+      print(result)
+
     '''
 
     # Set model to training mode.
@@ -2566,6 +2903,34 @@ class PyTorchClassificationTrainingPipeline:
 
     Returns:
       tuple: (avgValLoss, avgValAccuracy) for the epoch.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchTrainingPipeline import PyTorchClassificationTrainingPipeline
+
+      model = torch.nn.Linear(8, 2)
+      loader = [(torch.zeros(8, 4), torch.zeros(8, 1))]
+      optimizer = torch.optim.SGD(model.parameters(), lr=0.01)
+      criterion = torch.nn.CrossEntropyLoss()
+
+      # Run validation over the validation set and compute loss and accuracy.
+      instance = PyTorchClassificationTrainingPipeline(
+      model=model,
+      trainLoader=loader,
+      valLoader=loader,
+      allLoader=None,
+      optimizer=optimizer,
+      scheduler=None,
+      lossFn=criterion,
+      noOfClasses=1,
+      )
+
+      result = instance.Validate(epoch=1)
+      print(result)
+
     '''
 
     # Set model to evaluation mode.
@@ -2601,8 +2966,33 @@ class PyTorchClassificationTrainingPipeline:
   def Inference(self):
     r'''
     Run inference on the entire dataset using the allLoader and save predictions and metrics to disk.
-    Returns:
-      None.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchTrainingPipeline import PyTorchClassificationTrainingPipeline
+
+      model = torch.nn.Linear(8, 2)
+      loader = [(torch.zeros(8, 4), torch.zeros(8, 1))]
+      optimizer = torch.optim.SGD(model.parameters(), lr=0.01)
+      criterion = torch.nn.CrossEntropyLoss()
+
+      # Run inference on the entire dataset using the allLoader and save predictions and metrics to disk...
+      instance = PyTorchClassificationTrainingPipeline(
+      model=model,
+      trainLoader=loader,
+      valLoader=loader,
+      allLoader=None,
+      optimizer=optimizer,
+      scheduler=None,
+      lossFn=criterion,
+      noOfClasses=1,
+      )
+
+      instance.Inference()
+
     '''
 
     # Load the best checkpoint if available.
@@ -2670,7 +3060,7 @@ class PyTorchClassificationTrainingPipeline:
       # CSV fieldnames.
       fieldnames = ["sampleIdx", "trueLabel", "predLabel", "isCorrect"]
       try:
-        with open(metricsCsvPath, "w", newline="") as csvfile:
+        with open(metricsCsvPath, "w", newline="", encoding="utf-8") as csvfile:
           writer = csv.DictWriter(csvfile, fieldnames=fieldnames)
           writer.writeheader()
           for r in perSampleMetrics:
@@ -2692,7 +3082,7 @@ class PyTorchClassificationTrainingPipeline:
     DumpJsonFile(metricsSummaryPath, overallSummary)
 
     # Print final status messages about saved files.
-    # fprint(f"Saved {globalIdx} predictions to: {self.predsDir}.")
+    # fprint(f"Saved {globalIdx} predictions to: {self.predsDir}.").
     fprint(f"Per-sample metrics: {metricsCsvPath}")
     fprint(f"Metrics summary: {metricsSummaryPath}")
     fprint(f"Overall accuracy: {overallAccuracy:.4f}")
@@ -2731,6 +3121,32 @@ class PyTorchUNetSegmentationTrainingPipeline:
     - TensorBoard summaries are written to outputDir/Logs.
     - Checkpoints are written to outputDir/Checkpoints via SaveCheckpoint wrapper.
     - Metric functions used for evaluation are mapped from HMB.ImageSegmentationMetrics.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchTrainingPipeline import PyTorchUNetSegmentationTrainingPipeline
+
+    model = torch.nn.Linear(8, 2)
+    loader = [(torch.zeros(8, 4), torch.zeros(8, 1))]
+    optimizer = torch.optim.SGD(model.parameters(), lr=0.01)
+    criterion = torch.nn.CrossEntropyLoss()
+
+    # Trainer helper for training, validating and evaluating a U-Net segmentation model using PyTorch.
+    instance = PyTorchUNetSegmentationTrainingPipeline(
+      model=model,
+      trainLoader=loader,
+      valLoader=loader,
+      allLoader=None,
+      optimizer=optimizer,
+      scheduler=None,
+      lossFn=criterion,
+    )
+
+    instance.Train(numEpochs=10)
+
   '''
 
   # Initialize the trainer with model, dataloaders, optimizer, scheduler, and hparams.
@@ -2775,6 +3191,30 @@ class PyTorchUNetSegmentationTrainingPipeline:
       judgeBy (str): Metric to monitor for checkpointing and early stopping ("val_loss" or "val_dice", default: "val_loss").
       checkpointSaver (CheckpointSaver | None): Optional callback for saving checkpoints with custom logic (default: None).
       verbose (bool): Whether to print verbose logs during training and validation (default: True).
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchTrainingPipeline import PyTorchUNetSegmentationTrainingPipeline
+
+      model = torch.nn.Linear(8, 2)
+      loader = [(torch.zeros(8, 4), torch.zeros(8, 1))]
+      optimizer = torch.optim.SGD(model.parameters(), lr=0.01)
+      criterion = torch.nn.CrossEntropyLoss()
+
+      # Initialize the PyTorch UNet Segmentation Trainer.
+      instance = PyTorchUNetSegmentationTrainingPipeline(
+      model=model,
+      trainLoader=loader,
+      valLoader=loader,
+      allLoader=None,
+      optimizer=optimizer,
+      scheduler=None,
+      lossFn=criterion,
+      )
+
     '''
 
     from torch.utils.tensorboard import SummaryWriter
@@ -2896,6 +3336,33 @@ class PyTorchUNetSegmentationTrainingPipeline:
 
     Returns:
       the value of `filePath`.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchTrainingPipeline import PyTorchUNetSegmentationTrainingPipeline
+
+      model = torch.nn.Linear(8, 2)
+      loader = [(torch.zeros(8, 4), torch.zeros(8, 1))]
+      optimizer = torch.optim.SGD(model.parameters(), lr=0.01)
+      criterion = torch.nn.CrossEntropyLoss()
+
+      # Execute ``SaveCheckpoint``.
+      instance = PyTorchUNetSegmentationTrainingPipeline(
+      model=model,
+      trainLoader=loader,
+      valLoader=loader,
+      allLoader=None,
+      optimizer=optimizer,
+      scheduler=None,
+      lossFn=criterion,
+      )
+
+      result = instance.SaveCheckpoint(epoch=1)
+      print(result)
+
     '''
 
     from HMB.PyTorchHelper import SaveCheckpoint
@@ -2916,6 +3383,33 @@ class PyTorchUNetSegmentationTrainingPipeline:
 
     Returns:
       the value of `epoch`.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchTrainingPipeline import PyTorchUNetSegmentationTrainingPipeline
+
+      model = torch.nn.Linear(8, 2)
+      loader = [(torch.zeros(8, 4), torch.zeros(8, 1))]
+      optimizer = torch.optim.SGD(model.parameters(), lr=0.01)
+      criterion = torch.nn.CrossEntropyLoss()
+
+      # Execute ``LoadCheckpoint``.
+      instance = PyTorchUNetSegmentationTrainingPipeline(
+      model=model,
+      trainLoader=loader,
+      valLoader=loader,
+      allLoader=None,
+      optimizer=optimizer,
+      scheduler=None,
+      lossFn=criterion,
+      )
+
+      result = instance.LoadCheckpoint(filePath="path/to/input")
+      print(result)
+
     '''
 
     from HMB.PyTorchHelper import LoadCheckpoint
@@ -2942,6 +3436,32 @@ class PyTorchUNetSegmentationTrainingPipeline:
 
     Returns:
       None. The procedure only produces side effects.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchTrainingPipeline import PyTorchUNetSegmentationTrainingPipeline
+
+      model = torch.nn.Linear(8, 2)
+      loader = [(torch.zeros(8, 4), torch.zeros(8, 1))]
+      optimizer = torch.optim.SGD(model.parameters(), lr=0.01)
+      criterion = torch.nn.CrossEntropyLoss()
+
+      # Execute ``Train``.
+      instance = PyTorchUNetSegmentationTrainingPipeline(
+      model=model,
+      trainLoader=loader,
+      valLoader=loader,
+      allLoader=None,
+      optimizer=optimizer,
+      scheduler=None,
+      lossFn=criterion,
+      )
+
+      instance.Train(numEpochs=10)
+
     '''
 
     # Loop over epochs from 1 to numEpochs inclusive.
@@ -3027,6 +3547,39 @@ class PyTorchUNetSegmentationTrainingPipeline:
       - The ground truth mask and predicted mask are also prepared for visualization, squeezing channel dimensions if necessary.
       - If the model outputs binary logits (single channel), the function saves the probability map as a separate image using a perceptually-uniform colormap.
       - The combined figure shows the input image, ground truth mask, and predicted mask side by side with appropriate titles and no axis decorations.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchTrainingPipeline import PyTorchUNetSegmentationTrainingPipeline
+
+      model = torch.nn.Linear(8, 2)
+      loader = [(torch.zeros(8, 4), torch.zeros(8, 1))]
+      optimizer = torch.optim.SGD(model.parameters(), lr=0.01)
+      criterion = torch.nn.CrossEntropyLoss()
+
+      # Visualize the input image, ground truth mask, and predicted mask side by side.
+      instance = PyTorchUNetSegmentationTrainingPipeline(
+      model=model,
+      trainLoader=loader,
+      valLoader=loader,
+      allLoader=None,
+      optimizer=optimizer,
+      scheduler=None,
+      lossFn=criterion,
+      )
+
+      instance._VisualizeImage(
+      image=torch.zeros(2, 4),
+      mask=torch.zeros(2, 4),
+      pred=torch.zeros(2, 4),
+      logits=torch.zeros(2, 4),
+      probPath="path/to/input",
+      combinedPath="path/to/input",
+      )
+
     '''
 
     # Prepare image, mask and prediction numpy arrays for plotting.
@@ -3142,6 +3695,33 @@ class PyTorchUNetSegmentationTrainingPipeline:
 
     Returns:
       torch.Tensor: The predicted mask tensor. Shape will be [H, W] for single-channel output or [C, H, W] for multichannel output.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchTrainingPipeline import PyTorchUNetSegmentationTrainingPipeline
+
+      model = torch.nn.Linear(8, 2)
+      loader = [(torch.zeros(8, 4), torch.zeros(8, 1))]
+      optimizer = torch.optim.SGD(model.parameters(), lr=0.01)
+      criterion = torch.nn.CrossEntropyLoss()
+
+      # Run inference on a single input image tensor and return the predicted mask tensor.
+      instance = PyTorchUNetSegmentationTrainingPipeline(
+      model=model,
+      trainLoader=loader,
+      valLoader=loader,
+      allLoader=None,
+      optimizer=optimizer,
+      scheduler=None,
+      lossFn=criterion,
+      )
+
+      result = instance.PredictImage(image=torch.zeros(2, 4))
+      print(result)
+
     '''
 
     # Set model to evaluation mode.
@@ -3172,6 +3752,33 @@ class PyTorchUNetSegmentationTrainingPipeline:
 
     Returns:
       float: The average training loss for the epoch.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchTrainingPipeline import PyTorchUNetSegmentationTrainingPipeline
+
+      model = torch.nn.Linear(8, 2)
+      loader = [(torch.zeros(8, 4), torch.zeros(8, 1))]
+      optimizer = torch.optim.SGD(model.parameters(), lr=0.01)
+      criterion = torch.nn.CrossEntropyLoss()
+
+      # Run a single training epoch over the training dataset and return the average loss.
+      instance = PyTorchUNetSegmentationTrainingPipeline(
+      model=model,
+      trainLoader=loader,
+      valLoader=loader,
+      allLoader=None,
+      optimizer=optimizer,
+      scheduler=None,
+      lossFn=criterion,
+      )
+
+      result = instance.TrainEpoch(epoch=1)
+      print(result)
+
     '''
 
     # Set model to training mode.
@@ -3270,6 +3877,33 @@ class PyTorchUNetSegmentationTrainingPipeline:
 
     Returns:
       dict: A dictionary containing average loss and computed metrics (e.g., MeanDice, Mean IoU, PixelAccuracy) for the validation set.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchTrainingPipeline import PyTorchUNetSegmentationTrainingPipeline
+
+      model = torch.nn.Linear(8, 2)
+      loader = [(torch.zeros(8, 4), torch.zeros(8, 1))]
+      optimizer = torch.optim.SGD(model.parameters(), lr=0.01)
+      criterion = torch.nn.CrossEntropyLoss()
+
+      # Run validation over the validation set and compute metrics.
+      instance = PyTorchUNetSegmentationTrainingPipeline(
+      model=model,
+      trainLoader=loader,
+      valLoader=loader,
+      allLoader=None,
+      optimizer=optimizer,
+      scheduler=None,
+      lossFn=criterion,
+      )
+
+      result = instance.Validate(epoch=1)
+      print(result)
+
     '''
 
     # Set model to evaluation mode.
@@ -3329,6 +3963,33 @@ class PyTorchUNetSegmentationTrainingPipeline:
     Run inference on the entire dataset using the allLoader and save predicted masks, actual masks, and overlays to disk.
     Returns:
       See the description above for the returned value(s).
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchTrainingPipeline import PyTorchUNetSegmentationTrainingPipeline
+
+      model = torch.nn.Linear(8, 2)
+      loader = [(torch.zeros(8, 4), torch.zeros(8, 1))]
+      optimizer = torch.optim.SGD(model.parameters(), lr=0.01)
+      criterion = torch.nn.CrossEntropyLoss()
+
+      # Run inference on the entire dataset using the allLoader and save predicted masks, actual masks, ...
+      instance = PyTorchUNetSegmentationTrainingPipeline(
+      model=model,
+      trainLoader=loader,
+      valLoader=loader,
+      allLoader=None,
+      optimizer=optimizer,
+      scheduler=None,
+      lossFn=criterion,
+      )
+
+      result = instance.Inference()
+      print(result)
+
     '''
 
     # Set the model to evaluation mode to disable training-specific layers.
@@ -3576,6 +4237,20 @@ class PyTorchUNetSegmentationTrainingPipeline:
 
       Returns:
         one of: None; a computed value; the result of `max(...)`.
+
+      Examples
+      --------
+      .. code-block:: python
+
+        from HMB.PyTorchTrainingPipeline import MetricToScore
+
+        # Execute ``MetricToScore``.
+        result = MetricToScore(
+        metricName="auto",
+        value=None,
+        )
+        print(result)
+
       '''
 
       # Return None when value is not available.
@@ -3642,6 +4317,17 @@ class PyTorchUNetSegmentationTrainingPipeline:
 
       Returns:
         one of: a computed value; the value of `sc`.
+
+      Examples
+      --------
+      .. code-block:: python
+
+        from HMB.PyTorchTrainingPipeline import ScoreKey
+
+        # Execute ``ScoreKey``.
+        result = ScoreKey(row=None)
+        print(result)
+
       '''
 
       sc = row.get("AggregateScore")
@@ -3667,7 +4353,7 @@ class PyTorchUNetSegmentationTrainingPipeline:
       # CSV fieldnames include Image and metric names plus AggregateScore.
       fieldnames = ["Image"] + [k for k in self.metricsFns.keys()] + ["AggregateScore"]
       try:
-        with open(metricsCsvPath, "w", newline="") as csvfile:
+        with open(metricsCsvPath, "w", newline="", encoding="utf-8") as csvfile:
           writer = csv.DictWriter(csvfile, fieldnames=fieldnames)
           writer.writeheader()
           for r in perImageMetrics:
@@ -3686,8 +4372,8 @@ class PyTorchUNetSegmentationTrainingPipeline:
       vals = [r.get(mname) for r in perImageMetrics if (r.get(mname) is not None)]
       if (len(vals) > 0):
         arr = np.array(vals, dtype=float)
-        # fprint(f"Metric {mname} - Mean: {np.nanmean(arr):.4f}, Std: {np.nanstd(arr):.4f}")
-        # fprint(np.mean(arr), np.std(arr))
+        # fprint(f"Metric {mname} - Mean: {np.nanmean(arr):.4f}, Std: {np.nanstd(arr):.4f}").
+        # fprint(np.mean(arr), np.std(arr)).
         overallSummary["Mean"][mname] = float(np.nanmean(arr))
         overallSummary["Std"][mname] = float(np.nanstd(arr))
       else:
@@ -3713,11 +4399,26 @@ class PyTorchUNetSegmentationTrainingPipeline:
 
       Returns:
         None. The procedure only produces side effects.
+
+      Examples
+      --------
+      .. code-block:: python
+
+        from HMB.PyTorchTrainingPipeline import WriteSubsetFiles
+
+        # Execute ``WriteSubsetFiles``.
+        WriteSubsetFiles(
+        rows=None,
+        csvPath="path/to/input",
+        summaryPath="path/to/input",
+        subsetName=None,
+        )
+
       '''
 
       # Write CSV for selected rows.
       try:
-        with open(csvPath, "w", newline="") as csvfile:
+        with open(csvPath, "w", newline="", encoding="utf-8") as csvfile:
           fieldnames = ["Image"] + [k for k in self.metricsFns.keys()] + ["AggregateScore"]
           writer = csv.DictWriter(csvfile, fieldnames=fieldnames)
           writer.writeheader()
@@ -3767,20 +4468,12 @@ class PyTorchUNetSegmentationTrainingPipeline:
 try:
   # Import torch for the batched neural inference.
   import torch
+
   # Record torch availability.
   HAS_TORCH = True
 except ImportError:
   # Record the missing dependency.
   HAS_TORCH = False
-
-# ======================================================================================================================
-# Class-Balanced Contrastive Training & Unified Inference.
-# A generic training loop for any learner exposing either the sklearn-style
-# PredictProba/Predict API or a torch nn.Module forward pass (optionally with a
-# contrastive projection head via ForwardEmbed/Embed), combining class-balanced
-# cross-entropy with an optional class-balanced supervised-contrastive term; and
-# a unified batched probability accessor that sanitizes diverged learners.
-# ======================================================================================================================
 
 
 def PredictLearnerProba(learner, X, batchSize=4096):
@@ -3820,13 +4513,14 @@ def PredictLearnerProba(learner, X, batchSize=4096):
     # An sklearn learner is queried through the unified accessor.
     rng = np.random.default_rng(0)
     X = rng.normal(size=(100, 4)); y = (X[:, 0] > 0).astype(int)
-    learner = LogisticRegression.fit(X, y)
+    learner = LogisticRegression().fit(X, y)
     probs = PredictLearnerProba(learner, X)
     print(probs.shape, np.allclose(probs.sum(axis=1), 1.0))
+
   '''
 
   # Coerce the features through the canonical matrix helper.
-  from HMB.Utils import ToFeatureMatrix
+  from HMB.MachineLearningHelper import ToFeatureMatrix
   X = ToFeatureMatrix(X)
   # Use the native probability API when available (CamelCase wrapper or sklearn-native).
   if (hasattr(learner, "PredictProba") or hasattr(learner, "predict_proba")):
@@ -3870,7 +4564,8 @@ def PredictLearnerProba(learner, X, batchSize=4096):
   return SanitizeProbabilityMatrix(probs)
 
 
-def TrainClassBalancedLearner(learner, X, y, gamma1=0.1, gamma2=1e-4, temperature=0.07, beta=0.9999, numEpochs=30, batchSize=256, learningRate=1e-3, classCounts=None):
+def TrainClassBalancedLearner(learner, X, y, gamma1=0.1, gamma2=1e-4, temperature=0.07, beta=0.9999, numEpochs=30,
+                              batchSize=256, learningRate=1e-3, classCounts=None):
   r'''
   Train any neural learner with the class-balanced cross-entropy plus supervised-contrastive objective.
 
@@ -3924,6 +4619,7 @@ def TrainClassBalancedLearner(learner, X, y, gamma1=0.1, gamma2=1e-4, temperatur
     model = GetModel("ResidualCNN1D", inputSize=20, numClasses=2)
     TrainClassBalancedLearner(model, X, y, numEpochs=3, batchSize=64)
     print(PredictLearnerProba(model, X[:8]).shape)  # (8, 2) valid probabilities.
+
   '''
 
   # Require torch for the neural training loop.
@@ -3935,7 +4631,7 @@ def TrainClassBalancedLearner(learner, X, y, gamma1=0.1, gamma2=1e-4, temperatur
     # Refuse non-neural learners in the neural loop.
     raise ValueError("TrainClassBalancedLearner requires a torch.nn.Module learner.")
   # Coerce the features through the canonical matrix helper.
-  from HMB.Utils import ToFeatureMatrix
+  from HMB.MachineLearningHelper import ToFeatureMatrix
   XTrain = ToFeatureMatrix(X)
   # Coerce the labels to an int64 array.
   yTrain = np.asarray(y, dtype=np.int64)
@@ -3967,10 +4663,28 @@ def TrainClassBalancedLearner(learner, X, y, gamma1=0.1, gamma2=1e-4, temperatur
   learner.train()
   # Build the class-balanced cross-entropy loss.
   ceLoss = ClassBalancedCrossEntropyLoss(classCounts=classCounts, beta=beta)
+
   # Bind the package's function-form supervised-contrastive loss with the corpus-level class counts.
   def SupCon(embeddings, batchLabels):
+    r'''
+    Delegate to the package loss with the configured temperature and beta.
+
+    Parameters:
+      embeddings (Any): Value supplied by the caller.
+      batchLabels (Any): Value supplied by the caller.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      # Delegate to the package loss with the configured temperature and beta (called inside its enclosing scope).
+      result = SupCon(embeddings=None, batchLabels="value")
+      print(result)
+
+    '''
     # Delegate to the package loss with the configured temperature and beta.
     return ClassBalancedSupervisedContrastiveLoss(embeddings, batchLabels, temperature=temperature, beta=beta)
+
   # Build the optimizer now that the parameters exist.
   optimiser = torch.optim.Adam(learner.parameters(), lr=learningRate, weight_decay=gamma2)
   # Compute the number of samples.
@@ -4036,9 +4750,9 @@ if (__name__ == "__main__"):
   fprint("PyTorchHelper Training Test Suite")
   fprint("=" * 60)
 
-# ========================================================================
-  # CLASSIFICATION TRAINING TEST
-# ========================================================================
+  # ========================================================================
+  # CLASSIFICATION TRAINING TEST.
+  # ========================================================================
   fprint("\n" + "-" * 60)
   fprint("Testing Classification Training...")
   fprint("-" * 60)
@@ -4061,18 +4775,83 @@ if (__name__ == "__main__"):
       DummySegmentationDataset: building block of the HMB Helpers Package. Subclass of torch.utils.data.Dataset.
 
       This class implements one self-contained component. The class exposes its behavior through the framework's standard interface.
+
+      Examples
+      --------
+      .. code-block:: python
+
+        import torch
+        from HMB.PyTorchTrainingPipeline import DummySegmentationDataset
+
+        # DummySegmentationDataset: building block of the HMB Helpers Package.
+        instance = DummySegmentationDataset(
+        X=torch.zeros(2, 4),
+        y=torch.zeros(2, 4),
+        )
+
       '''
 
       def __init__(self, X, y):
+        r'''
+        Initialize the instance.
+
+        Parameters:
+          X (Any): Value supplied by the caller.
+          y (Any): Value supplied by the caller.
+
+        Examples
+        --------
+        .. code-block:: python
+
+          from HMB.PyTorchTrainingPipeline import DummySegmentationDataset
+
+          # Initialize the dummy segmentation dataset instance.
+          instance = DummySegmentationDataset(X=None, y=None)
+          print(instance)
+
+        '''
         self.X = X
         self.y = y
         # Create dummy image paths for `Inference` compatibility.
         self.imagePaths = [f"DummyImage_{i}.png" for i in range(len(X))]
 
       def __len__(self):
+        r'''
+        Return the number of elements held by the instance.
+
+        Examples
+        --------
+        .. code-block:: python
+
+          from HMB.PyTorchTrainingPipeline import DummySegmentationDataset
+
+          # Return the number of elements held by the instance.
+          instance = DummySegmentationDataset()
+          result = instance.__len__()
+          print(result)
+
+        '''
         return len(self.X)
 
       def __getitem__(self, idx):
+        r'''
+        Return the element at the requested key or index.
+
+        Parameters:
+          idx (Any): Value supplied by the caller.
+
+        Examples
+        --------
+        .. code-block:: python
+
+          from HMB.PyTorchTrainingPipeline import DummySegmentationDataset
+
+          # Return the element at the requested key or index.
+          instance = DummySegmentationDataset()
+          result = instance.__getitem__(idx=None)
+          print(result)
+
+        '''
         return self.X[idx], self.y[idx]
 
 
@@ -4089,9 +4868,44 @@ if (__name__ == "__main__"):
       SimpleClassifier: building block of the HMB Helpers Package. Subclass of nn.Module.
 
       This class implements one self-contained component. Public methods: forward.
+
+      Examples
+      --------
+      .. code-block:: python
+
+        import torch
+        from HMB.PyTorchTrainingPipeline import SimpleClassifier
+
+        # SimpleClassifier: building block of the HMB Helpers Package.
+        instance = SimpleClassifier(
+        inputSize=256,
+        numClasses=2,
+        )
+
+        result = instance(x=torch.zeros(2, 4))
+        print(result)
+
       '''
 
       def __init__(self, inputSize, numClasses):
+        r'''
+        Initialize the instance.
+
+        Parameters:
+          inputSize (Any): Value supplied by the caller.
+          numClasses (Any): Value supplied by the caller.
+
+        Examples
+        --------
+        .. code-block:: python
+
+          from HMB.PyTorchTrainingPipeline import SimpleClassifier
+
+          # Initialize the simple classifier instance.
+          instance = SimpleClassifier(inputSize=1, numClasses=1)
+          print(instance)
+
+        '''
         super(SimpleClassifier, self).__init__()
         self.net = nn.Sequential(
           nn.Linear(inputSize, 64),
@@ -4110,6 +4924,23 @@ if (__name__ == "__main__"):
 
         Returns:
           the result of `net(...)`.
+
+        Examples
+        --------
+        .. code-block:: python
+
+          import torch
+          from HMB.PyTorchTrainingPipeline import SimpleClassifier
+
+          # Execute ``forward``.
+          instance = SimpleClassifier(
+          inputSize=256,
+          numClasses=2,
+          )
+
+          result = instance(x=torch.zeros(2, 4))
+          print(result)
+
         '''
 
         return self.net(x)
@@ -4162,18 +4993,16 @@ if (__name__ == "__main__"):
     assert len(history["val_loss"]) == 10, "Validation history length mismatch"
     fprint("✅ Classification training test passed.")
 
-    # Clean up test files.
-    import shutil
-
+    # Clean up test files (shutil is imported at the module header).
     if (os.path.exists("TestClassificationOutput")):
       shutil.rmtree("TestClassificationOutput")
 
   except Exception as e:
     fprint(f"❌ Classification training test failed: {e}")
 
-# ========================================================================
-  # CLASSIFICATION CLASS TRAINING TEST
-# ========================================================================
+  # ========================================================================
+  # CLASSIFICATION CLASS TRAINING TEST.
+  # ========================================================================
   fprint("\n" + "-" * 60)
   fprint("Testing Classification Class Training...")
   fprint("-" * 60)
@@ -4202,9 +5031,44 @@ if (__name__ == "__main__"):
       SimpleClassifier: building block of the HMB Helpers Package. Subclass of nn.Module.
 
       This class implements one self-contained component. Public methods: forward.
+
+      Examples
+      --------
+      .. code-block:: python
+
+        import torch
+        from HMB.PyTorchTrainingPipeline import SimpleClassifier
+
+        # SimpleClassifier: building block of the HMB Helpers Package.
+        instance = SimpleClassifier(
+        inputSize=256,
+        numClasses=2,
+        )
+
+        result = instance(x=torch.zeros(2, 4))
+        print(result)
+
       '''
 
       def __init__(self, inputSize, numClasses):
+        r'''
+        Initialize the instance.
+
+        Parameters:
+          inputSize (Any): Value supplied by the caller.
+          numClasses (Any): Value supplied by the caller.
+
+        Examples
+        --------
+        .. code-block:: python
+
+          from HMB.PyTorchTrainingPipeline import SimpleClassifier
+
+          # Initialize the simple classifier instance.
+          instance = SimpleClassifier(inputSize=1, numClasses=1)
+          print(instance)
+
+        '''
         super(SimpleClassifier, self).__init__()
         self.net = nn.Sequential(
           nn.Linear(inputSize, 64),
@@ -4223,6 +5087,23 @@ if (__name__ == "__main__"):
 
         Returns:
           the result of `net(...)`.
+
+        Examples
+        --------
+        .. code-block:: python
+
+          import torch
+          from HMB.PyTorchTrainingPipeline import SimpleClassifier
+
+          # Execute ``forward``.
+          instance = SimpleClassifier(
+          inputSize=256,
+          numClasses=2,
+          )
+
+          result = instance(x=torch.zeros(2, 4))
+          print(result)
+
         '''
 
         return self.net(x)
@@ -4279,9 +5160,9 @@ if (__name__ == "__main__"):
   except Exception as e:
     fprint(f"❌ Classification class training test failed: {e}")
 
-# ========================================================================
-  # SEGMENTATION CLASS TRAINING TEST
-# ========================================================================
+  # ========================================================================
+  # SEGMENTATION CLASS TRAINING TEST.
+  # ========================================================================
   fprint("\n" + "-" * 60)
   fprint("Testing Segmentation Training...")
   fprint("-" * 60)
@@ -4311,9 +5192,44 @@ if (__name__ == "__main__"):
       SimpleUNet: building block of the HMB Helpers Package. Subclass of nn.Module.
 
       This class implements one self-contained component. Public methods: forward.
+
+      Examples
+      --------
+      .. code-block:: python
+
+        import torch
+        from HMB.PyTorchTrainingPipeline import SimpleUNet
+
+        # SimpleUNet: building block of the HMB Helpers Package.
+        instance = SimpleUNet(
+        inChannels=3,
+        outChannels=3,
+        )
+
+        result = instance(x=torch.zeros(2, 4))
+        print(result)
+
       '''
 
       def __init__(self, inChannels, outChannels):
+        r'''
+        Initialize the instance.
+
+        Parameters:
+          inChannels (Any): Value supplied by the caller.
+          outChannels (Any): Value supplied by the caller.
+
+        Examples
+        --------
+        .. code-block:: python
+
+          from HMB.PyTorchTrainingPipeline import SimpleUNet
+
+          # Initialize the simple u net instance.
+          instance = SimpleUNet(inChannels=None, outChannels=None)
+          print(instance)
+
+        '''
         super(SimpleUNet, self).__init__()
         self.encoder = nn.Sequential(
           nn.Conv2d(inChannels, 16, kernel_size=3, padding=1),
@@ -4323,7 +5239,7 @@ if (__name__ == "__main__"):
         )
         # Use Conv2D instead of ConvTranspose2d to preserve spatial dimensions.
         self.decoder = nn.Sequential(
-          nn.Conv2d(32, 16, kernel_size=3, padding=1),  # No upsampling
+          nn.Conv2d(32, 16, kernel_size=3, padding=1),  # No upsampling.
           nn.ReLU(),
           nn.Conv2d(16, outChannels, kernel_size=1),
         )
@@ -4339,6 +5255,23 @@ if (__name__ == "__main__"):
 
         Returns:
           the value of `x`.
+
+        Examples
+        --------
+        .. code-block:: python
+
+          import torch
+          from HMB.PyTorchTrainingPipeline import SimpleUNet
+
+          # Execute ``forward``.
+          instance = SimpleUNet(
+          inChannels=3,
+          outChannels=3,
+          )
+
+          result = instance(x=torch.zeros(2, 4))
+          print(result)
+
         '''
 
         x = self.encoder(x)
@@ -4388,9 +5321,9 @@ if (__name__ == "__main__"):
   except Exception as e:
     fprint(f"❌ Segmentation training test failed: {e}")
 
-# ========================================================================
-  # CALLBACK INTEGRATION TEST
-# ========================================================================
+  # ========================================================================
+  # CALLBACK INTEGRATION TEST.
+  # ========================================================================
   fprint("\n" + "-" * 60)
   fprint("Testing Callback Integration...")
   fprint("-" * 60)
@@ -4426,9 +5359,9 @@ if (__name__ == "__main__"):
   except Exception as e:
     fprint(f"❌ Callback integration test failed: {e}")
 
-# ========================================================================
-  # FINAL SUMMARY
-# ========================================================================
+  # ========================================================================
+  # FINAL SUMMARY.
+  # ========================================================================
   fprint("\n" + "=" * 60)
   fprint("Test Suite Complete")
   fprint("=" * 60)

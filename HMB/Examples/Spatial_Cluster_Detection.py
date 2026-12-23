@@ -10,12 +10,15 @@ diffusion wave to show how the cluster signature evolves. It audits that
 Moran's I flags positive autocorrelation and that the foci detector recovers
 exactly the planted tiles. Run:
 python -m HMB.Examples.Spatial_Cluster_Detection
+
 '''
 
 # Import the numpy library.
 import numpy as np
+
 # Import the spatial analysis helpers.
-from HMB.SpatialAnalysisHelper import BuildSpatialGraph, CalculateMoransI, IdentifyHighRiskFoci, SimulateTemporalEvolution
+from HMB.SpatialAnalysisHelper import BuildSpatialGraph, CalculateMoransI, IdentifyHighRiskFoci, \
+  SimulateTemporalEvolution
 
 
 def Main():
@@ -70,7 +73,8 @@ def Main():
   recovered = (set(detected) == planted)
 
   # Stage 4: simulate one diffusion step and re-audit the signature.
-  trajectory = SimulateTemporalEvolution(values, coordinates, growthRate=0.1, diffusionRate=0.3, numSteps=1, radius=1.5, maxNeighbors=4)
+  trajectory = SimulateTemporalEvolution(values, coordinates, growthRate=0.1, diffusionRate=0.3, numSteps=1, radius=1.5,
+                                         maxNeighbors=4)
   # Read the final field of the trajectory.
   evolved = np.asarray(trajectory)[-1]
   # Recompute Moran's I on the evolved field.

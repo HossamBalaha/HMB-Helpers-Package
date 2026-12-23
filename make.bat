@@ -141,7 +141,7 @@ GOTO :RunTargetDone
 
 :type
 ECHO [make] Running the mypy typing pilot
-python -m mypy HMB\Utils.py
+python -m mypy HMB\LoggingHelper.py HMB\FileSystemHelper.py HMB\NumericHelper.py HMB\CollectionsHelper.py HMB\TimingHelper.py
 IF ERRORLEVEL 1 EXIT /B 1
 GOTO :RunTargetDone
 
@@ -171,6 +171,12 @@ GOTO :RunTargetDone
 
 :build
 ECHO [make] Building sdist and wheel into dist
+python setup.py --quiet sdist bdist_wheel
+IF ERRORLEVEL 1 EXIT /B 1
+GOTO :RunTargetDone
+
+:wheel
+ECHO [make] Building sdist and wheel into dist (alias of build)
 python setup.py --quiet sdist bdist_wheel
 IF ERRORLEVEL 1 EXIT /B 1
 GOTO :RunTargetDone

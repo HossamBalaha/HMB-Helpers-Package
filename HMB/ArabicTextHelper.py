@@ -1,4 +1,10 @@
+r'''
+Helper module of the HMB Helpers Package covering arabic text helper.
+
+'''
+
 import re
+
 from HMB.TextHelper import TextHelper
 
 
@@ -17,6 +23,20 @@ class ArabicTextHelper(TextHelper):
     - Some methods require external packages (nltk, qalsadi) to be installed.
     - Methods accept and return lists of strings for batch processing.
     - Can be installed via `pip install emoji nltk qalsadi`.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.ArabicTextHelper import ArabicTextHelper
+
+    # ArabicTextHelper: Utilities for Arabic text preprocessing.
+    instance = ArabicTextHelper()
+
+    result = instance.ArabicRegexPreprocessing(data=np.zeros((4, 4)))
+    print(result)
+
   '''
 
   def ArabicRegexPreprocessing(
@@ -43,6 +63,20 @@ class ArabicTextHelper(TextHelper):
       This function performs character normalization, optional diacritics
       stripping, removal of usernames/hashtags/links/emojis, and token
       cleaning (removing non-Arabic letters and digits).
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.ArabicTextHelper import ArabicTextHelper
+
+      # Apply regex-based normalization and cleaning to Arabic text documents.
+      instance = ArabicTextHelper()
+
+      result = instance.ArabicRegexPreprocessing(data=np.zeros((4, 4)))
+      print(result)
+
     '''
 
     import emoji
@@ -99,6 +133,20 @@ class ArabicTextHelper(TextHelper):
 
     Returns:
       list: Stemmed documents as joined strings.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.ArabicTextHelper import ArabicTextHelper
+
+      # Apply ISRI stemming to each document using NLTK's ISRIStemmer.
+      instance = ArabicTextHelper()
+
+      result = instance.ArabicISRIStemmerPreprocessing(data=np.zeros((4, 4)))
+      print(result)
+
     '''
 
     from nltk.stem.isri import ISRIStemmer
@@ -126,6 +174,20 @@ class ArabicTextHelper(TextHelper):
     Note
     ----
       Requires the `qalsadi` package to be installed.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.ArabicTextHelper import ArabicTextHelper
+
+      # Lemmatize Arabic text using the Qalsadi lemmatizer.
+      instance = ArabicTextHelper()
+
+      result = instance.ArabicQalsadiLemmatizerPreprocessing(data=np.zeros((4, 4)))
+      print(result)
+
     '''
 
     from qalsadi.lemmatizer import Lemmatizer
@@ -148,6 +210,20 @@ class ArabicTextHelper(TextHelper):
 
     Returns:
       list: Documents with stopwords removed and joined back into strings.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.ArabicTextHelper import ArabicTextHelper
+
+      # Remove Arabic stopwords from tokenized documents.
+      instance = ArabicTextHelper()
+
+      result = instance.ArabicStopwordsRemovalPreprocessing(data=np.zeros((4, 4)))
+      print(result)
+
     '''
 
     from nltk.corpus import stopwords
@@ -173,6 +249,19 @@ class ArabicTextHelper(TextHelper):
 
     Returns:
       str: Text with punctuation replaced by spaces.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.ArabicTextHelper import ArabicTextHelper
+
+      # Remove punctuation characters from a text string, including Arabic punctuation.
+      instance = ArabicTextHelper()
+
+      result = instance.RemovePunctuations(text="A short example text.")
+      print(result)
+
     '''
     import string
     # Common ASCII punctuation plus Arabic-specific punctuation marks.
@@ -193,11 +282,24 @@ class ArabicTextHelper(TextHelper):
 
     Returns:
       str: Text without Arabic diacritics.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.ArabicTextHelper import ArabicTextHelper
+
+      # Remove Arabic diacritics (tashkeel) from a string.
+      instance = ArabicTextHelper()
+
+      result = instance.RemoveDiacritics(text="A short example text.")
+      print(result)
+
     '''
 
     # Reuse the same verbose regex as other methods for consistency.
     arabicDiacritics = re.compile(
-      """
+      '''
                       ّ    | # Shadda
                       َ    | # Fatha
                       ً    | # Tanwin Fath
@@ -207,7 +309,7 @@ class ArabicTextHelper(TextHelper):
                       ٍ    | # Tanwin Kasr
                       ْ    | # Sukun
                       ـ     # Tatwil/Kashida
-                      """, re.VERBOSE
+                      ''', re.VERBOSE
     )
     return re.sub(arabicDiacritics, '', text)
 
@@ -222,6 +324,19 @@ class ArabicTextHelper(TextHelper):
 
     Returns:
       str: Normalized text.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.ArabicTextHelper import ArabicTextHelper
+
+      # Normalize common Arabic characters and optionally remove elongation.
+      instance = ArabicTextHelper()
+
+      result = instance.NormalizeArabic(text="A short example text.")
+      print(result)
+
     '''
 
     # Normalize common alef/hamza/y/ta/ka variants.
@@ -247,6 +362,19 @@ class ArabicTextHelper(TextHelper):
 
     Returns:
       str: String where Arabic/Persian digits are mapped to ASCII digits.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.ArabicTextHelper import ArabicTextHelper
+
+      # Convert Arabic-Indic and Persian digits to Western digits (0-9).
+      instance = ArabicTextHelper()
+
+      result = instance.ArabicToEnglishNumbers(text="A short example text.")
+      print(result)
+
     '''
 
     # Arabic-Indic digits and Eastern Arabic (Persian) digits.
@@ -269,6 +397,19 @@ class ArabicTextHelper(TextHelper):
 
     Returns:
       bool: True if any Arabic-range character is present, False otherwise.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.ArabicTextHelper import ArabicTextHelper
+
+      # Heuristic check whether a string contains Arabic characters.
+      instance = ArabicTextHelper()
+
+      result = instance.IsArabic(text="A short example text.")
+      print(result)
+
     '''
 
     return bool(re.search(r"[\u0600-\u06FF]", text))
@@ -287,6 +428,19 @@ class ArabicTextHelper(TextHelper):
     ----
       This is an intentionally lightweight tokenizer. For advanced tokenization
       consider using language-specific tokenizers (Farasa, Camel Tools, etc.).
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.ArabicTextHelper import ArabicTextHelper
+
+      # Simple Arabic tokenizer: extract contiguous Arabic letter sequences as tokens.
+      instance = ArabicTextHelper()
+
+      result = instance.TokenizeArabic(text="A short example text.")
+      print(result)
+
     '''
 
     # Find sequences of Arabic letters and return them as tokens.
@@ -314,6 +468,19 @@ class ArabicTextHelper(TextHelper):
 
     Returns:
       str: Cleaned and normalized text.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.ArabicTextHelper import ArabicTextHelper
+
+      # Run a compact cleaning pipeline on a single text string.
+      instance = ArabicTextHelper()
+
+      result = instance.CleanAndNormalize(text="A short example text.")
+      print(result)
+
     '''
 
     if (text is None):
@@ -344,6 +511,19 @@ class ArabicTextHelper(TextHelper):
 
     Returns:
       str: String containing only Arabic letters (and spaces if requested).
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.ArabicTextHelper import ArabicTextHelper
+
+      # Remove characters that are not in the Arabic Unicode block.
+      instance = ArabicTextHelper()
+
+      result = instance.StripNonArabic(text="A short example text.")
+      print(result)
+
     '''
 
     if (text is None):
@@ -362,6 +542,19 @@ class ArabicTextHelper(TextHelper):
 
     Returns:
       float: Fraction in [0,1] of characters that are Arabic. Returns 0.0 for empty input.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.ArabicTextHelper import ArabicTextHelper
+
+      # Compute the ratio of Arabic characters to all characters in the string.
+      instance = ArabicTextHelper()
+
+      result = instance.ArabicCharRatio(text="A short example text.")
+      print(result)
+
     '''
 
     if (not text):
@@ -382,6 +575,19 @@ class ArabicTextHelper(TextHelper):
 
     Returns:
       int: Number of Arabic word tokens found.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.ArabicTextHelper import ArabicTextHelper
+
+      # Count Arabic words/tokens in a string using the lightweight tokenizer.
+      instance = ArabicTextHelper()
+
+      result = instance.ArabicWordCount(text="A short example text.")
+      print(result)
+
     '''
 
     if (not text):
@@ -403,6 +609,19 @@ class ArabicTextHelper(TextHelper):
     Note
     ----
       This operates on the concatenated Arabic tokens (spaces removed) to produce contiguous character n-grams.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.ArabicTextHelper import ArabicTextHelper
+
+      # Return character n-grams from the Arabic-only content of the text.
+      instance = ArabicTextHelper()
+
+      result = instance.GetArabicCharNGrams(text="A short example text.")
+      print(result)
+
     '''
 
     if (not text or n <= 0):
@@ -422,6 +641,19 @@ class ArabicTextHelper(TextHelper):
 
     Returns:
       str: String with emojis removed.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.ArabicTextHelper import ArabicTextHelper
+
+      # Remove emoji characters from a string.
+      instance = ArabicTextHelper()
+
+      result = instance.RemoveEmojis(text="A short example text.")
+      print(result)
+
     '''
 
     import emoji
@@ -436,11 +668,27 @@ if __name__ == "__main__":
   sample = "مرحبا!!! هذا اختبار 😊 #هاشتاق @user ١٢٣٤٥٦"
   print("Original:", sample)
 
+  # Use the shared SafeCall from HMB.LoggingHelper (single canonical implementation).
+  from HMB.LoggingHelper import SafeCall as _SafeCallDemo
 
-  # Use the shared SafeCall from HMB.Utils (fixes the duplicated placeholder copy).
-  from HMB.Utils import SafeCall as _SafeCallDemo
+
   def SafeCall(name, fn, *args, **kwargs):
-    '''Demo wrapper delegating to HMB.Utils.SafeCall.'''
+    r'''
+    Demo wrapper delegating to HMB.LoggingHelper.SafeCall.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.ArabicTextHelper import SafeCall
+
+      # Demo wrapper delegating to HMB.LoggingHelper.SafeCall.
+      SafeCall(
+      name=None,
+      fn=lambda x: x,
+      )
+
+    '''
     return _SafeCallDemo(name, fn, *args, **kwargs)
 
 

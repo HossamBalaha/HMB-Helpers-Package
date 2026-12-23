@@ -30,8 +30,8 @@ lint:  ## Enforce the pyflakes gates: no undefined names; findings within the bu
 	fi
 	@echo "OK: no undefined names and findings within budget"
 
-type:  ## Run the mypy typing pilot on the fully-annotated module.
-	python -m mypy HMB/Utils.py
+type:  ## Run the mypy typing pilot on the fully-annotated utility modules.
+	python -m mypy HMB/LoggingHelper.py HMB/FileSystemHelper.py HMB/NumericHelper.py HMB/CollectionsHelper.py HMB/TimingHelper.py
 
 check:  ## Run the repository structure checks.
 	python .github/scripts/check_repo.py

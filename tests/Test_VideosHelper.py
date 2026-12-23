@@ -10,6 +10,7 @@ from HMB.VideosHelper import VideosHelper
 class TestVideosHelper(unittest.TestCase):
   r'''
   Unit tests for VideosHelper using mocks to avoid heavy I/O.
+
   '''
 
   def setUp(self):

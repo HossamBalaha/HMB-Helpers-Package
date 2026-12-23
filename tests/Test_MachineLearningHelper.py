@@ -17,6 +17,7 @@ class TestMachineLearningHelper(unittest.TestCase):
   r'''
   Edge-case tests for MachineLearningHelper utilities focusing on input validation
   and behavior with empty/small datasets. Uses mocks where external libs are heavy.
+
   '''
 
   def setUp(self):
@@ -75,12 +76,40 @@ class TestMachineLearningHelperExtra(unittest.TestCase):
   def test_get_filtered_classifiers_with_custom_list(self):
     # Prepare a fake all_estimators return value
     class FakeClassifierA:
+      r'''
+      Represent the fake classifier a component.
+
+      Examples
+      --------
+      .. code-block:: python
+
+        from HMB.Test_MachineLearningHelper import FakeClassifierA
+
+        # Construct the fake classifier a component.
+        instance = FakeClassifierA()
+        print(instance)
+
+      '''
       __module__ = "sklearn.fake"
 
       def __init__(self):
         pass
 
     class FakeClassifierB:
+      r'''
+      Represent the fake classifier b component.
+
+      Examples
+      --------
+      .. code-block:: python
+
+        from HMB.Test_MachineLearningHelper import FakeClassifierB
+
+        # Construct the fake classifier b component.
+        instance = FakeClassifierB()
+        print(instance)
+
+      '''
       __module__ = "sklearn.fake"
 
       def __init__(self, base_estimator=None):

@@ -133,7 +133,9 @@ atomic rename:
 
 .. code-block:: python
 
-   from HMB.Utils import AtomicWriteJson, EnsureDirectory, TimerContext
+   from HMB.SerializationHelper import AtomicWriteJson
+   from HMB.FileSystemHelper import EnsureDirectory
+   from HMB.TimingHelper import TimerContext
 
    EnsureDirectory("outputs/run-001")
 
@@ -147,12 +149,12 @@ atomic rename:
 5. Silence package output when you need quiet logs
 --------------------------------------------------
 
-All package console output goes through :func:`HMB.Utils.fprint`, which honors
+All package console output goes through :func:`~HMB.LoggingHelper.fprint`, which honors
 a package-wide verbosity switch:
 
 .. code-block:: python
 
-   from HMB.Utils import SetVerbosity, GetVerbosity
+   from HMB.LoggingHelper import SetVerbosity, GetVerbosity
 
    SetVerbosity(0)          # Silent: pipelines stop printing progress.
    SetVerbosity(1)          # Default: identical to the historical behavior.
@@ -162,5 +164,5 @@ Where to go next
 ----------------
 
 - :doc:`EXAMPLES_GUIDE` — the runnable demo scripts shipped under ``HMB/Examples``.
-- :doc:`Utils` — the general-purpose utility functions used above.
+- :doc:`TimingHelper` — the timing and retry utilities used above.
 - :doc:`FAQ` — installation variants, optional frameworks, common pitfalls.

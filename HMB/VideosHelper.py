@@ -1,5 +1,12 @@
+r'''
+Helper module of the HMB Helpers Package covering videos helper.
+
+'''
+
 import cv2
 import numpy as np
+
+from HMB.ImagesHelper import _HasOpenCV  # Canonical OpenCV probe (single implementation).
 
 
 class VideosHelper(object):
@@ -23,6 +30,19 @@ class VideosHelper(object):
     - GetVideoFrameIndexRange(video, frameTimeRange)
     - GetVideoFrameTimeRange(video, frameIndexRange)
     - GetVideoFrameRange(video, frameIndexRange)
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.VideosHelper import VideosHelper
+
+    # VideosHelper: Helpers for common video operations using OpenCV.
+    instance = VideosHelper()
+
+    result = instance.ReadVideo(videoPath="path/to/input")
+    print(result)
+
   '''
 
   def ReadVideo(self, videoPath):
@@ -34,6 +54,19 @@ class VideosHelper(object):
 
     Returns:
       cv2.VideoCapture: Opened video capture object.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.VideosHelper import VideosHelper
+
+      # Open a video file and return a cv2.VideoCapture object.
+      instance = VideosHelper()
+
+      result = instance.ReadVideo(videoPath="path/to/input")
+      print(result)
+
     '''
 
     video = cv2.VideoCapture(videoPath)
@@ -53,8 +86,23 @@ class VideosHelper(object):
       fps (float): Frames per second.
       frameSize (tuple): (width, height) of the frames.
       fourccType (str): FourCC codec string (default "mp4v").
-    Returns:
-      None.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.VideosHelper import VideosHelper
+
+      # Write a sequence of frames to a video file.
+      instance = VideosHelper()
+
+      instance.WriteVideo(
+      videoPath="path/to/input",
+      frames=[1, 2, 3],
+      fps=16000,
+      frameSize=(1, 2),
+      )
+
     '''
 
     # fourccType can be: DIVX, XVID, MJPG, X264, WMV1, WMV2, I420.
@@ -71,8 +119,21 @@ class VideosHelper(object):
     Parameters:
       video (cv2.VideoCapture): Video capture object.
       frameIndex (int): Index of the frame to display.
-    Returns:
-      None.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.VideosHelper import VideosHelper
+
+      # Display a single frame from a video using OpenCV GUI (blocking until a key press).
+      instance = VideosHelper()
+
+      instance.ShowVideo(
+      video=None,
+      frameIndex=1,
+      )
+
     '''
 
     frame = self.GetVideoFrame(video, frameIndex)
@@ -87,8 +148,21 @@ class VideosHelper(object):
     Parameters:
       video (cv2.VideoCapture): Video capture object.
       frameIndexRange (Iterable): Iterable of frame indices to display.
-    Returns:
-      None.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.VideosHelper import VideosHelper
+
+      # Display multiple frames by index range.
+      instance = VideosHelper()
+
+      instance.ShowVideoFrames(
+      video=None,
+      frameIndexRange=[1, 2, 3],
+      )
+
     '''
 
     for frameIndex in frameIndexRange:
@@ -103,6 +177,19 @@ class VideosHelper(object):
 
     Returns:
       list: List of frames as NumPy arrays.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.VideosHelper import VideosHelper
+
+      # Read all frames from an opened `cv2.VideoCapture` into a list.
+      instance = VideosHelper()
+
+      result = instance.GetVideoFrames(video=None)
+      print(result)
+
     '''
 
     frames = []
@@ -122,6 +209,19 @@ class VideosHelper(object):
 
     Returns:
       int: Total number of frames (may be 0 for some live streams).
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.VideosHelper import VideosHelper
+
+      # Get the total frame count of a video.
+      instance = VideosHelper()
+
+      result = instance.GetVideoFramesCount(video=None)
+      print(result)
+
     '''
 
     framesCount = int(video.get(cv2.CAP_PROP_FRAME_COUNT))
@@ -136,6 +236,19 @@ class VideosHelper(object):
 
     Returns:
       float: FPS value.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.VideosHelper import VideosHelper
+
+      # Return the frames-per-second (FPS) rate for the video.
+      instance = VideosHelper()
+
+      result = instance.GetVideoFPS(video=None)
+      print(result)
+
     '''
 
     fps = video.get(cv2.CAP_PROP_FPS)
@@ -150,6 +263,19 @@ class VideosHelper(object):
 
     Returns:
       tuple: (width, height) in pixels.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.VideosHelper import VideosHelper
+
+      # Get the video frame size as (width, height).
+      instance = VideosHelper()
+
+      result = instance.GetVideoFrameSize(video=None)
+      print(result)
+
     '''
 
     width = int(video.get(cv2.CAP_PROP_FRAME_WIDTH))
@@ -165,6 +291,19 @@ class VideosHelper(object):
 
     Returns:
       str: Frame size string.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.VideosHelper import VideosHelper
+
+      # Return a human-readable frame size string like "640x480".
+      instance = VideosHelper()
+
+      result = instance.GetVideoFrameSizeString(video=None)
+      print(result)
+
     '''
 
     (width, height) = self.GetVideoFrameSize(video)
@@ -180,6 +319,19 @@ class VideosHelper(object):
 
     Returns:
       float: Duration in seconds.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.VideosHelper import VideosHelper
+
+      # Estimate video duration in seconds using frame count and fps.
+      instance = VideosHelper()
+
+      result = instance.GetVideoDuration(video=None)
+      print(result)
+
     '''
 
     framesCount = self.GetVideoFramesCount(video)
@@ -197,6 +349,22 @@ class VideosHelper(object):
 
     Returns:
       numpy.ndarray: Frame image array (BGR color by OpenCV convention).
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.VideosHelper import VideosHelper
+
+      # Retrieve a specific frame by index from an opened video.
+      instance = VideosHelper()
+
+      result = instance.GetVideoFrame(
+      video=None,
+      frameIndex=1,
+      )
+      print(result)
+
     '''
 
     video.set(cv2.CAP_PROP_POS_FRAMES, frameIndex)
@@ -213,6 +381,22 @@ class VideosHelper(object):
 
     Returns:
       float: Timestamp in seconds.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.VideosHelper import VideosHelper
+
+      # Convert a frame index to its timestamp (in seconds) using FPS.
+      instance = VideosHelper()
+
+      result = instance.GetVideoFrameTime(
+      video=None,
+      frameIndex=1,
+      )
+      print(result)
+
     '''
 
     fps = self.GetVideoFPS(video)
@@ -229,6 +413,22 @@ class VideosHelper(object):
 
     Returns:
       float: Frame index (may be fractional).
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.VideosHelper import VideosHelper
+
+      # Convert a timestamp (seconds) to a fractional frame index.
+      instance = VideosHelper()
+
+      result = instance.GetVideoFrameIndex(
+      video=None,
+      frameTime=0.5,
+      )
+      print(result)
+
     '''
 
     fps = self.GetVideoFPS(video)
@@ -245,6 +445,22 @@ class VideosHelper(object):
 
     Returns:
       list: List of frame indices (may be fractional).
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.VideosHelper import VideosHelper
+
+      # Convert a list/iterable of timestamps to frame indices.
+      instance = VideosHelper()
+
+      result = instance.GetVideoFrameIndexRange(
+      video=None,
+      frameTimeRange=[1, 2, 3],
+      )
+      print(result)
+
     '''
 
     fps = self.GetVideoFPS(video)
@@ -261,6 +477,22 @@ class VideosHelper(object):
 
     Returns:
       list: List of timestamps in seconds.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.VideosHelper import VideosHelper
+
+      # Convert a list/iterable of frame indices to timestamps.
+      instance = VideosHelper()
+
+      result = instance.GetVideoFrameTimeRange(
+      video=None,
+      frameIndexRange=[1, 2, 3],
+      )
+      print(result)
+
     '''
 
     fps = self.GetVideoFPS(video)
@@ -277,6 +509,22 @@ class VideosHelper(object):
 
     Returns:
       list: List of frames as NumPy arrays.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.VideosHelper import VideosHelper
+
+      # Retrieve multiple frames by their indices and return them as a list.
+      instance = VideosHelper()
+
+      result = instance.GetVideoFrameRange(
+      video=None,
+      frameIndexRange=[1, 2, 3],
+      )
+      print(result)
+
     '''
 
     frames = []
@@ -284,7 +532,6 @@ class VideosHelper(object):
       frame = self.GetVideoFrame(video, frameIndex)
       frames.append(frame)
     return frames
-
 
   def GetVideoMetadata(self, videoPath):
     r'''
@@ -301,8 +548,16 @@ class VideosHelper(object):
       dict: Keys "width", "height", "frameCount", "fps", "codec", "durationSeconds".
       Unreadable files return a dict with "error" set instead of raising.
 
-    Examples:
-      meta = VideosHelper.GetVideoMetadata("clip.mp4")
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.VideosHelper import VideosHelper
+
+      videos = VideosHelper()
+      meta = videos.GetVideoMetadata("clip.mp4")
+      print(meta)
+
     '''
 
     # Open the capture and validate it.
@@ -322,11 +577,11 @@ class VideosHelper(object):
     # Duration follows from count and rate; guard against a zero fps.
     duration = (frameCount / fps) if (fps and fps > 0) else 0.0
     return {
-      "width": width,
-      "height": height,
-      "frameCount": frameCount,
-      "fps": float(fps),
-      "codec": codec,
+      "width"          : width,
+      "height"         : height,
+      "frameCount"     : frameCount,
+      "fps"            : float(fps),
+      "codec"          : codec,
       "durationSeconds": round(duration, 3),
     }
 
@@ -351,6 +606,23 @@ class VideosHelper(object):
     Raises:
       FileNotFoundError: If the source video cannot be opened.
       RuntimeError: If the output writer cannot be created.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.VideosHelper import VideosHelper
+
+      # Re-encode a video at a new resolution.
+      instance = VideosHelper()
+
+      result = instance.ResizeVideo(
+      inputPath="path/to/input",
+      outputPath="output",
+      targetSize=256,
+      )
+      print(result)
+
     '''
 
     # Open and validate the source.
@@ -397,6 +669,22 @@ class VideosHelper(object):
     Raises:
       ValueError: If fewer than two videos are given or the formats differ.
       FileNotFoundError: If any video cannot be opened.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.VideosHelper import VideosHelper
+
+      # Concatenate videos with identical frame size and rate into one file.
+      instance = VideosHelper()
+
+      result = instance.ConcatenateVideos(
+      videoPaths=[1, 2, 3],
+      outputPath="output",
+      )
+      print(result)
+
     '''
 
     # At least two videos are needed to concatenate.
@@ -433,11 +721,29 @@ class VideosHelper(object):
     writer.release()
     return outputPath
 
+
 if __name__ == "__main__":
-  # Use the shared SafeCall from HMB.Utils (fixes the duplicated placeholder copy).
-  from HMB.Utils import SafeCall as _SafeCallDemo
+  # Use the shared SafeCall from HMB.LoggingHelper (single canonical implementation).
+  from HMB.LoggingHelper import SafeCall as _SafeCallDemo
+
+
   def SafeCall(name, fn, *args, **kwargs):
-    '''Demo wrapper delegating to HMB.Utils.SafeCall.'''
+    r'''
+    Demo wrapper delegating to HMB.LoggingHelper.SafeCall.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.VideosHelper import SafeCall
+
+      # Demo wrapper delegating to HMB.LoggingHelper.SafeCall.
+      SafeCall(
+      name=None,
+      fn=lambda x: x,
+      )
+
+    '''
     return _SafeCallDemo(name, fn, *args, **kwargs)
 
 
@@ -447,9 +753,40 @@ if __name__ == "__main__":
     MockVideo: building block of the HMB Helpers Package.
 
     This class implements one self-contained component. Public methods: read, set, get.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.VideosHelper import MockVideo
+
+      # MockVideo: building block of the HMB Helpers Package.
+      instance = MockVideo(frames=None)
+
+      result = instance.read()
+      print(result)
+
     '''
 
     def __init__(self, frames, fps=30.0):
+      r'''
+      Initialize the instance.
+
+      Parameters:
+        frames (Any): Value supplied by the caller.
+        fps (Any, Optional): Value supplied by the caller. Default is 30.0.
+
+      Examples
+      --------
+      .. code-block:: python
+
+        from HMB.VideosHelper import MockVideo
+
+        # Initialize the mock video instance.
+        instance = MockVideo(frames=None)
+        print(instance)
+
+      '''
       self._frames = list(frames)
       self._fps = float(fps)
       self._pos = 0
@@ -462,6 +799,19 @@ if __name__ == "__main__":
 
       Returns:
         a sequence.
+
+      Examples
+      --------
+      .. code-block:: python
+
+        from HMB.VideosHelper import MockVideo
+
+        # Execute ``read``.
+        instance = MockVideo(frames=None)
+
+        result = instance.read()
+        print(result)
+
       '''
 
       if self._pos < len(self._frames):
@@ -482,9 +832,24 @@ if __name__ == "__main__":
 
       Returns:
         None. The procedure only produces side effects.
+
+      Examples
+      --------
+      .. code-block:: python
+
+        from HMB.VideosHelper import MockVideo
+
+        # Execute ``set``.
+        instance = MockVideo(frames=None)
+
+        instance.set(
+        prop=None,
+        value=None,
+        )
+
       '''
 
-      # Only support setting frame position
+      # Only support setting frame position.
       if prop == 1 or getattr(prop, "name", None) == "CAP_PROP_POS_FRAMES":
         try:
           self._pos = int(value)
@@ -502,25 +867,38 @@ if __name__ == "__main__":
 
       Returns:
         one of: a computed value; an int; constant (int).
+
+      Examples
+      --------
+      .. code-block:: python
+
+        from HMB.VideosHelper import MockVideo
+
+        # Execute ``get``.
+        instance = MockVideo(frames=None)
+
+        result = instance.get(prop=None)
+        print(result)
+
       '''
 
       # Map common CAP_PROP_* codes that OpenCV uses; use numeric constants if available.
-      # We will accept integer codes for CAP_PROP_FRAME_COUNT=7, CAP_PROP_FPS=5, CAP_PROP_FRAME_WIDTH=3, CAP_PROP_FRAME_HEIGHT=4
+      # We will accept integer codes for CAP_PROP_FRAME_COUNT=7, CAP_PROP_FPS=5, CAP_PROP_FRAME_WIDTH=3, CAP_PROP_FRAME_HEIGHT=4.
       try:
         code = int(prop)
       except Exception:
         code = None
-      # Common OpenCV property codes
-      if (code == 7):  # CAP_PROP_FRAME_COUNT
+      # Common OpenCV property codes.
+      if (code == 7):  # CAP_PROP_FRAME_COUNT.
         return len(self._frames)
-      if (code == 5):  # CAP_PROP_FPS
+      if (code == 5):  # CAP_PROP_FPS.
         return self._fps
-      if (code == 3):  # CAP_PROP_FRAME_WIDTH
+      if (code == 3):  # CAP_PROP_FRAME_WIDTH.
         # Assume frames are numpy arrays HxWxC.
         if (len(self._frames) > 0):
           return self._frames[0].shape[1]
         return 0
-      if (code == 4):  # CAP_PROP_FRAME_HEIGHT
+      if (code == 4):  # CAP_PROP_FRAME_HEIGHT.
         if (len(self._frames) > 0):
           return self._frames[0].shape[0]
         return 0
@@ -530,7 +908,7 @@ if __name__ == "__main__":
 
   vh = VideosHelper()
 
-  # Create a few dummy frames (small RGB images)
+  # Create a few dummy frames (small RGB images).
   frames = [np.zeros((10, 16, 3), dtype=np.uint8) + i for i in range(3)]
   mock = MockVideo(frames, fps=10.0)
 
@@ -559,28 +937,6 @@ if __name__ == "__main__":
   print("VideosHelper demo completed.")
 
 
-def _HasOpenCV():
-  r'''
-  Probe for an importable OpenCV without raising.
-
-  Returns:
-    bool: True when `import cv2` succeeded at least once in this process.
-
-  Examples:
-    >>> isinstance(_HasOpenCV, bool)
-    True
-  '''
-  try:
-    import cv2 as _cv2Probe
-    return (_cv2Probe is not None)
-  except Exception:
-    return False
-
-
-# ---------------------------------------------------------------------------
-# additions: frame sampling and synthesis helpers. OpenCV stays a
-# lazy import — every function raises a clear error when it is missing.
-# ---------------------------------------------------------------------------
 def ExtractFrames(videoPath, everyNFrames=1, maxFrames=None, indices=None):
   r'''
   Sample frames from a video: strided, capped, or by explicit index list.
@@ -599,13 +955,18 @@ def ExtractFrames(videoPath, everyNFrames=1, maxFrames=None, indices=None):
   Raises:
     ValueError: If the video cannot be opened or OpenCV is unavailable.
 
-  Examples:
-    >>> # Requires OpenCV; raises a clear ValueError otherwise.
-    >>> try:
-    ...     ExtractFrames("missing.mp4", everyNFrames=4)
-    ... except ValueError as e:
-    ...     print("requires OpenCV" in str(e) or "could not open" in str(e))
-    True
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.VideosHelper import ExtractFrames
+
+    # Requires OpenCV; raises a clear ValueError otherwise.
+    try:
+      ExtractFrames("missing.mp4", everyNFrames=4)
+    except ValueError as e:
+      print("requires OpenCV" in str(e) or "could not open" in str(e))  # True
+
   '''
   if (not _HasOpenCV()):
     raise ValueError("ExtractFrames requires OpenCV (pip install hmb-helpers[cv]).")
@@ -648,8 +1009,13 @@ def GetFrameAtTime(videoPath, timeSeconds, fpsHint=None):
   Raises:
     ValueError: If the video cannot be opened or the timestamp is negative.
 
-  Examples:
-    >>> GetFrameAtTime("nonexistent.mp4", 1.0)  # doctest: +SKIP
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.VideosHelper import GetFrameAtTime
+    GetFrameAtTime("nonexistent.mp4", 1.0)
+
   '''
   if (not _HasOpenCV()):
     raise ValueError("GetFrameAtTime requires OpenCV (pip install hmb-helpers[cv]).")
@@ -684,8 +1050,13 @@ def CreateVideoFromImages(images, outputPath, fps=24, isColor=True):
   Returns:
     dict: ``{"path", "frameCount", "size"}``.
   Raises:
-  Examples:
-    >>> CreateVideoFromImages([], "x.mp4")  # doctest: +SKIP
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.VideosHelper import CreateVideoFromImages
+    CreateVideoFromImages([], "x.mp4")
+
   '''
   import numpy as np
   if (not _HasOpenCV()):

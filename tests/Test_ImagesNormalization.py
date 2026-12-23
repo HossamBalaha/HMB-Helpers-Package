@@ -8,6 +8,7 @@ class TestImagesNormalization(unittest.TestCase):
   '''
   Unit tests for ImagesNormalization utilities.
   Focus on RGB/LAB conversions and ReinhardColorNormalization.
+
   '''
 
   def setUp(self):

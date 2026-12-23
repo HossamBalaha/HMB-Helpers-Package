@@ -1,7 +1,7 @@
 # Multi-Channel Feature Extraction on a Dataset (`Apply_Multi_Channel_Feature_Extractor_On_Dataset.py`)
 
 > **Companion example:** [`HMB/Examples/Apply_Multi_Channel_Feature_Extractor_On_Dataset.py`](https://github.com/HossamBalaha/HMB-Helpers-Package/blob/main/HMB/Examples/Apply_Multi_Channel_Feature_Extractor_On_Dataset.py)
-> **Modules used:** `HMB.ImagesHelper` (`MultiChannelFeatureExtractor`), `HMB.Initializations`, `HMB.Utils`
+> **Modules used:** `HMB.ImagesHelper` (`MultiChannelFeatureExtractor`), `HMB.Initializations`, `HMB.LoggingHelper`
 > **Audience:** researchers converting an ImageFolder dataset into feature-channel images for downstream training.
 
 ---

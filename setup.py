@@ -70,7 +70,9 @@ setup(
   # ✅ Minimal core: only what's needed for basic imports.
   install_requires=[
     # Updated minima to match the pinned development environment in requirements.txt.
-    "numpy>=1.26.4,<2",
+    # NumPy 1.x and 2.x are both exercised by the test suite; the dev lock in
+    # requirements.txt stays at 1.26.4 for reproducible CI runs.
+    "numpy>=1.26.4,<3",
     "pillow>=12.2.0",
     "pyyaml>=6.0.3",
     "pandas>=2.3.3",
@@ -89,9 +91,9 @@ setup(
 
     # Image processing & computer vision.
     "cv"          : [
-      "opencv-python>=4.13.0.92",
-      "opencv-python-headless>=4.13.0.92",
-      "opencv-contrib-python>=4.13.0.92",
+      "opencv-python>=5.1.0.95",
+      "opencv-python-headless>=5.1.0.95",
+      "opencv-contrib-python>=5.1.0.95",
       "imagehash>=4.3.2",
       "brisque>=0.2.0",
       "simpleitk>=2.5.4",
@@ -178,7 +180,7 @@ setup(
       "catboost>=1.2.10",
       "lightgbm>=4.0.0",
       "imbalanced-learn>=0.14.1",
-      "optuna>=4.8.0",
+      "optuna>=5.1.0",
       "keras-tuner>=1.4.8",
       "libsvm-official>=3.37.0",
       "spams-bin>=2.6.13",
@@ -222,7 +224,7 @@ setup(
     # Development & testing.
     "dev"         : [
       "pytest>=7.0.0",
-      "sphinx>=4.0.0",
+      "sphinx>=8.1.3",
       "black>=22.0.0",
       "flake8>=4.0.0",
       "mypy>=1.0.0",
@@ -230,7 +232,7 @@ setup(
 
     # Documentation building.
     "docs"        : [
-      "sphinx>=4.0.0",
+      "sphinx>=8.1.3",
       "sphinx-rtd-theme>=1.0.0",
       "myst-parser>=0.18.0",
     ],
@@ -245,8 +247,8 @@ setup(
       "pandas>=2.3.3",
       "scikit-learn>=1.7.2",
       "scikit-image>=0.26.0",
-      "opencv-python>=4.13.0.92",
-      "opencv-contrib-python>=4.13.0.92",
+      "opencv-python>=5.1.0.95",
+      "opencv-contrib-python>=5.1.0.95",
       "imagehash>=4.3.2",
       "brisque>=0.2.0",
       "simpleitk>=2.5.4",
@@ -286,7 +288,7 @@ setup(
       "catboost>=1.2.10",
       "lightgbm>=4.0.0",
       "imbalanced-learn>=0.14.1",
-      "optuna>=4.8.0",
+      "optuna>=5.1.0",
       "keras-tuner>=1.4.8",
       "libsvm-official>=3.37.0",
       "spams-bin>=2.6.13",

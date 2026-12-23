@@ -28,6 +28,7 @@ class TestPDFHelper(unittest.TestCase):
   r'''
   Unit tests for the PDFHelper module.
   Tests PDF reading, manipulation, and extraction functions.
+
   '''
 
   @classmethod

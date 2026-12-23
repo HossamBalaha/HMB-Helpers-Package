@@ -1,3 +1,8 @@
+r'''
+Helper module of the HMB Helpers Package covering agents helper.
+
+'''
+
 import numpy as np
 
 
@@ -5,6 +10,19 @@ class RandomAgent(object):
   r'''
   Random policy baseline that always samples from a provided sampler.
   Useful as a non-learning baseline or to perform pure exploration.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.AgentsHelper import RandomAgent
+
+    # Random policy baseline that always samples from a provided sampler.
+    instance = RandomAgent(ActionSpaceSampleFunc=lambda: 0)
+
+    result = instance.ChooseAction(state=0)
+    print(result)
+
   '''
 
   def __init__(self, ActionSpaceSampleFunc):
@@ -13,6 +31,16 @@ class RandomAgent(object):
 
     Parameters:
       ActionSpaceSampleFunc (callable): Callable returning a random action index when called.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.AgentsHelper import RandomAgent
+
+      # Initialize the RandomAgent with a callable that samples random actions.
+      instance = RandomAgent(ActionSpaceSampleFunc=lambda: 0)
+
     '''
 
     # Store the action sampler for later use.
@@ -27,6 +55,19 @@ class RandomAgent(object):
 
     Returns:
       int: Random action index returned by ActionSpaceSampleFunc.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.AgentsHelper import RandomAgent
+
+      # Return a randomly sampled action.
+      instance = RandomAgent(ActionSpaceSampleFunc=lambda: 0)
+
+      result = instance.ChooseAction(state=0)
+      print(result)
+
     '''
 
     # Delegate to the provided sampler and return the result.
@@ -53,6 +94,25 @@ class QAgent(object):
     qTable (numpy.ndarray): Array of shape (noOfStates, noOfActions) storing Q-values.
     alpha, gamma, epsilon (float): Learning and policy hyperparameters.
     ActionSpaceSampleFunc (callable): Stored reference to the sampler.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.AgentsHelper import QAgent
+
+    # Base tabular Q-agent with epsilon-greedy action selection.
+    instance = QAgent(
+      ActionSpaceSampleFunc=lambda: 0,
+      alpha=0.1,
+      gamma=0.1,
+      noOfStates=1,
+      noOfActions=1,
+    )
+
+    result = instance.ChooseAction(state=0)
+    print(result)
+
   '''
 
   def __init__(self, ActionSpaceSampleFunc, alpha, gamma, noOfStates, noOfActions, epsilon=0.1):
@@ -66,6 +126,22 @@ class QAgent(object):
       noOfStates (int): Number of discrete states.
       noOfActions (int): Number of discrete actions.
       epsilon (float, optional): Exploration probability for epsilon-greedy policy.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.AgentsHelper import QAgent
+
+      # Initialize the QAgent and allocate the Q-table.
+      instance = QAgent(
+      ActionSpaceSampleFunc=lambda: 0,
+      alpha=0.1,
+      gamma=0.1,
+      noOfStates=1,
+      noOfActions=1
+      )
+
     '''
 
     # Store the action sampler function for exploration.
@@ -92,6 +168,25 @@ class QAgent(object):
 
     Returns:
       int: Chosen action index. If exploring, result of ActionSpaceSampleFunc; otherwise the greedy action (argmax over Q-values).
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.AgentsHelper import QAgent
+
+      # Select an action using an epsilon-greedy strategy.
+      instance = QAgent(
+      ActionSpaceSampleFunc=lambda: 0,
+      alpha=0.1,
+      gamma=0.1,
+      noOfStates=1,
+      noOfActions=1,
+      )
+
+      result = instance.ChooseAction(state=0)
+      print(result)
+
     '''
 
     # Draw a uniform random number to decide exploration vs. exploitation.
@@ -113,6 +208,25 @@ class QAgent(object):
 
     Returns:
       int: Index of the action with maximal Q-value for the state. Ties are resolved by numpy.argmax (first occurrence).
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.AgentsHelper import QAgent
+
+      # Return the greedy action for the given state using the Q-table.
+      instance = QAgent(
+      ActionSpaceSampleFunc=lambda: 0,
+      alpha=0.1,
+      gamma=0.1,
+      noOfStates=1,
+      noOfActions=1,
+      )
+
+      result = instance.GetAction(state=0)
+      print(result)
+
     '''
 
     # Clip out-of-range state index to last valid.
@@ -126,6 +240,24 @@ class QLearningAgent(QAgent):
   Tabular Q-learning agent implementing the standard off-policy update.
 
   Implements the classical Q-learning update which bootstraps using the maximum action-value in the next state.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.AgentsHelper import QLearningAgent
+
+    # Tabular Q-learning agent implementing the standard off-policy update.
+    instance = QLearningAgent()
+
+    instance.UpdateParameters(
+      state=0,
+      nextState=0,
+      reward=0.5,
+      action=0,
+      nextAction=1,
+    )
+
   '''
 
   def UpdateParameters(self, state, nextState, reward, action, nextAction):
@@ -138,8 +270,24 @@ class QLearningAgent(QAgent):
       reward (float): Observed reward for the transition.
       action (int): Action index taken in ``state``.
       nextAction (int or None): Present for API parity with on-policy agents but unused by Q-learning.
-    Returns:
-      None.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.AgentsHelper import QLearningAgent
+
+      # Perform a Q-learning update for a single transition.
+      instance = QLearningAgent()
+
+      instance.UpdateParameters(
+      state=0,
+      nextState=0,
+      reward=0.5,
+      action=0,
+      nextAction=1,
+      )
+
     '''
 
     # Read the old Q-value for the state-action pair.
@@ -157,6 +305,24 @@ class SARSAAgent(QAgent):
   On-policy SARSA agent that updates using the Q-value of the next taken action.
 
   Uses the (state, action, reward, nextState, nextAction) tuple to form the TD target for on-policy updates.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.AgentsHelper import SARSAAgent
+
+    # On-policy SARSA agent that updates using the Q-value of the next taken action.
+    instance = SARSAAgent()
+
+    instance.UpdateParameters(
+      prevState=0,
+      nextState=0,
+      reward=0.5,
+      prevAction=1,
+      nextAction=1,
+    )
+
   '''
 
   def UpdateParameters(self, prevState, nextState, reward, prevAction, nextAction):
@@ -169,8 +335,24 @@ class SARSAAgent(QAgent):
       reward (float): Observed reward for the transition.
       prevAction (int): Action taken in ``prevState``.
       nextAction (int): Action taken in ``nextState`` (on-policy).
-    Returns:
-      None.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.AgentsHelper import SARSAAgent
+
+      # Perform a SARSA update for the observed transition.
+      instance = SARSAAgent()
+
+      instance.UpdateParameters(
+      prevState=0,
+      nextState=0,
+      reward=0.5,
+      prevAction=1,
+      nextAction=1,
+      )
+
     '''
 
     # Read the old Q-value for the previous state-action pair.
@@ -188,6 +370,24 @@ class ExpectedSARSAAgent(QAgent):
   Expected SARSA agent that uses the expectation under the epsilon-greedy policy as the bootstrap target.
 
   The expected value is computed exactly by accounting for the epsilon mass that is shared between greedy and non-greedy actions and handling ties.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.AgentsHelper import ExpectedSARSAAgent
+
+    # Expected SARSA agent that uses the expectation under the epsilon-greedy policy as the bootstrap ...
+    instance = ExpectedSARSAAgent()
+
+    instance.UpdateParameters(
+      prevState=0,
+      nextState=0,
+      reward=0.5,
+      prevAction=1,
+      nextAction=1,
+    )
+
   '''
 
   def UpdateParameters(self, prevState, nextState, reward, prevAction, nextAction):
@@ -200,8 +400,24 @@ class ExpectedSARSAAgent(QAgent):
       reward (float): Observed reward.
       prevAction (int): Action taken in previous state.
       nextAction (int or None): Present for API parity but unused here.
-    Returns:
-      None.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.AgentsHelper import ExpectedSARSAAgent
+
+      # Perform an Expected SARSA update using the expectation over the policy in the next state.
+      instance = ExpectedSARSAAgent()
+
+      instance.UpdateParameters(
+      prevState=0,
+      nextState=0,
+      reward=0.5,
+      prevAction=1,
+      nextAction=1,
+      )
+
     '''
 
     # Read the current Q-value for the previous state and action.
@@ -242,6 +458,25 @@ class GreedyAgent(QAgent):
   r'''
   Deterministic greedy policy that always picks the current best action.
   This convenience subclass of QAgent enforces epsilon=0 for deterministic action selection.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.AgentsHelper import GreedyAgent
+
+    # Deterministic greedy policy that always picks the current best action.
+    instance = GreedyAgent(
+      ActionSpaceSampleFunc=lambda: 0,
+      alpha=0.1,
+      gamma=0.1,
+      noOfStates=None,
+      noOfActions=None,
+    )
+
+    result = instance.ChooseAction(state=0)
+    print(result)
+
   '''
 
   def __init__(self, ActionSpaceSampleFunc, alpha, gamma, noOfStates, noOfActions):
@@ -250,6 +485,22 @@ class GreedyAgent(QAgent):
 
     Parameters:
       See QAgent.__init__ for parameter descriptions; epsilon is forced to 0.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.AgentsHelper import GreedyAgent
+
+      # Initialize GreedyAgent by calling QAgent with epsilon forced to 0.
+      instance = GreedyAgent(
+      ActionSpaceSampleFunc=lambda: 0,
+      alpha=0.1,
+      gamma=0.1,
+      noOfStates=None,
+      noOfActions=None,
+      )
+
     '''
 
     # Initialize parent QAgent with epsilon disabled for pure exploitation.
@@ -264,6 +515,25 @@ class GreedyAgent(QAgent):
 
     Returns:
       int: Index of the greedy action according to the stored Q-table.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.AgentsHelper import GreedyAgent
+
+      # Choose the greedy action deterministically.
+      instance = GreedyAgent(
+      ActionSpaceSampleFunc=lambda: 0,
+      alpha=0.1,
+      gamma=0.1,
+      noOfStates=None,
+      noOfActions=None,
+      )
+
+      result = instance.ChooseAction(state=0)
+      print(result)
+
     '''
 
     # Use QAgent's GetAction to return the greedy choice.
@@ -278,6 +548,25 @@ class SoftmaxPolicyAgent(QAgent):
   probability mass on higher-valued actions, higher values approach a
   uniform distribution. An optional small epsilon mixes the softmax
   probabilities with a uniform distribution.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.AgentsHelper import SoftmaxPolicyAgent
+
+    # Softmax (Boltzmann) policy over Q-values for stochastic action selection.
+    instance = SoftmaxPolicyAgent(
+      ActionSpaceSampleFunc=lambda: 0,
+      alpha=0.1,
+      gamma=0.1,
+      noOfStates=None,
+      noOfActions=None,
+    )
+
+    result = instance.ChooseAction(state=0)
+    print(result)
+
   '''
 
   def __init__(self, ActionSpaceSampleFunc, alpha, gamma, noOfStates, noOfActions, temperature=1.0, epsilon=0.0):
@@ -287,6 +576,22 @@ class SoftmaxPolicyAgent(QAgent):
     Parameters:
       temperature (float): Softmax temperature (must be > 0). Lower favors greedy actions.
       epsilon (float, optional): Small probability to mix the softmax distribution with a uniform distribution (default 0.0).
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.AgentsHelper import SoftmaxPolicyAgent
+
+      # Initialize the SoftmaxPolicyAgent.
+      instance = SoftmaxPolicyAgent(
+      ActionSpaceSampleFunc=lambda: 0,
+      alpha=0.1,
+      gamma=0.1,
+      noOfStates=None,
+      noOfActions=None,
+      )
+
     '''
 
     # Initialize base QAgent, use epsilon as an optional uniform-mix parameter.
@@ -303,6 +608,25 @@ class SoftmaxPolicyAgent(QAgent):
 
     Returns:
       numpy.ndarray: Probability vector summing to 1.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.AgentsHelper import SoftmaxPolicyAgent
+
+      # Numerically-stable softmax that returns a probability vector.
+      instance = SoftmaxPolicyAgent(
+      ActionSpaceSampleFunc=lambda: 0,
+      alpha=0.1,
+      gamma=0.1,
+      noOfStates=None,
+      noOfActions=None,
+      )
+
+      result = instance._softmax(logits=[1, 0, 1, 0])
+      print(result)
+
     '''
 
     # Shift logits by their max for numerical stability.
@@ -323,6 +647,25 @@ class SoftmaxPolicyAgent(QAgent):
 
     Returns:
       int: Sampled action index.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.AgentsHelper import SoftmaxPolicyAgent
+
+      # Sample an action according to the softmax policy (optionally mixed with epsilon uniform).
+      instance = SoftmaxPolicyAgent(
+      ActionSpaceSampleFunc=lambda: 0,
+      alpha=0.1,
+      gamma=0.1,
+      noOfStates=None,
+      noOfActions=None,
+      )
+
+      result = instance.ChooseAction(state=0)
+      print(result)
+
     '''
 
     # Read Q-values for the state.
@@ -348,6 +691,25 @@ class DoubleQLearningAgent(QAgent):
   On each update a random coin flip decides which table is updated; the
   other table is used to evaluate the chosen action (the Double Q-learning
   scheme described by Van Hasselt et al.).
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.AgentsHelper import DoubleQLearningAgent
+
+    # Double Q-learning agent implementing two Q-tables to reduce overestimation.
+    instance = DoubleQLearningAgent(
+      ActionSpaceSampleFunc=lambda: 0,
+      alpha=0.1,
+      gamma=0.1,
+      noOfStates=None,
+      noOfActions=None,
+    )
+
+    result = instance.ChooseAction(state=0)
+    print(result)
+
   '''
 
   def __init__(self, ActionSpaceSampleFunc, alpha, gamma, noOfStates, noOfActions, epsilon=0.1):
@@ -356,6 +718,22 @@ class DoubleQLearningAgent(QAgent):
 
     Parameters:
       See QAgent.__init__ for parameter descriptions; an additional second Q-table is allocated internally.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.AgentsHelper import DoubleQLearningAgent
+
+      # Initialize double-Q tables and parameters.
+      instance = DoubleQLearningAgent(
+      ActionSpaceSampleFunc=lambda: 0,
+      alpha=0.1,
+      gamma=0.1,
+      noOfStates=None,
+      noOfActions=None,
+      )
+
     '''
 
     # Initialize the base single QAgent with epsilon for action selection.
@@ -372,6 +750,25 @@ class DoubleQLearningAgent(QAgent):
 
     Returns:
       int: Action index chosen either randomly (with probability epsilon) or as the argmax of qTable + qTable2.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.AgentsHelper import DoubleQLearningAgent
+
+      # Choose action using the sum of both Q-tables for improved selection.
+      instance = DoubleQLearningAgent(
+      ActionSpaceSampleFunc=lambda: 0,
+      alpha=0.1,
+      gamma=0.1,
+      noOfStates=None,
+      noOfActions=None,
+      )
+
+      result = instance.ChooseAction(state=0)
+      print(result)
+
     '''
 
     # Use the sum of both tables as an estimate for action values.
@@ -397,8 +794,29 @@ class DoubleQLearningAgent(QAgent):
       reward (float): Observed reward.
       action (int): Action taken in ``state``.
       nextAction (int or None): Present for API parity; unused here.
-    Returns:
-      None.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.AgentsHelper import DoubleQLearningAgent
+
+      # Perform Double Q-learning update by randomly choosing which table to update.
+      instance = DoubleQLearningAgent(
+      ActionSpaceSampleFunc=lambda: 0,
+      alpha=0.1,
+      gamma=0.1,
+      noOfStates=None,
+      noOfActions=None,
+      )
+
+      instance.UpdateParameters(
+      state=0,
+      nextState=0,
+      reward=0.5,
+      action=0,
+      )
+
     '''
 
     # Randomly choose which table to update this step.
@@ -426,6 +844,24 @@ class QLambdaAgent(QAgent):
   Implements off-policy Q(\u03BB) with accumulating traces. The agent
   maintains an eligibility matrix of the same shape as the Q-table and
   updates all Q-values proportionally to their eligibility on each step.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.AgentsHelper import QLambdaAgent
+
+    # Q(\u03BB) agent with accumulating eligibility traces (tabular).
+    instance = QLambdaAgent(
+      ActionSpaceSampleFunc=lambda: 0,
+      alpha=0.1,
+      gamma=0.1,
+      noOfStates=None,
+      noOfActions=None,
+    )
+
+    instance.ResetTraces()
+
   '''
 
   def __init__(self, ActionSpaceSampleFunc, alpha, gamma, noOfStates, noOfActions, lambd=0.9, epsilon=0.1):
@@ -434,6 +870,22 @@ class QLambdaAgent(QAgent):
 
     Parameters:
       lambd (float): Eligibility trace decay parameter (\u03BB), typically in [0, 1].
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.AgentsHelper import QLambdaAgent
+
+      # Initialize QLambdaAgent with eligibility traces.
+      instance = QLambdaAgent(
+      ActionSpaceSampleFunc=lambda: 0,
+      alpha=0.1,
+      gamma=0.1,
+      noOfStates=None,
+      noOfActions=None,
+      )
+
     '''
 
     # Initialize base QAgent.
@@ -448,8 +900,24 @@ class QLambdaAgent(QAgent):
     Reset eligibility traces to zero.
 
     Call this at the start of each episode if episodic resets are used.
-    Returns:
-      None.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.AgentsHelper import QLambdaAgent
+
+      # Reset eligibility traces to zero.
+      instance = QLambdaAgent(
+      ActionSpaceSampleFunc=lambda: 0,
+      alpha=0.1,
+      gamma=0.1,
+      noOfStates=None,
+      noOfActions=None,
+      )
+
+      instance.ResetTraces()
+
     '''
 
     # Zero the eligibility trace matrix.
@@ -468,8 +936,30 @@ class QLambdaAgent(QAgent):
       reward (float): Observed reward.
       action (int): Action taken in ``state``.
       nextAction (int or None): Present for API parity but unused for the off-policy Q(\u03BB) update.
-    Returns:
-      None.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.AgentsHelper import QLambdaAgent
+
+      # Perform Q(\u03BB) update with accumulating traces for a single transition.
+      instance = QLambdaAgent(
+      ActionSpaceSampleFunc=lambda: 0,
+      alpha=0.1,
+      gamma=0.1,
+      noOfStates=None,
+      noOfActions=None,
+      )
+
+      instance.UpdateParameters(
+      state=0,
+      nextState=0,
+      reward=0.5,
+      action=0,
+      nextAction=1,
+      )
+
     '''
 
     # Read current Q-value for the (state, action) pair.
@@ -504,7 +994,25 @@ class SARSALambdaAgent(QAgent):
     noOfActions (int): Number of discrete actions.
     lambd (float, optional): Trace-decay parameter (default 0.9).
     epsilon (float, optional): Epsilon for epsilon-greedy policy (default 0.1).
-    trace_type (str, optional): "accumulating" or "replacing" (default "accumulating").
+    traceType (str, optional): "accumulating" or "replacing" (default "accumulating").
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.AgentsHelper import SARSALambdaAgent
+
+    # On-policy SARSA(\u03BB) agent with eligibility traces.
+    instance = SARSALambdaAgent(
+      ActionSpaceSampleFunc=lambda: 0,
+      alpha=0.1,
+      gamma=0.1,
+      noOfStates=1,
+      noOfActions=1,
+    )
+
+    instance.ResetTraces()
+
   '''
 
   def __init__(
@@ -523,6 +1031,22 @@ class SARSALambdaAgent(QAgent):
       lambd (float, optional): Trace-decay parameter for eligibility traces.
       epsilon (float, optional): Exploration probability for epsilon-greedy policy.
       traceType (str, optional): Type of eligibility traces ("accumulating" or "replacing").
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.AgentsHelper import SARSALambdaAgent
+
+      # Initialize the SARSALambdaAgent.
+      instance = SARSALambdaAgent(
+      ActionSpaceSampleFunc=lambda: 0,
+      alpha=0.1,
+      gamma=0.1,
+      noOfStates=1,
+      noOfActions=1,
+      )
+
     '''
 
     # Initialize parent QAgent.
@@ -534,8 +1058,24 @@ class SARSALambdaAgent(QAgent):
   def ResetTraces(self):
     r'''
     Zero the eligibility traces (call at episode start).
-    Returns:
-      None.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.AgentsHelper import SARSALambdaAgent
+
+      # Zero the eligibility traces (call at episode start).
+      instance = SARSALambdaAgent(
+      ActionSpaceSampleFunc=lambda: 0,
+      alpha=0.1,
+      gamma=0.1,
+      noOfStates=1,
+      noOfActions=1,
+      )
+
+      instance.ResetTraces()
+
     '''
 
     # Zero the eligibility trace matrix.
@@ -547,25 +1087,47 @@ class SARSALambdaAgent(QAgent):
 
     Parameters follow the SARSA convention; nextAction is used for the
     on-policy bootstrap.
-    Returns:
-      None.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.AgentsHelper import SARSALambdaAgent
+
+      # Perform SARSA(\u03BB) update using the on-policy TD error.
+      instance = SARSALambdaAgent(
+      ActionSpaceSampleFunc=lambda: 0,
+      alpha=0.1,
+      gamma=0.1,
+      noOfStates=1,
+      noOfActions=1,
+      )
+
+      instance.UpdateParameters(
+      prevState=0,
+      nextState=0,
+      reward=None,
+      prevAction=None,
+      nextAction=None,
+      )
+
     '''
 
-    # TD error using Q(prevState, prevAction) and Q(nextState, nextAction)
+    # TD error using Q(prevState, prevAction) and Q(nextState, nextAction).
     old = self.qTable[prevState, prevAction]
     target = reward + self.gamma * self.qTable[nextState, nextAction]
     delta = target - old
 
-    # Update eligibility traces
+    # Update eligibility traces.
     if (self.traceType == "replacing"):
       self.eligibility[prevState, prevAction] = 1.0
     else:
       self.eligibility[prevState, prevAction] += 1.0
 
-    # Update Q-values proportionally to eligibility
+    # Update Q-values proportionally to eligibility.
     self.qTable += self.alpha * delta * self.eligibility
 
-    # Decay traces
+    # Decay traces.
     self.eligibility *= (self.gamma * self.lambd)
 
 
@@ -582,6 +1144,24 @@ class MonteCarloAgent(object):
     noOfActions (int): Number of discrete actions.
     epsilon (float, optional): Epsilon for epsilon-greedy policy (default 0.1).
     useFirstVisit (bool, optional): If True use first-visit MC, otherwise every-visit.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.AgentsHelper import MonteCarloAgent
+
+    # First-visit Monte Carlo control (episodic) with incremental averaging.
+    instance = MonteCarloAgent(
+      ActionSpaceSampleFunc=lambda: 0,
+      gamma=0.1,
+      noOfStates=1,
+      noOfActions=1,
+    )
+
+    result = instance.ChooseAction(state=0)
+    print(result)
+
   '''
 
   def __init__(self, ActionSpaceSampleFunc, gamma, noOfStates, noOfActions, epsilon=0.1, useFirstVisit=True):
@@ -595,6 +1175,21 @@ class MonteCarloAgent(object):
       noOfActions (int): Number of discrete actions.
       epsilon (float, optional): Exploration probability for epsilon-greedy policy.
       useFirstVisit (bool, optional): If True use first-visit MC, otherwise every-visit.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.AgentsHelper import MonteCarloAgent
+
+      # Initialize the MonteCarloAgent.
+      instance = MonteCarloAgent(
+      ActionSpaceSampleFunc=lambda: 0,
+      gamma=0.1,
+      noOfStates=1,
+      noOfActions=1,
+      )
+
     '''
 
     # Store the action sampler function for exploration.
@@ -610,12 +1205,12 @@ class MonteCarloAgent(object):
     # Store the first-visit flag.
     self.useFirstVisit = useFirstVisit
 
-    # Q-table and counts for incremental averaging
+    # Q-table and counts for incremental averaging.
     self.qTable = np.zeros([noOfStates, noOfActions])
     self.counts = np.zeros([noOfStates, noOfActions], dtype=np.int64)
 
-    # Episode memory
-    self.episode = []  # list of (state, action, reward)
+    # Episode memory.
+    self.episode = []  # list of (state, action, reward).
 
   def ChooseAction(self, state):
     r'''
@@ -626,6 +1221,24 @@ class MonteCarloAgent(object):
 
     Returns:
       int: Chosen action index. If exploring, result of ActionSpaceSampleFunc; otherwise the greedy action (argmax over Q-values).
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.AgentsHelper import MonteCarloAgent
+
+      # Epsilon-greedy action selection based on current Q-table.
+      instance = MonteCarloAgent(
+      ActionSpaceSampleFunc=lambda: 0,
+      gamma=0.1,
+      noOfStates=1,
+      noOfActions=1,
+      )
+
+      result = instance.ChooseAction(state=0)
+      print(result)
+
     '''
 
     # Draw a uniform random number to decide exploration vs. exploitation.
@@ -646,8 +1259,27 @@ class MonteCarloAgent(object):
       state (int): State index.
       action (int): Action index.
       reward (float): Reward value.
-    Returns:
-      None.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.AgentsHelper import MonteCarloAgent
+
+      # Append a transition to the current episode buffer.
+      instance = MonteCarloAgent(
+      ActionSpaceSampleFunc=lambda: 0,
+      gamma=0.1,
+      noOfStates=1,
+      noOfActions=1,
+      )
+
+      instance.StoreTransition(
+      state=0,
+      action=0,
+      reward=0.5,
+      )
+
     '''
 
     # Append the (state, action, reward) tuple to the episode list.
@@ -657,8 +1289,23 @@ class MonteCarloAgent(object):
     r'''
     Process stored episode and perform first-visit (or every-visit)
     Monte Carlo updates, then clear the episode buffer.
-    Returns:
-      None.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.AgentsHelper import MonteCarloAgent
+
+      # Process stored episode and perform first-visit (or every-visit) Monte Carlo updates, then clear ...
+      instance = MonteCarloAgent(
+      ActionSpaceSampleFunc=lambda: 0,
+      gamma=0.1,
+      noOfStates=1,
+      noOfActions=1,
+      )
+
+      instance.EndEpisodeAndUpdate()
+
     '''
 
     G = 0.0
@@ -694,6 +1341,29 @@ class DynaQAgent(QAgent):
     noOfActions (int): Number of discrete actions.
     epsilon (float, optional): Epsilon for epsilon-greedy policy (default 0.1).
     planningSteps (int, optional): Number of model-based planning updates per real step.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.AgentsHelper import DynaQAgent
+
+    # Dyna-Q agent: model-based planning with a simple tabular model.
+    instance = DynaQAgent(
+      ActionSpaceSampleFunc=lambda: 0,
+      alpha=0.1,
+      gamma=0.1,
+      noOfStates=1,
+      noOfActions=1,
+    )
+
+    instance.UpdateParameters(
+      state=0,
+      nextState=0,
+      reward=0.5,
+      action=0,
+    )
+
   '''
 
   def __init__(self, ActionSpaceSampleFunc, alpha, gamma, noOfStates, noOfActions, epsilon=0.1, planningSteps=5):
@@ -708,13 +1378,29 @@ class DynaQAgent(QAgent):
       noOfActions (int): Number of discrete actions.
       epsilon (float, optional): Exploration probability for epsilon-greedy policy.
       planningSteps (int, optional): Number of planning steps to perform.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.AgentsHelper import DynaQAgent
+
+      # Initialize the DynaQAgent.
+      instance = DynaQAgent(
+      ActionSpaceSampleFunc=lambda: 0,
+      alpha=0.1,
+      gamma=0.1,
+      noOfStates=1,
+      noOfActions=1,
+      )
+
     '''
 
     # Initialize the base QAgent.
     super().__init__(ActionSpaceSampleFunc, alpha, gamma, noOfStates, noOfActions, epsilon=epsilon)
     # Store the number of planning steps.
     self.planningSteps = int(planningSteps)
-    # Simple model: store last seen reward and nextState for each (s,a)
+    # Simple model: store last seen reward and nextState for each (s,a).
     self.modelReward = np.zeros_like(self.qTable)
     self.modelNext = np.zeros_like(self.qTable, dtype=int)
     self.observed = np.zeros_like(self.qTable, dtype=bool)
@@ -730,21 +1416,42 @@ class DynaQAgent(QAgent):
       reward (float): Observed reward.
       action (int): Action taken in ``state``.
       nextAction (int or None): Present for API parity; unused here.
-    Returns:
-      None.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.AgentsHelper import DynaQAgent
+
+      # Perform a real experience Q-learning update, update the model, and run planningSteps simulated u...
+      instance = DynaQAgent(
+      ActionSpaceSampleFunc=lambda: 0,
+      alpha=0.1,
+      gamma=0.1,
+      noOfStates=1,
+      noOfActions=1,
+      )
+
+      instance.UpdateParameters(
+      state=0,
+      nextState=0,
+      reward=0.5,
+      action=0,
+      )
+
     '''
 
-    # Real experience Q-learning update
+    # Real experience Q-learning update.
     old = self.qTable[state, action]
     target = reward + self.gamma * np.max(self.qTable[nextState, :])
     self.qTable[state, action] = old + self.alpha * (target - old)
 
-    # Update model (simple last-observed model)
+    # Update model (simple last-observed model).
     self.modelReward[state, action] = reward
     self.modelNext[state, action] = int(nextState)
     self.observed[state, action] = True
 
-    # Planning: sample previously observed (s,a) uniformly
+    # Planning: sample previously observed (s,a) uniformly.
     seenIndices = np.argwhere(self.observed)
     if (seenIndices.size == 0):
       return
@@ -763,6 +1470,22 @@ class UCB1Agent(object):
   UCB1 multi-armed bandit agent (no states).
 
   Uses the UCB1 formula to select actions in pure bandit problems.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.AgentsHelper import UCB1Agent
+
+    # UCB1 multi-armed bandit agent (no states).
+    instance = UCB1Agent(
+      ActionSpaceSampleFunc=lambda: 0,
+      noOfActions=1,
+    )
+
+    result = instance.ChooseAction(state=0)
+    print(result)
+
   '''
 
   def __init__(self, ActionSpaceSampleFunc, noOfActions, c=1.0):
@@ -773,6 +1496,19 @@ class UCB1Agent(object):
       ActionSpaceSampleFunc (callable): Function to sample random actions.
       noOfActions (int): Number of available actions (arms).
       c (float, optional): Exploration parameter for UCB1 (default 1.0).
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.AgentsHelper import UCB1Agent
+
+      # Initialize the UCB1Agent.
+      instance = UCB1Agent(
+      ActionSpaceSampleFunc=lambda: 0,
+      noOfActions=1,
+      )
+
     '''
 
     # Store the action sampler function for exploration.
@@ -794,14 +1530,30 @@ class UCB1Agent(object):
 
     Returns:
       int: Action index selected by the UCB1 algorithm.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.AgentsHelper import UCB1Agent
+
+      # Choose an action using the UCB1 rule.
+      instance = UCB1Agent(
+      ActionSpaceSampleFunc=lambda: 0,
+      noOfActions=1,
+      )
+
+      result = instance.ChooseAction(state=0)
+      print(result)
+
     '''
 
     total = np.sum(self.counts)
-    # choose any untried action first
+    # choose any untried action first.
     for a in range(self.noOfActions):
       if (self.counts[a] == 0):
         return a
-    # compute ucb values
+    # compute ucb values.
     ucb = self.values + self.c * np.sqrt(np.log(total) / (self.counts + 1e-12))
     return int(np.argmax(ucb))
 
@@ -812,8 +1564,24 @@ class UCB1Agent(object):
     Parameters:
       action (int): Chosen action index.
       reward (float): Observed reward.
-    Returns:
-      None.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.AgentsHelper import UCB1Agent
+
+      # Update running average for the chosen arm.
+      instance = UCB1Agent(
+      ActionSpaceSampleFunc=lambda: 0,
+      noOfActions=1,
+      )
+
+      instance.UpdateParameters(
+      action=0,
+      reward=0.5,
+      )
+
     '''
 
     # Increment the count for the selected action.
@@ -828,6 +1596,29 @@ class CountBonusQLAgent(QAgent):
   Q-learning augmented with a count-based intrinsic bonus to encourage exploration.
 
   The bonus can be computed per-state or per state-action pair.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.AgentsHelper import CountBonusQLAgent
+
+    # Q-learning augmented with a count-based intrinsic bonus to encourage exploration.
+    instance = CountBonusQLAgent(
+      ActionSpaceSampleFunc=lambda: 0,
+      alpha=0.1,
+      gamma=0.1,
+      noOfStates=1,
+      noOfActions=1,
+    )
+
+    instance.UpdateParameters(
+      state=0,
+      nextState=0,
+      reward=0.5,
+      action=0,
+    )
+
   '''
 
   def __init__(
@@ -846,6 +1637,22 @@ class CountBonusQLAgent(QAgent):
       epsilon (float, optional): Exploration probability for epsilon-greedy policy.
       bonus_coef (float, optional): Coefficient for the exploration bonus.
       countType (str, optional): Type of count-based bonus ("state" or "state_action").
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.AgentsHelper import CountBonusQLAgent
+
+      # Initialize the CountBonusQLAgent.
+      instance = CountBonusQLAgent(
+      ActionSpaceSampleFunc=lambda: 0,
+      alpha=0.1,
+      gamma=0.1,
+      noOfStates=1,
+      noOfActions=1,
+      )
+
     '''
 
     # Initialize the base QAgent.
@@ -870,11 +1677,32 @@ class CountBonusQLAgent(QAgent):
       reward (float): Observed reward.
       action (int): Action taken in ``state``.
       nextAction (int or None): Present for API parity; unused here.
-    Returns:
-      None.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.AgentsHelper import CountBonusQLAgent
+
+      # Perform Q-learning update with an added exploration bonus computed from visitation counts.
+      instance = CountBonusQLAgent(
+      ActionSpaceSampleFunc=lambda: 0,
+      alpha=0.1,
+      gamma=0.1,
+      noOfStates=1,
+      noOfActions=1,
+      )
+
+      instance.UpdateParameters(
+      state=0,
+      nextState=0,
+      reward=0.5,
+      action=0,
+      )
+
     '''
 
-    # increment counts for the nextState or (state,action)
+    # increment counts for the nextState or (state,action).
     if (self.countType == "state"):
       self.counts[nextState] += 1
       cnt = self.counts[nextState]
@@ -898,6 +1726,25 @@ class NStepTDAgent(object):
   n-step on-policy TD agent (n-step SARSA style).
 
   Maintains a buffer of recent transitions and performs n-step updates.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.AgentsHelper import NStepTDAgent
+
+    # n-step on-policy TD agent (n-step SARSA style).
+    instance = NStepTDAgent(
+      ActionSpaceSampleFunc=lambda: 0,
+      alpha=0.1,
+      gamma=0.1,
+      noOfStates=1,
+      noOfActions=1,
+    )
+
+    result = instance.ChooseAction(state=0)
+    print(result)
+
   '''
 
   def __init__(self, ActionSpaceSampleFunc, alpha, gamma, noOfStates, noOfActions, n=3, epsilon=0.1):
@@ -912,6 +1759,22 @@ class NStepTDAgent(object):
       noOfActions (int): Number of discrete actions.
       n (int, optional): Number of steps for n-step TD updates (default 3).
       epsilon (float, optional): Exploration probability for epsilon-greedy policy.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.AgentsHelper import NStepTDAgent
+
+      # Initialize the NStepTDAgent.
+      instance = NStepTDAgent(
+      ActionSpaceSampleFunc=lambda: 0,
+      alpha=0.1,
+      gamma=0.1,
+      noOfStates=1,
+      noOfActions=1,
+      )
+
     '''
 
     # Store the action sampler function for exploration.
@@ -931,7 +1794,7 @@ class NStepTDAgent(object):
 
     # Allocate the Q-table initialized to zeros.
     self.qTable = np.zeros([noOfStates, noOfActions])
-    # buffers
+    # buffers.
     self.states = []
     self.actions = []
     self.rewards = []
@@ -945,6 +1808,25 @@ class NStepTDAgent(object):
 
     Returns:
       int: Chosen action index. If exploring, result of ActionSpaceSampleFunc; otherwise the greedy action (argmax over Q-values).
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.AgentsHelper import NStepTDAgent
+
+      # Select an action using an epsilon-greedy strategy.
+      instance = NStepTDAgent(
+      ActionSpaceSampleFunc=lambda: 0,
+      alpha=0.1,
+      gamma=0.1,
+      noOfStates=1,
+      noOfActions=1,
+      )
+
+      result = instance.ChooseAction(state=0)
+      print(result)
+
     '''
 
     # Draw a uniform random number to decide exploration vs. exploitation.
@@ -969,8 +1851,30 @@ class NStepTDAgent(object):
       action (int): Action taken in ``state``.
       nextAction (int): Action taken in ``nextState`` (on-policy).
       done (bool, optional): Flag indicating episode termination (default False).
-    Returns:
-      None.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.AgentsHelper import NStepTDAgent
+
+      # Step the agent with a (state, action, reward) sample and perform any ready n-step updates.
+      instance = NStepTDAgent(
+      ActionSpaceSampleFunc=lambda: 0,
+      alpha=0.1,
+      gamma=0.1,
+      noOfStates=1,
+      noOfActions=1,
+      )
+
+      instance.UpdateParameters(
+      state=0,
+      nextState=0,
+      reward=0.5,
+      action=0,
+      nextAction=1,
+      )
+
     '''
 
     # Append transition.
@@ -1028,12 +1932,46 @@ class PrioritizedSweepingAgent(QAgent):
     epsilon (float, optional): Epsilon for epsilon-greedy action selection (default 0.1).
     planningSteps (int, optional): Number of prioritized-planning iterations to perform per real update (default 5).
     theta (float, optional): Priority threshold; only priorities greater than theta are pushed (default 1e-4).
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.AgentsHelper import PrioritizedSweepingAgent
+
+    # Prioritized Sweeping agent (model-based planning with prioritized updates).
+    instance = PrioritizedSweepingAgent(
+      ActionSpaceSampleFunc=lambda: 0,
+      alpha=0.1,
+      gamma=0.1,
+      noOfStates=None,
+      noOfActions=None,
+    )
+
+    instance.ResetModel()
+
   '''
 
   def __init__(self, ActionSpaceSampleFunc, alpha, gamma, noOfStates, noOfActions, epsilon=0.1, planningSteps=5,
                theta=1e-4):
     r'''
     Initialize PrioritizedSweepingAgent and allocate model/priorities.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.AgentsHelper import PrioritizedSweepingAgent
+
+      # Initialize PrioritizedSweepingAgent and allocate model/priorities.
+      instance = PrioritizedSweepingAgent(
+      ActionSpaceSampleFunc=lambda: 0,
+      alpha=0.1,
+      gamma=0.1,
+      noOfStates=None,
+      noOfActions=None,
+      )
+
     '''
 
     super().__init__(ActionSpaceSampleFunc, alpha, gamma, noOfStates, noOfActions, epsilon=epsilon)
@@ -1051,12 +1989,46 @@ class PrioritizedSweepingAgent(QAgent):
     self.pq = []
 
   def _push_state(self, state, priority):
+    r'''
+    Only push if priority exceeds threshold.
+
+    Parameters:
+      state (Any): Value supplied by the caller.
+      priority (Any): Value supplied by the caller.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.AgentsHelper import PrioritizedSweepingAgent
+
+      # Only push if priority exceeds threshold.
+      instance = PrioritizedSweepingAgent()
+      result = instance._push_state(state=None, priority=None)
+      print(result)
+
+    '''
     # Only push if priority exceeds threshold.
     if (priority > self.theta):
       # Store negative priority for max-heap behavior.
       self._heapq.heappush(self.pq, (-float(priority), int(state)))
 
   def _pop_state(self):
+    r'''
+    Run the pop state step.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.AgentsHelper import PrioritizedSweepingAgent
+
+      # Run the pop state step.
+      instance = PrioritizedSweepingAgent()
+      result = instance._pop_state()
+      print(result)
+
+    '''
     if (not self.pq):
       return None
     pr, s = self._heapq.heappop(self.pq)
@@ -1065,8 +2037,24 @@ class PrioritizedSweepingAgent(QAgent):
   def ResetModel(self):
     r'''
     Clear the learned model and predecessor information.
-    Returns:
-      None.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.AgentsHelper import PrioritizedSweepingAgent
+
+      # Clear the learned model and predecessor information.
+      instance = PrioritizedSweepingAgent(
+      ActionSpaceSampleFunc=lambda: 0,
+      alpha=0.1,
+      gamma=0.1,
+      noOfStates=None,
+      noOfActions=None,
+      )
+
+      instance.ResetModel()
+
     '''
 
     self.modelReward.fill(0.0)
@@ -1080,6 +2068,25 @@ class PrioritizedSweepingAgent(QAgent):
     Choose an action using epsilon-greedy based on current Q-table.
     Returns:
       See the description above for the returned value(s).
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.AgentsHelper import PrioritizedSweepingAgent
+
+      # Choose an action using epsilon-greedy based on current Q-table.
+      instance = PrioritizedSweepingAgent(
+      ActionSpaceSampleFunc=lambda: 0,
+      alpha=0.1,
+      gamma=0.1,
+      noOfStates=None,
+      noOfActions=None,
+      )
+
+      result = instance.ChooseAction(state=0)
+      print(result)
+
     '''
 
     return super().ChooseAction(state)
@@ -1097,8 +2104,29 @@ class PrioritizedSweepingAgent(QAgent):
       nextState (int): Next state index observed.
       reward (float): Observed reward.
       action (int): Action taken in ``state``.
-    Returns:
-      None.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.AgentsHelper import PrioritizedSweepingAgent
+
+      # Process a real experience (state, action, reward, nextState): - Update Q with a standard Q-learn...
+      instance = PrioritizedSweepingAgent(
+      ActionSpaceSampleFunc=lambda: 0,
+      alpha=0.1,
+      gamma=0.1,
+      noOfStates=None,
+      noOfActions=None,
+      )
+
+      instance.UpdateParameters(
+      state=0,
+      nextState=0,
+      reward=0.5,
+      action=0,
+      )
+
     '''
 
     # Real Q-learning update.
@@ -1109,7 +2137,6 @@ class PrioritizedSweepingAgent(QAgent):
     # Update model: store last seen reward/next for this (s,a).
     self.modelReward[state, action] = reward
     self.modelNext[state, action] = int(nextState)
-    just_new = not self.observed[state, action]
     self.observed[state, action] = True
 
     # Update predecessors map: predecessor of nextState includes (state, action).
@@ -1131,14 +2158,14 @@ class PrioritizedSweepingAgent(QAgent):
         sPNext = int(self.modelNext[sPrev, aPrev])
         oldPrev = self.qTable[sPrev, aPrev]
         targetPrev = rP + self.gamma * np.max(self.qTable[sPNext, :])
-        # Q update for predecessor
+        # Q update for predecessor.
         self.qTable[sPrev, aPrev] = oldPrev + self.alpha * (targetPrev - oldPrev)
         # Compute priority for predecessor and push if large.
         pr = abs(targetPrev - oldPrev)
         self._push_state(sPrev, pr)
 
 
-# Self-checking test harness
+# Self-checking test harness.
 
 class ReplayBuffer(object):
   r'''
@@ -1161,9 +2188,16 @@ class ReplayBuffer(object):
   --------
   .. code-block:: python
 
+    import numpy as np
+    from HMB.AgentsHelper import ReplayBuffer
+
     buffer = ReplayBuffer(capacity=100)
+    state = np.zeros(4)
+    nextState = np.ones(4)
     buffer.Push(state, 1, 0.5, nextState, False)
     batch = buffer.Sample(32)
+    print(len(batch))
+
   '''
 
   def __init__(self, capacity=10000, randomSeed=None):
@@ -1173,6 +2207,16 @@ class ReplayBuffer(object):
     Parameters:
       capacity (int): Maximum number of transitions stored. Default is 10000.
       randomSeed (int, Optional): Seed for reproducible sampling. Default is None.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.AgentsHelper import ReplayBuffer
+
+      # Initialize the replay buffer.
+      instance = ReplayBuffer(capacity=10000)
+
     '''
 
     # Validate the capacity once.
@@ -1194,8 +2238,24 @@ class ReplayBuffer(object):
       reward (float): Reward received.
       nextState (object): Observation after the action.
       done (bool): Whether the episode terminated after this transition.
-    Returns:
-      None.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.AgentsHelper import ReplayBuffer
+
+      # Store one transition, overwriting the oldest entry when at capacity.
+      instance = ReplayBuffer(capacity=10000)
+
+      instance.Push(
+      state=0,
+      action=0,
+      reward=0.5,
+      nextState=0,
+      done=True,
+      )
+
     '''
 
     # Build the transition tuple.
@@ -1217,6 +2277,19 @@ class ReplayBuffer(object):
 
     Returns:
       list: Sampled transition tuples.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.AgentsHelper import ReplayBuffer
+
+      # Draw a uniform random minibatch of transitions.
+      instance = ReplayBuffer(capacity=10000)
+
+      result = instance.Sample(batchSize=8)
+      print(result)
+
     '''
 
     # Guard against empty buffers.
@@ -1234,6 +2307,19 @@ class ReplayBuffer(object):
 
     Returns:
       int: Current buffer occupancy.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.AgentsHelper import ReplayBuffer
+
+      # Return the number of stored transitions.
+      instance = ReplayBuffer(capacity=10000)
+
+      print(len(instance))
+      print(result)
+
     '''
 
     # Expose the occupancy for len and truthiness checks.
@@ -1262,10 +2348,13 @@ class EpsilonDecaySchedule(object):
   --------
   .. code-block:: python
 
+    from HMB.AgentsHelper import EpsilonDecaySchedule
+
     schedule = EpsilonDecaySchedule(1.0, 0.05, 0.99)
     for _ in range(10):
-      schedule.Decay
+      schedule.Decay()
     print(schedule.epsilon)
+
   '''
 
   def __init__(self, epsilonStart=1.0, epsilonMin=0.05, decayRate=0.995, episodes=1000):
@@ -1277,6 +2366,16 @@ class EpsilonDecaySchedule(object):
       epsilonMin (float): Minimum exploration probability. Default is 0.05.
       decayRate (float, Optional): Multiplicative decay per episode. Default is 0.995.
       episodes (int, Optional): Total episodes for iterator support. Default is 1000.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.AgentsHelper import EpsilonDecaySchedule
+
+      # Initialize the schedule parameters.
+      instance = EpsilonDecaySchedule(epsilonStart=1.0)
+
     '''
 
     # Validate the start probability.
@@ -1298,6 +2397,19 @@ class EpsilonDecaySchedule(object):
 
     Returns:
       float: The updated exploration probability.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.AgentsHelper import EpsilonDecaySchedule
+
+      # Advance the schedule by one episode and return the new epsilon.
+      instance = EpsilonDecaySchedule(epsilonStart=1.0)
+
+      result = instance.Decay()
+      print(result)
+
     '''
 
     # Decay multiplicatively but never below the floor.
@@ -1314,6 +2426,19 @@ class EpsilonDecaySchedule(object):
 
     Returns:
       float: Exploration probability at the requested episode.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.AgentsHelper import EpsilonDecaySchedule
+
+      # Query the epsilon for a given episode without mutating the schedule.
+      instance = EpsilonDecaySchedule(epsilonStart=1.0)
+
+      result = instance.GetEpsilon(episode=1)
+      print(result)
+
     '''
 
     # Use the current episode when none is requested.
@@ -1327,11 +2452,26 @@ class EpsilonDecaySchedule(object):
 
     Returns:
       iterator: Yields the epsilon for each episode up to ``episodes``.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.AgentsHelper import EpsilonDecaySchedule
+
+      # Iterate over the schedule's episode epsilons.
+      instance = EpsilonDecaySchedule(epsilonStart=1.0)
+
+      result = instance.__iter__()
+      print(result)
+
     '''
 
     # Yield the closed-form value for every episode index.
     for ep in range(self.episodes):
       yield self.GetEpsilon(ep)
+
+
 if __name__ == "__main__":
   '''
   Run deterministic tests for all agents and compare to expected values.
@@ -1362,6 +2502,17 @@ if __name__ == "__main__":
 
     Returns:
       the result of `int(...)`.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.AgentsHelper import sampler
+
+      # Execute ``sampler``.
+      result = sampler()
+      print(result)
+
     '''
 
     # Deterministic pseudo-random sampler (depends on np.random seed).
@@ -1408,17 +2559,17 @@ if __name__ == "__main__":
   ns.UpdateParameters(state=1, nextState=2, reward=2.0, action=1, nextAction=0, done=True)
   results["NStep_Q_sum"] = float(np.sum(ns.qTable))
 
-  # 7) PrioritizedSweepingAgent complex test: two sequential updates to build predecessors
-  # First update: (1,0) -> nextState=2 with reward=1.0
-  # Second update: (0,1) -> nextState=1 with reward=2.0
-  # We expect real updates only (no additional predecessor-triggered changes) for this small scenario
+  # 7) PrioritizedSweepingAgent complex test: two sequential updates to build predecessors.
+  # First update: (1,0) -> nextState=2 with reward=1.0.
+  # Second update: (0,1) -> nextState=1 with reward=2.0.
+  # We expect real updates only (no additional predecessor-triggered changes) for this small scenario.
   psa = PrioritizedSweepingAgent(sampler, 0.5, 0.9, noS, noA, epsilon=0.1, planningSteps=2, theta=0.0)
   psa.UpdateParameters(state=1, nextState=2, reward=1.0, action=0)
   psa.UpdateParameters(state=0, nextState=1, reward=2.0, action=1)
   # Analytical expectations:
-  # Q[1,0] = 0.5 (first real update with alpha=0.5)
-  # Q[0,1] = 0.5 * (2.0 + 0.9 * 0.5) = 0.5 * 2.45 = 1.225
-  # Sum = 0.5 + 1.225 = 1.725
+  # Q[1,0] = 0.5 (first real update with alpha=0.5).
+  # Q[0,1] = 0.5 * (2.0 + 0.9 * 0.5) = 0.5 * 2.45 = 1.225.
+  # Sum = 0.5 + 1.225 = 1.725.
   results["PrioritizedSweeping_Q_sum"] = float(np.sum(psa.qTable))
 
   # Analytically computed expected values for the above deterministic sequence.
@@ -1476,8 +2627,8 @@ if __name__ == "__main__":
   advResults["PSA_Q00"] = float(psa0.qTable[0, 0])
 
   # Analytical expected Q after two sequential updates with alpha=0.5, gamma=0:
-  # Q1 = 0 + 0.5*(1 - 0) = 0.5
-  # Q2 = 0.5 + 0.5*(3 - 0.5) = 1.75
+  # Q1 = 0 + 0.5*(1 - 0) = 0.5.
+  # Q2 = 0.5 + 0.5*(3 - 0.5) = 1.75.
   advExpected = {"QLearning_Q00": 1.75, "DynaQ_Q00": 1.75, "PSA_Q00": 1.75}
 
   print("\nAdvanced test results:")
@@ -1517,7 +2668,20 @@ def TrainAgent(agent, environment, numEpisodes=100, gamma=0.99, verboseEvery=0):
   Raises:
     AttributeError: If the agent or environment lacks the required methods.
 
-  Examples:'''
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.AgentsHelper import TrainAgent
+
+    # Train a tabular agent with a unified episode loop.
+    result = TrainAgent(
+      agent=None,
+      environment=None,
+    )
+    print(result)
+
+  '''
 
   # Validate the duck-typed interfaces up front.
   for methodName in ("ChooseAction", "UpdateParameters"):
@@ -1574,13 +2738,18 @@ def SaveAgent(agent, filePath):
   Returns:
     str: The path the agent was written to.
 
-  Examples:
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.AgentsHelper import SaveAgent
     SaveAgent(trainedQAgent, "agents/qtable.pkl")
+
   '''
 
   # Reuse the package's pickle writer.
   import os as _os
-  from HMB.Utils import WritePickleFile
+  from HMB.SerializationHelper import WritePickleFile
   filePath = str(filePath)
   _os.makedirs(_os.path.dirname(_os.path.abspath(filePath)) or ".", exist_ok=True)
   WritePickleFile(filePath, agent)
@@ -1597,13 +2766,18 @@ def LoadAgent(filePath):
   Returns:
     object: The deserialized agent.
   Raises:
-  Examples:
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.AgentsHelper import LoadAgent
     agent = LoadAgent("agents/qtable.pkl")
+
   '''
 
   # Reuse the package's pickle reader.
   import os as _os
-  from HMB.Utils import ReadPickleFile
+  from HMB.SerializationHelper import ReadPickleFile
   filePath = str(filePath)
   if (not _os.path.isfile(filePath)):
     raise FileNotFoundError(f"Agent file not found: {filePath}")
@@ -1629,8 +2803,13 @@ def PlotEpisodeRewards(history, outputPath, smoothingWindow=10, dpi=720, fileNam
   Raises:
     ValueError: If the history has no episode rewards.
 
-  Examples:
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.AgentsHelper import PlotEpisodeRewards
     PlotEpisodeRewards(history, "figs/")
+
   '''
 
   # Import the plotting machinery lazily.

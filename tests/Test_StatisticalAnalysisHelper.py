@@ -7,6 +7,7 @@ class TestStatisticalAnalysisHelper(unittest.TestCase):
   r'''
   Unit tests for GeneralStatisticsHelper.
   Focus on affine transforms, area/centroid, and chi-squared.
+
   '''
 
   def setUp(self):

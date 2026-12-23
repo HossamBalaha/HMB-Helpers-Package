@@ -22,6 +22,7 @@ from HMB.ImagesHelper import (
 class TestCorrectIllumination(unittest.TestCase):
   '''
   Unit tests for the flat-field illumination correction helpers.
+
   '''
 
   def setUp(self):
@@ -79,6 +80,7 @@ class TestCorrectIllumination(unittest.TestCase):
 class TestRescaleToMpp(unittest.TestCase):
   '''
   Unit tests for the microns-per-pixel rescaling helpers.
+
   '''
 
   def setUp(self):
@@ -123,6 +125,7 @@ class TestRescaleToMpp(unittest.TestCase):
 class TestTissueMask(unittest.TestCase):
   '''
   Unit tests for the tissue mask and tile filtering helpers.
+
   '''
 
   def setUp(self):
@@ -165,6 +168,7 @@ class TestTissueMask(unittest.TestCase):
 class TestFractalDimension(unittest.TestCase):
   '''
   Unit tests for the box-counting fractal dimension helper.
+
   '''
 
   def test_filled_square_is_near_two(self):
@@ -200,6 +204,7 @@ class TestFractalDimension(unittest.TestCase):
 class TestPairwiseDistances(unittest.TestCase):
   '''
   Unit tests for the pairwise distance matrix helper.
+
   '''
 
   def test_known_distances(self):
@@ -228,6 +233,7 @@ class TestPairwiseDistances(unittest.TestCase):
 class TestConvertColorSpaceNewCodes(unittest.TestCase):
   '''
   Unit tests for the newly added XYZ/LUV/YCrCb color-space codes.
+
   '''
 
   def setUp(self):

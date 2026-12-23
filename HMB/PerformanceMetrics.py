@@ -1,12 +1,18 @@
-import os
-import numpy as np
-import pandas as pd
+r'''
+Helper module of the HMB Helpers Package covering performance metrics.
+
+'''
+
 import matplotlib.pyplot as plt
-from typing import List
+import numpy as np
+import os
+import pandas as pd
 from collections import Counter
-from HMB.Utils import SafeTrapz
+from typing import Any, List
+
+from HMB.LoggingHelper import fprint
+from HMB.NumericHelper import SafeTrapz
 from HMB.PlotsHelper import GetCmapColors, GetRandomCMAPalette, SaveMatplotlibFigure
-from HMB.Utils import fprint
 
 
 def CalculatePerformanceMetrics(
@@ -65,6 +71,7 @@ def CalculatePerformanceMetrics(
     metrics = pm.CalculatePerformanceMetrics(confMatrix, addWeightedAverage=True)
     for key, value in metrics.items:
       fprint(f"{key}: {np.round(value, 4)}")
+
   '''
 
   # Convert the confusion matrix to a NumPy array for easier manipulation.
@@ -321,6 +328,7 @@ def PlotConfusionMatrix(
       display=True,
       save=False
     )
+
   '''
 
   # Set the grid to be behind other plot elements.
@@ -440,6 +448,20 @@ def PlotRegressionResults(
 
   Returns:
     fig: The matplotlib figure object if returnFig is True, else None.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.PerformanceMetrics import PlotRegressionResults
+
+    # Plot regression results: predicted vs.
+    result = PlotRegressionResults(
+      yTrue=[1, 0, 1, 1],
+      yPred=[1, 0, 1, 0],
+    )
+    print(result)
+
   '''
 
   yTrue = np.array(yTrue)
@@ -584,6 +606,7 @@ def PlotROCAUCCurve(
       display=True,
       save=False
     )
+
   '''
 
   from sklearn.metrics import roc_auc_score, roc_curve
@@ -762,6 +785,7 @@ def PlotPRCCurve(
       display=True,
       save=False
     )
+
   '''
 
   from sklearn.metrics import (
@@ -969,6 +993,7 @@ def PlotMultiTrialROCAUC(
       display=True,
       save=False
     )
+
   '''
 
   from scipy import stats
@@ -1000,7 +1025,7 @@ def PlotMultiTrialROCAUC(
     cmap = "Blues"
   elif (cmap.lower() == "random"):
     cmap = GetRandomCMAPalette()
-  # colors = [cmap(i / numClasses) for i in range(numClasses)]
+  # colors = [cmap(i / numClasses) for i in range(numClasses)].
   colors = GetCmapColors(cmap, numClasses)
 
   # Create figure.
@@ -1111,19 +1136,19 @@ def PlotMultiTrialROCAUC(
 
     # Initialize the results dictionary entry for the current class.
     resultsDict[className] = {
-    # Store the mean area under the curve metric.
+      # Store the mean area under the curve metric.
       "MeanAuc"   : meanAuc,
-    # Store the standard deviation of the area under the curve metric.
+      # Store the standard deviation of the area under the curve metric.
       "StdAuc"    : stdAuc,
-    # Store the lower bound of the confidence interval.
+      # Store the lower bound of the confidence interval.
       "AucCiLower": aucLower,
-    # Store the upper bound of the confidence interval.
+      # Store the upper bound of the confidence interval.
       "AucCiUpper": aucUpper,
-    # Store the mean true positive rate array.
+      # Store the mean true positive rate array.
       "MeanTpr"   : meanTpr,
-    # Store the lower bound of the true positive rate interval.
+      # Store the lower bound of the true positive rate interval.
       "TprCiLower": tprLower,
-    # Store the upper bound of the true positive rate interval.
+      # Store the upper bound of the true positive rate interval.
       "TprCiUpper": tprUpper,
     }
 
@@ -1239,6 +1264,22 @@ def PlotMultiTrialROCAUC(
 
       # Define a helper function to convert data coordinates to axes coordinates.
       def _ConvertDataToAxes(dataX, dataY):
+        r'''
+        Transform data coordinates to display coordinates.
+
+        Parameters:
+          dataX (Any): Value supplied by the caller.
+          dataY (Any): Value supplied by the caller.
+
+        Examples
+        --------
+        .. code-block:: python
+
+          # Transform data coordinates to display coordinates (called inside its enclosing scope).
+          result = _ConvertDataToAxes(dataX=None, dataY=None)
+          print(result)
+
+        '''
         # Transform data coordinates to display coordinates.
         displayCoords = ax.transData.transform((dataX, dataY))
         # Transform display coordinates to axes coordinates.
@@ -1279,6 +1320,28 @@ def PlotMultiTrialROCAUC(
         rectLeft, rectBottom, rectWidth, rectHeight,
         otherX0, otherX1, otherY0, otherY1
       ):
+        r'''
+        Run the compute overlap area step.
+
+        Parameters:
+          rectLeft (Any): Value supplied by the caller.
+          rectBottom (Any): Value supplied by the caller.
+          rectWidth (Any): Value supplied by the caller.
+          rectHeight (Any): Value supplied by the caller.
+          otherX0 (Any): Value supplied by the caller.
+          otherX1 (Any): Value supplied by the caller.
+          otherY0 (Any): Value supplied by the caller.
+          otherY1 (Any): Value supplied by the caller.
+
+        Examples
+        --------
+        .. code-block:: python
+
+          # Run the compute overlap area step (called inside its enclosing scope).
+          result = _ComputeOverlapArea(rectLeft=None, rectBottom=None, rectWidth=None, rectHeight=None, otherX0=None, otherX1=None, otherY0=None, otherY1=None)
+          print(result)
+
+        '''
         rectX0 = rectLeft
         rectX1 = rectLeft + rectWidth
         rectY0 = rectBottom
@@ -1489,6 +1552,7 @@ def PlotMultiTrialPRCurve(
       display=True,
       save=False
     )
+
   '''
 
   from scipy import stats
@@ -1520,7 +1584,7 @@ def PlotMultiTrialPRCurve(
     cmap = "Blues"
   elif (cmap.lower() == "random"):
     cmap = GetRandomCMAPalette()
-  # colors = [cmap(i / numClasses) for i in range(numClasses)]
+  # colors = [cmap(i / numClasses) for i in range(numClasses)].
   colors = GetCmapColors(cmap, numClasses)
 
   # Create figure.
@@ -1755,6 +1819,22 @@ def PlotMultiTrialPRCurve(
 
       # Define a helper function to convert data coordinates to axes coordinates.
       def _ConvertDataToAxes(dataX, dataY):
+        r'''
+        Transform data coordinates to display coordinates.
+
+        Parameters:
+          dataX (Any): Value supplied by the caller.
+          dataY (Any): Value supplied by the caller.
+
+        Examples
+        --------
+        .. code-block:: python
+
+          # Transform data coordinates to display coordinates (called inside its enclosing scope).
+          result = _ConvertDataToAxes(dataX=None, dataY=None)
+          print(result)
+
+        '''
         # Transform data coordinates to display coordinates.
         displayCoords = ax.transData.transform((dataX, dataY))
         # Transform display coordinates to axes coordinates.
@@ -1795,6 +1875,28 @@ def PlotMultiTrialPRCurve(
         rectLeft, rectBottom, rectWidth, rectHeight,
         otherX0, otherX1, otherY0, otherY1
       ):
+        r'''
+        Run the compute overlap area step.
+
+        Parameters:
+          rectLeft (Any): Value supplied by the caller.
+          rectBottom (Any): Value supplied by the caller.
+          rectWidth (Any): Value supplied by the caller.
+          rectHeight (Any): Value supplied by the caller.
+          otherX0 (Any): Value supplied by the caller.
+          otherX1 (Any): Value supplied by the caller.
+          otherY0 (Any): Value supplied by the caller.
+          otherY1 (Any): Value supplied by the caller.
+
+        Examples
+        --------
+        .. code-block:: python
+
+          # Run the compute overlap area step (called inside its enclosing scope).
+          result = _ComputeOverlapArea(rectLeft=None, rectBottom=None, rectWidth=None, rectHeight=None, otherX0=None, otherX1=None, otherY0=None, otherY1=None)
+          print(result)
+
+        '''
         rectX0 = rectLeft
         rectX1 = rectLeft + rectWidth
         rectY0 = rectBottom
@@ -1942,8 +2044,8 @@ def PlotCounterfactualOutcomes(
     - The results are plotted as overlaid histograms, with x-axis ticks labeled by classNames if provided.
     - The plot is saved to fileName and optionally displayed.
 
-  Example
-  -------
+  Examples
+  --------
   .. code-block:: python
 
     import HMB.PerformanceMetrics as pm
@@ -1962,9 +2064,26 @@ def PlotCounterfactualOutcomes(
       display=True,
       fontSize=14
     )
+
   '''
 
   def _PreviewColumnsAndValues(xdf, maxUnique=3):
+    r'''
+    Print available columns and their unique values for user guidance.
+
+    Parameters:
+      xdf (Any): Value supplied by the caller.
+      maxUnique (Any, Optional): Value supplied by the caller. Default is 3.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      # Print available columns and their unique values for user guidance (called inside its enclosing scope).
+      result = _PreviewColumnsAndValues(xdf=None)
+      print(result)
+
+    '''
     # Print available columns and their unique values for user guidance.
     fprint("Available columns:")
     for col in xdf.columns:
@@ -2083,7 +2202,7 @@ def PlotCounterfactualOutcomes(
   if (returnPreds):
     return yPredLow, yPredHigh  # Optionally return predictions.
 
-  # print(f"[Counterfactual Plot] Unique values in '{treatmentCol}': {uniqueVals}")
+  # print(f"[Counterfactual Plot] Unique values in '{treatmentCol}': {uniqueVals}").
   return None
 
 
@@ -2129,8 +2248,8 @@ def PlotInteractionEffect(
     - For classifiers without predict_proba, the predicted class is plotted.
     - The plot is saved to fileName and optionally displayed.
 
-  Example
-  -------
+  Examples
+  --------
   .. code-block:: python
 
     import HMB.PerformanceMetrics as pm
@@ -2151,6 +2270,7 @@ def PlotInteractionEffect(
       plotType="surface",
       backend="matplotlib"
     )
+
   '''
 
   # Check if the specified features exist in the DataFrame.
@@ -2365,8 +2485,8 @@ def PlotCalibrationCurveFromModel(
     - If plotHistogram is True, a histogram of predicted probabilities is shown below the calibration curve.
     - For best results, use with probabilistic models and sufficient sample size per bin.
 
-  Example
-  -------
+  Examples
+  --------
   .. code-block:: python
 
     import HMB.PerformanceMetrics as pm
@@ -2393,9 +2513,9 @@ def PlotCalibrationCurveFromModel(
 
   Raises:
     ValueError: See the parameter validation above.
+
   '''
 
-  import random
   from sklearn.calibration import calibration_curve
 
   # Check if classifier supports predict_proba.
@@ -2438,23 +2558,23 @@ def PlotCalibrationCurveFromModel(
 
   # # Get color map for plotting.
   # if (cmap is None):
-  # cmapObj = plt.cm.get_cmap("tab10", nClasses)
+  # cmapObj = plt.get_cmap("tab10", nClasses).
   # elif (isinstance(cmap, str)):
-  # cmapObj = plt.cm.get_cmap(cmap, nClasses)
+  # cmapObj = plt.get_cmap(cmap, nClasses).
   # else:
-  # cmapObj = cmap
+  # cmapObj = cmap.
   #
   # # Pick random colors from the colormap for each class.
-  # colorIndices = random.sample(range(cmapObj.N), nClasses) if cmapObj.N >= nClasses else list(range(nClasses))
-  # random.shuffle(colorIndices)
-  # colors = [cmapObj(i) for i in colorIndices]
+  # colorIndices = random.sample(range(cmapObj.N), nClasses) if cmapObj.N >= nClasses else list(range(nClasses)).
+  # random.shuffle(colorIndices).
+  # colors = [cmapObj(i) for i in colorIndices].
 
   # Get colors from the specified colormap.
   if (cmap is None):
     cmap = "Blues"
   elif (cmap.lower() == "random"):
     cmap = GetRandomCMAPalette()
-  # colors = [cmap(i / numClasses) for i in range(numClasses)]
+  # colors = [cmap(i / numClasses) for i in range(numClasses)].
   colors = GetCmapColors(cmap, nClasses)
 
   # Initialize lines and labels lists.
@@ -2572,8 +2692,8 @@ def PlotCalibrationCurve(
     - The function computes the calibration data and plots the calibration curve.
     - The plot is saved to fileName and optionally displayed.
 
-  Example
-  -------
+  Examples
+  --------
   .. code-block:: python
 
     import numpy as np
@@ -2596,6 +2716,7 @@ def PlotCalibrationCurve(
       returnFig=False,
       color="green"
     )
+
   '''
 
   # Compute calibration data.
@@ -2698,8 +2819,8 @@ def PlotTopKAccuracyCurve(
     - The function computes Top-k accuracy for k=1 to maxK and plots the curve.
     - The plot is saved to fileName and optionally displayed.
 
-  Example
-  -------
+  Examples
+  --------
   .. code-block:: python
 
     import numpy as np
@@ -2722,6 +2843,7 @@ def PlotTopKAccuracyCurve(
       dpi=300,
       color="green"
     )
+
   '''
 
   labels = np.asarray(labels)
@@ -2834,6 +2956,7 @@ def PlotTrainingHistory(
       save=True,
       savePath="HistoryPlot.pdf"
     )
+
   '''
 
   # Check if any output action is requested.
@@ -2961,10 +3084,9 @@ def PlotTrainingHistory(
     return None
 
 
-
-
 # Back-compat alias: HistoryPlotter was a function named like a class.
 HistoryPlotter = PlotTrainingHistory
+
 
 def PlotTrainingLossLog(
   history,  # Dictionary containing training history.
@@ -3017,6 +3139,7 @@ def PlotTrainingLossLog(
       save=True,
       savePath="TrainingLossLog.pdf"
     )
+
   '''
   # Get the training loss values from the history dictionary.
   trainValues = history.get("TrainLoss", [])
@@ -3124,6 +3247,17 @@ def PlotMetricCurve(
 
   Returns:
     matplotlib.figure.Figure or None: The figure object if returnFig is True, otherwise None
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.PerformanceMetrics import PlotMetricCurve
+
+    # Plot a metric curve given data and optional x-axis values.
+    result = PlotMetricCurve(dataToPlot=[1, 2, 3])
+    print(result)
+
   '''
 
   # Get old font size.
@@ -3222,8 +3356,8 @@ def PlotCumulativeGainLiftChart(
     - The Lift chart shows the improvement over random selection at each proportion of the sample.
     - Saving and displaying the plot are optional and controlled by parameters.
 
-  Example
-  -------
+  Examples
+  --------
   .. code-block:: python
 
     import HMB.PerformanceMetrics as pm
@@ -3236,6 +3370,7 @@ def PlotCumulativeGainLiftChart(
       display=True,
       save=False
     )
+
   '''
 
   # Convert the inputs to numpy arrays.
@@ -3285,7 +3420,7 @@ def PlotCumulativeGainLiftChart(
   # Lift Chart.
   # Calculate lift, avoiding division by zero.
   lift = percPositives / percSamples
-  lift[0] = lift[1]  # avoid inf at 0
+  lift[0] = lift[1]  # avoid inf at 0.
 
   # Create Lift chart.
   fig2, ax2 = plt.subplots(figsize=figsize)
@@ -3361,8 +3496,8 @@ def PlotErrorAnalysis(
     - Useful for qualitative error analysis and debugging.
     - Saving and displaying the plot are optional and controlled by parameters.
 
-  Example
-  -------
+  Examples
+  --------
   .. code-block:: python
 
     import HMB.PerformanceMetrics as pm
@@ -3375,6 +3510,7 @@ def PlotErrorAnalysis(
       display=True,
       save=False
     )
+
   '''
 
   # Import required modules.
@@ -3438,7 +3574,7 @@ def PlotErrorAnalysis(
     # Top: summary bar chart.
     axBar = fig.add_subplot(gs[0, :])
     # Create bar chart with error counts.
-    bars = axBar.bar(errorLabels, errorCounts, color=errorColors, edgecolor="black", linewidth=1.5)
+    axBar.bar(errorLabels, errorCounts, color=errorColors, edgecolor="black", linewidth=1.5)
     # Add count labels on top of each bar.
     for i, count in enumerate(errorCounts):
       axBar.text(
@@ -3492,7 +3628,7 @@ def PlotErrorAnalysis(
 
       # Add rectangle border around each block.
       rect = Rectangle(
-      # (x, y) position of the rectangle in axes coordinates (0 to 1).
+        # (x, y) position of the rectangle in axes coordinates (0 to 1).
         (0.02, 0.02), 0.98, 0.98,
         fill=False,
         edgecolor=borderColors[i],
@@ -3619,7 +3755,7 @@ def PlotClasswisePRFBar(
   returnFig=False,
   xAxisRotation=45,
 ):
-  '''
+  r'''
   Plot classwise Precision, Recall, and F1-score as a grouped bar chart.
 
   Parameters:
@@ -3644,8 +3780,8 @@ def PlotClasswisePRFBar(
     - Displays a grouped bar chart for each class.
     - Saving and displaying the plot are optional and controlled by parameters.
 
-  Example
-  -------
+  Examples
+  --------
   .. code-block:: python
 
     import HMB.PerformanceMetrics as pm
@@ -3664,6 +3800,7 @@ def PlotClasswisePRFBar(
       dpi=300,
       returnFig=False
     )
+
   '''
 
   cm = np.array(cm)
@@ -3767,8 +3904,8 @@ def PlotErrorMatrix(
     - Highlights the most common misclassifications in red.
     - Saving and displaying the plot are optional and controlled by parameters.
 
-  Example
-  -------
+  Examples
+  --------
   .. code-block:: python
 
     import HMB.PerformanceMetrics as pm
@@ -3788,6 +3925,7 @@ def PlotErrorMatrix(
       dpi=300,
       returnFig=False
     )
+
   '''
 
   cm = np.array(cm)
@@ -3865,8 +4003,8 @@ def PlotMisclassificationExamples(
     - Useful for qualitative error analysis and debugging.
     - Saving and displaying the plot are optional and controlled by parameters.
 
-  Example
-  -------
+  Examples
+  --------
   .. code-block:: python
 
     import HMB.PerformanceMetrics as pm
@@ -3886,6 +4024,7 @@ def PlotMisclassificationExamples(
       dpi=300,
       returnFig=False
     )
+
   '''
 
   yTrue = np.array(yTrue)
@@ -3962,8 +4101,8 @@ def PlotPredictionConfidenceHistogram(
     - Useful for assessing model confidence and calibration.
     - Saving and displaying the plot are optional and controlled by parameters.
 
-  Example
-  -------
+  Examples
+  --------
   .. code-block:: python
 
     import HMB.PerformanceMetrics as pm
@@ -3985,6 +4124,7 @@ def PlotPredictionConfidenceHistogram(
       dpi=300,
       returnFig=False
     )
+
   '''
 
   yPredProba = np.array(yPredProba)
@@ -4040,8 +4180,8 @@ def PlotClassificationResiduals(
   Returns:
     matplotlib.figure.Figure or None: The matplotlib figure object if returnFig is True, otherwise None.
 
-  Example
-  -------
+  Examples
+  --------
   .. code-block:: python
 
     import HMB.PerformanceMetrics as pm
@@ -4058,6 +4198,7 @@ def PlotClassificationResiduals(
       dpi=300,
       returnFig=False
     )
+
   '''
 
   import seaborn as sns
@@ -4175,8 +4316,8 @@ def PlotFeatureImportance(
     - Displays a bar chart of feature importances.
     - Saving and displaying the plot are optional and controlled by parameters.
 
-  Example
-  -------
+  Examples
+  --------
   .. code-block:: python
 
     import HMB.PerformanceMetrics as pm
@@ -4206,6 +4347,7 @@ def PlotFeatureImportance(
 
   Raises:
     ValueError: See the parameter validation above.
+
   '''
 
   if (hasattr(model, "feature_importances_")):
@@ -4258,7 +4400,7 @@ def PlotFeatureImportance(
 
 
 def SampleMonteCarloDirichletFromProbs(probs, T=100, concentration=50.0, rng=None):
-  '''
+  r'''
   Create T Monte Carlo softmax probability samples for each row in probs
   by sampling from a Dirichlet distribution with concentration proportional
   to the provided probs.
@@ -4273,8 +4415,8 @@ def SampleMonteCarloDirichletFromProbs(probs, T=100, concentration=50.0, rng=Non
   Returns:
     numpy.ndarray: 3D array of shape (T, N, C) with Monte Carlo probability samples.
 
-  Example
-  -------
+  Examples
+  --------
   .. code-block:: python
 
     import numpy as np
@@ -4288,6 +4430,7 @@ def SampleMonteCarloDirichletFromProbs(probs, T=100, concentration=50.0, rng=Non
 
   Raises:
     ValueError: See the parameter validation above.
+
   '''
 
   if (rng is None):
@@ -4310,7 +4453,7 @@ def SampleMonteCarloDirichletFromProbs(probs, T=100, concentration=50.0, rng=Non
 
 
 def ComputeMonteCarloUncertaintyMeasures(probsMC, eps=1e-12):
-  '''
+  r'''
   Given Monte Carlo probability samples, compute useful uncertainty measures.
 
   Parameters:
@@ -4328,8 +4471,8 @@ def ComputeMonteCarloUncertaintyMeasures(probsMC, eps=1e-12):
       - "predictedIdx": (N,) array of predicted class indices from predictive mean.
       - "predictedConfidence": (N,) array of predicted class confidences from predictive mean.
 
-  Example
-  -------
+  Examples
+  --------
   .. code-block:: python
 
     import numpy as np
@@ -4344,6 +4487,7 @@ def ComputeMonteCarloUncertaintyMeasures(probsMC, eps=1e-12):
 
   Raises:
     ValueError: See the parameter validation above.
+
   '''
 
   probsMC = np.asarray(probsMC)
@@ -4386,7 +4530,8 @@ def ComputeMonteCarloUncertaintyMeasures(probsMC, eps=1e-12):
 
 
 def ComputeECE(probabilities, labels, binCount: int = 15, nBins: int | None = None) -> float:
-  '''Compute Expected Calibration Error (ECE).
+  r'''
+  Compute Expected Calibration Error (ECE).
 
   This function accepts either:
     - a 2D array of per-class probabilities (N x C) with integer class labels.
@@ -4404,6 +4549,21 @@ def ComputeECE(probabilities, labels, binCount: int = 15, nBins: int | None = No
 
   Returns:
     float: Expected Calibration Error (ECE) value.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.PerformanceMetrics import ComputeECE
+
+    # Compute Expected Calibration Error (ECE).
+    result = ComputeECE(
+      probabilities=np.zeros((4, 4)),
+      labels=np.zeros((4, 4)),
+    )
+    print(result)
+
   '''
 
   # Normalize bin count allowing legacy argument name.
@@ -4509,8 +4669,8 @@ def ComputeECEPlotReliability(
     - The reliability diagram visualizes calibration across confidence bins.
     - Saving and displaying the plot are optional and controlled by parameters.
 
-  Example
-  -------
+  Examples
+  --------
   .. code-block:: python
 
     import numpy as np
@@ -4553,6 +4713,7 @@ def ComputeECEPlotReliability(
 
   Raises:
     ValueError: See the parameter validation above.
+
   '''
 
   # Ensure inputs are numpy arrays for safe indexing operations.
@@ -4707,7 +4868,7 @@ def RiskCoverageCurve(
   returnFig=False,
   color="blue",
 ):
-  '''
+  r'''
   Compute and plot risk (error) vs coverage curve sorted by confidence. The risk-coverage
   curve shows accuracy as a function of coverage when rejecting low-confidence predictions.
   The more area under the curve (AUC), the better the selective prediction performance.
@@ -4731,8 +4892,8 @@ def RiskCoverageCurve(
   Returns:
     coverage (numpy.ndarray): coverage levels.
 
-  Example
-  -------
+  Examples
+  --------
   .. code-block:: python
 
     import numpy as np
@@ -4765,6 +4926,7 @@ def RiskCoverageCurve(
       returnFig=False,
       color="blue"
     )
+
   '''
 
   confidences = np.asarray(confidences)
@@ -4835,8 +4997,8 @@ def ComputeBrierScore(confidences: List[float], correctness: List[float]) -> flo
   Returns:
     float: Brier score value, or None if inputs are invalid.
 
-  Example
-  -------
+  Examples
+  --------
   .. code-block:: python
 
     import numpy as np
@@ -4846,6 +5008,7 @@ def ComputeBrierScore(confidences: List[float], correctness: List[float]) -> flo
     correctness = [1, 0, 1, 1, 0]
     brierScore = pm.ComputeBrierScore(confidences, correctness)
     fprint(f"Brier Score: {brierScore}")
+
   '''
 
   # Validate input lengths and types.
@@ -4856,6 +5019,16 @@ def ComputeBrierScore(confidences: List[float], correctness: List[float]) -> flo
   # Ensure that inputs are numpy arrays for vectorized operations.
   confidences = np.asarray(confidences, dtype=float)
   correctness = np.asarray(correctness, dtype=float)
+
+  # Drop rows where either operand became non-finite (failed predictions store None confidences).
+  validMask = np.isfinite(confidences) & np.isfinite(correctness)
+  if (not bool(np.all(validMask))):
+    # Keep only the finite pairs so one failed prediction cannot poison the whole score.
+    confidences = confidences[validMask]
+    correctness = correctness[validMask]
+    if (len(confidences) <= 0):
+      # Return None when no valid pair remains.
+      return None
 
   try:
     diffs = [(c - y) ** 2 for c, y in zip(confidences, correctness)]
@@ -4921,6 +5094,7 @@ def PlotMetricRadar(
       save=True,
       fileName="ModelRadar.pdf"
     )
+
   '''
   # Extract the metric names from the dictionary keys.
   labels = list(metricsDict.keys())
@@ -4986,15 +5160,6 @@ def PlotMetricRadar(
   return None
 
 
-# ======================================================================================================================
-# Multiclass Calibration Diagnostics.
-# The utilities below extend the calibration tooling beyond the top-confidence
-# reliability curve: per-class (one-vs-all) reliability, argmax-simplex
-# region-wise ECE, a multiclass (one-hot) Brier score, and a standalone
-# macro one-vs-rest AUC-PR in pure NumPy with proper score-tie handling.
-# ======================================================================================================================
-
-
 def ComputeEqualWidthEce(confidences, correctness, numBins=15):
   r'''
   Compute the bin-fraction-weighted expected calibration error (equal-width bins).
@@ -5012,6 +5177,20 @@ def ComputeEqualWidthEce(confidences, correctness, numBins=15):
 
   Returns:
     float: The mass-weighted expected calibration error in [0, 1].
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.PerformanceMetrics import ComputeEqualWidthEce
+
+    # Compute the bin-fraction-weighted expected calibration error (equal-width bins).
+    result = ComputeEqualWidthEce(
+      confidences=[1, 2, 3],
+      correctness=[1, 2, 3],
+    )
+    print(result)
+
   '''
 
   # Coerce the confidences and correctness to float arrays.
@@ -5075,6 +5254,7 @@ def ComputePerClassReliability(probas, labels, classIndex, numBins=15):
     labels = np.array([0] * 8 + [1] * 2 + [0] * 2 + [1] * 8)
     record = ComputePerClassReliability(probas, labels, classIndex=0)
     print(record["ClassEce"])  # Near zero for the calibrated head class.
+
   '''
 
   # Coerce the probability matrix to a float array.
@@ -5106,7 +5286,8 @@ def ComputePerClassReliability(probas, labels, classIndex, numBins=15):
   # Compute the mass-weighted absolute gap of the class.
   classEce = float(np.sum(masses * np.abs(binConf - binObs)))
   # Return the reliability curve and the class-level ECE.
-  return {"BinConfidence": binConf.tolist(), "BinObserved": binObs.tolist(), "BinMass": masses.tolist(), "ClassEce": classEce}
+  return {"BinConfidence": binConf.tolist(), "BinObserved": binObs.tolist(), "BinMass": masses.tolist(),
+          "ClassEce"     : classEce}
 
 
 def ComputeRegionWiseEce(probas, labels, numBins=15):
@@ -5143,6 +5324,7 @@ def ComputeRegionWiseEce(probas, labels, numBins=15):
     labels = rng.integers(0, 3, size=500)
     report = ComputeRegionWiseEce(probas, labels)
     print(report["Region_0"]["NumRows"], report["Region_0"]["Ece"])
+
   '''
 
   # Coerce the probability matrix to a float array.
@@ -5174,7 +5356,8 @@ def ComputeRegionWiseEce(probas, labels, numBins=15):
     # Compute the region-level accuracy.
     regionAcc = float(np.mean(predictions[mask] == labels[mask]))
     # Record the region summary.
-    regionReport[f"Region_{classIndex}"] = {"NumRows": int(mask.sum()), "Ece": regionEce, "MeanConfidence": meanConf, "RegionAccuracy": regionAcc}
+    regionReport[f"Region_{classIndex}"] = {"NumRows"       : int(mask.sum()), "Ece": regionEce,
+                                            "MeanConfidence": meanConf, "RegionAccuracy": regionAcc}
   # Return the per-region record.
   return regionReport
 
@@ -5209,6 +5392,7 @@ def ComputeMulticlassBrierScore(yTrue, yProb, numClasses=None):
     yTrue = np.array([0, 1])
     yProb = np.array([[0.9, 0.1], [0.5, 0.5]])
     print(ComputeMulticlassBrierScore(yTrue, yProb))  # 0.01 + 0.5 averaged.
+
   '''
 
   # Coerce the labels to an int64 array.
@@ -5267,6 +5451,7 @@ def ComputeAUCPR(yTrue, yScore, numClasses=None):
       [0.1, 0.2, 0.7], [0.1, 0.1, 0.8],
     ])
     print(ComputeAUCPR(yTrue, yScore))  # 1.0 for the separable case.
+
   '''
 
   # Coerce the labels to an array.
@@ -5305,7 +5490,7 @@ def ComputeAUCPR(yTrue, yScore, numClasses=None):
     precision = np.concatenate([[1.0], tps[endIdx] / (tps[endIdx] + fps[endIdx] + 1e-12)])
     # Compute recall at the tie boundaries (with a leading sentinel of 0.0).
     recall = np.concatenate([[0.0], tps[endIdx] / max(tps[-1], 1)])
-    # Append the trapezoidal area of the tie-aware curve (SafeTrapz works on
+    # Append the trapezoidal area of the tie-aware curve (SafeTrapz works on.
     # every NumPy generation: trapezoid on >= 2.0, trapz on older releases).
     aucs.append(float(SafeTrapz(precision, recall)))
   # Return zero when no class was scorable.
@@ -5314,16 +5499,6 @@ def ComputeAUCPR(yTrue, yScore, numClasses=None):
     return 0.0
   # Return the macro-averaged AUC.
   return float(np.mean(aucs))
-
-
-# ======================================================================================================================
-# Fitted Calibrator Classes.
-# The module-level TemperatureScaling function fits a temperature by gradient
-# descent; the classes below are the hardened research-grade versions with
-# Fit/Transform APIs: Platt scaling for the raw-score regime and a
-# deterministic grid+LBFGS temperature scaler with a sharpening floor,
-# degenerate-fit resets, and provenance reporting.
-# ======================================================================================================================
 
 
 class PlattCalibrator:
@@ -5352,9 +5527,24 @@ class PlattCalibrator:
     logits = rng.normal(0, 3, size=(300, 3)) * 4  # Wildly scaled scores.
     calibrator = PlattCalibrator.Fit(logits, y)
     print(calibrator.Transform(logits)[:3])
+
   '''
 
   def __init__(self):
+    r'''
+    Initialize the instance.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PerformanceMetrics import PlattCalibrator
+
+      # Initialize the platt calibrator instance.
+      instance = PlattCalibrator()
+      print(instance)
+
+    '''
     # Initialise the underlying logistic model.
     self.model = None
     # Initialise the degenerate single-class holder.
@@ -5378,6 +5568,19 @@ class PlattCalibrator:
 
     Returns:
       numpy.ndarray: Sanitized float32 scores clipped to [-1e6, 1e6].
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PerformanceMetrics import PlattCalibrator
+
+      # Replace non-finite score entries with safe finite values.
+      instance = PlattCalibrator()
+
+      result = instance.SanitizeScores(scores=[1, 0, 1, 0])
+      print(result)
+
     '''
 
     # Coerce the scores to a float32 array.
@@ -5397,6 +5600,22 @@ class PlattCalibrator:
 
     Returns:
       PlattCalibrator: self, for chaining.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PerformanceMetrics import PlattCalibrator
+
+      # Fit the calibrator on validation scores.
+      instance = PlattCalibrator()
+
+      result = instance.Fit(
+      logits=[1, 0, 1, 0],
+      labels=[0, 1, 1, 0],
+      )
+      print(result)
+
     '''
 
     # Sanitise the incoming scores so non-finite entries cannot abort the fit.
@@ -5443,6 +5662,19 @@ class PlattCalibrator:
     Returns:
       numpy.ndarray: Calibrated row-normalized probabilities of shape
       [n, classes].
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PerformanceMetrics import PlattCalibrator
+
+      # Calibrate raw scores to probabilities.
+      instance = PlattCalibrator()
+
+      result = instance.Transform(logits=[1, 0, 1, 0])
+      print(result)
+
     '''
 
     # Sanitise the incoming scores so non-finite entries cannot poison the output.
@@ -5495,9 +5727,24 @@ class TemperatureScaler:
     logits[np.arange(300), y] = 8.0 * correct + rng.normal(0, 1, 300) * 2
     scaler = TemperatureScaler.Fit(logits, y)
     print(scaler.temperature, scaler.Transform(logits)[:2])
+
   '''
 
   def __init__(self):
+    r'''
+    Initialize the instance.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PerformanceMetrics import TemperatureScaler
+
+      # Initialize the temperature scaler instance.
+      instance = TemperatureScaler()
+      print(instance)
+
+    '''
     # Initialise the temperature parameter at the neutral value.
     self.temperature = 1.0
 
@@ -5511,6 +5758,22 @@ class TemperatureScaler:
 
     Returns:
       TemperatureScaler: self, for chaining.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PerformanceMetrics import TemperatureScaler
+
+      # Fit the temperature parameter on validation logits.
+      instance = TemperatureScaler()
+
+      result = instance.Fit(
+      logits=[1, 0, 1, 0],
+      labels=[0, 1, 1, 0],
+      )
+      print(result)
+
     '''
 
     # Coerce the logits to a float32 array and replace non-finite entries.
@@ -5532,6 +5795,21 @@ class TemperatureScaler:
 
     # Define the deterministic NLL evaluator shared by the grid and the refinement check.
     def ComputeNll(temperature):
+      r'''
+      Scale the logits by the candidate temperature.
+
+      Parameters:
+        temperature (Any): Value supplied by the caller.
+
+      Examples
+      --------
+      .. code-block:: python
+
+        # Scale the logits by the candidate temperature (called inside its enclosing scope).
+        result = ComputeNll(temperature=None)
+        print(result)
+
+      '''
       # Scale the logits by the candidate temperature.
       scaled = logits / float(temperature)
       # Shift by the row-wise maximum for numerical stability.
@@ -5581,6 +5859,18 @@ class TemperatureScaler:
 
         # Define the LBFGS closure.
         def closure():
+          r'''
+          Zero the gradients.
+
+          Examples
+          --------
+          .. code-block:: python
+
+            # Zero the gradients (called inside its enclosing scope).
+            result = closure()
+            print(result)
+
+          '''
           # Zero the gradients.
           optimiser.zero_grad()
           # Recover the strictly positive temperature.
@@ -5599,14 +5889,16 @@ class TemperatureScaler:
         # Read the refined temperature from the exponentiated parameter.
         refinedTemperature = float(torch.exp(logTemperatureParam).item())
         # Adopt the refinement only when it is finite, positive, and verifiably reduces the NLL.
-        if (np.isfinite(refinedTemperature) and (refinedTemperature > 0.0) and (ComputeNll(refinedTemperature) <= bestNll)):
+        if (np.isfinite(refinedTemperature) and (refinedTemperature > 0.0) and (
+          ComputeNll(refinedTemperature) <= bestNll)):
           # Adopt the refined temperature.
           fittedTemperature = refinedTemperature
           # Record the refined source.
           temperatureSource = "grid+lbfgs"
         else:
           # Report the rejected refinement instead of silently keeping a stale value.
-          print(f"TemperatureScaler: LBFGS refinement rejected (T={refinedTemperature:.6g}); keeping the grid optimum {fittedTemperature:.6g}.")
+          print(
+            f"TemperatureScaler: LBFGS refinement rejected (T={refinedTemperature:.6g}); keeping the grid optimum {fittedTemperature:.6g}.")
     except ImportError:
       # Skip the refinement when torch is unavailable.
       pass
@@ -5637,7 +5929,8 @@ class TemperatureScaler:
       # Distinguish an informative boundary fit from a flat, signal-free landscape.
       if ((nllAtNeutral - nllAtFloor) > 1e-3):
         # Clamp the informative fit to the safety floor instead of neutralising it.
-        print(f"TemperatureScaler: boundary fit (T={fittedTemperature:.6g}) clamped to the {sharpeningFloor:g} sharpening floor (validation NLL {nllAtNeutral:.6g} -> {nllAtFloor:.6g}).")
+        print(
+          f"TemperatureScaler: boundary fit (T={fittedTemperature:.6g}) clamped to the {sharpeningFloor:g} sharpening floor (validation NLL {nllAtNeutral:.6g} -> {nllAtFloor:.6g}).")
         # Adopt the floored temperature.
         fittedTemperature = sharpeningFloor
         # Record the clamped provenance.
@@ -5650,7 +5943,8 @@ class TemperatureScaler:
     # Store the fitted temperature.
     self.temperature = fittedTemperature
     # Report the fitted provenance so silent regressions are visible in the run logs.
-    print(f"TemperatureScaler: fitted T = {fittedTemperature:.6g} (source: {temperatureSource}, validation NLL = {ComputeNll(fittedTemperature):.6g}).")
+    print(
+      f"TemperatureScaler: fitted T = {fittedTemperature:.6g} (source: {temperatureSource}, validation NLL = {ComputeNll(fittedTemperature):.6g}).")
     # Return self for chaining.
     return self
 
@@ -5664,6 +5958,19 @@ class TemperatureScaler:
     Returns:
       numpy.ndarray: Temperature-scaled softmax probabilities of shape
       [n, classes].
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PerformanceMetrics import TemperatureScaler
+
+      # Apply the fitted temperature scaling to logits.
+      instance = TemperatureScaler()
+
+      result = instance.Transform(logits=[1, 0, 1, 0])
+      print(result)
+
     '''
 
     # Coerce the logits to a float32 array and replace non-finite entries.
@@ -5678,6 +5985,153 @@ class TemperatureScaler:
     expLogits = np.exp(scaledLogits - maxLogits)
     # Return the normalised probabilities.
     return expLogits / np.sum(expLogits, axis=1, keepdims=True)
+
+
+def SafeParseProbabilities(inputVar: str) -> Any:
+  r'''
+  Parse a probabilities object into a Python list of floats robustly.
+
+  Handling order (best-effort):
+    - None -> [].
+    - numeric scalar -> [float].
+    - list/tuple/ndarray -> list of floats.
+    - JSON string (e.g. "[0.1, 0.9]").
+    - Python literal string (e.g. "[0.1, 0.9]").
+    - strings containing NaN/nan -> handled (uses np.nan when numpy available).
+
+  Returns an empty list on unrecoverable parse errors.
+
+  Parameters:
+    inputVar (Any): The input variable to parse as probabilities. This can be of various types, including None,
+      numeric scalars, lists, tuples, numpy arrays, or strings representing lists of probabilities.
+
+
+  Returns:
+    list: A list of floats representing the parsed probabilities. If the input cannot be parsed, an empty list is returned. The function is designed to be robust and handle a wide range of input formats gracefully, making it suitable for parsing user input or configuration values that may be provided in different forms.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.PerformanceMetrics import SafeParseProbabilities
+
+    # Parse a probabilities object into a Python list of floats robustly.
+    result = SafeParseProbabilities(inputVar="example")
+    print(result)
+
+  '''
+
+  # Import the standard json module for string decoding.
+  import json
+  # Import the standard ast module for literal evaluation.
+  import ast
+  # Import the standard re module for pattern matching.
+  import re
+  # Import the numpy module under an alias for optional dependency.
+  import numpy as np
+
+  # Check if the provided input variable is exactly None.
+  if (inputVar is None):
+    # Provide an empty list as the result for null inputs.
+    return []
+
+  # Verify if the input variable is a boolean type before numeric checks.
+  if (isinstance(inputVar, bool)):
+    # Exclude boolean values from numeric processing and return an empty list.
+    return []
+
+  # Determine if the input variable is a numeric integer or floating point value.
+  if (isinstance(inputVar, (int, float))):
+    # Attempt to safely cast the numeric value to a standard float.
+    try:
+      # Wrap the converted float in a list and return it immediately.
+      return [float(inputVar)]
+      # Catch any unexpected errors during the type conversion process.
+    except Exception:
+      # Provide an empty list when the numeric conversion fails.
+      return []
+
+  # Check if numpy is available and if the input is a numpy array.
+  if (isinstance(inputVar, np.ndarray)):
+    # Attempt to transform the numpy array into a standard python list.
+    try:
+      # Convert each array element to a float and return the new list.
+      return [float(arrayElement) for arrayElement in inputVar.tolist()]
+      # Handle any failures that occur during the array conversion.
+    except Exception:
+      # Provide an empty list when the array processing fails.
+      return []
+
+  # Identify if the input variable is a native list or tuple sequence.
+  if (isinstance(inputVar, (list, tuple))):
+    # Create an empty container to hold the successfully parsed values.
+    convertedList = []
+    # Loop through every element contained within the input sequence.
+    for listElement in inputVar:
+      # Attempt to cast the current element to a floating point number.
+      try:
+        # Store the successfully converted float in a temporary variable.
+        convertedValue = float(listElement)
+        # Add the converted value to the accumulation container.
+        convertedList.append(convertedValue)
+        # Capture any errors that arise from invalid element types.
+      except Exception:
+        # Skip the problematic element and continue processing the sequence.
+        continue
+    # Output the fully populated list of converted probability values.
+    return convertedList
+
+  # Evaluate whether the input variable is a string type requiring parsing.
+  if (isinstance(inputVar, str)):
+    # Strip all leading and trailing whitespace characters from the string.
+    trimmedString = inputVar.strip()
+    # Begin the first parsing attempt using the json decoder.
+    try:
+      # Decode the json formatted text into a corresponding python object.
+      parsedObject = json.loads(trimmedString)
+      # Verify if the decoded object represents a sequence of values.
+      if (isinstance(parsedObject, (list, tuple))):
+        # Convert every item in the decoded sequence to a float.
+        return [float(sequenceItem) for sequenceItem in parsedObject]
+      # Wrap the single decoded value in a list after float conversion.
+      return [float(parsedObject)]
+      # Proceed past this block when json decoding raises an exception.
+    except Exception:
+      # Continue execution to the next parsing strategy.
+      pass
+    # Begin the second parsing attempt using the abstract syntax tree evaluator.
+    try:
+      # Safely evaluate the string as a python literal structure.
+      parsedObject = ast.literal_eval(trimmedString)
+      # Confirm whether the evaluated result forms a sequence.
+      if (isinstance(parsedObject, (list, tuple))):
+        # Transform each sequence component into a floating point number.
+        return [float(sequenceItem) for sequenceItem in parsedObject]
+      # Convert the singular evaluated result to a float and return it.
+      return [float(parsedObject)]
+      # Proceed past this block when literal evaluation raises an exception.
+    except Exception:
+      # Continue execution to the next parsing strategy.
+      pass
+    # Prepare the string for safe evaluation by replacing nan tokens.
+    cleanedString = re.sub(r"\bNaN\b|\bnan\b", "float(\"nan\")", trimmedString, flags=re.IGNORECASE)
+    # Initiate the final parsing attempt using restricted evaluation.
+    try:
+      # Execute the cleaned string within a constrained namespace.
+      evaluatedResult = eval(cleanedString, {"__builtins__": {}, "NumpyModule": np}, {})
+      # Check if the evaluation produced a sequence of values.
+      if (isinstance(evaluatedResult, (list, tuple))):
+        # Map each sequence element to float while preserving nan states.
+        return [float(itemValue) if (itemValue is not None) else float("nan") for itemValue in evaluatedResult]
+      # Convert the single evaluation result to a float and return it.
+      return [float(evaluatedResult)]
+      # Catch any remaining errors from the evaluation process.
+    except Exception:
+      # Provide an empty list when all parsing strategies have failed.
+      return []
+
+  # Return an empty list when the input type is entirely unsupported.
+  return []
 
 
 if __name__ == "__main__":
@@ -5697,6 +6151,8 @@ if __name__ == "__main__":
 
   # Define class labels for the confusion matrix.
   classLabels = ["Class 0", "Class 1", "Class 2"]
+
+
 # Plot and display the confusion matrix with annotations.
 # To save the figure, set save=True and provide a fileName.
 # To get the figure object, set returnFig=True.
@@ -5711,35 +6167,35 @@ if __name__ == "__main__":
 # colorbar=True, # Show colorbar.
 # display=True, # Display the figure.
 # save=False, # Set to True to save the figure.
-# )
+# ).
 
 # Test the PlotCumulativeGainLiftChart.
-# yTrue = [0, 1, 1, 0, 1, 0, 1, 0, 1, 0]
-# yScores = [0.1, 0.8, 0.7, 0.2, 0.9, 0.3, 0.6, 0.4, 0.5, 0.05]
+# yTrue = [0, 1, 1, 0, 1, 0, 1, 0, 1, 0].
+# yScores = [0.1, 0.8, 0.7, 0.2, 0.9, 0.3, 0.6, 0.4, 0.5, 0.05].
 # PlotCumulativeGainLiftChart(
 # yTrue, yScores,
 # title="Cumulative Gain & Lift Chart Example",
 # display=True,
 # save=False,
-# )
+# ).
 
 # # Test the PlotErrorAnalysis.
-# yTrue = [0, 1, 1, 0, 1, 0, 1, 0, 1, 0]
-# yPred = [0, 1, 0, 0, 1, 1, 1, 0, 0, 0]
+# yTrue = [0, 1, 1, 0, 1, 0, 1, 0, 1, 0].
+# yPred = [0, 1, 0, 0, 1, 1, 1, 0, 0, 0].
 # PlotErrorAnalysis(
 # yTrue, yPred,
 # maxExamples=5,
 # display=True,
-# save=False
-# )
+# save=False.
+# ).
 
 # # Test the PlotClasswisePRFBar.
 # cm = [
 # [50, 2, 1],
 # [10, 45, 5],
-# [0, 3, 47]
-# ]
-# classNames = ["Class A", "Class B", "Class C"]
+# [0, 3, 47].
+# ].
+# classNames = ["Class A", "Class B", "Class C"].
 # PlotClasswisePRFBar(
 # cm, classNames=classNames,
 # fontSize=12,
@@ -5748,8 +6204,8 @@ if __name__ == "__main__":
 # save=False,
 # fileName="ClasswisePRFBar.pdf",
 # dpi=300,
-# returnFig=False
-# )
+# returnFig=False.
+# ).
 
 # # Test the PlotErrorMatrix.
 # PlotErrorMatrix(
@@ -5760,18 +6216,18 @@ if __name__ == "__main__":
 # save=False,
 # fileName="ErrorMatrix.pdf",
 # dpi=300,
-# returnFig=False
-# )
+# returnFig=False.
+# ).
 
 # # Test the PlotMisclassificationExamples.
-# yTrue = [0, 1, 1, 0, 1, 0, 1]
-# yPred = [0, 1, 0, 0, 1, 1, 1]
+# yTrue = [0, 1, 1, 0, 1, 0, 1].
+# yPred = [0, 1, 0, 0, 1, 1, 1].
 # PlotMisclassificationExamples(
 # yTrue, yPred,
 # maxExamples=3,
 # display=True,
-# save=False
-# )
+# save=False.
+# ).
 
 # # Test the PlotPredictionConfidenceHistogram.
 # yPredProba = [
@@ -5781,27 +6237,27 @@ if __name__ == "__main__":
 # [0.3, 0.7],
 # [0.95, 0.05],
 # [0.4, 0.6],
-# [0.1, 0.9]
-# ]
+# [0.1, 0.9].
+# ].
 # PlotPredictionConfidenceHistogram(
 # yPredProba,
 # fontSize=12,
 # figsize=(8, 5),
 # bins=10,
 # display=True,
-# save=False
-# )
+# save=False.
+# ).
 
 # # Test the PlotClassificationResiduals.
-# yTrue = [0, 1, 1, 0, 1, 0, 1]
-# yPred = [0, 1, 0, 0, 1, 1, 1]
+# yTrue = [0, 1, 1, 0, 1, 0, 1].
+# yPred = [0, 1, 0, 0, 1, 1, 1].
 # PlotClassificationResiduals(
 # yTrue, yPred,
 # fontSize=12,
 # figsize=(8, 5),
 # display=True,
-# save=False
-# )
+# save=False.
+# ).
 
 
 def BalancedAccuracyScore(yTrue, yPred):
@@ -5815,6 +6271,20 @@ def BalancedAccuracyScore(yTrue, yPred):
 
   Returns:
     float: Balanced accuracy in [0, 1].
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.PerformanceMetrics import BalancedAccuracyScore
+
+    # Compute the balanced accuracy (macro-averaged recall over classes present in the labels).
+    result = BalancedAccuracyScore(
+      yTrue=[1, 0, 1, 1],
+      yPred=[1, 0, 1, 0],
+    )
+    print(result)
+
   '''
 
   # Delegate to scikit-learn's balanced accuracy implementation.
@@ -5835,12 +6305,27 @@ def CohenKappaScore(yTrue, yPred, weights=None):
 
   Returns:
     float: Cohen's kappa score (1 = perfect agreement, 0 = chance level).
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.PerformanceMetrics import CohenKappaScore
+
+    # Compute Cohen's kappa, a chance-corrected agreement measure between predictions and labels.
+    result = CohenKappaScore(
+      yTrue=[1, 0, 1, 1],
+      yPred=[1, 0, 1, 0],
+    )
+    print(result)
+
   '''
 
   # Delegate to scikit-learn's Cohen kappa implementation.
   from sklearn.metrics import cohen_kappa_score
   # Compute and return the score with the requested weighting.
   return float(cohen_kappa_score(yTrue, yPred, weights=weights))
+
 
 def MatthewsCorrelationCoefficient(yTrue, yPred):
   r'''
@@ -5858,8 +6343,13 @@ def MatthewsCorrelationCoefficient(yTrue, yPred):
   Returns:
     float: Matthews correlation coefficient in [-1, 1].
 
-  Examples:
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.PerformanceMetrics import MatthewsCorrelationCoefficient
     MatthewsCorrelationCoefficient([0, 1, 1, 0], [0, 1, 0, 0])
+
   '''
 
   # Delegate to scikit-learn's MCC implementation.
@@ -5880,8 +6370,13 @@ def ROCAUCScore(yTrue, yScore):
   Returns:
     float: ROC AUC in [0, 1].
 
-  Examples:
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.PerformanceMetrics import ROCAUCScore
     ROCAUCScore([0, 0, 1, 1], [0.1, 0.4, 0.35, 0.8])
+
   '''
 
   # Delegate to scikit-learn's ROC AUC implementation.
@@ -5903,8 +6398,13 @@ def F1Score(yTrue, yPred, average="binary"):
   Returns:
     float or numpy.ndarray: F1 score (or per-class array when average is None).
 
-  Examples:
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.PerformanceMetrics import F1Score
     F1Score([0, 1, 1], [0, 1, 0])
+
   '''
 
   # Delegate to scikit-learn's F1 implementation.
@@ -5929,8 +6429,13 @@ def PrecisionScore(yTrue, yPred, average="binary"):
   Returns:
     float or numpy.ndarray: Precision (or per-class array when average is None).
 
-  Examples:
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.PerformanceMetrics import PrecisionScore
     PrecisionScore([0, 1, 1], [0, 1, 0])
+
   '''
 
   # Delegate to scikit-learn's precision implementation.
@@ -5955,8 +6460,13 @@ def RecallScore(yTrue, yPred, average="binary"):
   Returns:
     float or numpy.ndarray: Recall (or per-class array when average is None).
 
-  Examples:
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.PerformanceMetrics import RecallScore
     RecallScore([0, 1, 1], [0, 1, 0])
+
   '''
 
   # Delegate to scikit-learn's recall implementation.
@@ -5966,7 +6476,6 @@ def RecallScore(yTrue, yPred, average="binary"):
   if (average is None):
     return np.asarray(result, dtype=float)
   return float(result)
-
 
 
 def ComputeRegressionMetrics(yTrue, yPred):
@@ -5991,8 +6500,13 @@ def ComputeRegressionMetrics(yTrue, yPred):
   Raises:
     ValueError: If the sequences differ in length.
 
-  Examples:
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.PerformanceMetrics import ComputeRegressionMetrics
     ComputeRegressionMetrics([3.0, 5.0], [2.5, 5.5])
+
   '''
 
   # Import sklearn lazily to keep module import light.
@@ -6011,11 +6525,11 @@ def ComputeRegressionMetrics(yTrue, yPred):
   # Delegate the standard metrics to sklearn.
   mse = float(mean_squared_error(trueArr, predArr))
   return {
-    "mse": mse,
+    "mse" : mse,
     "rmse": float(np.sqrt(mse)),
-    "mae": float(mean_absolute_error(trueArr, predArr)),
+    "mae" : float(mean_absolute_error(trueArr, predArr)),
     "mape": mape,
-    "r2": float(r2_score(trueArr, predArr)),
+    "r2"  : float(r2_score(trueArr, predArr)),
   }
 
 
@@ -6041,8 +6555,13 @@ def ComputeClassificationReport(yTrue, yPred, targetNames=None, outputDict=True)
   Raises:
     ValueError: If the sequences differ in length.
 
-  Examples:
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.PerformanceMetrics import ComputeClassificationReport
     report = ComputeClassificationReport(yTrue, yPred)
+
   '''
 
   # Import sklearn lazily to keep module import light.
@@ -6078,8 +6597,13 @@ def ComputeAUROCMultiClass(yTrue, yScores, average="macro"):
   Raises:
     ValueError: If the shapes are inconsistent or fewer than two classes are present.
 
-  Examples:
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.PerformanceMetrics import ComputeAUROCMultiClass
     ComputeAUROCMultiClass(labels, softmaxScores)
+
   '''
 
   # Import sklearn lazily to keep module import light.
@@ -6110,7 +6634,8 @@ def ComputeAUROCMultiClass(yTrue, yScores, average="macro"):
   return {"perClass": perClass, "macro": macro, "weighted": weighted}
 
 
-def PlotPrecisionRecallMultiClass(yTrue, yScores, outputDirectory, fileName="PrecisionRecallMultiClass", classNames=None, dpi=720):
+def PlotPrecisionRecallMultiClass(yTrue, yScores, outputDirectory, fileName="PrecisionRecallMultiClass",
+                                  classNames=None, dpi=720):
   r'''
   Plot one-vs-rest precision-recall curves for every class of a multi-class classifier.
 
@@ -6134,8 +6659,13 @@ def PlotPrecisionRecallMultiClass(yTrue, yScores, outputDirectory, fileName="Pre
   Raises:
     ValueError: If the shapes are inconsistent or fewer than two classes are present.
 
-  Examples:
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.PerformanceMetrics import PlotPrecisionRecallMultiClass
     aps = PlotPrecisionRecallMultiClass(labels, scores, "figs/")
+
   '''
 
   # Import sklearn lazily to keep module import light.
@@ -6177,11 +6707,6 @@ def PlotPrecisionRecallMultiClass(yTrue, yScores, outputDirectory, fileName="Pre
   return apByClass
 
 
-# ---------------------------------------------------------------------------
-# additions: agreement, calibration, and threshold-free metrics that
-# complement the confusion-matrix report. All inputs accept lists or numpy
-# arrays; all outputs are plain dicts (JSON-ready).
-# ---------------------------------------------------------------------------
 def CohensKappa(yTrue, yPred, weights=None):
   r'''
   Cohen's kappa inter-rater agreement, plain or weighted.
@@ -6200,9 +6725,14 @@ def CohensKappa(yTrue, yPred, weights=None):
   Raises:
     ValueError: If the label vectors have different lengths or no labels.
 
-  Examples:
-    >>> CohensKappa([0, 1, 1, 0], [0, 1, 1, 1])["kappa"]
-    0.5
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.PerformanceMetrics import CohensKappa
+    CohensKappa([0, 1, 1, 0], [0, 1, 1, 1])["kappa"]
+    # 0.5
+
   '''
   from sklearn.metrics import cohen_kappa_score
   if (len(yTrue) != len(yPred)):
@@ -6232,10 +6762,15 @@ def BalancedAccuracy(yTrue, yPred):
   Raises:
     ValueError: If the label vectors have different lengths or no labels.
 
-  Examples:
-    >>> result = BalancedAccuracy([0, 0, 0, 1], [0, 0, 1, 1])
-    >>> round(result["balancedAccuracy"], 4)
-    0.8333
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.PerformanceMetrics import BalancedAccuracy
+    result = BalancedAccuracy([0, 0, 0, 1], [0, 0, 1, 1])
+    round(result["balancedAccuracy"], 4)
+    # 0.8333
+
   '''
   from sklearn.metrics import balanced_accuracy_score
   if (len(yTrue) != len(yPred)):
@@ -6263,10 +6798,15 @@ def ComputeCalibrationMetrics(yTrue, yProb, nBins=10):
   Raises:
     ValueError: If the vectors have different lengths or no samples.
 
-  Examples:
-    >>> result = ComputeCalibrationMetrics([0, 1], [0.2, 0.8])
-    >>> result["brier"] < 0.1
-    True
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.PerformanceMetrics import ComputeCalibrationMetrics
+    result = ComputeCalibrationMetrics([0, 1], [0.2, 0.8])
+    result["brier"] < 0.1
+    # True
+
   '''
   import numpy as np
   if (len(yTrue) != len(yProb)):
@@ -6287,7 +6827,8 @@ def ComputeCalibrationMetrics(yTrue, yProb, nBins=10):
   # NLL with a tiny floor so perfect/confident predictions stay finite.
   eps = 1e-10
   nll = float(-np.mean(truth * np.log(probs + eps) + (1 - truth) * np.log(1 - probs + eps)))
-  return {"ece": round(float(ece), 6), "brier": round(float(brier), 6), "nll": round(float(nll), 6), "nBins": int(nBins)}
+  return {"ece"  : round(float(ece), 6), "brier": round(float(brier), 6), "nll": round(float(nll), 6),
+          "nBins": int(nBins)}
 
 
 def TopKAccuracy(yTrue, yScores, k=5):
@@ -6307,10 +6848,15 @@ def TopKAccuracy(yTrue, yScores, k=5):
   Raises:
     ValueError: If shapes do not match or ``k`` is below 1.
 
-  Examples:
-    >>> result = TopKAccuracy([0, 1], [[0.7, 0.2, 0.1], [0.1, 0.3, 0.6]], k=2)
-    >>> result["topK"]
-    1.0
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.PerformanceMetrics import TopKAccuracy
+    result = TopKAccuracy([0, 1], [[0.7, 0.2, 0.1], [0.1, 0.3, 0.6]], k=2)
+    result["topK"]
+    # 1.0
+
   '''
   import numpy as np
   if (k < 1):
@@ -6349,10 +6895,15 @@ def ComputeDetectionMetrics(predBoxes, gtBoxes, iouThresholds=(0.5,), labels=Non
   Raises:
     ValueError: If the box lists are empty or malformed.
 
-  Examples:
-    >>> result = ComputeDetectionMetrics([(0, 0, 2, 2)], [(0, 0, 2, 2)])
-    >>> result["0.5"]["f1"]
-    1.0
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.PerformanceMetrics import ComputeDetectionMetrics
+    result = ComputeDetectionMetrics([(0, 0, 2, 2)], [(0, 0, 2, 2)])
+    result["0.5"]["f1"]
+    # 1.0
+
   '''
   if (not predBoxes or not gtBoxes):
     raise ValueError("ComputeDetectionMetrics needs non-empty box lists.")
@@ -6364,7 +6915,22 @@ def ComputeDetectionMetrics(predBoxes, gtBoxes, iouThresholds=(0.5,), labels=Non
     raise ValueError("labels must align with the box lists.")
 
   def iou(a, b):
-    r'''Intersection-over-union of two boxes; 0.0 when the union is empty.'''
+    r'''
+    Intersection-over-union of two boxes; 0.0 when the union is empty.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PerformanceMetrics import iou
+
+      # Intersection-over-union of two boxes; 0.0 when the union is empty.
+      iou(
+      a=None,
+      b=None,
+      )
+
+    '''
     x1, y1 = max(a[0], b[0]), max(a[1], b[1])
     x2, y2 = min(a[2], b[2]), min(a[3], b[3])
     inter = max(0.0, x2 - x1) * max(0.0, y2 - y1)
@@ -6393,7 +6959,7 @@ def ComputeDetectionMetrics(predBoxes, gtBoxes, iouThresholds=(0.5,), labels=Non
     recall = tp / (tp + fn) if ((tp + fn) > 0) else 0.0
     f1 = (2 * precision * recall / (precision + recall)) if ((precision + recall) > 0) else 0.0
     out[f"{threshold:g}"] = {
-      "tp": tp, "fp": fp, "fn": fn,
+      "tp"       : tp, "fp": fp, "fn": fn,
       "precision": round(precision, 6), "recall": round(recall, 6), "f1": round(f1, 6),
     }
   return out
@@ -6416,10 +6982,15 @@ def RocCurveData(yTrue, yScores):
   Raises:
     ValueError: If only one class is present in ``yTrue``.
 
-  Examples:
-    >>> result = RocCurveData([0, 0, 1, 1], [0.1, 0.4, 0.35, 0.8])
-    >>> round(result["auc"], 4)
-    0.75
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.PerformanceMetrics import RocCurveData
+    result = RocCurveData([0, 0, 1, 1], [0.1, 0.4, 0.35, 0.8])
+    round(result["auc"], 4)
+    # 0.75
+
   '''
   import numpy as np
   from sklearn.metrics import roc_curve, roc_auc_score
@@ -6459,13 +7030,19 @@ def TemperatureScaling(logits, labels, maxIter=100, learningRate=0.01):
     final negative log-likelihood), and "iterations" (the number of steps
     actually taken).
 
-  Examples:
-    >>> import numpy as np
-    >>> logits = np.array([[4.0, 0.0], [0.0, 4.0], [3.0, 1.0], [1.0, 3.0]])
-    >>> labels = np.array([0, 1, 0, 1])
-    >>> result = TemperatureScaling(logits, labels, maxIter=200)
-    >>> result["temperature"] > 1.0
-    True
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.PerformanceMetrics import TemperatureScaling
+
+    logits = np.array([[4.0, 0.0], [0.0, 4.0], [3.0, 1.0], [1.0, 3.0]])
+    labels = np.array([0, 1, 0, 1])
+    result = TemperatureScaling(logits, labels, maxIter=200)
+    result["temperature"] > 1.0
+    # True
+
   '''
   import numpy as np
   # Materialize the logits and labels as arrays.
@@ -6488,6 +7065,21 @@ def TemperatureScaling(logits, labels, maxIter=100, learningRate=0.01):
 
   # Define the temperature-scaled NLL.
   def NllWithTemperature(temperature):
+    r'''
+    Scale the logits and compute the stable softmax.
+
+    Parameters:
+      temperature (Any): Value supplied by the caller.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      # Scale the logits and compute the stable softmax (called inside its enclosing scope).
+      result = NllWithTemperature(temperature=None)
+      print(result)
+
+    '''
     # Scale the logits and compute the stable softmax.
     scaled = logits / temperature
     scaled = scaled - scaled.max(axis=1, keepdims=True)
@@ -6540,13 +7132,19 @@ def ComputeYoudensJ(yTrue, yScores, stepCount=100):
     (the threshold achieving it), "sensitivity", "specificity", and
     "accuracy" at that operating point.
 
-  Examples:
-    >>> import numpy as np
-    >>> labels = np.array([0, 0, 0, 1, 1, 1])
-    >>> scores = np.array([0.1, 0.2, 0.4, 0.35, 0.6, 0.9])
-    >>> result = ComputeYoudensJ(labels, scores)
-    >>> result["j"] > 0.5
-    True
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.PerformanceMetrics import ComputeYoudensJ
+
+    labels = np.array([0, 0, 0, 1, 1, 1])
+    scores = np.array([0.1, 0.2, 0.4, 0.35, 0.6, 0.9])
+    result = ComputeYoudensJ(labels, scores)
+    result["j"] > 0.5
+    # True
+
   '''
   import numpy as np
   from sklearn.metrics import roc_curve
@@ -6573,11 +7171,11 @@ def ComputeYoudensJ(yTrue, yScores, stepCount=100):
   specificity = (tn / (tn + fp)) if ((tn + fp) > 0) else 0.0
   accuracy = (tp + tn) / max(len(yTrue), 1)
   return {
-    "j"           : round(float(jStats[bestIndex]), 6),
-    "threshold"    : round(threshold, 6),
-    "sensitivity" : round(float(sensitivity), 6),
-    "specificity" : round(float(specificity), 6),
-    "accuracy"    : round(float(accuracy), 6),
+    "j"          : round(float(jStats[bestIndex]), 6),
+    "threshold"  : round(threshold, 6),
+    "sensitivity": round(float(sensitivity), 6),
+    "specificity": round(float(specificity), 6),
+    "accuracy"   : round(float(accuracy), 6),
   }
 
 
@@ -6611,6 +7209,7 @@ def SanitizeProbabilityMatrix(probas):
     poisoned = np.array([[np.nan, np.inf], [-np.inf, 2.0]])
     clean = SanitizeProbabilityMatrix(poisoned)
     print(clean.sum(axis=1))  # [1. 1.].
+
   '''
 
   # Coerce the input to a float32 array.

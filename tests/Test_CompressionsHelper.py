@@ -12,6 +12,7 @@ class TestCompressionsHelper(unittest.TestCase):
   '''
   Unit tests for CompressionsHelper.
   Focus on tarfile and zipfile extraction; other formats tested for ImportError when libs are missing.
+
   '''
 
   @classmethod
@@ -150,6 +151,7 @@ class TestCompressionsHelper(unittest.TestCase):
     The PEP 706 data filter rewrites absolute names ("/tmp/x" -> "tmp/x"
     under the destination) instead of raising, so the invariant to assert is
     containment: nothing may land outside the extraction directory.
+
     '''
     evilTar = os.path.join(self.archivesDir, "evil_abs.tar")
     with tarfile.open(evilTar, "w") as t:

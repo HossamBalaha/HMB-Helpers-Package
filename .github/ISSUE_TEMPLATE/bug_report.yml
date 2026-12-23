@@ -70,7 +70,7 @@ body:
     attributes:
       label: "Package version"
       description: "Output of `python -c \"import HMB; print(HMB.__version__)\"` or the pip-installed version."
-      placeholder: "0.7.0"
+      placeholder: "0.8.0"
     validations:
       required: true
 

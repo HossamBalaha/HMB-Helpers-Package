@@ -9,12 +9,14 @@ frame-at-time probing, and a re-synthesis of the sampled frames into a
 thumbnail video. It audits that every sampling mode returns the expected
 frame counts and that the moving object's displacement is recovered from the
 frames. Run: python -m HMB.Examples.Video_Frame_Sampling
+
 '''
 
 # Import the numpy library.
 import numpy as np
 # Import the operating-system interface for temporary paths.
 import os
+
 # Import the videos helper class and the sampling functions.
 from HMB.VideosHelper import VideosHelper, ExtractFrames, GetFrameAtTime, CreateVideoFromImages
 

@@ -1,17 +1,31 @@
-import hashlib, time, json, shutil, os, cv2, torch, math, joblib
+r'''
+Helper module of the HMB Helpers Package covering datasets helper.
+
+'''
+
+import cv2
+import hashlib
+import joblib
+import math
 import numpy as np
+import os
 import pandas as pd
+import shutil
 import tensorflow as tf
+import time
+import torch
+from PIL import Image
 from pathlib import Path
-from PIL import Image, ImageOps, ImageEnhance
-from typing import Callable, List, Optional, Set, Tuple, Type, Union
-from sklearn.preprocessing import StandardScaler, OrdinalEncoder, LabelEncoder
-from HMB.Utils import DumpJsonFile, ReadJsonFile, ReadPickleFile, WritePickleFile, fprint
-from HMB.PyTorchHelper import PyTorchVideoTransforms
-from HMB.MachineLearningHelper import GetScalerObject
-from HMB.Initializations import IMAGE_SUFFIXES, VIDEO_SUFFIXES
+from sklearn.preprocessing import OrdinalEncoder, LabelEncoder
+from typing import Callable, List, Optional, Tuple, Union
+
 from HMB.DataAugmentationHelper import PerformDataAugmentation
+from HMB.Initializations import IMAGE_SUFFIXES, VIDEO_SUFFIXES
+from HMB.LoggingHelper import fprint
+from HMB.MachineLearningHelper import GetScalerObject
 from HMB.PlotsHelper import PlotBarChart, PlotClassDistribution
+from HMB.PyTorchHelper import PyTorchVideoTransforms
+from HMB.SerializationHelper import DumpJsonFile, ReadJsonFile, ReadPickleFile, WritePickleFile
 
 
 def MergeDatasetClasses(sourceDir, targetDir, mergeGroups, splits=("train", "val", "test"), copyFiles=True):
@@ -37,8 +51,13 @@ def MergeDatasetClasses(sourceDir, targetDir, mergeGroups, splits=("train", "val
   Raises:
     FileNotFoundError: If the source directory does not exist.
 
-  Examples:
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.DatasetsHelper import MergeDatasetClasses
     counts = MergeDatasetClasses("dataset/", "merged/", {"Tumor": ["Low", "High"]})
+
   '''
 
   # Resolve both roots once and validate the source.
@@ -107,8 +126,13 @@ def LoadEmbeddingsLUT(filePath):
     FileNotFoundError: If the file does not exist.
     ValueError: If the pickle does not contain a dict.
 
-  Examples:
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.DatasetsHelper import LoadEmbeddingsLUT
     embeddings, cases, labels = LoadEmbeddingsLUT("virchow-train.p")
+
   '''
 
   # Resolve and validate the file before opening it.
@@ -152,8 +176,13 @@ def CombineEmbeddingsLUTs(lutPaths, mode="concat", outputPath=None):
     FileNotFoundError: If any LUT file does not exist.
     ValueError: If fewer than two LUTs are given, the mode is unknown, or vector lengths differ in "average" mode.
 
-  Examples:
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.DatasetsHelper import CombineEmbeddingsLUTs
     lut, cases = CombineEmbeddingsLUTs(["virchow.p", "maira.p"], mode="concat")
+
   '''
 
   # The mode must be one of the supported strategies.
@@ -215,8 +244,13 @@ def GetBalancedSubsetIndices(labels, maxPerClass, seed=42):
   Raises:
     ValueError: If ``maxPerClass`` is not positive.
 
-  Examples:
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.DatasetsHelper import GetBalancedSubsetIndices
     indices = GetBalancedSubsetIndices(allLabels, maxPerClass=100)
+
   '''
 
   # The cap must be a positive sample count.
@@ -252,6 +286,17 @@ def FindCsvFile(inputDir: Path):
 
   Returns:
     Path: The path to the first found CSV file.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.DatasetsHelper import FindCsvFile
+
+    # Recursively search for a CSV file in the given input directory.
+    result = FindCsvFile(inputDir="path/to/input")
+    print(result)
+
   '''
 
   # Convert input to Path object.
@@ -285,6 +330,17 @@ def SafeReadCsv(path: Path, nrows=None):
 
   Returns:
     pandas.DataFrame: The DataFrame containing the CSV data.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.DatasetsHelper import SafeReadCsv
+
+    # Safely read a CSV file into a pandas DataFrame, handling potential `low_memory` issues.
+    result = SafeReadCsv(path="path/to/input")
+    print(result)
+
   '''
 
   import pandas as pd
@@ -302,7 +358,7 @@ def SafeReadCsv(path: Path, nrows=None):
     if (nrows is None):
       return pd.read_csv(path, low_memory=False)
     return pd.read_csv(path, low_memory=False, nrows=nrows)
-    # Handle exceptions: retry once without the low_memory flag (which older
+    # Handle exceptions: retry once without the low_memory flag (which older.
     # pandas versions reject); a second identical call would fail identically.
   except Exception as error:
     fprint(f"SafeReadCsv retry without low_memory: {type(error).__name__}: {error}")
@@ -352,6 +408,9 @@ class TabularPreprocessor:
   --------
   .. code-block:: python
 
+    import pandas as pd
+    from HMB.DatasetsHelper import TabularPreprocessor
+
     # Initialize the preprocessor and ignore categorical columns.
     preprocessor = TabularPreprocessor(ignoreCategorical=True, numericScaler="Standard")
     preprocessor.Fit(trainDf, labelColumn="Label")
@@ -363,10 +422,29 @@ class TabularPreprocessor:
 
     # Save the preprocessor artifacts for later use.
     preprocessor.Save("PreprocessorArtifacts")
+
   '''
 
   # Initialize the preprocessor with default attributes.
   def __init__(self, ignoreCategorical: bool = False, numericScaler: object = "Standard"):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      ignoreCategorical (bool, Optional): Value supplied by the caller. Default is False.
+      numericScaler (object, Optional): Value supplied by the caller. Default is 'Standard'.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.DatasetsHelper import TabularPreprocessor
+
+      # Initialize the tabular preprocessor instance.
+      instance = TabularPreprocessor()
+      print(instance)
+
+    '''
     # Track whether categorical columns should be ignored.
     self.ignoreCategorical = ignoreCategorical
     # Track numeric and categorical column names.
@@ -396,8 +474,19 @@ class TabularPreprocessor:
     Parameters:
       df (pandas.DataFrame): The training DataFrame containing features and optional label column.
       labelColumn (str|None): Optional name of the label column to encode. If None, no label encoding is performed.
-    Returns:
-      None.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import pandas as pd
+      from HMB.DatasetsHelper import TabularPreprocessor
+
+      # Fit the preprocessor on a training DataFrame.
+      instance = TabularPreprocessor(ignoreCategorical=False)
+
+      instance.Fit(df=pd.DataFrame({"colA": [1, 2], "colB": [3.0, 4.0]}))
+
     '''
 
     from sklearn.impute import SimpleImputer
@@ -474,6 +563,20 @@ class TabularPreprocessor:
 
     Returns:
       a sequence.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import pandas as pd
+      from HMB.DatasetsHelper import TabularPreprocessor
+
+      # Execute ``Transform``.
+      instance = TabularPreprocessor(ignoreCategorical=False)
+
+      result = instance.Transform(df=pd.DataFrame({"colA": [1, 2], "colB": [3.0, 4.0]}))
+      print(result)
+
     '''
 
     # Initialize container for transformed feature parts.
@@ -526,6 +629,18 @@ class TabularPreprocessor:
 
     Returns:
       None. The procedure only produces side effects.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.DatasetsHelper import TabularPreprocessor
+
+      # Execute ``Save``.
+      instance = TabularPreprocessor(ignoreCategorical=False)
+
+      instance.Save(path="path/to/input")
+
     '''
 
     # Create the target directory if it does not exist.
@@ -565,6 +680,18 @@ class TabularPreprocessor:
 
     Returns:
       None. The procedure only produces side effects.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.DatasetsHelper import TabularPreprocessor
+
+      # Execute ``Load``.
+      instance = TabularPreprocessor(ignoreCategorical=False)
+
+      instance.Load(path="path/to/input")
+
     '''
 
     # Load numeric imputer when artifact exists.
@@ -603,6 +730,19 @@ class TabularPreprocessor:
 
     Returns:
       the result of `bool(...)`.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.DatasetsHelper import TabularPreprocessor
+
+      # Execute ``IsLoaded``.
+      instance = TabularPreprocessor(ignoreCategorical=False)
+
+      result = instance.IsLoaded()
+      print(result)
+
     '''
 
     # Return the internal loaded state.
@@ -617,6 +757,19 @@ class TabularPreprocessor:
 
     Returns:
       one of: a computed value; the value of `names`.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.DatasetsHelper import TabularPreprocessor
+
+      # Execute ``GetFeatureNames``.
+      instance = TabularPreprocessor(ignoreCategorical=False)
+
+      result = instance.GetFeatureNames()
+      print(result)
+
     '''
 
     # Return cached feature names if available.
@@ -640,6 +793,20 @@ class TabularPreprocessor:
 
     Returns:
       constant (bool).
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import pandas as pd
+      from HMB.DatasetsHelper import TabularPreprocessor
+
+      # Execute ``ValidateSchema``.
+      instance = TabularPreprocessor(ignoreCategorical=False)
+
+      result = instance.ValidateSchema(df=pd.DataFrame({"colA": [1, 2], "colB": [3.0, 4.0]}))
+      print(result)
+
     '''
 
     # Check for missing numeric columns.
@@ -667,6 +834,19 @@ class RawImageFolder(object):
       image file paths along with their corresponding class labels.
     - Only files with extensions matching those in IMAGE_SUFFIXES are considered as valid images.
     - The __getitem__ method returns the file path and label index for a given sample index, allowing for lazy loading of images.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.DatasetsHelper import RawImageFolder
+
+    # Lightweight loader to get image paths and labels without transforms.
+    instance = RawImageFolder(root="output")
+
+    result = instance.GetPaths()
+    print(result)
+
   '''
 
   def __init__(self, root, rootType="str", categories=None):
@@ -681,6 +861,16 @@ class RawImageFolder(object):
         directories. Default is "str".
       categories (list|None): Optional list of category names to include. If None, all subdirectories in the
         root will be considered as classes.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.DatasetsHelper import RawImageFolder
+
+      # Initialize the `RawImageFolder` by scanning the root directory for class subfolders and image fi...
+      instance = RawImageFolder(root="output")
+
     '''
 
     from sklearn.preprocessing import LabelEncoder
@@ -710,7 +900,7 @@ class RawImageFolder(object):
         for fname in sorted(os.listdir(classDir)):
           if (fname.lower().endswith(tuple(IMAGE_SUFFIXES))):
             path = os.path.join(classDir, fname)
-            # self.samples.append((path, self.classToIdx[targetClass]))
+            # self.samples.append((path, self.classToIdx[targetClass])).
             self.paths.append(path)
             self.labels.append(self.classToIdx[targetClass])
 
@@ -753,6 +943,19 @@ class RawImageFolder(object):
 
     Returns:
       int: Total number of samples (images) in the dataset.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.DatasetsHelper import RawImageFolder
+
+      # Calculate the total number of samples (images) in the dataset.
+      instance = RawImageFolder(root="output")
+
+      print(len(instance))
+      print(result)
+
     '''
 
     return len(self.paths)
@@ -766,6 +969,19 @@ class RawImageFolder(object):
 
     Returns:
       tuple: A tuple containing the image file path (str) and the corresponding label index (int).
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.DatasetsHelper import RawImageFolder
+
+      # Retrieve the image path and label index for a given sample index.
+      instance = RawImageFolder(root="output")
+
+      print(instance[0])
+      print(result)
+
     '''
 
     return (self.paths[idx], self.labels[idx])
@@ -776,6 +992,19 @@ class RawImageFolder(object):
 
     Returns:
       list: A list of image file paths (str) in the dataset.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.DatasetsHelper import RawImageFolder
+
+      # Get the list of image file paths in the dataset.
+      instance = RawImageFolder(root="output")
+
+      result = instance.GetPaths()
+      print(result)
+
     '''
 
     return self.paths
@@ -786,6 +1015,19 @@ class RawImageFolder(object):
 
     Returns:
       list: A list of labels (str) corresponding to the image paths in the dataset.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.DatasetsHelper import RawImageFolder
+
+      # Get the list of labels corresponding to the image paths in the dataset.
+      instance = RawImageFolder(root="output")
+
+      result = instance.GetLabels()
+      print(result)
+
     '''
 
     return self.labels
@@ -796,6 +1038,19 @@ class RawImageFolder(object):
 
     Returns:
       pandas.DataFrame: A DataFrame with columns "image_path", "label", and "split" (if available).
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.DatasetsHelper import RawImageFolder
+
+      # Convert the dataset samples into a pandas DataFrame for easier manipulation.
+      instance = RawImageFolder(root="output")
+
+      result = instance.ToDataFrame()
+      print(result)
+
     '''
 
     import pandas as pd
@@ -822,6 +1077,19 @@ class RawImageFolder(object):
 
     Returns:
       sklearn.preprocessing.LabelEncoder: The fitted LabelEncoder instance.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.DatasetsHelper import RawImageFolder
+
+      # Get the fitted LabelEncoder instance for encoding and decoding labels.
+      instance = RawImageFolder(root="output")
+
+      result = instance.GetLabelEncoder()
+      print(result)
+
     '''
 
     return self.labelEncoder
@@ -835,6 +1103,19 @@ class RawImageFolder(object):
 
     Returns:
       int: The integer index corresponding to the provided string label.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.DatasetsHelper import RawImageFolder
+
+      # Encode a string label into its corresponding integer index using the fitted LabelEncoder.
+      instance = RawImageFolder(root="output")
+
+      result = instance.EncodeLabel(label="example")
+      print(result)
+
     '''
 
     return self.labelEncoder.transform([label])[0]
@@ -848,6 +1129,19 @@ class RawImageFolder(object):
 
     Returns:
       str: The string label corresponding to the provided integer index.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.DatasetsHelper import RawImageFolder
+
+      # Decode an integer label index back into its corresponding string label using the fitted LabelEnc...
+      instance = RawImageFolder(root="output")
+
+      result = instance.DecodeLabel(index=1)
+      print(result)
+
     '''
 
     return self.labelEncoder.inverse_transform([index])[0]
@@ -941,6 +1235,7 @@ class GenericImagesDatasetHandler(object):
         fprint(f" - {issue}")
     else:
       fprint("Structured validation passed.")
+
   '''
 
   def __init__(
@@ -968,6 +1263,16 @@ class GenericImagesDatasetHandler(object):
 
     Raises:
       ValueError: If the provided sourceDir does not exist.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.DatasetsHelper import GenericImagesDatasetHandler
+
+      # Initialize the dataset handler.
+      instance = GenericImagesDatasetHandler(sourceDir="path/to/input")
+
     '''
 
     self.sourceDir = Path(sourceDir)
@@ -979,7 +1284,7 @@ class GenericImagesDatasetHandler(object):
 
     # Configure image extensions; normalize to lower-case with leading dot.
     if (imageExtensions is None):
-      # normalize default class-level extensions to a canonical lower-case set
+      # normalize default class-level extensions to a canonical lower-case set.
       self.imageExtensions = {
         (ext.lower() if (ext.startswith(".")) else f".{ext.lower()}")
         for ext in IMAGE_SUFFIXES
@@ -998,7 +1303,7 @@ class GenericImagesDatasetHandler(object):
       self.LoadDetectConfig()
       fprint("Dataset handler initialized successfully.", flush=True)
     else:
-      # When autoDetect is False, allow non-existent sourceDir so callers can
+      # When autoDetect is False, allow non-existent sourceDir so callers can.
       # programmatically set up the instance in tests or workflows.
       self.config = None
       self.classMapping = None
@@ -1014,8 +1319,18 @@ class GenericImagesDatasetHandler(object):
 
     Raises:
       ValueError: If neither strategy detects a valid multi-class layout.
-    Returns:
-      None.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.DatasetsHelper import GenericImagesDatasetHandler
+
+      # Auto-detect dataset structure and populate the internal config.
+      instance = GenericImagesDatasetHandler(sourceDir="path/to/input")
+
+      instance.AutoDetectStructure()
+
     '''
 
     fprint("Scanning dataset directory...", flush=True)
@@ -1088,6 +1403,19 @@ class GenericImagesDatasetHandler(object):
 
     Returns:
       bool: True if a valid pre-split structure is detected.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.DatasetsHelper import GenericImagesDatasetHandler
+
+      # Check if the source directory already contains train/val/test subdirectories with at least one c...
+      instance = GenericImagesDatasetHandler(sourceDir="path/to/input")
+
+      result = instance.DetectPreSplitStructure()
+      print(result)
+
     '''
 
     existingSplits = {item.name for item in self.sourceDir.iterdir() if (item.is_dir())}
@@ -1121,6 +1449,19 @@ class GenericImagesDatasetHandler(object):
 
     Returns:
       dict: Mapping of folderName->className when more than one class folder is found, otherwise an empty dict.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.DatasetsHelper import GenericImagesDatasetHandler
+
+      # Detect nested class folder structure dynamically.
+      instance = GenericImagesDatasetHandler(sourceDir="path/to/input")
+
+      result = instance.DetectNestedStructure()
+      print(result)
+
     '''
 
     classMapping = {}
@@ -1152,6 +1493,19 @@ class GenericImagesDatasetHandler(object):
 
     Returns:
       dict: Mapping of detected prefix->className or empty dict if detection fails.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.DatasetsHelper import GenericImagesDatasetHandler
+
+      # Detect flat filename structure where class is encoded as a prefix in the filename (for example: ...
+      instance = GenericImagesDatasetHandler(sourceDir="path/to/input")
+
+      result = instance.DetectFlatStructure()
+      print(result)
+
     '''
 
     classMapping = {}
@@ -1181,6 +1535,19 @@ class GenericImagesDatasetHandler(object):
 
     Returns:
       list[Path]: List of Path objects for detected image files.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.DatasetsHelper import GenericImagesDatasetHandler
+
+      # Get all image files in the given directory (non-recursive) using the handler's allowed extension...
+      instance = GenericImagesDatasetHandler(sourceDir="path/to/input")
+
+      result = instance.GetImages(dirPath="path/to/input")
+      print(result)
+
     '''
 
     images = []
@@ -1196,8 +1563,17 @@ class GenericImagesDatasetHandler(object):
     Side effects:
       Sets self.config and self.classMapping accordingly.
 
-    Returns:
-      None.
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.DatasetsHelper import GenericImagesDatasetHandler
+
+      # Load configuration from a JSON file if provided, otherwise auto-detect layout.
+      instance = GenericImagesDatasetHandler(sourceDir="path/to/input")
+
+      instance.LoadDetectConfig()
+
     '''
 
     if (self.configPath and Path(self.configPath).exists()):
@@ -1306,6 +1682,19 @@ class GenericImagesDatasetHandler(object):
 
     Returns:
       Path: Path to the written configuration JSON.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.DatasetsHelper import GenericImagesDatasetHandler
+
+      # Auto-generate a complete dataset configuration JSON based on detected mapping and source data.
+      instance = GenericImagesDatasetHandler(sourceDir="path/to/input")
+
+      result = instance.CreateConfigFile(outputPath="path/to/input")
+      print(result)
+
     '''
 
     if (self.classMapping is None):
@@ -1345,6 +1734,19 @@ class GenericImagesDatasetHandler(object):
 
     Returns:
       dict: Configuration dictionary.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.DatasetsHelper import GenericImagesDatasetHandler
+
+      # Return a compact representation of the detected configuration.
+      instance = GenericImagesDatasetHandler(sourceDir="path/to/input")
+
+      result = instance.GetConfig()
+      print(result)
+
     '''
 
     return self.config if (self.config is not None) else {}
@@ -1370,11 +1772,23 @@ class GenericImagesDatasetHandler(object):
       title (str): Title of the plot. Default: "Class Distribution".
       save (bool): If True, save the plot to fileName. Default: False.
       display (bool): If True, display the plot interactively. Default: True.
-      returnPreds (bool): If True, return the matplotlib figure and axis objects. Default: False.
       fontSize (int): Font size for labels and title. Default: 12.
       dpi (int): DPI for saved figure. Default: 720.
     Returns:
       See the description above for the returned value(s).
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.DatasetsHelper import GenericImagesDatasetHandler
+
+      # Plot a bar chart of the class distribution in the dataset.
+      instance = GenericImagesDatasetHandler(sourceDir="path/to/input")
+
+      result = instance.PlotClassDistribution(fileName="ClassDistribution.pdf")
+      print(result)
+
     '''
 
     # Guard against missing class mapping.
@@ -1433,8 +1847,18 @@ class GenericImagesDatasetHandler(object):
   def PrintSummary(self):
     r'''
     Print a short summary of the dataset: source path, format and per-class counts.
-    Returns:
-      None.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.DatasetsHelper import GenericImagesDatasetHandler
+
+      # Print a short summary of the dataset: source path, format and per-class counts.
+      instance = GenericImagesDatasetHandler(sourceDir="path/to/input")
+
+      instance.PrintSummary()
+
     '''
 
     fprint("\n" + "=" * 80, flush=True)
@@ -1475,6 +1899,19 @@ class GenericImagesDatasetHandler(object):
                        If True returns dict with keys:
                          - "splits": {split: {className: {"count": int, "sample": str|None, "readable": bool}}}
                          - "issues": list[str]
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.DatasetsHelper import GenericImagesDatasetHandler
+
+      # Quick validation helper for datasets organized with "train", "val", "test" top-level folders and...
+      instance = GenericImagesDatasetHandler(sourceDir="path/to/input")
+
+      result = instance.ValidateDatasetStructure(datasetPath="path/to/input")
+      print(result)
+
     '''
 
     issues = []
@@ -1545,6 +1982,22 @@ class GenericImagesDatasetHandler(object):
 
     Returns:
       Path: Path to the written DatasetManifest.json file.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.DatasetsHelper import GenericImagesDatasetHandler
+
+      # Build a lightweight JSON manifest describing the produced dataset and including SHA256 checksums...
+      instance = GenericImagesDatasetHandler(sourceDir="path/to/input")
+
+      result = instance.BuildManifest(
+      outputDir="path/to/input",
+      splitMapping={"key": "value"},
+      )
+      print(result)
+
     '''
 
     if (type(outputDir) == str):
@@ -1621,6 +2074,19 @@ class GenericImagesDatasetHandler(object):
 
     Returns:
       Path: Path to the created dataset YAML file.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.DatasetsHelper import GenericImagesDatasetHandler
+
+      # Prepare dataset in a standard train/val/test layout by creating train/val/test folders per class...
+      instance = GenericImagesDatasetHandler(sourceDir="path/to/input")
+
+      result = instance.Prepare(outputDir="path/to/input")
+      print(result)
+
     '''
 
     if (self.classMapping is None):
@@ -1665,6 +2131,19 @@ class GenericImagesDatasetHandler(object):
 
     Returns:
       dict: Mapping of splitName -> list[Path] of copied files.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.DatasetsHelper import GenericImagesDatasetHandler
+
+      # Copy an existing train/val/test layout from sourceDir to outputDir.
+      instance = GenericImagesDatasetHandler(sourceDir="path/to/input")
+
+      result = instance.PreparePreSplit(outputDir="path/to/input")
+      print(result)
+
     '''
 
     splitMapping = {"train": [], "val": [], "test": []}
@@ -1733,6 +2212,24 @@ class GenericImagesDatasetHandler(object):
 
     Returns:
       dict: Mapping of splitName->list[Path] of copied files.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.DatasetsHelper import GenericImagesDatasetHandler
+
+      # Prepare dataset from nested class folder structure by splitting each class folder into train/val...
+      instance = GenericImagesDatasetHandler(sourceDir="path/to/input")
+
+      result = instance.PrepareNested(
+      outputDir="path/to/input",
+      trainSplit=0.5,
+      valSplit=0.5,
+      testSplit=0.5,
+      )
+      print(result)
+
     '''
 
     from sklearn.model_selection import train_test_split
@@ -1834,6 +2331,24 @@ class GenericImagesDatasetHandler(object):
 
     Returns:
       dict: Mapping of splitName->list[Path] of copied files.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.DatasetsHelper import GenericImagesDatasetHandler
+
+      # Prepare dataset from a flat filename layout where class is encoded as the filename prefix.
+      instance = GenericImagesDatasetHandler(sourceDir="path/to/input")
+
+      result = instance.PrepareFlat(
+      outputDir="path/to/input",
+      trainSplit=0.5,
+      valSplit=0.5,
+      testSplit=0.5,
+      )
+      print(result)
+
     '''
 
     from sklearn.model_selection import train_test_split
@@ -1934,6 +2449,19 @@ class GenericImagesDatasetHandler(object):
 
     Returns:
       Path: Path to the written Dataset.yaml file.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.DatasetsHelper import GenericImagesDatasetHandler
+
+      # Create a simple dataset YAML usable by common training tools.
+      instance = GenericImagesDatasetHandler(sourceDir="path/to/input")
+
+      result = instance.CreateYAML(outputDir="path/to/input")
+      print(result)
+
     '''
 
     if (type(outputDir) == str):
@@ -1954,7 +2482,7 @@ names: {classNameDict}
 '''
 
     yamlPath = outputDir / "Dataset.yaml"
-    with open(yamlPath, "w") as file:
+    with open(yamlPath, "w", encoding="utf-8") as file:
       file.write(yamlContent)
 
     fprint(f"Created Dataset.yaml: {yamlPath}", flush=True)
@@ -1980,6 +2508,18 @@ names: {classNameDict}
       - Balancing is applied only to the train split. Validation and test splits are left unchanged.
       - Duplication simply copies existing images with a suffix to avoid collisions.
       - Augmentation delegates to PerformDataAugmentation from DataAugmentationHelper.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.DatasetsHelper import GenericImagesDatasetHandler
+
+      # Internal helper to balance class counts inside the "train" split.
+      instance = GenericImagesDatasetHandler(sourceDir="path/to/input")
+
+      instance._ApplyBalancing(outputDir="path/to/input")
+
     '''
 
     method = (method or "duplication").lower()
@@ -1997,7 +2537,7 @@ names: {classNameDict}
     else:
       fprint(f"Current class counts before balancing: {counts}", flush=True)
 
-    # Determine target count. When target is "max", use counts from the source data
+    # Determine target count. When target is "max", use counts from the source data.
     # so balancing aims to restore representation based on the original dataset.
     maxCount = max(counts.values())
     if (isinstance(target, str) and target == "max"):
@@ -2111,6 +2651,19 @@ class PyTorchCustomDataset(torch.utils.data.Dataset):
     dataDir (str): Path to the root directory containing class subfolders with images.
     transform (callable, optional): Optional transform to be applied on a sample.
     allowedExtensions (tuple, optional): Tuple of allowed image file extensions. Defaults to IMAGE_SUFFIXES.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.DatasetsHelper import PyTorchCustomDataset
+
+    # PyTorch dataset for image classification tasks, loading images from a directory structure where ...
+    instance = PyTorchCustomDataset(dataDir="path/to/input")
+
+    result = instance.GetClassMapping()
+    print(result)
+
   '''
 
   def __init__(
@@ -2126,6 +2679,16 @@ class PyTorchCustomDataset(torch.utils.data.Dataset):
       dataDir (str): Path to the root directory containing class subfolders with images.
       transform (callable, optional): Optional transform to be applied on a sample.
       allowedExtensions (tuple, optional): Tuple of allowed image file extensions. Defaults to IMAGE_SUFFIXES.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.DatasetsHelper import PyTorchCustomDataset
+
+      # Initialize the custom dataset for image classification tasks.
+      instance = PyTorchCustomDataset(dataDir="path/to/input")
+
     '''
 
     # Setting data directory.
@@ -2155,6 +2718,19 @@ class PyTorchCustomDataset(torch.utils.data.Dataset):
 
     Returns:
       int: Number of samples in the dataset.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.DatasetsHelper import PyTorchCustomDataset
+
+      # Get the total number of samples in the dataset.
+      instance = PyTorchCustomDataset(dataDir="path/to/input")
+
+      print(len(instance))
+      print(result)
+
     '''
 
     return len(self.samples)
@@ -2168,6 +2744,19 @@ class PyTorchCustomDataset(torch.utils.data.Dataset):
 
     Returns:
       tuple: (image, label) where image is a PIL Image or transformed tensor, and label is an int class index.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.DatasetsHelper import PyTorchCustomDataset
+
+      # Retrieve an image and its label by index.
+      instance = PyTorchCustomDataset(dataDir="path/to/input")
+
+      print(instance[0])
+      print(result)
+
     '''
 
     path, label = self.samples[idx]
@@ -2182,6 +2771,19 @@ class PyTorchCustomDataset(torch.utils.data.Dataset):
 
     Returns:
       dict: A dictionary mapping class names to integer indices.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.DatasetsHelper import PyTorchCustomDataset
+
+      # Get the mapping of class names to their corresponding indices.
+      instance = PyTorchCustomDataset(dataDir="path/to/input")
+
+      result = instance.GetClassMapping()
+      print(result)
+
     '''
 
     return self.classToIdx
@@ -2192,6 +2794,19 @@ class PyTorchCustomDataset(torch.utils.data.Dataset):
 
     Returns:
       list: A list of class names.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.DatasetsHelper import PyTorchCustomDataset
+
+      # Get the list of class names in the dataset.
+      instance = PyTorchCustomDataset(dataDir="path/to/input")
+
+      result = instance.GetClasses()
+      print(result)
+
     '''
 
     return self.classes
@@ -2202,6 +2817,19 @@ class PyTorchCustomDataset(torch.utils.data.Dataset):
 
     Returns:
       list: A list of tuples, each containing the image path and its corresponding class index.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.DatasetsHelper import PyTorchCustomDataset
+
+      # Get the list of samples in the dataset, where each sample is a tuple of (image path, class index...
+      instance = PyTorchCustomDataset(dataDir="path/to/input")
+
+      result = instance.GetSamples()
+      print(result)
+
     '''
 
     return self.samples
@@ -2224,6 +2852,22 @@ class PyTorchSegmentationDataset(torch.utils.data.Dataset):
     usual methods such as ``__len__`` and ``__getitem__`` provided on the
     instance. Detailed behaviour and return types for these methods are
     documented in their respective method docstrings below.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.DatasetsHelper import PyTorchSegmentationDataset
+
+    # PyTorch Dataset class for image segmentation tasks.
+    instance = PyTorchSegmentationDataset(
+      imagePaths=["a.png", "b.png"],
+      maskPaths=[1, 2, 3],
+    )
+
+    result = instance.LoadImage(path="path/to/input")
+    print(result)
+
   '''
 
   def __init__(
@@ -2243,6 +2887,19 @@ class PyTorchSegmentationDataset(torch.utils.data.Dataset):
       transforms (Callable|None): Optional augmentation/transform callable that accepts and returns a dict with keys "image" and "mask".
       imageSize (int): Target square size (height,width) to resize images and masks.
       numClasses (int): Number of segmentation classes used for encoding masks.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.DatasetsHelper import PyTorchSegmentationDataset
+
+      # Initialize the segmentation dataset instance.
+      instance = PyTorchSegmentationDataset(
+      imagePaths=["a.png", "b.png"],
+      maskPaths=[1, 2, 3],
+      )
+
     '''
 
     # Store provided paths and transforms on the instance.
@@ -2262,6 +2919,22 @@ class PyTorchSegmentationDataset(torch.utils.data.Dataset):
 
     Returns:
       int: Number of image-mask pairs.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.DatasetsHelper import PyTorchSegmentationDataset
+
+      # Return the number of samples available in the dataset.
+      instance = PyTorchSegmentationDataset(
+      imagePaths=["a.png", "b.png"],
+      maskPaths=[1, 2, 3],
+      )
+
+      print(len(instance))
+      print(result)
+
     '''
 
     # Return the length of the image paths list.
@@ -2279,6 +2952,22 @@ class PyTorchSegmentationDataset(torch.utils.data.Dataset):
 
     Returns:
       numpy.ndarray: HxWx3 uint8 RGB image array.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.DatasetsHelper import PyTorchSegmentationDataset
+
+      # Load an image from disk and return an RGB numpy array.
+      instance = PyTorchSegmentationDataset(
+      imagePaths=["a.png", "b.png"],
+      maskPaths=[1, 2, 3],
+      )
+
+      result = instance.LoadImage(path="path/to/input")
+      print(result)
+
     '''
 
     # Try importing cv2 for fast image I/O.
@@ -2308,6 +2997,22 @@ class PyTorchSegmentationDataset(torch.utils.data.Dataset):
 
     Returns:
       numpy.ndarray: HxW integer mask array (single-channel).
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.DatasetsHelper import PyTorchSegmentationDataset
+
+      # Load a segmentation mask from disk as a 2D numpy array.
+      instance = PyTorchSegmentationDataset(
+      imagePaths=["a.png", "b.png"],
+      maskPaths=[1, 2, 3],
+      )
+
+      result = instance.LoadMask(path="path/to/input")
+      print(result)
+
     '''
 
     # Try importing cv2 for mask reading.
@@ -2334,6 +3039,23 @@ class PyTorchSegmentationDataset(torch.utils.data.Dataset):
 
     Returns:
       numpy.ndarray: (H, W) of dtype int64
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.DatasetsHelper import PyTorchSegmentationDataset
+
+      # Encode a grayscale mask into integer class indices.
+      instance = PyTorchSegmentationDataset(
+      imagePaths=["a.png", "b.png"],
+      maskPaths=[1, 2, 3],
+      )
+
+      result = instance.EncodeMask(mask=np.zeros((4, 4)))
+      print(result)
+
     '''
 
     if (self.numClasses == 1):
@@ -2358,6 +3080,26 @@ class PyTorchSegmentationDataset(torch.utils.data.Dataset):
 
     Returns:
       tuple: (imageTensor, maskTensor) where imageTensor is torch.FloatTensor shape (C,H,W) and maskTensor is torch tensor shape (H,W).
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.DatasetsHelper import PyTorchSegmentationDataset
+
+      # Convert numpy image and mask arrays to PyTorch tensors.
+      instance = PyTorchSegmentationDataset(
+      imagePaths=["a.png", "b.png"],
+      maskPaths=[1, 2, 3],
+      )
+
+      result = instance.ToTensors(
+      image=np.zeros((4, 4)),
+      mask=np.zeros((4, 4)),
+      )
+      print(result)
+
     '''
 
     # Normalize image to [0,1] and convert to (C,H,W).
@@ -2390,6 +3132,22 @@ class PyTorchSegmentationDataset(torch.utils.data.Dataset):
 
     Returns:
       tuple: (imageTensor, maskTensor) as returned by `ToTensors`.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.DatasetsHelper import PyTorchSegmentationDataset
+
+      # Retrieve the image and mask tensors for a given index.
+      instance = PyTorchSegmentationDataset(
+      imagePaths=["a.png", "b.png"],
+      maskPaths=[1, 2, 3],
+      )
+
+      print(instance[0])
+      print(result)
+
     '''
 
     # Obtain image and mask paths for the given index.
@@ -2431,6 +3189,22 @@ class PyTorchSegmentationDataset(torch.utils.data.Dataset):
     Returns:
       dict: Dictionary with keys "image" and "mask", each containing a dict with keys
             "min", "max", "mean", "std" mapping to numpy arrays of shape (3,) for images and (1,) for masks.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.DatasetsHelper import PyTorchSegmentationDataset
+
+      # Compute per-channel min, max, mean, and standard deviation across the dataset for both images an...
+      instance = PyTorchSegmentationDataset(
+      imagePaths=["a.png", "b.png"],
+      maskPaths=[1, 2, 3],
+      )
+
+      result = instance.GetPixelStats()
+      print(result)
+
     '''
 
     from tqdm import tqdm
@@ -2451,8 +3225,8 @@ class PyTorchSegmentationDataset(torch.utils.data.Dataset):
       # Use __getitem__ to get image and mask tensors.
       imageTensor, maskTensor = self[idx]
       # Convert tensors to numpy arrays.
-      image = imageTensor.numpy().transpose(1, 2, 0)  # (H, W, C)
-      mask = maskTensor.numpy().transpose(1, 2, 0)  # (H, W, C)
+      image = imageTensor.numpy().transpose(1, 2, 0)  # (H, W, C).
+      mask = maskTensor.numpy().transpose(1, 2, 0)  # (H, W, C).
       # Update total pixel count.
       numPixels = image.shape[0] * image.shape[1]
       totalPixels += numPixels
@@ -2528,6 +3302,19 @@ class PyTorchVideoClassificationDataset(torch.utils.data.Dataset):
     - Mapping of class names to numeric labels.
     - Robust video reading with PyAV and safe handling of edge cases (e.g., empty videos).
     - Optional transformation pipeline for data augmentation or preprocessing.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.DatasetsHelper import PyTorchVideoClassificationDataset
+
+    # Generic dataset class for loading video files with class labels.
+    instance = PyTorchVideoClassificationDataset(
+      rootDir="path/to/input",
+      split="example",
+    )
+
   '''
 
   # Initialize the dataset with directory paths and processing parameters.
@@ -2552,6 +3339,19 @@ class PyTorchVideoClassificationDataset(torch.utils.data.Dataset):
       sampleRate: Frame sampling rate.
       classNames: List of expected class directory names.
       fileExtensions: Tuple of supported video file extensions.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.DatasetsHelper import PyTorchVideoClassificationDataset
+
+      # Initialize the dataset.
+      instance = PyTorchVideoClassificationDataset(
+      rootDir="path/to/input",
+      split="example",
+      )
+
     '''
 
     # Store the root directory path for dataset access.
@@ -2602,6 +3402,21 @@ class PyTorchVideoClassificationDataset(torch.utils.data.Dataset):
     the class names are properly set for subsequent processing steps. By resolving class names dynamically,
     the dataset can adapt to different directory structures without requiring hardcoded class lists, as
     long as the expected folder organization is maintained.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.DatasetsHelper import PyTorchVideoClassificationDataset
+
+      # Resolve class names from directory structure if not provided.
+      instance = PyTorchVideoClassificationDataset(
+      rootDir="path/to/input",
+      split="example",
+      )
+
+      instance._ResolveClasses()
+
     '''
 
     if (self.classNames is None):
@@ -2629,6 +3444,21 @@ class PyTorchVideoClassificationDataset(torch.utils.data.Dataset):
     internal lists of video paths and corresponding numeric labels. It also handles cases where
     directories may be missing or empty without crashing, allowing for a comprehensive error message
     to be generated later if no valid samples are found.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.DatasetsHelper import PyTorchVideoClassificationDataset
+
+      # Scan directory and build list of video paths with labels.
+      instance = PyTorchVideoClassificationDataset(
+      rootDir="path/to/input",
+      split="example",
+      )
+
+      instance._LoadVideoList()
+
     '''
 
     # Construct the absolute path to the current split directory.
@@ -2666,6 +3496,22 @@ class PyTorchVideoClassificationDataset(torch.utils.data.Dataset):
 
     Parameters:
       videoPath: Path to the video file to be decoded.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.DatasetsHelper import PyTorchVideoClassificationDataset
+
+      # Read video frames using PyAV with safe sampling fallbacks.
+      instance = PyTorchVideoClassificationDataset(
+      rootDir="path/to/input",
+      split="example",
+      )
+
+      result = instance._ReadVideo(videoPath="path/to/input")
+      print(result)
+
     '''
 
     import av
@@ -2705,6 +3551,22 @@ class PyTorchVideoClassificationDataset(torch.utils.data.Dataset):
     It relies on the assumption that the _LoadVideoList method has been executed successfully during
     initialization to populate this list with valid entries. If no valid videos were found, this method
     would return zero, which is handled by the error checking logic in the constructor.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.DatasetsHelper import PyTorchVideoClassificationDataset
+
+      # Return total number of video samples.
+      instance = PyTorchVideoClassificationDataset(
+      rootDir="path/to/input",
+      split="example",
+      )
+
+      print(len(instance))
+      print(result)
+
     '''
 
     # Calculate and return the length of the stored video path list.
@@ -2725,6 +3587,22 @@ class PyTorchVideoClassificationDataset(torch.utils.data.Dataset):
 
     Parameters:
       sampleIndex: Integer index of the video sample to retrieve.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.DatasetsHelper import PyTorchVideoClassificationDataset
+
+      # Load and preprocess a single video sample.
+      instance = PyTorchVideoClassificationDataset(
+      rootDir="path/to/input",
+      split="example",
+      )
+
+      print(instance[0])
+      print(result)
+
     '''
 
     # Retrieve the file system path for the requested sample index.
@@ -2743,11 +3621,11 @@ class PyTorchVideoClassificationDataset(torch.utils.data.Dataset):
       processedTensor = processedTensor.permute(3, 0, 1, 2)
     # Construct and return the standardized output dictionary.
     return {
-    # Store the processed video tensor for model ingestion.
+      # Store the processed video tensor for model ingestion.
       "PixelValues": processedTensor,
-    # Store the numeric label wrapped in a PyTorch tensor.
+      # Store the numeric label wrapped in a PyTorch tensor.
       "Labels"     : torch.tensor(currentLabel, dtype=torch.long),
-    # Store the original file path for debugging or logging purposes.
+      # Store the original file path for debugging or logging purposes.
       "VideoPath"  : currentPath
     }
 
@@ -2762,6 +3640,21 @@ class PyTorchVideoClassificationDataset(torch.utils.data.Dataset):
     this level of diagnostic information, the method helps users quickly identify and resolve issues related
     to dataset organization, missing folders, or incorrect file naming conventions that may be preventing the
     discovery of valid video samples.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.DatasetsHelper import PyTorchVideoClassificationDataset
+
+      # Raise a diagnostic error when no valid videos are found.
+      instance = PyTorchVideoClassificationDataset(
+      rootDir="path/to/input",
+      split="example",
+      )
+
+      instance._HandleEmptyDatasetError()
+
     '''
 
     # Construct the absolute path to the expected split directory.
@@ -2830,6 +3723,17 @@ def CreateSegmentationDataLoaders(
 
   Returns:
     tuple: (trainLoader, valLoader) PyTorch DataLoader instances for training and validation.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.DatasetsHelper import CreateSegmentationDataLoaders
+
+    # Create PyTorch DataLoader objects for segmentation tasks from a directory that contains either a...
+    result = CreateSegmentationDataLoaders(dataDir="path/to/input")
+    print(result)
+
   '''
 
   # Build paths for images and masks inside the provided data directory.
@@ -2927,6 +3831,17 @@ def GatherSegmentationPairs(rootDir: str):
 
   Returns:
     tuple: (pairedImagePaths, pairedMaskPaths) where each is a list of filesystem paths (strings).
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.DatasetsHelper import GatherSegmentationPairs
+
+    # Discover image/mask file pairs by walking a directory tree.
+    result = GatherSegmentationPairs(rootDir="path/to/input")
+    print(result)
+
   '''
 
   # Initialize lists for images and masks.
@@ -2978,6 +3893,17 @@ def DiscoverCsvFiles(dataDir: str) -> List[str]:
 
   Returns:
     List[str]: A list of file paths to discovered CSV files.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.DatasetsHelper import DiscoverCsvFiles
+
+    # Recursively discover CSV files in the given directory.
+    result = DiscoverCsvFiles(dataDir="path/to/input")
+    print(result)
+
   '''
 
   # Create an empty list to collect CSV file paths.
@@ -3011,6 +3937,18 @@ def SanitizeArray(inputData):
 
   Returns:
     array-like: Sanitized data with infinities replaced and NaNs filled.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.DatasetsHelper import SanitizeArray
+
+    # Replace infinite values and fill NaNs in array-like inputs.
+    result = SanitizeArray(inputData=np.zeros((4, 4)))
+    print(result)
+
   '''
 
   import numpy as np
@@ -3108,6 +4046,17 @@ def ReadAndConcatCsv(files: List[str], nrows: int = None) -> pd.DataFrame:
 
   Returns:
     pd.DataFrame: A single DataFrame containing the concatenated data from all CSV files, with an additional "SourceFile" column indicating the origin of each row.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.DatasetsHelper import ReadAndConcatCsv
+
+    # Read multiple CSV files into pandas DataFrames, add a "SourceFile" column to each, and concatena...
+    result = ReadAndConcatCsv(files=["a.png", "b.png"])
+    print(result)
+
   '''
 
   # Create an empty list to store individual DataFrames.
@@ -3145,6 +4094,17 @@ def LoadAllCsvs(dataDir: str, nrows: int = None) -> pd.DataFrame:
 
   Returns:
     pd.DataFrame: A single DataFrame containing the concatenated data from all discovered CSV files, with an additional "SourceFile" column indicating the origin of each row.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.DatasetsHelper import LoadAllCsvs
+
+    # Discover all CSV files in the specified directory, read them into pandas DataFrames, and concate...
+    result = LoadAllCsvs(dataDir="path/to/input")
+    print(result)
+
   '''
 
   # Discover CSV files in the specified directory.
@@ -3312,6 +4272,7 @@ class TFFolderBasedDataPipeline:
       plt.suptitle("Sample Augmented Training Images")
       # Display the plot.
       plt.show
+
   '''
 
   def __init__(
@@ -3336,6 +4297,16 @@ class TFFolderBasedDataPipeline:
       batchSize (int): The batch size to use for the tf.data.Dataset pipelines. Default is 32.
       imageSize (int): The target size to which images will be resized. Default is 224 (for 224x224 images).
       ratioTuple (tuple): A tuple specifying the train/val/test split ratios for auto-splitting. Default is (0.8, 0.1, 0.1).
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.DatasetsHelper import TFFolderBasedDataPipeline
+
+      # Initialize the data pipeline.
+      instance = TFFolderBasedDataPipeline(dataDir="path/to/input")
+
     '''
 
     # Store the root data directory.
@@ -3372,6 +4343,19 @@ class TFFolderBasedDataPipeline:
 
     Returns:
       pathlib.Path: The path to the directory containing the "train", "val", and "test" subdirectories, either the original root path or the new split directory if auto-splitting was performed.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.DatasetsHelper import TFFolderBasedDataPipeline
+
+      # Check for train/val/test folders and auto-split if necessary.
+      instance = TFFolderBasedDataPipeline(dataDir="path/to/input")
+
+      result = instance._prepareSplits()
+      print(result)
+
     '''
 
     # Define the root path.
@@ -3418,6 +4402,18 @@ class TFFolderBasedDataPipeline:
     "val", and "test" splits to count the number of valid image files in each split, storing these
     counts in a dictionary. The method also prints out the discovered class names and the number of
     samples found in each split for verification.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.DatasetsHelper import TFFolderBasedDataPipeline
+
+      # Scan the directories to discover class names and calculate split lengths.
+      instance = TFFolderBasedDataPipeline(dataDir="path/to/input")
+
+      instance._buildIndex()
+
     '''
 
     # Determine the target train directory.
@@ -3477,6 +4473,24 @@ class TFFolderBasedDataPipeline:
 
     Returns:
       tensorflow.Tensor: A tensor representing the processed image, normalized to [0, 1] and resized to the target image size. If an error occurs during loading, a dummy tensor of zeros with the appropriate shape is returned instead.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.DatasetsHelper import TFFolderBasedDataPipeline
+
+      # Load and process a single image.
+      instance = TFFolderBasedDataPipeline(dataDir="path/to/input")
+
+      result = instance._loadAndProcessImage(
+      imagePath="path/to/input",
+      isTraining=True,
+      useCache=True,
+      imageCache={"key": "value"},
+      )
+      print(result)
+
     '''
 
     # Try to load and process the image to handle corrupt files.
@@ -3547,6 +4561,22 @@ class TFFolderBasedDataPipeline:
 
     Yields:
       tuple: A tuple containing the processed image tensor (tf.Tensor), the integer label (int) corresponding to the class, and the filename (str) of the image for each sample in the specified split. The image tensor is normalized to [0, 1] and resized to the target image size. The label is an integer index representing the class of the image, and the filename is the name of the image file (without the path) for reference.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.DatasetsHelper import TFFolderBasedDataPipeline
+
+      # Create a generator function for tf.data.Dataset.from_generator.
+      instance = TFFolderBasedDataPipeline(dataDir="path/to/input")
+
+      instance._createGenerator(
+      split="example",
+      isTraining=True,
+      useCache=True,
+      )
+
     '''
 
     # Initialize the dictionary for image caching.
@@ -3599,6 +4629,23 @@ class TFFolderBasedDataPipeline:
       split (str): The name of the dataset split to build the pipeline for (e.g., "train", "val", "test"). This determines which subdirectory of the dataset to use for creating the tf.data.Dataset pipeline.
       isTraining (bool): A flag indicating whether the pipeline is being built for training (True) or evaluation (False). This determines whether data augmentations will be applied to the images when they are loaded and processed in the generator function.
       useCache (bool): A flag indicating whether to use an image cache to store processed images. If True, the generator function will check if an image has already been processed and stored in the cache before loading and processing it again, which can improve performance during training by avoiding redundant processing of the same images.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.DatasetsHelper import TFFolderBasedDataPipeline
+
+      # Build the tf.data.Dataset pipeline for a specific split.
+      instance = TFFolderBasedDataPipeline(dataDir="path/to/input")
+
+      result = instance._buildPipeline(
+      split="example",
+      isTraining=True,
+      useCache=True,
+      )
+      print(result)
+
     '''
 
     # Determine the target split directory.
@@ -3632,17 +4679,6 @@ class TFFolderBasedDataPipeline:
     dataset = dataset.prefetch(tf.data.AUTOTUNE)
     # Return the configured dataset.
     return dataset
-
-
-# ======================================================================================================================
-# Leakage-Safe Tabular Data Hygiene.
-# The utilities below implement the "split-then-fit" protocol: raw row indices are
-# partitioned first, and every feature statistic (column screen, median imputer,
-# normalizer) is fitted on the training partition only and applied unchanged to
-# the validation and test partitions. This closes the three classic tabular
-# leakage gaps: corpus-level preprocessing, corpus-level imputation, and
-# group-level (patient/incident/session) partition overlap.
-# ======================================================================================================================
 
 
 def FitColumnScreen(X, dropConstant=True):
@@ -3684,6 +4720,7 @@ def FitColumnScreen(X, dropConstant=True):
     # Apply it unchanged to any partition.
     print(screen["keepIndices"])  # Only the informative columns survive.
     print(ApplyColumnScreen(xTrain, screen).shape)
+
   '''
 
   # Coerce the input matrix to a contiguous float32 array.
@@ -3707,8 +4744,8 @@ def FitColumnScreen(X, dropConstant=True):
     keepMask = np.ones(X.shape[1], dtype=bool)
   # Return the fitted screen statistics.
   return {
-    "keepIndices": np.flatnonzero(keepMask).astype(np.int64),
-    "numFeatures": int(X.shape[1]),
+    "keepIndices"   : np.flatnonzero(keepMask).astype(np.int64),
+    "numFeatures"   : int(X.shape[1]),
     "droppedIndices": np.flatnonzero(~keepMask).astype(np.int64),
   }
 
@@ -3726,6 +4763,21 @@ def ApplyColumnScreen(X, screen):
 
   Returns:
     numpy.ndarray: The screened matrix of shape [samples, len(keepIndices)].
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.DatasetsHelper import ApplyColumnScreen
+
+    # Apply a fitted column screen to any matrix.
+    result = ApplyColumnScreen(
+      X=np.zeros((4, 4)),
+      screen={"key": "value"},
+    )
+    print(result)
+
   '''
 
   # Coerce the input matrix to a float32 array.
@@ -3766,6 +4818,7 @@ def FitMedianImputer(X):
     imputer = FitMedianImputer(xTrain)
     # Impute any partition with the training medians.
     print(ApplyMedianImputer(xTrain, imputer))
+
   '''
 
   # Coerce the input matrix to a float32 array.
@@ -3796,6 +4849,21 @@ def ApplyMedianImputer(X, imputer):
 
   Returns:
     numpy.ndarray: The imputed matrix (a copy; the input is never modified).
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.DatasetsHelper import ApplyMedianImputer
+
+    # Apply fitted train-only medians to any matrix.
+    result = ApplyMedianImputer(
+      X=np.zeros((4, 4)),
+      imputer={"key": "value"},
+    )
+    print(result)
+
   '''
 
   # Coerce the input matrix to a writable float32 array.
@@ -3827,6 +4895,18 @@ def FitNormalizer(X, mode="zscore"):
 
   Raises:
     ValueError: If the normalization mode is unknown.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.DatasetsHelper import FitNormalizer
+
+    # Fit normalization statistics on a TRAINING matrix only.
+    result = FitNormalizer(X=np.zeros((4, 4)))
+    print(result)
+
   '''
 
   # Coerce the input matrix to a float32 array.
@@ -3869,6 +4949,21 @@ def ApplyNormalizer(X, scaler):
 
   Raises:
     ValueError: If the fitted scaler mode is unknown.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.DatasetsHelper import ApplyNormalizer
+
+    # Apply fitted normalization statistics to any matrix.
+    result = ApplyNormalizer(
+      X=np.zeros((4, 4)),
+      scaler={"key": "value"},
+    )
+    print(result)
+
   '''
 
   # Coerce the input matrix to a float32 array.
@@ -3934,6 +5029,7 @@ def SplitIndices(y, groups=None, ratios=(0.7, 0.15, 0.15), stratify=True, seed=4
     # Split the row indices with label stratification.
     indices = SplitIndices(y, ratios=(0.7, 0.15, 0.15), stratify=True, seed=42)
     print(indices["train"].shape, indices["val"].shape, indices["test"].shape)
+
   '''
 
   # Coerce the labels to an int64 array.
@@ -4055,7 +5151,8 @@ def SplitIndices(y, groups=None, ratios=(0.7, 0.15, 0.15), stratify=True, seed=4
   }
 
 
-def PrepareHardenedSplits(X, y, featureNames=None, groupIds=None, ratios=(0.7, 0.15, 0.15), stratify=True, seed=42, normalizationMode="zscore", groupSplit="auto", dropConstant=True):
+def PrepareHardenedSplits(X, y, featureNames=None, groupIds=None, ratios=(0.7, 0.15, 0.15), stratify=True, seed=42,
+                          normalizationMode="zscore", groupSplit="auto", dropConstant=True):
   r'''
   Leakage-safe data preparation: split first, then fit on the training rows.
 
@@ -4119,6 +5216,7 @@ def PrepareHardenedSplits(X, y, featureNames=None, groupIds=None, ratios=(0.7, 0
     prepared = PrepareHardenedSplits(X, y, ratios=(0.7, 0.15, 0.15), seed=42)
     print(prepared["splits"]["train"][0].shape)
     print(prepared["screen"]["droppedIndices"])  # Column 4 is dropped.
+
   '''
 
   # Coerce the corpus to float32 and the labels to int64.
@@ -4180,17 +5278,17 @@ def PrepareHardenedSplits(X, y, featureNames=None, groupIds=None, ratios=(0.7, 0
 
   # Return the hardened preparation record.
   return {
-    "splits": {
+    "splits"           : {
       "train": (Xtrain, yTrain),
       "val"  : (Xval, yVal),
       "test" : (Xtest, yTest),
     },
-    "indices": indices,
-    "screen": screen,
-    "imputer": imputer,
-    "scaler": scaler,
-    "featureNames": featureNames,
-    "grouped": bool(useGroups),
+    "indices"          : indices,
+    "screen"           : screen,
+    "imputer"          : imputer,
+    "scaler"           : scaler,
+    "featureNames"     : featureNames,
+    "grouped"          : bool(useGroups),
     "normalizationMode": normalizationMode,
   }
 
@@ -4233,6 +5331,7 @@ def ChronologicalSplit(X, y, ratios=(0.7, 0.15, 0.15)):
     # Slice it chronologically: the future never leaks into the past.
     parts = ChronologicalSplit(X, y, ratios=(0.7, 0.15, 0.15))
     print(parts["train"][0].shape, parts["val"][0].shape, parts["test"][0].shape)
+
   '''
 
   # Coerce the corpus and labels to arrays.
@@ -4296,6 +5395,7 @@ def CountDuplicateRows(X, y=None):
     audit = CountDuplicateRows(X, y)
     print(audit["numDuplicates"], audit["maxMultiplicity"])
     print(X[audit["dedupKeepIndices"]].shape)  # The deduplicated corpus.
+
   '''
 
   # Coerce the corpus to a contiguous float64 matrix for exact row hashing.
@@ -4321,18 +5421,18 @@ def CountDuplicateRows(X, y=None):
       classMask = (y == cls)
       # Record the class duplicate statistics.
       perClass[int(cls)] = {
-        "rows": int(classMask.sum()),
+        "rows"         : int(classMask.sum()),
         "duplicateRows": int((classMask & duplicateMask).sum()),
         "duplicateRate": float((classMask & duplicateMask).sum() / max(int(classMask.sum()), 1)),
       }
   # Return the duplicate audit record.
   return {
-    "numRows": int(Xcontiguous.shape[0]),
-    "numDuplicates": numDuplicates,
-    "duplicateRate": float(numDuplicates / max(Xcontiguous.shape[0], 1)),
-    "numUnique": int(multiplicity.shape[0]),
-    "maxMultiplicity": int(multiplicity.max()) if (Xcontiguous.shape[0] > 0) else 0,
-    "perClass": perClass,
+    "numRows"         : int(Xcontiguous.shape[0]),
+    "numDuplicates"   : numDuplicates,
+    "duplicateRate"   : float(numDuplicates / max(Xcontiguous.shape[0], 1)),
+    "numUnique"       : int(multiplicity.shape[0]),
+    "maxMultiplicity" : int(multiplicity.max()) if (Xcontiguous.shape[0] > 0) else 0,
+    "perClass"        : perClass,
     "dedupKeepIndices": dedupKeepIndices.astype(np.int64),
   }
 
@@ -4372,6 +5472,7 @@ def ValidateSchemaCompatibility(sourceSchema, targetSchema, sourceName="source",
       ValidateSchemaCompatibility(source, target, "CorpusA", "CorpusB")
     except ValueError as exc:
       print(exc)  # An explicit, actionable error.
+
   '''
 
   # Read the source feature count.
@@ -4446,6 +5547,7 @@ def SubsampleMinority(X, y, keepRate=0.1, minorityClass=None, seed=42):
     # Thin the minority class to 20% of its rows.
     result = SubsampleMinority(X, y, keepRate=0.2, seed=42)
     print(np.unique(result["y"], return_counts=True))  # 95 vs 1 rows.
+
   '''
 
   # Coerce the corpus and labels to arrays.
@@ -4471,17 +5573,18 @@ def SubsampleMinority(X, y, keepRate=0.1, minorityClass=None, seed=42):
   keepCount = max(1, int(len(minorityIndices) * keepRate))
   # Draw the retained minority indices deterministically.
   rng = np.random.default_rng(seed)
-  keptMinority = rng.choice(minorityIndices, size=keepCount, replace=False) if (len(minorityIndices) > 0) else np.array([], dtype=np.int64)
+  keptMinority = rng.choice(minorityIndices, size=keepCount, replace=False) if (len(minorityIndices) > 0) else np.array(
+    [], dtype=np.int64)
   # Collect the retained rows: every non-minority row plus the kept minority rows.
   keepMask = (y != minorityClass)
   # Combine the non-minority indices with the kept minority indices.
   keepIndices = np.concatenate([np.flatnonzero(keepMask), np.sort(keptMinority)]).astype(np.int64)
   # Return the subsample record.
   return {
-    "X": X[keepIndices],
-    "y": y[keepIndices],
-    "keepIndices": keepIndices,
-    "minorityClass": int(minorityClass),
+    "X"               : X[keepIndices],
+    "y"               : y[keepIndices],
+    "keepIndices"     : keepIndices,
+    "minorityClass"   : int(minorityClass),
     "keptMinorityRows": int(keptMinority.shape[0]),
   }
 
@@ -4505,6 +5608,24 @@ def _SplitEncodedFrame(featureFrame, labels, encodeLabels, testSize, seed):
   Returns:
     dict: The shared train/test record with the encoded matrices, the case
     identifiers, the class values, and the fitted encoder.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import pandas as pd
+    from HMB.DatasetsHelper import _SplitEncodedFrame
+
+    # Encode the labels and perform the stratified train/test split shared by the loaders.
+    result = _SplitEncodedFrame(
+      featureFrame=pd.DataFrame({"colA": [1, 2], "colB": [3.0, 4.0]}),
+      labels=[0, 1, 1, 0],
+      encodeLabels=True,
+      testSize=0.5,
+      seed=42,
+    )
+    print(result)
+
   '''
 
   # Encode the labels when requested.
@@ -4533,14 +5654,14 @@ def _SplitEncodedFrame(featureFrame, labels, encodeLabels, testSize, seed):
   classes = list(encoder.classes_) if (encodeLabels) else list(np.unique(labels))
   # Return the shared train/test record.
   return {
-    "xTrain": xTrain,
-    "xTest": xTest,
-    "yTrain": yTrain,
-    "yTest": yTest,
+    "xTrain"    : xTrain,
+    "xTest"     : xTest,
+    "yTrain"    : yTrain,
+    "yTest"     : yTest,
     "trainCases": trainCases,
-    "testCases": testCases,
-    "classes": classes,
-    "encoder": encoder,
+    "testCases" : testCases,
+    "classes"   : classes,
+    "encoder"   : encoder,
   }
 
 
@@ -4586,6 +5707,7 @@ def GetCSVTrainTestData(csvPath, labelColumn="label", testSize=0.2, seed=42, enc
     # Load a labeled CSV corpus and split it stratified.
     record = GetCSVTrainTestData("path/to/data.csv", labelColumn="diagnosis", testSize=0.2)
     print(record["xTrain"].shape, record["yTrain"].shape, record["classes"])
+
   '''
 
   # Read the CSV corpus with pandas.
@@ -4639,6 +5761,7 @@ def GetEmbeddingsTrainTestData(embeddingsPath, testSize=0.2, seed=42, encodeLabe
     # Load extracted embeddings and split them stratified.
     record = GetEmbeddingsTrainTestData("path/to/embeddings.csv", testSize=0.2)
     print(record["xTrain"].shape, record["classes"])
+
   '''
 
   # Probe the file format by extension.
@@ -4663,7 +5786,8 @@ def GetEmbeddingsTrainTestData(embeddingsPath, testSize=0.2, seed=42, encodeLabe
   # Validate the resolved label column.
   if (labelColumn is None):
     # Refuse LUT files without a label column.
-    raise ValueError(f"No label column found in {embeddingsPath}; expected one of Label/label/Labels/labels/Class/class/Target/target.")
+    raise ValueError(
+      f"No label column found in {embeddingsPath}; expected one of Label/label/Labels/labels/Class/class/Target/target.")
   # Drop the case-identifier-like columns from the features.
   featureFrame = frame.drop(columns=[labelColumn])
   # Drop the common non-feature metadata columns when present.
@@ -4676,15 +5800,6 @@ def GetEmbeddingsTrainTestData(embeddingsPath, testSize=0.2, seed=42, encodeLabe
   labels = frame[labelColumn].to_numpy()
   # Delegate the shared encode/split tail to the internal helper.
   return _SplitEncodedFrame(featureFrame, labels, encodeLabels, testSize, seed)
-
-
-# ======================================================================================================================
-# Sequence Windowing.
-# Sliding-window construction for windowed multivariate signals: windows are
-# cut per class (a window never straddles a class boundary), stacked into the
-# (samples, steps, features) layout consumed by the recurrent classifiers of
-# both model zoos, and shuffled deterministically.
-# ======================================================================================================================
 
 
 def CreateSequenceWindows(frame, featureColumns, labelColumn, steps, shuffle=True, seed=42):
@@ -4731,6 +5846,7 @@ def CreateSequenceWindows(frame, featureColumns, labelColumn, steps, shuffle=Tru
     })
     X, y = CreateSequenceWindows(frame, ["S0", "S1", "S2"], "Label", steps)
     print(X.shape, y.shape)  # (6, 20, 3) (6,) - windows never straddle classes.
+
   '''
 
   # Validate the window length.
@@ -4802,3 +5918,232 @@ if __name__ == "__main__":
   fprint(f"Label: {sample['Labels']}")
   fprint(f"Video path: {sample['VideoPath']}")
   fprint("`VideoClassificationDataset` test completed successfully.")
+
+
+def ComputeRowDigest(rowValues, decimals=4):
+  r'''
+  Hash a single feature row into a digest that also matches near-identical rows.
+
+  The row is rounded to `decimals` places before hashing so rows differing
+  only by floating-point noise still collide, which is exactly what duplicate
+  and leakage audits need.
+
+  Parameters:
+    rowValues (array-like): One row of feature values.
+    decimals (int): Rounding precision of the digest. Default: 4.
+
+  Returns:
+    str: The MD5 hex digest of the rounded row.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.DatasetsHelper import ComputeRowDigest
+
+    # Hash a single feature row into a digest that also matches near-identical rows.
+    result = ComputeRowDigest(rowValues=[1, 2, 3])
+    print(result)
+
+  '''
+
+  # Import the hashing module.
+  import hashlib
+  # Coerce the row into a rounded contiguous array.
+  roundedRow = np.round(np.asarray(rowValues, dtype=float), decimals=decimals)
+  # Return the MD5 hex digest of the row bytes.
+  return hashlib.md5(roundedRow.tobytes()).hexdigest()
+
+
+def SummarizeMatrixDataset(features, targets=None, groups=None, datasetName="dataset"):
+  r'''
+  Produce a one-row quality-control summary of a feature matrix.
+
+  The summary counts samples, features, groups, the maximum group fraction,
+  duplicate rows (through the rounding-tolerant row digest), the missing and
+  infinite value percentages, and the constant-feature count.
+
+  Parameters:
+    features (array-like): Feature matrix (rows are samples).
+    targets (array-like | None): Optional target matrix or vector. Default: None.
+    groups (array-like | None): Optional group identifier per row. Default: None.
+    datasetName (str): Name used in the record. Default: "dataset".
+
+  Returns:
+    dict: The summary record of the dataset.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.DatasetsHelper import SummarizeMatrixDataset
+
+    # Produce a one-row quality-control summary of a feature matrix.
+    result = SummarizeMatrixDataset(features=np.zeros((4, 4)))
+    print(result)
+
+  '''
+
+  # Coerce the features into a float matrix.
+  featureMatrix = np.asarray(features, dtype=float)
+  # Resolve the dataset dimensions.
+  numSamples, numFeatures = featureMatrix.shape
+  # Count the unique row digests for the duplicate audit.
+  uniqueRows = {ComputeRowDigest(row) for row in featureMatrix}
+  # Coerce the groups when provided.
+  groupArray = np.asarray(groups) if (groups is not None) else None
+  # Resolve the largest group fraction.
+  maxGroupFraction = 0.0
+  if ((groupArray is not None) and (len(groupArray) > 0)):
+    # Count the rows of every group.
+    _, groupCounts = np.unique(groupArray, return_counts=True)
+    # Resolve the maximum fraction.
+    maxGroupFraction = float(groupCounts.max()) / float(len(groupArray))
+  # Coerce the targets when provided.
+  targetMatrix = np.asarray(targets, dtype=float) if (targets is not None) else None
+  # Compose the summary record.
+  return {
+    "Dataset"            : str(datasetName),
+    "NumSamples"         : int(numSamples),
+    "NumFeatures"        : int(numFeatures),
+    "NumGroups"          : int(len(set(map(str, groupArray)))) if (groupArray is not None) else 0,
+    "MaxGroupFraction"   : float(maxGroupFraction),
+    "NumDuplicateRows"   : int(numSamples - len(uniqueRows)),
+    "PctMissing"         : float(np.isnan(featureMatrix).mean() * 100.0),
+    "NumInfValues"       : int(np.isinf(featureMatrix).sum()),
+    "NumConstantFeatures": int((np.nanstd(featureMatrix, axis=0) < 1e-12).sum()),
+    "PctTargetsMissing"  : float(np.isnan(targetMatrix).mean() * 100.0) if (targetMatrix is not None) else 0.0,
+  }
+
+
+def ComputeFeatureStatisticsTable(features, featureNames=None):
+  r'''
+  Produce a per-feature statistics table with quartiles, missing percentage, skew, kurtosis, and the Tukey-fence outlier percentage.
+
+  Parameters:
+    features (array-like): Feature matrix (rows are samples).
+    featureNames (list[str] | None): Column names. Default: None (Feature-1, Feature-2, ...).
+
+  Returns:
+    pandas.DataFrame: One row per feature with the descriptive statistics.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    from HMB.DatasetsHelper import ComputeFeatureStatisticsTable
+
+    # Produce a per-feature statistics table with quartiles, missing percentage, skew, kurtosis, and t...
+    result = ComputeFeatureStatisticsTable(features=np.zeros((4, 4)))
+    print(result)
+
+  '''
+
+  # Coerce the features into a float matrix.
+  featureMatrix = np.asarray(features, dtype=float)
+  # Resolve or synthesize the feature names.
+  names = list(featureNames) if (featureNames) else ["Feature-" + str(i + 1) for i in range(featureMatrix.shape[1])]
+  # Import the scipy statistics helpers for skew and kurtosis.
+  from scipy import stats
+
+  # Guard the numerical warnings of the degenerate statistics.
+  with np.errstate(all="ignore"):
+    # Compute every descriptive statistic per column.
+    tableFrame = pd.DataFrame({
+      "Feature"   : names,
+      "Mean"      : np.nanmean(featureMatrix, axis=0),
+      "Std"       : np.nanstd(featureMatrix, axis=0),
+      "Min"       : np.nanmin(featureMatrix, axis=0),
+      "Q25"       : np.nanpercentile(featureMatrix, 25, axis=0),
+      "Median"    : np.nanmedian(featureMatrix, axis=0),
+      "Q75"       : np.nanpercentile(featureMatrix, 75, axis=0),
+      "Max"       : np.nanmax(featureMatrix, axis=0),
+      "PctMissing": np.isnan(featureMatrix).mean(axis=0) * 100.0,
+      "Skew"      : stats.skew(np.nan_to_num(featureMatrix), axis=0),
+      "Kurtosis"  : stats.kurtosis(np.nan_to_num(featureMatrix), axis=0),
+    })
+  # Resolve the Tukey fences of every feature.
+  interQuartile = tableFrame["Q75"] - tableFrame["Q25"]
+  # Resolve the lower and upper fences.
+  lowerFence = tableFrame["Q25"] - 1.5 * interQuartile
+  upperFence = tableFrame["Q75"] + 1.5 * interQuartile
+  # Compute the outlier percentage of every feature column.
+  outlierPercentages = []
+  # Iterate the feature columns.
+  for columnIndex in range(featureMatrix.shape[1]):
+    # Resolve the current column.
+    columnValues = featureMatrix[:, columnIndex]
+    # Count the rows outside the fences.
+    outlierCount = int(((columnValues < lowerFence[columnIndex]) | (columnValues > upperFence[columnIndex])).sum())
+    # Append the outlier percentage.
+    outlierPercentages.append(float(outlierCount) / max(1, len(columnValues)) * 100.0)
+  # Attach the outlier percentage column.
+  tableFrame["PctOutlier"] = outlierPercentages
+  # Return the statistics table.
+  return tableFrame
+
+
+def AuditCrossSetOverlap(featuresA, featuresB, sampleIdsA=None, sampleIdsB=None):
+  r'''
+  Audit rows shared between two feature matrices to detect data leakage across internal and external sets.
+
+  The audit matches rows through the rounding-tolerant row digest and — when
+  sample identifiers are provided — additionally reports the shared
+  identifiers.
+
+  Parameters:
+    featuresA (array-like): Feature matrix of the first set.
+    featuresB (array-like): Feature matrix of the second set.
+    sampleIdsA (list | None): Sample identifiers of the first set. Default: None.
+    sampleIdsB (list | None): Sample identifiers of the second set. Default: None.
+
+  Returns:
+    pandas.DataFrame: One row per shared row or identifier (empty when the sets are disjoint).
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.DatasetsHelper import AuditCrossSetOverlap
+
+    # Audit rows shared between two feature matrices to detect data leakage across internal and extern...
+    result = AuditCrossSetOverlap(
+      featuresA=[1, 2, 3],
+      featuresB=[1, 2, 3],
+    )
+    print(result)
+
+  '''
+
+  # Coerce both matrices into float arrays.
+  matrixA = np.asarray(featuresA, dtype=float)
+  matrixB = np.asarray(featuresB, dtype=float)
+  # Index the digests of the first set.
+  digestIndex = {ComputeRowDigest(row): index for index, row in enumerate(matrixA)}
+  # Initialize the overlap rows.
+  overlapRows = []
+  # Iterate the rows of the second set.
+  for rowIndex, rowValues in enumerate(matrixB):
+    # Resolve the digest of the current row.
+    rowDigest = ComputeRowDigest(rowValues)
+    # Record the overlap when the digest exists in the first set.
+    if (rowDigest in digestIndex):
+      # Append the overlap record.
+      overlapRows.append({
+        "IndexB": rowIndex,
+        "IndexA": digestIndex[rowDigest],
+        "Digest": rowDigest,
+      })
+  # Report the shared sample identifiers when both sides provided them.
+  if ((sampleIdsA is not None) and (sampleIdsB is not None)):
+    # Resolve the identifier sets.
+    idsA = set(map(str, sampleIdsA))
+    idsB = set(map(str, sampleIdsB))
+    # Iterate the shared identifiers in a stable order.
+    for sharedId in sorted(idsA & idsB):
+      # Append the shared-identifier record.
+      overlapRows.append({"IndexB": -1, "IndexA": -1, "Digest": "SHARED_SAMPLE_ID:" + str(sharedId)})
+  # Return the overlap frame.
+  return pd.DataFrame(overlapRows)

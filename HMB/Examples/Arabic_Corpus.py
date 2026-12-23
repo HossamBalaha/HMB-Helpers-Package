@@ -8,6 +8,7 @@ digit conversion, stop-word removal, and light stemming. It then audits the
 chain: diacritized/elongated variants must normalize to the same clean form,
 and the Arabic character ratio of the cleaned corpus must stay high. Run:
 python -m HMB.Examples.Arabic_Corpus
+
 '''
 
 # Import the Arabic text helper.

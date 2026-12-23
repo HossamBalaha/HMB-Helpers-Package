@@ -1,7 +1,13 @@
+r'''
+Helper module of the HMB Helpers Package covering pdf helper.
+
+'''
+
 # Import the required libraries.
 import os  # Standard library for file and directory operations.
 import re
-from HMB.Utils import fprint  # Shared logging helper (fixes the undefined name in ExtractPDFTables).
+
+from HMB.LoggingHelper import fprint  # Shared logging helper (fixes the undefined name in ExtractPDFTables).
 
 
 # Define a function to read the full content of a PDF file.
@@ -14,6 +20,17 @@ def ReadFullPDF(filePath):
 
   Returns:
     str: The full text content of the PDF file.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.PDFHelper import ReadFullPDF
+
+    # Reads the full content of a PDF file and returns it as a string.
+    result = ReadFullPDF(filePath="path/to/input")
+    print(result)
+
   '''
 
   import pymupdf
@@ -52,6 +69,20 @@ def ReadPDFPage(filePath, pageNum):
 
   Returns:
     str: The text content of the specified page.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.PDFHelper import ReadPDFPage
+
+    # Reads the content of a specific page in a PDF file.
+    result = ReadPDFPage(
+      filePath="path/to/input",
+      pageNum=1,
+    )
+    print(result)
+
   '''
 
   import pymupdf
@@ -78,6 +109,17 @@ def GetPDFPageCount(filePath):
 
   Returns:
     int: The number of pages in the PDF.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.PDFHelper import GetPDFPageCount
+
+    # Returns the total number of pages in a PDF file.
+    result = GetPDFPageCount(filePath="path/to/input")
+    print(result)
+
   '''
 
   import pymupdf
@@ -99,6 +141,20 @@ def ExtractPDFTextByRegex(filePath, pattern):
 
   Returns:
     list: A list of matched strings.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.PDFHelper import ExtractPDFTextByRegex
+
+    # Extracts all text matching a regex pattern from a PDF file.
+    result = ExtractPDFTextByRegex(
+      filePath="path/to/input",
+      pattern="example",
+    )
+    print(result)
+
   '''
 
   text = ReadFullPDF(filePath)
@@ -123,7 +179,7 @@ def ExtractPDFTextByRegex(filePath, pattern):
       alt2 = pattern.encode("utf-8").decode("unicode_escape")
       if (alt2 != pattern):
         matches = re.findall(alt2, text)
-    except Exception:
+    except (UnicodeError, ValueError):
       pass
 
   return matches
@@ -139,6 +195,17 @@ def ExtractPDFMetadata(filePath):
 
   Returns:
     dict: Metadata dictionary.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.PDFHelper import ExtractPDFMetadata
+
+    # Extracts metadata from a PDF file.
+    result = ExtractPDFMetadata(filePath="path/to/input")
+    print(result)
+
   '''
 
   import pymupdf
@@ -159,6 +226,17 @@ def ExtractPDFImages(filePath):
 
   Returns:
     list: A list of image bytes objects.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.PDFHelper import ExtractPDFImages
+
+    # Extracts images from all pages of a PDF file.
+    result = ExtractPDFImages(filePath="path/to/input")
+    print(result)
+
   '''
 
   import pymupdf
@@ -193,6 +271,17 @@ def ExtractPDFTables(filePath, pages="all"):
 
   Returns:
     list: List of pandas DataFrames for each table.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.PDFHelper import ExtractPDFTables
+
+    # Extracts tables from a PDF file using tabula-py.
+    result = ExtractPDFTables(filePath="path/to/input")
+    print(result)
+
   '''
 
   try:
@@ -215,10 +304,23 @@ def SplitPDF(filePath, startPage, endPage, outputPath):
     startPage (int): The starting page (0-based).
     endPage (int): The ending page (exclusive, 0-based).
     outputPath (str): The path to save the new PDF.
-  
 
-  Returns:
-    None. This function performs its operation (print/save/configure) and returns nothing.'''
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.PDFHelper import SplitPDF
+
+    # Saves a range of pages from a PDF file as a new PDF.
+    SplitPDF(
+      filePath="path/to/input",
+      startPage=1,
+      endPage=1,
+      outputPath="output",
+    )
+
+  '''
 
   import pymupdf
 
@@ -243,10 +345,21 @@ def MergePDFs(pdfPaths, outputPath):
   Parameters:
     pdfPaths (list): List of PDF file paths to merge.
     outputPath (str): Path to save the merged PDF.
-  
 
-  Returns:
-    None. This function performs its operation (print/save/configure) and returns nothing.'''
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.PDFHelper import MergePDFs
+
+    # Merges multiple PDF files into a single PDF.
+    MergePDFs(
+      pdfPaths=[1, 2, 3],
+      outputPath="output",
+    )
+
+  '''
 
   import pymupdf
 
@@ -269,10 +382,22 @@ def DeletePDFPages(filePath, pagesToDelete, outputPath):
     filePath (str): Path to the PDF file.
     pagesToDelete (list): List of 0-based page indices to delete.
     outputPath (str): Path to save the new PDF.
-  
 
-  Returns:
-    None. This function performs its operation (print/save/configure) and returns nothing.'''
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.PDFHelper import DeletePDFPages
+
+    # Deletes specified pages from a PDF and saves the result.
+    DeletePDFPages(
+      filePath="path/to/input",
+      pagesToDelete=[1, 2, 3],
+      outputPath="output",
+    )
+
+  '''
 
   import pymupdf
 
@@ -292,10 +417,22 @@ def RotatePDFPages(filePath, rotation, outputPath, pages=None):
     rotation (int): Angle to rotate (90, 180, 270).
     outputPath (str): Path to save the rotated PDF.
     pages (list or None): List of 0-based page indices to rotate. If None, rotate all.
-  
 
-  Returns:
-    None. This function performs its operation (print/save/configure) and returns nothing.'''
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.PDFHelper import RotatePDFPages
+
+    # Rotates specified pages in a PDF by a given angle.
+    RotatePDFPages(
+      filePath="path/to/input",
+      rotation=1,
+      outputPath="output",
+    )
+
+  '''
 
   import pymupdf
 
@@ -327,6 +464,17 @@ def ExtractPDFAnnotations(filePath):
 
   Returns:
     list: List of annotation texts.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.PDFHelper import ExtractPDFAnnotations
+
+    # Extracts annotations/comments from all pages of a PDF file.
+    result = ExtractPDFAnnotations(filePath="path/to/input")
+    print(result)
+
   '''
 
   import pymupdf
@@ -362,6 +510,20 @@ def PDFContainsText(
 
   Returns:
     bool or list: True/False if found (default), or list of (pageNum, position) if returnPositions is True.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.PDFHelper import PDFContainsText
+
+    # Checks if the PDF contains the specified text, with options for case sensitivity, regex, and ret...
+    result = PDFContainsText(
+      filePath="path/to/input",
+      searchText="example",
+    )
+    print(result)
+
   '''
 
   import pymupdf
@@ -414,10 +576,23 @@ def AddPDFBookmark(filePath, pageNum, title, outputPath):
     pageNum (int): Page number (0-based).
     title (str): Bookmark title.
     outputPath (str): Path to save the new PDF.
-  
 
-  Returns:
-    None. This function performs its operation (print/save/configure) and returns nothing.'''
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.PDFHelper import AddPDFBookmark
+
+    # Adds a bookmark to a specific page in the PDF.
+    AddPDFBookmark(
+      filePath="path/to/input",
+      pageNum=1,
+      title="example",
+      outputPath="output",
+    )
+
+  '''
 
   import pymupdf
 
@@ -442,6 +617,17 @@ def ExtractPDFLinks(filePath):
 
   Returns:
     list: List of URLs.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.PDFHelper import ExtractPDFLinks
+
+    # Extracts all hyperlinks from the PDF.
+    result = ExtractPDFLinks(filePath="path/to/input")
+    print(result)
+
   '''
 
   import pymupdf
@@ -470,6 +656,21 @@ def HighlightPDFText(filePath, searchText, outputPath, color=(1, 1, 0)):
 
   Returns:
     bool: True if any text was highlighted, False otherwise.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.PDFHelper import HighlightPDFText
+
+    # Highlights all occurrences of a text string in the PDF.
+    result = HighlightPDFText(
+      filePath="path/to/input",
+      searchText="example",
+      outputPath="output",
+    )
+    print(result)
+
   '''
 
   import pymupdf
@@ -499,10 +700,22 @@ def EncryptPDF(filePath, password, outputPath):
     filePath (str): Path to the PDF file.
     password (str): Password to set.
     outputPath (str): Path to save the encrypted PDF.
-  
 
-  Returns:
-    None. This function performs its operation (print/save/configure) and returns nothing.'''
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.PDFHelper import EncryptPDF
+
+    # Encrypts the PDF with a password.
+    EncryptPDF(
+      filePath="path/to/input",
+      password="example",
+      outputPath="output",
+    )
+
+  '''
 
   import pymupdf
 
@@ -520,10 +733,22 @@ def DecryptPDF(filePath, password, outputPath):
     filePath (str): Path to the encrypted PDF.
     password (str): Password for decryption.
     outputPath (str): Path to save the decrypted PDF.
-  
 
-  Returns:
-    None. This function performs its operation (print/save/configure) and returns nothing.'''
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.PDFHelper import DecryptPDF
+
+    # Removes password protection from a PDF.
+    DecryptPDF(
+      filePath="path/to/input",
+      password="example",
+      outputPath="output",
+    )
+
+  '''
 
   import pymupdf
 
@@ -546,6 +771,17 @@ def ExtractPDFFonts(filePath):
 
   Returns:
     list: List of font names.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.PDFHelper import ExtractPDFFonts
+
+    # Lists all fonts used in the PDF.
+    result = ExtractPDFFonts(filePath="path/to/input")
+    print(result)
+
   '''
 
   import pymupdf
@@ -652,6 +888,17 @@ def GetPDFMetadataSummary(filePath):
 
   Returns:
     dict: Dictionary with keys "pageCount", "title", "author", "subject", "creator", "producer", "creationDate", "modDate" (values may be None when the document does not declare them).
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.PDFHelper import GetPDFMetadataSummary
+
+    # Return a compact, JSON-ready metadata summary of a PDF file.
+    result = GetPDFMetadataSummary(filePath="path/to/input")
+    print(result)
+
   '''
 
   # Open the document through the existing helper so reading stays consistent.
@@ -662,14 +909,14 @@ def GetPDFMetadataSummary(filePath):
     metadata = document.metadata or {}
     # Collect page count plus the common metadata fields, defaulting to None.
     return {
-      "pageCount"    : int(document.page_count),
-      "title"        : metadata.get("title"),
-      "author"       : metadata.get("author"),
-      "subject"      : metadata.get("subject"),
-      "creator"      : metadata.get("creator"),
-      "producer"     : metadata.get("producer"),
-      "creationDate" : metadata.get("creationDate"),
-      "modDate"      : metadata.get("modDate"),
+      "pageCount"   : int(document.page_count),
+      "title"       : metadata.get("title"),
+      "author"      : metadata.get("author"),
+      "subject"     : metadata.get("subject"),
+      "creator"     : metadata.get("creator"),
+      "producer"    : metadata.get("producer"),
+      "creationDate": metadata.get("creationDate"),
+      "modDate"     : metadata.get("modDate"),
     }
   finally:
     # Always release the document handle.
@@ -698,8 +945,13 @@ def CreatePDF(textLines, outputPath, title="Document", fontSize=11, margin=72):
   Raises:
     ValueError: If textLines is empty.
 
-  Examples:
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.PDFHelper import CreatePDF
     CreatePDF(["First paragraph.", "Second paragraph."], "out/report.pdf")
+
   '''
 
   # Import ReportLab lazily so the module imports without it.
@@ -715,7 +967,8 @@ def CreatePDF(textLines, outputPath, title="Document", fontSize=11, margin=72):
   outputPath = str(outputPath)
   os.makedirs(os.path.dirname(os.path.abspath(outputPath)) or ".", exist_ok=True)
   # Build the document with the requested geometry.
-  document = SimpleDocTemplate(outputPath, pagesize=A4, title=title, leftMargin=margin, rightMargin=margin, topMargin=margin, bottomMargin=margin)
+  document = SimpleDocTemplate(outputPath, pagesize=A4, title=title, leftMargin=margin, rightMargin=margin,
+                               topMargin=margin, bottomMargin=margin)
   styles = getSampleStyleSheet()
   bodyStyle = styles["Normal"].clone("HMBBody", fontSize=fontSize, leading=fontSize * 1.4)
   # One paragraph per input line, separated by a spacer.
@@ -750,8 +1003,13 @@ def CompressPDF(inputPath, outputPath=None, garbage=4, deflate=True):
     FileNotFoundError: If the source PDF does not exist.
     ValueError: If the document cannot be opened.
 
-  Examples:
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.PDFHelper import CompressPDF
     CompressPDF("big.pdf", "small.pdf")
+
   '''
 
   # Import PyMuPDF lazily (already used by ExtractPDFTables).
@@ -777,11 +1035,11 @@ def CompressPDF(inputPath, outputPath=None, garbage=4, deflate=True):
   originalSize = os.path.getsize(inputPath)
   compressedSize = os.path.getsize(outputPath)
   return {
-    "inputPath": inputPath,
-    "outputPath": outputPath,
-    "originalSize": originalSize,
+    "inputPath"     : inputPath,
+    "outputPath"    : outputPath,
+    "originalSize"  : originalSize,
     "compressedSize": compressedSize,
-    "ratio": round(compressedSize / originalSize, 4) if (originalSize) else 1.0,
+    "ratio"         : round(compressedSize / originalSize, 4) if (originalSize) else 1.0,
   }
 
 
@@ -808,8 +1066,13 @@ def AddImageToPDF(pdfPath, imagePath, outputPath=None, position=(50, 50), size=N
     FileNotFoundError: If the PDF or image does not exist.
     IndexError: If the page index is out of range.
 
-  Examples:
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.PDFHelper import AddImageToPDF
     AddImageToPDF("report.pdf", "logo.png", "report-branded.pdf")
+
   '''
 
   # Import PyMuPDF and PIL lazily.
@@ -864,8 +1127,13 @@ def ExtractPDFOutline(pdfPath):
   Raises:
     FileNotFoundError: If the file does not exist.
 
-  Examples:
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.PDFHelper import ExtractPDFOutline
     outline = ExtractPDFOutline("paper.pdf")
+
   '''
 
   # Import PyMuPDF lazily.
@@ -888,10 +1156,6 @@ def ExtractPDFOutline(pdfPath):
   ]
 
 
-# ---------------------------------------------------------------------------
-# additions: text extraction and watermarking on top of the existing
-# merge/split/outline helpers. PyMuPDF stays the engine; imports stay lazy.
-# ---------------------------------------------------------------------------
 def ExtractText(pdfPath, pages=None, separator="\n"):
   r'''
   Extract text from a PDF, optionally restricted to given pages.
@@ -909,8 +1173,13 @@ def ExtractText(pdfPath, pages=None, separator="\n"):
   Raises:
     ValueError: If the file cannot be opened.
 
-  Examples:
-    >>> ExtractText("missing.pdf")  # doctest: +SKIP
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.PDFHelper import ExtractText
+    ExtractText("missing.pdf")
+
   '''
   import pymupdf as fitz
   if (not pdfPath or not os.path.isfile(pdfPath)):
@@ -923,7 +1192,8 @@ def ExtractText(pdfPath, pages=None, separator="\n"):
       if (wanted is not None and i not in wanted):
         continue
       chunks.append(doc[i].get_text())
-  return {"text": separator.join(chunks), "pageCount": pageCount, "pages": sorted(wanted) if (wanted) else list(range(pageCount))}
+  return {"text" : separator.join(chunks), "pageCount": pageCount,
+          "pages": sorted(wanted) if (wanted) else list(range(pageCount))}
 
 
 def AddWatermark(pdfPath, outputPath, watermarkText, fontSize=36, opacity=0.15, rotation=45, color=(0.5, 0.5, 0.5)):
@@ -947,8 +1217,13 @@ def AddWatermark(pdfPath, outputPath, watermarkText, fontSize=36, opacity=0.15, 
   Raises:
     ValueError: If the source cannot be opened or the text is empty.
 
-  Examples:
-    >>> AddWatermark("missing.pdf", "out.pdf", "DRAFT")  # doctest: +SKIP
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.PDFHelper import AddWatermark
+    AddWatermark("missing.pdf", "out.pdf", "DRAFT")
+
   '''
   import pymupdf as fitz
   if (not watermarkText):
@@ -956,7 +1231,7 @@ def AddWatermark(pdfPath, outputPath, watermarkText, fontSize=36, opacity=0.15, 
   if (not pdfPath or not os.path.isfile(pdfPath)):
     raise ValueError(f"AddWatermark could not open {pdfPath!r}.")
   # PyMuPDF's insert_text only accepts axis rotations (multiples of 90 degrees);
-  # snap the requested angle to the nearest supported value so the documented
+  # snap the requested angle to the nearest supported value so the documented.
   # 45-degree diagonal default does not raise "bad rotate value".
   supported = (0, 90, 180, 270)
   rotation = min(supported, key=lambda axis: abs((rotation - axis + 180) % 360 - 180))
@@ -997,15 +1272,20 @@ def RedactPDF(sourcePath, targetPath, regions, pages=None, fillColor=(0, 0, 0)):
   Returns:
     str: The path of the written redacted PDF.
 
-  Examples:
-    >>> import tempfile, os
-    >>> from HMB.PDFHelper import CreatePDF, RedactPDF
-    >>> with tempfile.TemporaryDirectory as tmp:
-    ...   src = os.path.join(tmp, "src.pdf")
-    ...   CreatePDF(["Top Secret: agent name hidden"], src)
-    ...   out = RedactPDF(src, os.path.join(tmp, "out.pdf"), [{"page": 1, "x0": 0, "y0": 700, "x1": 300, "y1": 800}])
-    ...   os.path.exists(out)
-    True
+  Examples
+  --------
+  .. code-block:: python
+
+    import os
+    import tempfile
+    from HMB.PDFHelper import CreatePDF, RedactPDF
+
+    with tempfile.TemporaryDirectory() as tmp:
+      src = os.path.join(tmp, "src.pdf")
+      CreatePDF(["Top Secret: agent name hidden"], src)
+      out = RedactPDF(src, os.path.join(tmp, "out.pdf"), [{"page": 1, "x0": 0, "y0": 700, "x1": 300, "y1": 800}])
+      print(os.path.exists(out))  # True
+
   '''
   import pymupdf
   # Normalize a single region dict into a list.
@@ -1062,15 +1342,20 @@ def ConvertPDFToImages(pdfPath, outputDirectory, dpi=150, format="png", pages=No
   Returns:
     list: The list of the written image paths, in page order.
 
-  Examples:
-    >>> import tempfile, os
-    >>> from HMB.PDFHelper import CreatePDF, ConvertPDFToImages
-    >>> with tempfile.TemporaryDirectory as tmp:
-    ...   src = os.path.join(tmp, "src.pdf")
-    ...   CreatePDF(["Page one content."], src)
-    ...   paths = ConvertPDFToImages(src, tmp, dpi=72)
-    ...   len(paths) >= 1 and all(os.path.exists(p) for p in paths)
-    True
+  Examples
+  --------
+  .. code-block:: python
+
+    import os
+    import tempfile
+    from HMB.PDFHelper import CreatePDF, ConvertPDFToImages
+
+    with tempfile.TemporaryDirectory() as tmp:
+      src = os.path.join(tmp, "src.pdf")
+      CreatePDF(["Page one content."], src)
+      paths = ConvertPDFToImages(src, tmp, dpi=72)
+      print(len(paths) >= 1 and all(os.path.exists(p) for p in paths))  # True
+
   '''
   import pymupdf
   # Normalize an optional pages argument (1-based).

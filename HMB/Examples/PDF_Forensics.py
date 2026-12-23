@@ -8,10 +8,12 @@ watermarking, page splitting, and re-merging the fragments. It is a complete
 document-triage loop: build -> inspect -> annotate -> split -> merge, with
 an audit that the round-tripped document preserves the page count and carries
 the watermark. Run: python -m HMB.Examples.PDF_Forensics
+
 '''
 
 # Import the operating-system interface for temporary paths.
 import os
+
 # Import the PDF forensics suite.
 from HMB.PDFHelper import (
   CreatePDF,
@@ -40,8 +42,10 @@ def Main():
 
   # Stage 1: build a two-page synthetic report from two single-page PDFs.
   pages = [
-    ["Quarterly Clinical Trial Report", "", "Study: HMB-SYN-001", "Site: Alexandria Central", "Status: recruitment complete"],
-    ["Quarterly Clinical Trial Report (continued)", "", "Endpoint: 12-week remission rate", "Randomization: 1:1 stratified", "Next audit: Q3"],
+    ["Quarterly Clinical Trial Report", "", "Study: HMB-SYN-001", "Site: Alexandria Central",
+     "Status: recruitment complete"],
+    ["Quarterly Clinical Trial Report (continued)", "", "Endpoint: 12-week remission rate",
+     "Randomization: 1:1 stratified", "Next audit: Q3"],
   ]
   # Create the first single-page document.
   CreatePDF(pages[0], docPath, title="Synthetic Trial Report")

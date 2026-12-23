@@ -6,7 +6,7 @@ privacy, AI-generated code risks, and domain-specific disclaimers (medical, rese
 
 # Legal Disclaimer — HMB Helpers Package
 
-**Package:** HMB Helpers Package (`hmb-helpers`) — version 0.7.0 and all prior versions **Author and Maintainer:**
+**Package:** HMB Helpers Package (`hmb-helpers`) — version 0.8.0 and all prior versions **Author and Maintainer:**
 Hossam Magdy Balaha (h3ossam@gmail.com)
 **License:** MIT (see the `LICENSE` file)
 **Last updated:** 2026-12-08
@@ -38,9 +38,10 @@ scripts, documentation, and any distributed materials (collectively, the "Softwa
 - The `COPYRIGHT` and `NOTICE` files provide additional provenance and third-party attribution information and
   should be distributed alongside the license where practical.
 
-## 3. Data Privacy
+## 3. Data Privacy and Website Analytics
 
 - The Software itself does not collect, transmit, or store personal data. It runs locally in the user's environment.
+- **Website analytics disclosure:** the project's public web surfaces — the GitHub Pages site and the Read the Docs documentation pages — load the Google tag (Google Tag Manager container GTM-WLS2GCJ8, powering Google Analytics) to measure aggregated, cookie-less page views. The tag is broadcast to every page at deploy/build time, is disclosed in the site footer, and is used only to understand documentation traffic. It does not run inside the installed Python package: importing or using `hmb-helpers` performs no network calls to any analytics service. Google's own privacy policy applies to the data it processes (see https://policies.google.com/privacy); visitors who block third-party scripts in their browsers are unaffected.
 - Some modules and example scripts read, process, and write user-provided files (images, text, PDFs, audio, CSV
   datasets, and model outputs). Users are solely responsible for handling such data in compliance with the applicable
   privacy regulations (e.g., GDPR, HIPAA) and institutional policies.

@@ -1,6 +1,12 @@
-import torch, tqdm
+r'''
+Helper module of the HMB Helpers Package covering embeddings to text helper.
+
+'''
+
+import torch
 import torch.nn as nn
 import torch.optim as optim
+import tqdm
 
 
 class EmbeddingsToTextModel(nn.Module):
@@ -44,6 +50,7 @@ class EmbeddingsToTextModel(nn.Module):
     # Decode the generated text to a human-readable format.
     generatedText = model.tokenizer.batch_decode(generatedIds, skip_special_tokens=True)
     print(generatedText)
+
   '''
 
   def __init__(
@@ -67,6 +74,16 @@ class EmbeddingsToTextModel(nn.Module):
       generationMaxLength (int): Maximum length for the generated text (default: 512).
       dropoutRatio (float): Dropout ratio for regularization (default: 0.1).
       numPromptTokens (int): Number of learnable prompt tokens (default: 5).
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.EmbeddingsToTextHelper import EmbeddingsToTextModel
+
+      # Initialize the EmbeddingsToTextModel for generating text from features.
+      instance = EmbeddingsToTextModel(tokenizeModelName="t5-small")
+
     '''
 
     from transformers import T5ForConditionalGeneration, T5Tokenizer
@@ -124,12 +141,26 @@ class EmbeddingsToTextModel(nn.Module):
     Parameters:
       features (torch.Tensor): Input features to be projected and processed.
       input_ids (torch.Tensor, optional): Input token IDs for the T5 model (default: None).
-      attentionMask (torch.Tensor, optional): Attention mask to indicate which tokens are valid (default: None).
+      attention_mask (torch.Tensor, optional): Attention mask to indicate which tokens are valid (default: None).
       labels (torch.Tensor, optional): Labels for the causal language modeling task (default: None).
 
 
     Returns:
       transformers.modeling_outputs.Seq2SeqLMOutput: Output from the T5 model containing logits and loss. It includes the generated text and loss if labels are provided.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.EmbeddingsToTextHelper import EmbeddingsToTextModel
+
+      # Forward pass through the EmbeddingsToTextModel.
+      instance = EmbeddingsToTextModel(tokenizeModelName="t5-small")
+
+      result = instance(features=torch.zeros(2, 4))
+      print(result)
+
     '''
 
     # Gets the batch size from the input features.
@@ -176,6 +207,20 @@ class EmbeddingsToTextModel(nn.Module):
 
     Returns:
       torch.Tensor: Generated text token IDs.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.EmbeddingsToTextHelper import EmbeddingsToTextModel
+
+      # Generate text from input features using the T5 model.
+      instance = EmbeddingsToTextModel(tokenizeModelName="t5-small")
+
+      result = instance.generate(features=torch.zeros(2, 4))
+      print(result)
+
     '''
 
     # Disables gradient calculation for generation.
@@ -215,7 +260,7 @@ def TrainModel(
   numEpochs=10,  # Number of epochs to train the model (default: 10).
   learningRate=1e-4,  # Learning rate for the optimizer (default: 1e-4).
   optimizerType="adamw",  # Type of optimizer to use (default: "adamw" for AdamW).
-# Path to save the best model state (default: outputPath or "BestModel.pth" in the current directory).
+  # Path to save the best model state (default: outputPath or "BestModel.pth" in the current directory).
   modelStoragePath="BestModel.pth",  # Path to save the best model state.
   verbose=False  # Whether to print verbose output during training (default: False).
 ):
@@ -269,7 +314,9 @@ def TrainModel(
     )
 
   Returns:
-    None. This function prints/saves its results and returns nothing.'''
+    None. This function prints/saves its results and returns nothing.
+
+  '''
 
   # Selects the device for training (GPU if available, otherwise CPU).
   device = torch.device("cuda" if torch.cuda.is_available() else "cpu")

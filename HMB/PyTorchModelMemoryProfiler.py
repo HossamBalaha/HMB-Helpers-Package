@@ -1,7 +1,15 @@
-import json, time, torch
+r'''
+Helper module of the HMB Helpers Package covering py torch model memory profiler.
+
+'''
+
+import json
+import time
+import torch
 import torch.nn as nn
 from typing import Dict, Tuple, Any, List, Optional
-from HMB.Utils import fprint
+
+from HMB.LoggingHelper import fprint
 
 
 # Define a profiler class for measuring model memory and compute characteristics.
@@ -19,16 +27,56 @@ class PyTorchModelMemoryProfiler:
     precision (str):  "FP32" or "FP16" -- affects bytes-per-parameter calculations.
     device (str):  Target device string (e.g., "cpu" or "cuda"). Used for the
       dummy forward pass attempt; profiling logic falls back to CPU if unavailable.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchModelMemoryProfiler import PyTorchModelMemoryProfiler
+
+    model = torch.nn.Linear(8, 2)
+
+    # Profiler for estimating PyTorch model memory usage (parameters, gradients, activations, optimize...
+    instance = PyTorchModelMemoryProfiler(
+      model=model,
+      inputShape=(1, 2),
+    )
+
+    result = instance.ProfileModelMemory(optimizerType="Adam")
+    print(result)
+
   '''
 
   # Initialize the profiler with model and input configuration.
   def __init__(
-      self, model: nn.Module,
-      inputShape: Tuple[int, ...],
-      batchSize: int = 1,
-      precision: str = "FP32",
-      device: str = "cpu"
+    self, model: nn.Module,
+    inputShape: Tuple[int, ...],
+    batchSize: int = 1,
+    precision: str = "FP32",
+    device: str = "cpu"
   ):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      model (Module): Value supplied by the caller.
+      inputShape (Tuple): Value supplied by the caller.
+      batchSize (int, Optional): Value supplied by the caller. Default is 1.
+      precision (str, Optional): Value supplied by the caller. Default is 'FP32'.
+      device (str, Optional): Value supplied by the caller. Default is 'cpu'.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchModelMemoryProfiler import PyTorchModelMemoryProfiler
+
+      # Initialize the py torch model memory profiler instance.
+      instance = PyTorchModelMemoryProfiler(model=None, inputShape=())
+      print(instance)
+
+    '''
     # Store the model reference for later analysis.
     self.model = model
 
@@ -66,6 +114,24 @@ class PyTorchModelMemoryProfiler:
     Attach forward hooks to leaf (no-children) modules in the model so that
     their output activations (shapes and bytes) are recorded during a
     dummy forward pass.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchModelMemoryProfiler import PyTorchModelMemoryProfiler
+
+      model = torch.nn.Linear(8, 2)
+
+      # Attach forward hooks to leaf (no-children) modules in the model so that their output activations...
+      instance = PyTorchModelMemoryProfiler(
+      model=model,
+      inputShape=(1, 2),
+      )
+
+      instance._RegisterForwardHooks()
+
     '''
 
     # Remove any previously registered hooks to avoid duplicates.
@@ -93,6 +159,17 @@ class PyTorchModelMemoryProfiler:
 
       Returns:
         function:  A hook function suitable for register_forward_hook.
+
+      Examples
+      --------
+      .. code-block:: python
+
+        from HMB.PyTorchModelMemoryProfiler import MakeHook
+
+        # Factory that creates a forward hook function bound to a module name.
+        result = MakeHook(name="example")
+        print(result)
+
       '''
 
       # The hook function will record activation shapes and sizes.
@@ -106,8 +183,23 @@ class PyTorchModelMemoryProfiler:
           module (nn.Module):  The module being executed.
           input (Tuple[torch.Tensor, ...]):  The inputs passed to the module.
           output:  The output produced by the module (tensor, tuple, or list).
-        Returns:
-          None.
+
+        Examples
+        --------
+        .. code-block:: python
+
+          import torch
+          from HMB.PyTorchModelMemoryProfiler import HookFunction
+
+          model = torch.nn.Linear(8, 2)
+
+          # Forward hook that records output tensor shapes, element counts, and per-module parameter counts ...
+          HookFunction(
+          module=model,
+          input=torch.zeros(2, 4),
+          output=None,
+          )
+
         '''
 
         # Initialize a list to collect tensor outputs from the module.
@@ -183,6 +275,25 @@ class PyTorchModelMemoryProfiler:
 
     Returns:
       Dict[str, int]:  Dictionary with keys "TotalParameters", "TrainableParameters", and "NonTrainableParameters".
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchModelMemoryProfiler import PyTorchModelMemoryProfiler
+
+      model = torch.nn.Linear(8, 2)
+
+      # Walk model parameters and count total, trainable (requires_grad) and non-trainable parameter ele...
+      instance = PyTorchModelMemoryProfiler(
+      model=model,
+      inputShape=(1, 2),
+      )
+
+      result = instance._CountParameters()
+      print(result)
+
     '''
 
     # Initialize counters for total and trainable parameters.
@@ -219,6 +330,25 @@ class PyTorchModelMemoryProfiler:
 
     Returns:
       Dict[str, int]:  Dictionary with keys "TotalBufferElements" and "BufferMemoryBytes".
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchModelMemoryProfiler import PyTorchModelMemoryProfiler
+
+      model = torch.nn.Linear(8, 2)
+
+      # Count registered buffers (such as running_mean/running_var in BatchNorm) and estimate their memo...
+      instance = PyTorchModelMemoryProfiler(
+      model=model,
+      inputShape=(1, 2),
+      )
+
+      result = instance._CountBuffers()
+      print(result)
+
     '''
 
     # Initialize counters for buffer elements and bytes.
@@ -250,6 +380,25 @@ class PyTorchModelMemoryProfiler:
 
     Returns:
       int:  Estimated total attention memory in bytes.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchModelMemoryProfiler import PyTorchModelMemoryProfiler
+
+      model = torch.nn.Linear(8, 2)
+
+      # Estimate memory used by attention score matrices for a transformer-style model, which scale quad...
+      instance = PyTorchModelMemoryProfiler(
+      model=model,
+      inputShape=(1, 2),
+      )
+
+      result = instance._EstimateAttentionMemory(sequenceLength=1)
+      print(result)
+
     '''
 
     # Compute the number of elements in a single attention matrix per layer and head.
@@ -263,10 +412,10 @@ class PyTorchModelMemoryProfiler:
 
   # Estimate memory used by optimizer state based on optimizer type and options.
   def _EstimateOptimizerStateMemory(
-      self,
-      trainableParams: int,
-      optimizerType: str = "Adam",
-      optimizerKwargs: Optional[Dict[str, Any]] = None
+    self,
+    trainableParams: int,
+    optimizerType: str = "Adam",
+    optimizerKwargs: Optional[Dict[str, Any]] = None
   ) -> int:
     r'''
     Estimate memory required for optimizer state tensors (e.g., Adam's m and
@@ -280,6 +429,25 @@ class PyTorchModelMemoryProfiler:
 
     Returns:
       int:  Estimated optimizer state memory in bytes for the model.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchModelMemoryProfiler import PyTorchModelMemoryProfiler
+
+      model = torch.nn.Linear(8, 2)
+
+      # Estimate memory required for optimizer state tensors (e.g., Adam's m and v buffers) given the nu...
+      instance = PyTorchModelMemoryProfiler(
+      model=model,
+      inputShape=(1, 2),
+      )
+
+      result = instance._EstimateOptimizerStateMemory(trainableParams=1)
+      print(result)
+
     '''
 
     # Normalize kwargs for safe access.
@@ -332,6 +500,25 @@ class PyTorchModelMemoryProfiler:
 
     Returns:
       Dict[str, Any]:  Dictionary containing "TotalFLOPs", "PerLayerFLOPs", and "TotalGFLOPs" (rounded conversion to GFLOPs).
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchModelMemoryProfiler import PyTorchModelMemoryProfiler
+
+      model = torch.nn.Linear(8, 2)
+
+      # Estimate layer-wise and total FLOPs using recorded activation shapes collected during the dummy ...
+      instance = PyTorchModelMemoryProfiler(
+      model=model,
+      inputShape=(1, 2),
+      )
+
+      result = instance._EstimateFLOPs()
+      print(result)
+
     '''
 
     # Initialize running totals for FLOPs and per-layer details.
@@ -366,7 +553,6 @@ class PyTorchModelMemoryProfiler:
           # Read weight tensor and shape details for convolution.
           weight = module.weight
           Cout, CinPerGroup, kH, kW = weight.shape[0], weight.shape[1], weight.shape[2], weight.shape[3]
-          groups = module.groups if hasattr(module, "groups") else 1
           if (outShape is not None and len(outShape) >= 3):
             Hout, Wout = outShape[-2], outShape[-1]
             batch = outShape[0] if (len(outShape) == 4) else self.batchSize
@@ -477,6 +663,25 @@ class PyTorchModelMemoryProfiler:
 
     Returns:
       Dict[str, Any]:  Dictionary containing "TopActivationLayers" and "TopParameterLayers".
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchModelMemoryProfiler import PyTorchModelMemoryProfiler
+
+      model = torch.nn.Linear(8, 2)
+
+      # Identify the top-k layers by activation memory and by local parameter count to help pinpoint mem...
+      instance = PyTorchModelMemoryProfiler(
+      model=model,
+      inputShape=(1, 2),
+      )
+
+      result = instance._TopKMemoryLayers(k=10)
+      print(result)
+
     '''
 
     # Sort activation entries by ActivationMemoryBytes in descending order.
@@ -513,6 +718,25 @@ class PyTorchModelMemoryProfiler:
 
     Returns:
       float:  Estimated sustained GFLOPS.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchModelMemoryProfiler import PyTorchModelMemoryProfiler
+
+      model = torch.nn.Linear(8, 2)
+
+      # Apply a heuristic scaling factor to a device's theoretical peak GFLOPS to estimate a more realis...
+      instance = PyTorchModelMemoryProfiler(
+      model=model,
+      inputShape=(1, 2),
+      )
+
+      result = instance._EstimateRealisticGFLOPS(peakGFLOPS=0.5)
+      print(result)
+
     '''
 
     # Decide on realism factor based on device.
@@ -529,17 +753,17 @@ class PyTorchModelMemoryProfiler:
 
   # Profile memory for the model including parameters, activations, optimizer state, attention, and checkpointing.
   def ProfileModelMemory(
-      self,
-      optimizerType: str = "Adam",
-      optimizerKwargs: Optional[Dict[str, Any]] = None,
-      isTransformer: bool = False,
-      sequenceLength: int = None,
-      checkpointing: bool = False,
-      checkpointSavingsFactor: float = 0.5,
-      deviceFLOPSGFLOPS: Optional[float] = None,
-      datasetSize: Optional[int] = None,
-      trainingMultiplier: float = 3.0,
-      runMicroBenchmark: bool = False
+    self,
+    optimizerType: str = "Adam",
+    optimizerKwargs: Optional[Dict[str, Any]] = None,
+    isTransformer: bool = False,
+    sequenceLength: int = None,
+    checkpointing: bool = False,
+    checkpointSavingsFactor: float = 0.5,
+    deviceFLOPSGFLOPS: Optional[float] = None,
+    datasetSize: Optional[int] = None,
+    trainingMultiplier: float = 3.0,
+    runMicroBenchmark: bool = False
   ) -> Dict[str, Any]:
     r'''
     Perform a full memory and compute profile for the configured model. This
@@ -569,6 +793,25 @@ class PyTorchModelMemoryProfiler:
 
     Returns:
       Dict[str, Any]:  A comprehensive dictionary containing memory breakdowns (bytes and MB), layer-wise activations, top-K lists, FLOPs estimates, and performance estimates.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchModelMemoryProfiler import PyTorchModelMemoryProfiler
+
+      model = torch.nn.Linear(8, 2)
+
+      # Perform a full memory and compute profile for the configured model.
+      instance = PyTorchModelMemoryProfiler(
+      model=model,
+      inputShape=(1, 2),
+      )
+
+      result = instance.ProfileModelMemory(optimizerType="Adam")
+      print(result)
+
     '''
 
     # If a transformer is indicated but no sequence length is provided, raise an error.
@@ -587,10 +830,8 @@ class PyTorchModelMemoryProfiler:
     dtype = torch.float16 if (self.precision == "FP16") else torch.float32
     try:
       dummyInput = torch.randn((self.batchSize,) + self.inputShape, device=self.device, dtype=dtype)
-      actualDevice = self.device
     except Exception:
       dummyInput = torch.randn((self.batchSize,) + self.inputShape, device="cpu", dtype=dtype)
-      actualDevice = "cpu"
 
     # Attempt to move the model to the requested device for the forward pass.
     try:
@@ -699,13 +940,13 @@ class PyTorchModelMemoryProfiler:
 
     # Compute total memory required for training in bytes.
     totalTrainingMemory = (
-        parameterMemory +
-        gradientMemory +
-        optimizerMemory +
-        totalActivationMemory +
-        activationGradientMemory +
-        attentionMemory +
-        bufferCounts["BufferMemoryBytes"]
+      parameterMemory +
+      gradientMemory +
+      optimizerMemory +
+      totalActivationMemory +
+      activationGradientMemory +
+      attentionMemory +
+      bufferCounts["BufferMemoryBytes"]
     )
 
     # Compute approximate inference memory in bytes.
@@ -790,10 +1031,10 @@ class PyTorchModelMemoryProfiler:
         a = torch.randn((size, size), device=self.device)
         b = torch.randn((size, size), device=self.device)
         torch.cuda.synchronize() if (torch.cuda.is_available() and "cuda" in str(self.device).lower()) else None
-        t0 = time.time()
-        c = a.matmul(b)
+        t0 = time.perf_counter()
+        a.matmul(b)
         torch.cuda.synchronize() if (torch.cuda.is_available() and "cuda" in str(self.device).lower()) else None
-        t1 = time.time()
+        t1 = time.perf_counter()
         elapsed = max(1e-9, t1 - t0)
         # FLOPs for matmul approx 2*N^3.
         flopEst = 2.0 * (size ** 3)
@@ -880,6 +1121,24 @@ class PyTorchModelMemoryProfiler:
     r'''
     Convert common PyTorch / NumPy / Python objects to JSON-serializable
     representations. This is used as the `default` callable for json.dump.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchModelMemoryProfiler import PyTorchModelMemoryProfiler
+
+      model = torch.nn.Linear(8, 2)
+
+      # Convert common PyTorch / NumPy / Python objects to JSON-serializable representations.
+      instance = PyTorchModelMemoryProfiler(
+      model=model,
+      inputShape=(1, 2),
+      )
+
+      instance._ToJsonSerializable(obj=None)
+
     '''
 
     # Handle torch objects specially when torch is available.
@@ -892,8 +1151,8 @@ class PyTorchModelMemoryProfiler:
     # Torch dtype -> string.
     try:
       if (
-          isinstance(obj, torch.device) or
-          isinstance(obj, torch.dtype)
+        isinstance(obj, torch.device) or
+        isinstance(obj, torch.dtype)
       ):
         return str(obj)
     except Exception:
@@ -903,8 +1162,8 @@ class PyTorchModelMemoryProfiler:
     # Sets -> lists.
     try:
       if (
-          isinstance(obj, torch.Size) or
-          isinstance(obj, set)
+        isinstance(obj, torch.Size) or
+        isinstance(obj, set)
       ):
         return list(obj)
     except Exception:
@@ -987,11 +1246,30 @@ class PyTorchModelMemoryProfiler:
     Parameters:
       memoryProfile (Dict[str, Any]):  The profile produced by ProfileModelMemory.
       path (str):  Filesystem path where the JSON will be written.
-    Returns:
-      None.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchModelMemoryProfiler import PyTorchModelMemoryProfiler
+
+      model = torch.nn.Linear(8, 2)
+
+      # Persist a memory profile dictionary to a JSON file path using utf-8 encoding and pretty-print in...
+      instance = PyTorchModelMemoryProfiler(
+      model=model,
+      inputShape=(1, 2),
+      )
+
+      instance.SaveProfileToJSON(
+      memoryProfile="path/to/input",
+      path="path/to/input",
+      )
+
     '''
 
-    # Open the file and write the JSON dump with indentation using the
+    # Open the file and write the JSON dump with indentation using the.
     # custom default serializer to handle torch/np types and other objects.
     with open(path, "w", encoding="utf-8") as f:
       json.dump(memoryProfile, f, indent=2, default=self._ToJsonSerializable)
@@ -1004,8 +1282,24 @@ class PyTorchModelMemoryProfiler:
 
     Parameters:
       memoryProfile (Dict[str, Any]):  The profile produced by ProfileModelMemory.
-    Returns:
-      None.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchModelMemoryProfiler import PyTorchModelMemoryProfiler
+
+      model = torch.nn.Linear(8, 2)
+
+      # Nicely format and print a human-readable memory and performance report to standard output based ...
+      instance = PyTorchModelMemoryProfiler(
+      model=model,
+      inputShape=(1, 2),
+      )
+
+      instance.PrintMemoryReport(memoryProfile="path/to/input")
+
     '''
 
     # Extract the MB breakdown dictionary for easy access.

@@ -1,32 +1,43 @@
-# Unit tests for the Utils additions (atomic writers, string/size
+# Unit tests for the general-utility additions (atomic writers, string/size
 # helpers, iteration helpers, retry, timestamps, unique paths, encoding
 # fallback, dict merge, numeric ranges) and the YAML/text encoding fixes.
+# The tested symbols are imported from their canonical topical homes.
 import os
 import tempfile
 import unittest
 
-from HMB.Utils import (
+from HMB.SerializationHelper import (
   AtomicWriteText,
   AtomicWriteJson,
   AtomicWriteYaml,
-  Slugify,
-  TruncateText,
-  FormatBytes,
-  ParseSizeString,
-  IsIterable,
-  ChunkIterable,
-  RetryCall,
-  GetTimestamp,
-  GetUniquePath,
   ReadFileWithFallbackEncodings,
-  DeepMergeDicts,
-  Clamp,
-  Rescale,
-  NormalizeList,
   LoadYaml,
   SaveYaml,
   ReadTextFile,
   WriteTextFile,
+)
+from HMB.StringsHelper import (
+  Slugify,
+  TruncateText,
+)
+from HMB.FileSystemHelper import (
+  FormatBytes,
+  ParseSizeString,
+  GetUniquePath,
+)
+from HMB.CollectionsHelper import (
+  IsIterable,
+  ChunkIterable,
+  DeepMergeDicts,
+)
+from HMB.TimingHelper import (
+  RetryCall,
+  GetTimestamp,
+)
+from HMB.NumericHelper import (
+  Clamp,
+  Rescale,
+  NormalizeList,
 )
 
 
@@ -75,6 +86,20 @@ class TestUtilsAtomicWriters(unittest.TestCase):
     filePath = os.path.join(self.tempDir.name, "d.yaml")
 
     class Unserializable:
+      r'''
+      Represent the unserializable component.
+
+      Examples
+      --------
+      .. code-block:: python
+
+        from HMB.Test_Utils_Additions import Unserializable
+
+        # Construct the unserializable component.
+        instance = Unserializable()
+        print(instance)
+
+      '''
       pass
 
     with self.assertRaises(ValueError):
@@ -341,7 +366,7 @@ class TestUtilsDictAndNumericHelpers(unittest.TestCase):
 
   def testNormalizeList(self):
     # Min-max normalization spans [0, 1].
-    from HMB.Utils import numpy as np
+    import numpy as np
     result = NormalizeList([0, 5, 10])
     self.assertAlmostEqual(result[0], 0.0)
     self.assertAlmostEqual(result[1], 0.5)

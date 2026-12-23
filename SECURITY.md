@@ -11,8 +11,8 @@ third-party dependency non-responsibility boundaries.
 
 | Version  | Supported | Notes                                                                   |
 |----------|-----------|-------------------------------------------------------------------------|
-| 0.5.x    | Yes       | Current release line; receives security-related fixes.                  |
-| <= 0.4.x | No        | Prior releases are no longer maintained; upgrade to the latest release. |
+| 0.8.x    | Yes       | Current release line; receives security-related fixes.                  |
+| <= 0.7.x | No        | Prior releases are no longer maintained; upgrade to the latest release. |
 
 ## Reporting a Vulnerability
 
@@ -29,7 +29,7 @@ If you discover a security vulnerability in this package, **do not open a public
 
 **In scope:**
 
-- Code shipped inside the `HMB` package (all 44 modules) and the bundled example scripts in `HMB/Examples`.
+- Code shipped inside the `HMB` package (all 55 modules) and the bundled example scripts in `HMB/Examples`.
 - Packaging metadata (`setup.py`, `MANIFEST.in`) that could affect installations.
 - Repository workflow files that could lead to code execution or credential leakage.
 

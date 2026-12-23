@@ -1,5 +1,9 @@
+r'''
+Helper module of the HMB Helpers Package covering py torch u net models zoo.
+
+'''
+
 import torch
-import numpy as np
 import torch.nn as nn
 import torch.nn.functional as F
 
@@ -23,7 +27,6 @@ AVAILABLE_UNETS = [
 ]
 
 
-
 class DoubleConv(nn.Module):
   r'''
   Double convolution block used throughout the U-Net encoder and decoder.
@@ -41,10 +44,45 @@ class DoubleConv(nn.Module):
 
   Returns:
     torch.Tensor: Output feature map of shape [B, outChannels, H, W].
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchUNetModelsZoo import DoubleConv
+
+    # Double convolution block used throughout the U-Net encoder and decoder.
+    instance = DoubleConv(
+      inChannels=3,
+      outChannels=3,
+    )
+
+    result = instance(x=torch.zeros(2, 4))
+    print(result)
+
   '''
 
   # Initialize the block with input and output channels.
   def __init__(self, inChannels: int, outChannels: int):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      inChannels (int): Value supplied by the caller.
+      outChannels (int): Value supplied by the caller.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchUNetModelsZoo import DoubleConv
+
+      # Initialize the double conv instance.
+      instance = DoubleConv(inChannels=1, outChannels=1)
+      print(instance)
+
+    '''
     # Call super initializer.
     super(DoubleConv, self).__init__()
     # Build the sequential block consisting of two conv->BN->ReLU stages.
@@ -69,6 +107,23 @@ class DoubleConv(nn.Module):
 
     Returns:
       the result of `net(...)`.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchUNetModelsZoo import DoubleConv
+
+      # Execute ``forward``.
+      instance = DoubleConv(
+      inChannels=3,
+      outChannels=3,
+      )
+
+      result = instance(x=torch.zeros(2, 4))
+      print(result)
+
     '''
 
     # Return the processed tensor.
@@ -97,6 +152,23 @@ class ConfigConv(nn.Module):
 
   Returns:
     torch.Tensor: Processed feature map with same spatial size as input.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchUNetModelsZoo import ConfigConv
+
+    # Configurable double-convolution block with selectable normalization, dropout and residual option...
+    instance = ConfigConv(
+      inChannels=3,
+      outChannels=3,
+    )
+
+    result = instance(x=torch.zeros(2, 4))
+    print(result)
+
   '''
 
   # Initialize configurable conv block.
@@ -108,6 +180,27 @@ class ConfigConv(nn.Module):
     dropout: float = 0.0,
     residual: bool = False
   ):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      inChannels (int): Value supplied by the caller.
+      outChannels (int): Value supplied by the caller.
+      norm (str, Optional): Value supplied by the caller. Default is 'batch'.
+      dropout (float, Optional): Value supplied by the caller. Default is 0.0.
+      residual (bool, Optional): Value supplied by the caller. Default is False.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchUNetModelsZoo import ConfigConv
+
+      # Initialize the config conv instance.
+      instance = ConfigConv(inChannels=1, outChannels=1)
+      print(instance)
+
+    '''
     # Call super initializer.
     super(ConfigConv, self).__init__()
     # Store whether we will use a residual connection when channels match.
@@ -127,6 +220,17 @@ class ConfigConv(nn.Module):
 
       Returns:
         one of: the result of `BatchNorm2d(...)`; the result of `Identity(...)`; the result of `InstanceNorm2d(...)`.
+
+      Examples
+      --------
+      .. code-block:: python
+
+        from HMB.PyTorchUNetModelsZoo import make_norm
+
+        # Execute ``make_norm``.
+        result = make_norm(ch=None)
+        print(result)
+
       '''
 
       # Use BatchNorm when requested.
@@ -161,6 +265,23 @@ class ConfigConv(nn.Module):
 
     Returns:
       one of: the result of `relu(...)`; the value of `out`.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchUNetModelsZoo import ConfigConv
+
+      # Execute ``forward``.
+      instance = ConfigConv(
+      inChannels=3,
+      outChannels=3,
+      )
+
+      result = instance(x=torch.zeros(2, 4))
+      print(result)
+
     '''
 
     # Compute the core block output.
@@ -194,10 +315,45 @@ class ResidualBlock(nn.Module):
 
   Returns:
     torch.Tensor: Output tensor with applied residual addition.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchUNetModelsZoo import ResidualBlock
+
+    # Residual convolutional block.
+    instance = ResidualBlock(
+      inChannels=3,
+      outChannels=3,
+    )
+
+    result = instance(x=torch.zeros(2, 4))
+    print(result)
+
   '''
 
   # Initialize residual block.
   def __init__(self, inChannels, outChannels):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      inChannels (Any): Value supplied by the caller.
+      outChannels (Any): Value supplied by the caller.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchUNetModelsZoo import ResidualBlock
+
+      # Initialize the residual block instance.
+      instance = ResidualBlock(inChannels=None, outChannels=None)
+      print(instance)
+
+    '''
     # Call super initializer.
     super(ResidualBlock, self).__init__()
     # First convolution.
@@ -226,6 +382,23 @@ class ResidualBlock(nn.Module):
 
     Returns:
       the result of `relu(...)`.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchUNetModelsZoo import ResidualBlock
+
+      # Execute ``forward``.
+      instance = ResidualBlock(
+      inChannels=3,
+      outChannels=3,
+      )
+
+      result = instance(x=torch.zeros(2, 4))
+      print(result)
+
     '''
 
     # Preserve identity for skip connection.
@@ -262,10 +435,50 @@ class AttentionGate(nn.Module):
 
   Returns:
     torch.Tensor: Reweighted skip features of shape matching the input skip map.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchUNetModelsZoo import AttentionGate
+
+    # Attention gating module for skip connections.
+    instance = AttentionGate(
+      F_g=None,
+      F_l=None,
+      F_int=None,
+    )
+
+    result = instance(
+      g=None,
+      x=torch.zeros(2, 4),
+    )
+    print(result)
+
   '''
 
   # Initialize attention gate.
   def __init__(self, F_g, F_l, F_int):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      F_g (Any): Value supplied by the caller.
+      F_l (Any): Value supplied by the caller.
+      F_int (Any): Value supplied by the caller.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchUNetModelsZoo import AttentionGate
+
+      # Initialize the attention gate instance.
+      instance = AttentionGate(F_g=None, F_l=None, F_int=None)
+      print(instance)
+
+    '''
     # Call super initializer.
     super(AttentionGate, self).__init__()
     # Linear mapping for gating signal.
@@ -300,6 +513,27 @@ class AttentionGate(nn.Module):
 
     Returns:
       a computed value.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchUNetModelsZoo import AttentionGate
+
+      # Execute ``forward``.
+      instance = AttentionGate(
+      F_g=None,
+      F_l=None,
+      F_int=None,
+      )
+
+      result = instance(
+      g=None,
+      x=torch.zeros(2, 4),
+      )
+      print(result)
+
     '''
 
     # Map gating signal.
@@ -333,10 +567,45 @@ class DepthwiseSeparableConv(nn.Module):
 
   Returns:
     torch.Tensor: Activated output tensor with outChannels channels.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchUNetModelsZoo import DepthwiseSeparableConv
+
+    # Depthwise separable convolution block.
+    instance = DepthwiseSeparableConv(
+      inChannels=3,
+      outChannels=3,
+    )
+
+    result = instance(x=torch.zeros(2, 4))
+    print(result)
+
   '''
 
   # Initialize depthwise separable block.
   def __init__(self, inChannels, outChannels):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      inChannels (Any): Value supplied by the caller.
+      outChannels (Any): Value supplied by the caller.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchUNetModelsZoo import DepthwiseSeparableConv
+
+      # Initialize the depthwise separable conv instance.
+      instance = DepthwiseSeparableConv(inChannels=None, outChannels=None)
+      print(instance)
+
+    '''
     # Call super initializer.
     super(DepthwiseSeparableConv, self).__init__()
     # Depthwise convolution.
@@ -358,6 +627,23 @@ class DepthwiseSeparableConv(nn.Module):
 
     Returns:
       the result of `relu(...)`.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchUNetModelsZoo import DepthwiseSeparableConv
+
+      # Execute ``forward``.
+      instance = DepthwiseSeparableConv(
+      inChannels=3,
+      outChannels=3,
+      )
+
+      result = instance(x=torch.zeros(2, 4))
+      print(result)
+
     '''
 
     # Apply depthwise convolution.
@@ -388,10 +674,42 @@ class SEBlock(nn.Module):
 
   Returns:
     torch.Tensor: Recalibrated tensor of same shape as input.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchUNetModelsZoo import SEBlock
+
+    # Squeeze-and-Excitation (SE) block.
+    instance = SEBlock(channels=3)
+
+    result = instance(x=torch.zeros(2, 4))
+    print(result)
+
   '''
 
   # Initialize the SE block with channel count and reduction factor.
   def __init__(self, channels, reduction=16):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      channels (Any): Value supplied by the caller.
+      reduction (Any, Optional): Value supplied by the caller. Default is 16.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchUNetModelsZoo import SEBlock
+
+      # Initialize the se block instance.
+      instance = SEBlock(channels=None)
+      print(instance)
+
+    '''
     # Call the parent initializer.
     super(SEBlock, self).__init__()
     # Compute the reduced channel size for the bottleneck.
@@ -418,6 +736,20 @@ class SEBlock(nn.Module):
 
     Returns:
       a computed value.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchUNetModelsZoo import SEBlock
+
+      # Execute ``forward``.
+      instance = SEBlock(channels=3)
+
+      result = instance(x=torch.zeros(2, 4))
+      print(result)
+
     '''
 
     # Read batch and channel dimensions from input tensor.
@@ -452,10 +784,46 @@ class MultiResBlock(nn.Module):
 
   Returns:
     torch.Tensor: Multi-resolution feature map with outChans channels.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchUNetModelsZoo import MultiResBlock
+
+    # Multi-resolution convolution block capturing features at multiple receptive fields.
+    instance = MultiResBlock(
+      inChans=None,
+      outChans=None,
+    )
+
+    result = instance(x=torch.zeros(2, 4))
+    print(result)
+
   '''
 
   # Initialize MultiRes block.
   def __init__(self, inChans, outChans, alpha=1.67):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      inChans (Any): Value supplied by the caller.
+      outChans (Any): Value supplied by the caller.
+      alpha (Any, Optional): Value supplied by the caller. Default is 1.67.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchUNetModelsZoo import MultiResBlock
+
+      # Initialize the multi res block instance.
+      instance = MultiResBlock(inChans=None, outChans=None)
+      print(instance)
+
+    '''
     # Call parent initializer.
     super(MultiResBlock, self).__init__()
     # Compute channel allocation per path using alpha scaling.
@@ -514,6 +882,23 @@ class MultiResBlock(nn.Module):
 
     Returns:
       the result of `relu(...)`.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchUNetModelsZoo import MultiResBlock
+
+      # Execute ``forward``.
+      instance = MultiResBlock(
+      inChans=None,
+      outChans=None,
+      )
+
+      result = instance(x=torch.zeros(2, 4))
+      print(result)
+
     '''
 
     # Process input through 3x3 path.
@@ -558,10 +943,44 @@ class DenseBlock(nn.Module):
 
   Returns:
     torch.Tensor: Concatenated output of all layers with inChans + numLayers*growthRate channels.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchUNetModelsZoo import DenseBlock
+
+    # Dense connectivity block with bottleneck layers for parameter efficiency.
+    instance = DenseBlock(inChans=None)
+
+    result = instance(x=torch.zeros(2, 4))
+    print(result)
+
   '''
 
   # Initialize Dense block.
   def __init__(self, inChans, numLayers=4, growthRate=32, bnSize=4):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      inChans (Any): Value supplied by the caller.
+      numLayers (Any, Optional): Value supplied by the caller. Default is 4.
+      growthRate (Any, Optional): Value supplied by the caller. Default is 32.
+      bnSize (Any, Optional): Value supplied by the caller. Default is 4.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchUNetModelsZoo import DenseBlock
+
+      # Initialize the dense block instance.
+      instance = DenseBlock(inChans=None)
+      print(instance)
+
+    '''
     # Call parent initializer.
     super(DenseBlock, self).__init__()
     # Initialize module list for sequential layers.
@@ -596,6 +1015,20 @@ class DenseBlock(nn.Module):
 
     Returns:
       the result of `cat(...)`.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchUNetModelsZoo import DenseBlock
+
+      # Execute ``forward``.
+      instance = DenseBlock(inChans=None)
+
+      result = instance(x=torch.zeros(2, 4))
+      print(result)
+
     '''
 
     # Initialize list to accumulate feature maps.
@@ -629,10 +1062,42 @@ class RecurrentConvLayer(nn.Module):
 
   Returns:
     torch.Tensor: Refined feature map after T recurrent steps.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchUNetModelsZoo import RecurrentConvLayer
+
+    # Recurrent convolutional layer with internal state feedback.
+    instance = RecurrentConvLayer(channels=3)
+
+    result = instance(x=torch.zeros(2, 4))
+    print(result)
+
   '''
 
   # Initialize recurrent convolution layer.
   def __init__(self, channels, t=2):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      channels (Any): Value supplied by the caller.
+      t (Any, Optional): Value supplied by the caller. Default is 2.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchUNetModelsZoo import RecurrentConvLayer
+
+      # Initialize the recurrent conv layer instance.
+      instance = RecurrentConvLayer(channels=None)
+      print(instance)
+
+    '''
     # Call parent initializer.
     super(RecurrentConvLayer, self).__init__()
     # Store recurrence count parameter.
@@ -654,6 +1119,20 @@ class RecurrentConvLayer(nn.Module):
 
     Returns:
       the value of `hidden`.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchUNetModelsZoo import RecurrentConvLayer
+
+      # Execute ``forward``.
+      instance = RecurrentConvLayer(channels=3)
+
+      result = instance(x=torch.zeros(2, 4))
+      print(result)
+
     '''
 
     # Initialize hidden state with input features.
@@ -691,10 +1170,46 @@ class ASPP(nn.Module):
 
   Returns:
    torch.Tensor: Context-enriched feature map with outChans channels.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchUNetModelsZoo import ASPP
+
+    # Atrous Spatial Pyramid Pooling for multi-scale context aggregation.
+    instance = ASPP(
+      inChans=None,
+      outChans=None,
+    )
+
+    result = instance(x=torch.zeros(2, 4))
+    print(result)
+
   '''
 
   # Initialize ASPP module.
   def __init__(self, inChans, outChans, dilations=(1, 6, 12, 18)):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      inChans (Any): Value supplied by the caller.
+      outChans (Any): Value supplied by the caller.
+      dilations (Any, Optional): Value supplied by the caller. Default is (1, 6, 12, 18).
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchUNetModelsZoo import ASPP
+
+      # Initialize the aspp instance.
+      instance = ASPP(inChans=None, outChans=None)
+      print(instance)
+
+    '''
     # Call parent initializer.
     super(ASPP, self).__init__()
     # Create 1x1 convolution branch.
@@ -725,7 +1240,7 @@ class ASPP(nn.Module):
     self.imagePool = nn.Sequential(
       nn.AdaptiveAvgPool2d(1),
       nn.Conv2d(inChans, outChans, kernel_size=1, bias=False),
-    # nn.BatchNorm2d(outChans),
+      # nn.BatchNorm2d(outChans),
       nn.ReLU(inplace=True),
     )
     # Create final projection layer after concatenation.
@@ -748,6 +1263,23 @@ class ASPP(nn.Module):
 
     Returns:
       the result of `project(...)`.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchUNetModelsZoo import ASPP
+
+      # Execute ``forward``.
+      instance = ASPP(
+      inChans=None,
+      outChans=None,
+      )
+
+      result = instance(x=torch.zeros(2, 4))
+      print(result)
+
     '''
 
     # Extract spatial dimensions for later upsampling.
@@ -802,10 +1334,43 @@ class PatchEmbedding(nn.Module):
 
   Returns:
     Tuple[torch.Tensor, Tuple[int, int]]: Patch sequence [B, N, embedDim] and (patchH, patchW).
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchUNetModelsZoo import PatchEmbedding
+
+    # 2D image to patch embedding with optional positional encoding.
+    instance = PatchEmbedding(inChans=None)
+
+    result = instance(x=torch.zeros(2, 4))
+    print(result)
+
   '''
 
   # Initialize patch embedding module.
   def __init__(self, inChans, embedDim=256, patchSize=4):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      inChans (Any): Value supplied by the caller.
+      embedDim (Any, Optional): Value supplied by the caller. Default is 256.
+      patchSize (Any, Optional): Value supplied by the caller. Default is 4.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchUNetModelsZoo import PatchEmbedding
+
+      # Initialize the patch embedding instance.
+      instance = PatchEmbedding(inChans=None)
+      print(instance)
+
+    '''
     # Call parent initializer.
     super(PatchEmbedding, self).__init__()
     # Store patch size parameter.
@@ -825,6 +1390,20 @@ class PatchEmbedding(nn.Module):
 
     Returns:
       a sequence.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchUNetModelsZoo import PatchEmbedding
+
+      # Execute ``forward``.
+      instance = PatchEmbedding(inChans=None)
+
+      result = instance(x=torch.zeros(2, 4))
+      print(result)
+
     '''
 
     # Apply convolutional patch projection.
@@ -869,10 +1448,44 @@ class TransformerBlock(nn.Module):
 
   Returns:
     torch.Tensor: Transformed sequence of same shape as input.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchUNetModelsZoo import TransformerBlock
+
+    # Standard transformer encoder block with pre-normalization.
+    instance = TransformerBlock(embedDim=3)
+
+    result = instance(x=torch.zeros(2, 4))
+    print(result)
+
   '''
 
   # Initialize transformer block.
   def __init__(self, embedDim, numHeads=8, mlpRatio=4.0, dropout=0.1):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      embedDim (Any): Value supplied by the caller.
+      numHeads (Any, Optional): Value supplied by the caller. Default is 8.
+      mlpRatio (Any, Optional): Value supplied by the caller. Default is 4.0.
+      dropout (Any, Optional): Value supplied by the caller. Default is 0.1.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchUNetModelsZoo import TransformerBlock
+
+      # Initialize the transformer block instance.
+      instance = TransformerBlock(embedDim=None)
+      print(instance)
+
+    '''
     # Call parent initializer.
     super(TransformerBlock, self).__init__()
     # Create first layer normalization.
@@ -904,6 +1517,20 @@ class TransformerBlock(nn.Module):
 
     Returns:
       the value of `x`.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchUNetModelsZoo import TransformerBlock
+
+      # Execute ``forward``.
+      instance = TransformerBlock(embedDim=3)
+
+      result = instance(x=torch.zeros(2, 4))
+      print(result)
+
     '''
 
     # Apply pre-normalization before attention.
@@ -938,10 +1565,42 @@ class CBAM(nn.Module):
 
   Returns:
     torch.Tensor: Attention-refined feature map with same shape as input.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchUNetModelsZoo import CBAM
+
+    # Convolutional Block Attention Module (channel + spatial attention).
+    instance = CBAM(channels=3)
+
+    result = instance(x=torch.zeros(2, 4))
+    print(result)
+
   '''
 
   # Initialize CBAM module.
   def __init__(self, channels, reduction=16):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      channels (Any): Value supplied by the caller.
+      reduction (Any, Optional): Value supplied by the caller. Default is 16.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchUNetModelsZoo import CBAM
+
+      # Initialize the cbam instance.
+      instance = CBAM(channels=None)
+      print(instance)
+
+    '''
     # Call parent initializer.
     super(CBAM, self).__init__()
     # Create channel attention submodule.
@@ -961,6 +1620,20 @@ class CBAM(nn.Module):
 
     Returns:
       the value of `x`.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchUNetModelsZoo import CBAM
+
+      # Execute ``forward``.
+      instance = CBAM(channels=3)
+
+      result = instance(x=torch.zeros(2, 4))
+      print(result)
+
     '''
 
     # Apply channel attention refinement.
@@ -988,10 +1661,42 @@ class ChannelAttn(nn.Module):
 
   Returns:
    torch.Tensor: Channel-refined feature map.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchUNetModelsZoo import ChannelAttn
+
+    # Channel attention branch of CBAM using squeeze-and-excitation.
+    instance = ChannelAttn(channels=3)
+
+    result = instance(x=torch.zeros(2, 4))
+    print(result)
+
   '''
 
   # Initialize channel attention module.
   def __init__(self, channels, reduction=16):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      channels (Any): Value supplied by the caller.
+      reduction (Any, Optional): Value supplied by the caller. Default is 16.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchUNetModelsZoo import ChannelAttn
+
+      # Initialize the channel attn instance.
+      instance = ChannelAttn(channels=None)
+      print(instance)
+
+    '''
     # Call parent initializer.
     super(ChannelAttn, self).__init__()
     # Compute reduced dimension for bottleneck.
@@ -1015,6 +1720,20 @@ class ChannelAttn(nn.Module):
 
     Returns:
       a computed value.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchUNetModelsZoo import ChannelAttn
+
+      # Execute ``forward``.
+      instance = ChannelAttn(channels=3)
+
+      result = instance(x=torch.zeros(2, 4))
+      print(result)
+
     '''
 
     # Extract batch and channel dimensions.
@@ -1051,10 +1770,41 @@ class SpatialAttn(nn.Module):
 
   Returns:
     torch.Tensor: Spatially-refined feature map.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchUNetModelsZoo import SpatialAttn
+
+    # Spatial attention branch of CBAM using channel aggregation.
+    instance = SpatialAttn(kernelSize=7)
+
+    result = instance(x=torch.zeros(2, 4))
+    print(result)
+
   '''
 
   # Initialize spatial attention module.
   def __init__(self, kernelSize=7):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      kernelSize (Any, Optional): Value supplied by the caller. Default is 7.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchUNetModelsZoo import SpatialAttn
+
+      # Initialize the spatial attn instance.
+      instance = SpatialAttn()
+      print(instance)
+
+    '''
     # Call parent initializer.
     super(SpatialAttn, self).__init__()
     # Create convolution layer for spatial attention map generation.
@@ -1078,6 +1828,20 @@ class SpatialAttn(nn.Module):
 
     Returns:
       a computed value.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchUNetModelsZoo import SpatialAttn
+
+      # Execute ``forward``.
+      instance = SpatialAttn(kernelSize=7)
+
+      result = instance(x=torch.zeros(2, 4))
+      print(result)
+
     '''
 
     # Apply channel-wise average pooling.
@@ -1122,6 +1886,20 @@ class UNet(nn.Module):
 
   Returns:
     torch.Tensor: Logits tensor of shape [B, numClasses, H, W].
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchUNetModelsZoo import UNet
+
+    # Standard 2D U-Net architecture.
+    instance = UNet(inputChannels=3)
+
+    result = instance(x=torch.zeros(2, 4))
+    print(result)
+
   '''
 
   # Initialize UNet with input channels and number of classes.
@@ -1132,6 +1910,26 @@ class UNet(nn.Module):
     baseChannels: int = 64,
     useConvTranspose2d=True,
   ):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      inputChannels (int, Optional): Value supplied by the caller. Default is 3.
+      numClasses (int, Optional): Value supplied by the caller. Default is 2.
+      baseChannels (int, Optional): Value supplied by the caller. Default is 64.
+      useConvTranspose2d (Any, Optional): Value supplied by the caller. Default is True.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchUNetModelsZoo import UNet
+
+      # Initialize the u net instance.
+      instance = UNet()
+      print(instance)
+
+    '''
     # Call super initializer.
     super(UNet, self).__init__()
     # Save constructor parameters.
@@ -1220,6 +2018,20 @@ class UNet(nn.Module):
 
     Returns:
       the value of `logits`.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchUNetModelsZoo import UNet
+
+      # Execute ``forward``.
+      instance = UNet(inputChannels=3)
+
+      result = instance(x=torch.zeros(2, 4))
+      print(result)
+
     '''
 
     # Run encoder stage 1 and store features.
@@ -1326,11 +2138,49 @@ class DynamicUNet(nn.Module):
 
   Returns:
     torch.Tensor: Logits tensor of shape [B, numClasses, H, W].
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchUNetModelsZoo import DynamicUNet
+
+    # Configurable U-Net implementation with variable depth.
+    instance = DynamicUNet(inputChannels=3)
+
+    result = instance(x=torch.zeros(2, 4))
+    print(result)
+
   '''
 
   # Initialize dynamic UNet.
   def __init__(self, inputChannels: int = 3, numClasses: int = 2, baseChannels: int = 64, depth: int = 4,
                upMode: str = "transpose", norm: str = "batch", dropout: float = 0.0, residual: bool = False):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      inputChannels (int, Optional): Value supplied by the caller. Default is 3.
+      numClasses (int, Optional): Value supplied by the caller. Default is 2.
+      baseChannels (int, Optional): Value supplied by the caller. Default is 64.
+      depth (int, Optional): Value supplied by the caller. Default is 4.
+      upMode (str, Optional): Value supplied by the caller. Default is 'transpose'.
+      norm (str, Optional): Value supplied by the caller. Default is 'batch'.
+      dropout (float, Optional): Value supplied by the caller. Default is 0.0.
+      residual (bool, Optional): Value supplied by the caller. Default is False.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchUNetModelsZoo import DynamicUNet
+
+      # Initialize the dynamic u net instance.
+      instance = DynamicUNet()
+      print(instance)
+
+    '''
     # Call super initializer.
     super(DynamicUNet, self).__init__()
     # Validate input values.
@@ -1400,6 +2250,20 @@ class DynamicUNet(nn.Module):
 
     Returns:
       the value of `logits`.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchUNetModelsZoo import DynamicUNet
+
+      # Execute ``forward``.
+      instance = DynamicUNet(inputChannels=3)
+
+      result = instance(x=torch.zeros(2, 4))
+      print(result)
+
     '''
 
     # Collect encoder features for skip connections.
@@ -1461,10 +2325,44 @@ class AttentionUNet(nn.Module):
 
   Returns:
     torch.Tensor: Logits tensor of shape [B, numClasses, H, W].
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchUNetModelsZoo import AttentionUNet
+
+    # Attention U-Net variant with gating on skip connections.
+    instance = AttentionUNet(inputChannels=3)
+
+    result = instance(x=torch.zeros(2, 4))
+    print(result)
+
   '''
 
   # Initialize AttentionUNet.
   def __init__(self, inputChannels=3, numClasses=2, baseChannels=64, useConvTranspose2d=True):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      inputChannels (Any, Optional): Value supplied by the caller. Default is 3.
+      numClasses (Any, Optional): Value supplied by the caller. Default is 2.
+      baseChannels (Any, Optional): Value supplied by the caller. Default is 64.
+      useConvTranspose2d (Any, Optional): Value supplied by the caller. Default is True.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchUNetModelsZoo import AttentionUNet
+
+      # Initialize the attention u net instance.
+      instance = AttentionUNet()
+      print(instance)
+
+    '''
     # Call super initializer.
     super(AttentionUNet, self).__init__()
     # Encoder stage 1.
@@ -1538,6 +2436,20 @@ class AttentionUNet(nn.Module):
 
     Returns:
       the value of `logits`.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchUNetModelsZoo import AttentionUNet
+
+      # Execute ``forward``.
+      instance = AttentionUNet(inputChannels=3)
+
+      result = instance(x=torch.zeros(2, 4))
+      print(result)
+
     '''
 
     # Encode with pooling at each stage and collect features.
@@ -1634,10 +2546,44 @@ class MobileUNet(nn.Module):
 
   Returns:
     torch.Tensor: Logits tensor of shape [B, numClasses, H, W].
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchUNetModelsZoo import MobileUNet
+
+    # Lightweight U-Net using depthwise separable convolutions.
+    instance = MobileUNet(inputChannels=3)
+
+    result = instance(x=torch.zeros(2, 4))
+    print(result)
+
   '''
 
   # Initialize MobileUNet.
   def __init__(self, inputChannels=3, numClasses=2, baseChannels=32, useConvTranspose2d=True):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      inputChannels (Any, Optional): Value supplied by the caller. Default is 3.
+      numClasses (Any, Optional): Value supplied by the caller. Default is 2.
+      baseChannels (Any, Optional): Value supplied by the caller. Default is 32.
+      useConvTranspose2d (Any, Optional): Value supplied by the caller. Default is True.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchUNetModelsZoo import MobileUNet
+
+      # Initialize the mobile u net instance.
+      instance = MobileUNet()
+      print(instance)
+
+    '''
     # Call super initializer.
     super(MobileUNet, self).__init__()
     # Encoder stage 1 using depthwise separable convs.
@@ -1734,6 +2680,20 @@ class MobileUNet(nn.Module):
 
     Returns:
       the value of `logits`.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchUNetModelsZoo import MobileUNet
+
+      # Execute ``forward``.
+      instance = MobileUNet(inputChannels=3)
+
+      result = instance(x=torch.zeros(2, 4))
+      print(result)
+
     '''
 
     # Encoder forward and pooling.
@@ -1848,10 +2808,48 @@ class ResidualUNet(nn.Module):
 
   Returns:
     torch.Tensor: Logits tensor of shape [B, numClasses, H, W].
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchUNetModelsZoo import ResidualUNet
+
+    # Residual U-Net variant built from ResidualBlock components.
+    instance = ResidualUNet(
+      inputChannels=3,
+      numClasses=2,
+      baseChannels=3,
+    )
+
+    result = instance(x=torch.zeros(2, 4))
+    print(result)
+
   '''
 
   # Initialize ResidualUNet.
   def __init__(self, inputChannels, numClasses, baseChannels, useConvTranspose2d=True):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      inputChannels (Any): Value supplied by the caller.
+      numClasses (Any): Value supplied by the caller.
+      baseChannels (Any): Value supplied by the caller.
+      useConvTranspose2d (Any, Optional): Value supplied by the caller. Default is True.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchUNetModelsZoo import ResidualUNet
+
+      # Initialize the residual u net instance.
+      instance = ResidualUNet(inputChannels=None, numClasses=1, baseChannels=None)
+      print(instance)
+
+    '''
     # Call super initializer.
     super(ResidualUNet, self).__init__()
     # Encoder stage 1 as residual block.
@@ -1917,6 +2915,24 @@ class ResidualUNet(nn.Module):
 
     Returns:
       the result of `finalConv(...)`.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchUNetModelsZoo import ResidualUNet
+
+      # Execute ``forward``.
+      instance = ResidualUNet(
+      inputChannels=3,
+      numClasses=2,
+      baseChannels=3,
+      )
+
+      result = instance(x=torch.zeros(2, 4))
+      print(result)
+
     '''
 
     # Encoder forward passes.
@@ -2024,10 +3040,45 @@ class SEUNet(nn.Module):
 
   Returns:
     torch.Tensor: Logits tensor of shape [B, numClasses, H, W].
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchUNetModelsZoo import SEUNet
+
+    # U-Net with Squeeze-and-Excitation modules applied to encoder and center.
+    instance = SEUNet(inputChannels=3)
+
+    result = instance(x=torch.zeros(2, 4))
+    print(result)
+
   '''
 
   # Initialize the SE-UNet.
   def __init__(self, inputChannels=3, numClasses=2, baseChannels=64, useConvTranspose2d=True, seReduction=16):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      inputChannels (Any, Optional): Value supplied by the caller. Default is 3.
+      numClasses (Any, Optional): Value supplied by the caller. Default is 2.
+      baseChannels (Any, Optional): Value supplied by the caller. Default is 64.
+      useConvTranspose2d (Any, Optional): Value supplied by the caller. Default is True.
+      seReduction (Any, Optional): Value supplied by the caller. Default is 16.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchUNetModelsZoo import SEUNet
+
+      # Initialize the seu net instance.
+      instance = SEUNet()
+      print(instance)
+
+    '''
     # Call the parent initializer.
     super(SEUNet, self).__init__()
     # Create the first encoder block as a DoubleConv.
@@ -2119,6 +3170,20 @@ class SEUNet(nn.Module):
 
     Returns:
       the result of `finalConv(...)`.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchUNetModelsZoo import SEUNet
+
+      # Execute ``forward``.
+      instance = SEUNet(inputChannels=3)
+
+      result = instance(x=torch.zeros(2, 4))
+      print(result)
+
     '''
 
     # Encode level 1 and apply SE.
@@ -2258,10 +3323,44 @@ class ResidualAttentionUNet(nn.Module):
 
   Returns:
     torch.Tensor: Logits tensor of shape [B, numClasses, H, W].
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchUNetModelsZoo import ResidualAttentionUNet
+
+    # Residual U-Net combined with Attention Gates.
+    instance = ResidualAttentionUNet(inputChannels=3)
+
+    result = instance(x=torch.zeros(2, 4))
+    print(result)
+
   '''
 
   # Initialize ResidualAttentionUNet.
   def __init__(self, inputChannels=3, numClasses=2, baseChannels=64, useConvTranspose2d=True):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      inputChannels (Any, Optional): Value supplied by the caller. Default is 3.
+      numClasses (Any, Optional): Value supplied by the caller. Default is 2.
+      baseChannels (Any, Optional): Value supplied by the caller. Default is 64.
+      useConvTranspose2d (Any, Optional): Value supplied by the caller. Default is True.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchUNetModelsZoo import ResidualAttentionUNet
+
+      # Initialize the residual attention u net instance.
+      instance = ResidualAttentionUNet()
+      print(instance)
+
+    '''
     # Call the parent initializer.
     super(ResidualAttentionUNet, self).__init__()
     # Create encoder residual blocks for each level.
@@ -2343,6 +3442,20 @@ class ResidualAttentionUNet(nn.Module):
 
     Returns:
       the result of `finalConv(...)`.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchUNetModelsZoo import ResidualAttentionUNet
+
+      # Execute ``forward``.
+      instance = ResidualAttentionUNet(inputChannels=3)
+
+      result = instance(x=torch.zeros(2, 4))
+      print(result)
+
     '''
 
     # Encode level 1 using residual block and pool.
@@ -2477,10 +3590,44 @@ class MultiResUNet(nn.Module):
 
   Returns:
     torch.Tensor: Logits tensor of shape [B, numClasses, H, W].
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchUNetModelsZoo import MultiResUNet
+
+    # MultiResUNet with MultiRes blocks per stage.
+    instance = MultiResUNet(inputChannels=3)
+
+    result = instance(x=torch.zeros(2, 4))
+    print(result)
+
   '''
 
   # Initialize MultiResUNet.
   def __init__(self, inputChannels=3, numClasses=2, baseChannels=64, useConvTranspose2d=True):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      inputChannels (Any, Optional): Value supplied by the caller. Default is 3.
+      numClasses (Any, Optional): Value supplied by the caller. Default is 2.
+      baseChannels (Any, Optional): Value supplied by the caller. Default is 64.
+      useConvTranspose2d (Any, Optional): Value supplied by the caller. Default is True.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchUNetModelsZoo import MultiResUNet
+
+      # Initialize the multi res u net instance.
+      instance = MultiResUNet()
+      print(instance)
+
+    '''
     # Call super initializer.
     super(MultiResUNet, self).__init__()
     # Encoder MultiRes blocks.
@@ -2538,6 +3685,20 @@ class MultiResUNet(nn.Module):
 
     Returns:
       the result of `finalConv(...)`.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchUNetModelsZoo import MultiResUNet
+
+      # Execute ``forward``.
+      instance = MultiResUNet(inputChannels=3)
+
+      result = instance(x=torch.zeros(2, 4))
+      print(result)
+
     '''
 
     # Encoder path.
@@ -2623,10 +3784,44 @@ class DenseUNet(nn.Module):
 
   Returns:
     torch.Tensor: Logits tensor of shape [B, numClasses, H, W].
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchUNetModelsZoo import DenseUNet
+
+    # DenseUNet integrating compact DenseBlocks and transition convolutions.
+    instance = DenseUNet(inputChannels=3)
+
+    result = instance(x=torch.zeros(2, 4))
+    print(result)
+
   '''
 
   # Initialize DenseUNet.
   def __init__(self, inputChannels=3, numClasses=2, baseChannels=32, useConvTranspose2d=True):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      inputChannels (Any, Optional): Value supplied by the caller. Default is 3.
+      numClasses (Any, Optional): Value supplied by the caller. Default is 2.
+      baseChannels (Any, Optional): Value supplied by the caller. Default is 32.
+      useConvTranspose2d (Any, Optional): Value supplied by the caller. Default is True.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchUNetModelsZoo import DenseUNet
+
+      # Initialize the dense u net instance.
+      instance = DenseUNet()
+      print(instance)
+
+    '''
     # Call super initializer.
     super(DenseUNet, self).__init__()
 
@@ -2703,6 +3898,20 @@ class DenseUNet(nn.Module):
 
     Returns:
       the result of `finalConv(...)`.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchUNetModelsZoo import DenseUNet
+
+      # Execute ``forward``.
+      instance = DenseUNet(inputChannels=3)
+
+      result = instance(x=torch.zeros(2, 4))
+      print(result)
+
     '''
 
     # Encoder 1.
@@ -2770,10 +3979,45 @@ class R2UNet(nn.Module):
 
   Returns:
     torch.Tensor: Logits tensor of shape [B, numClasses, H, W].
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchUNetModelsZoo import R2UNet
+
+    # Recurrent Residual U-Net using recurrent convolution layers.
+    instance = R2UNet(inputChannels=3)
+
+    result = instance(x=torch.zeros(2, 4))
+    print(result)
+
   '''
 
   # Initialize R2UNet.
   def __init__(self, inputChannels=3, numClasses=2, baseChannels=64, useConvTranspose2d=True, t=2):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      inputChannels (Any, Optional): Value supplied by the caller. Default is 3.
+      numClasses (Any, Optional): Value supplied by the caller. Default is 2.
+      baseChannels (Any, Optional): Value supplied by the caller. Default is 64.
+      useConvTranspose2d (Any, Optional): Value supplied by the caller. Default is True.
+      t (Any, Optional): Value supplied by the caller. Default is 2.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchUNetModelsZoo import R2UNet
+
+      # Initialize the r 2 u net instance.
+      instance = R2UNet()
+      print(instance)
+
+    '''
     # Call super initializer.
     super(R2UNet, self).__init__()
     # Initial projection convs and RCLs.
@@ -2836,6 +4080,20 @@ class R2UNet(nn.Module):
 
     Returns:
       the result of `finalConv(...)`.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchUNetModelsZoo import R2UNet
+
+      # Execute ``forward``.
+      instance = R2UNet(inputChannels=3)
+
+      result = instance(x=torch.zeros(2, 4))
+      print(result)
+
     '''
 
     # Project and recurrent encode.
@@ -2891,10 +4149,44 @@ class ASPPUNet(nn.Module):
 
   Returns:
     torch.Tensor: Logits tensor of shape [B, numClasses, H, W].
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchUNetModelsZoo import ASPPUNet
+
+    # U-Net with ASPP at the bottleneck for expanded receptive field.
+    instance = ASPPUNet(inputChannels=3)
+
+    result = instance(x=torch.zeros(2, 4))
+    print(result)
+
   '''
 
   # Initialize ASPPUNet.
   def __init__(self, inputChannels=3, numClasses=2, baseChannels=64, useConvTranspose2d=True):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      inputChannels (Any, Optional): Value supplied by the caller. Default is 3.
+      numClasses (Any, Optional): Value supplied by the caller. Default is 2.
+      baseChannels (Any, Optional): Value supplied by the caller. Default is 64.
+      useConvTranspose2d (Any, Optional): Value supplied by the caller. Default is True.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchUNetModelsZoo import ASPPUNet
+
+      # Initialize the asppu net instance.
+      instance = ASPPUNet()
+      print(instance)
+
+    '''
     # Call super initializer.
     super(ASPPUNet, self).__init__()
     # Encoder path.
@@ -2950,6 +4242,20 @@ class ASPPUNet(nn.Module):
 
     Returns:
       the result of `finalConv(...)`.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchUNetModelsZoo import ASPPUNet
+
+      # Execute ``forward``.
+      instance = ASPPUNet(inputChannels=3)
+
+      result = instance(x=torch.zeros(2, 4))
+      print(result)
+
     '''
 
     # Encoder.
@@ -3004,6 +4310,20 @@ class TransUNet(nn.Module):
 
   Returns:
     torch.Tensor: Logits tensor of shape [B, numClasses, H, W].
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchUNetModelsZoo import TransUNet
+
+    # Transformer-enhanced U-Net with a small transformer stack at bottleneck.
+    instance = TransUNet(inputChannels=3)
+
+    result = instance(x=torch.zeros(2, 4))
+    print(result)
+
   '''
 
   # Initialize TransUNet.
@@ -3011,6 +4331,29 @@ class TransUNet(nn.Module):
     self, inputChannels=3, numClasses=2, baseChannels=64, embedDim=256, numHeads=8, numEncoders=2,
     useConvTranspose2d=True
   ):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      inputChannels (Any, Optional): Value supplied by the caller. Default is 3.
+      numClasses (Any, Optional): Value supplied by the caller. Default is 2.
+      baseChannels (Any, Optional): Value supplied by the caller. Default is 64.
+      embedDim (Any, Optional): Value supplied by the caller. Default is 256.
+      numHeads (Any, Optional): Value supplied by the caller. Default is 8.
+      numEncoders (Any, Optional): Value supplied by the caller. Default is 2.
+      useConvTranspose2d (Any, Optional): Value supplied by the caller. Default is True.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchUNetModelsZoo import TransUNet
+
+      # Initialize the trans u net instance.
+      instance = TransUNet()
+      print(instance)
+
+    '''
     # Call super initializer.
     super(TransUNet, self).__init__()
     # Encoder path.
@@ -3069,6 +4412,20 @@ class TransUNet(nn.Module):
 
     Returns:
       the result of `finalConv(...)`.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchUNetModelsZoo import TransUNet
+
+      # Execute ``forward``.
+      instance = TransUNet(inputChannels=3)
+
+      result = instance(x=torch.zeros(2, 4))
+      print(result)
+
     '''
 
     # Encoder.
@@ -3122,10 +4479,44 @@ class CBAMUNet(nn.Module):
 
   Returns:
     torch.Tensor: Logits tensor of shape [B, numClasses, H, W].
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchUNetModelsZoo import CBAMUNet
+
+    # U-Net variant applying CBAM attention to encoder skip features.
+    instance = CBAMUNet(inputChannels=3)
+
+    result = instance(x=torch.zeros(2, 4))
+    print(result)
+
   '''
 
   # Initialize CBAMUNet.
   def __init__(self, inputChannels=3, numClasses=2, baseChannels=64, useConvTranspose2d=True):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      inputChannels (Any, Optional): Value supplied by the caller. Default is 3.
+      numClasses (Any, Optional): Value supplied by the caller. Default is 2.
+      baseChannels (Any, Optional): Value supplied by the caller. Default is 64.
+      useConvTranspose2d (Any, Optional): Value supplied by the caller. Default is True.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchUNetModelsZoo import CBAMUNet
+
+      # Initialize the cbamu net instance.
+      instance = CBAMUNet()
+      print(instance)
+
+    '''
     # Call parent initializer.
     super(CBAMUNet, self).__init__()
     # Encoder.
@@ -3186,6 +4577,20 @@ class CBAMUNet(nn.Module):
 
     Returns:
       the result of `finalConv(...)`.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchUNetModelsZoo import CBAMUNet
+
+      # Execute ``forward``.
+      instance = CBAMUNet(inputChannels=3)
+
+      result = instance(x=torch.zeros(2, 4))
+      print(result)
+
     '''
 
     # Encode.
@@ -3284,10 +4689,44 @@ class EfficientUNet(nn.Module):
 
   Returns:
     torch.Tensor: Logits tensor of shape [B, numClasses, H, W].
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchUNetModelsZoo import EfficientUNet
+
+    # Efficient wrapper around MobileUNet.
+    instance = EfficientUNet(inputChannels=3)
+
+    result = instance(x=torch.zeros(2, 4))
+    print(result)
+
   '''
 
   # Initialize EfficientUNet.
   def __init__(self, inputChannels=3, numClasses=2, baseChannels=32, useConvTranspose2d=True):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      inputChannels (Any, Optional): Value supplied by the caller. Default is 3.
+      numClasses (Any, Optional): Value supplied by the caller. Default is 2.
+      baseChannels (Any, Optional): Value supplied by the caller. Default is 32.
+      useConvTranspose2d (Any, Optional): Value supplied by the caller. Default is True.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchUNetModelsZoo import EfficientUNet
+
+      # Initialize the efficient u net instance.
+      instance = EfficientUNet()
+      print(instance)
+
+    '''
     # Call parent initializer.
     super(EfficientUNet, self).__init__()
     # Reuse MobileUNet implementation.
@@ -3306,6 +4745,20 @@ class EfficientUNet(nn.Module):
 
     Returns:
       the result of `forward(...)`.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchUNetModelsZoo import EfficientUNet
+
+      # Execute ``forward``.
+      instance = EfficientUNet(inputChannels=3)
+
+      result = instance(x=torch.zeros(2, 4))
+      print(result)
+
     '''
 
     # Forward through underlying MobileUNet.
@@ -3343,6 +4796,20 @@ class BoundaryAwareUNet(nn.Module):
 
   Returns:
     Tuple[torch.Tensor, torch.Tensor]: Segmentation logits and boundary map.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchUNetModelsZoo import BoundaryAwareUNet
+
+    # Boundary-aware U-Net with explicit boundary detection branch.
+    instance = BoundaryAwareUNet(inputChannels=3)
+
+    result = instance(x=torch.zeros(2, 4))
+    print(result)
+
   '''
 
   # Initialize boundary-aware U-Net.
@@ -3354,6 +4821,27 @@ class BoundaryAwareUNet(nn.Module):
     useConvTranspose2d=True,
     boundaryWeight=0.5
   ):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      inputChannels (Any, Optional): Value supplied by the caller. Default is 3.
+      numClasses (Any, Optional): Value supplied by the caller. Default is 2.
+      baseChannels (Any, Optional): Value supplied by the caller. Default is 64.
+      useConvTranspose2d (Any, Optional): Value supplied by the caller. Default is True.
+      boundaryWeight (Any, Optional): Value supplied by the caller. Default is 0.5.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchUNetModelsZoo import BoundaryAwareUNet
+
+      # Initialize the boundary aware u net instance.
+      instance = BoundaryAwareUNet()
+      print(instance)
+
+    '''
     # Call parent initializer.
     super(BoundaryAwareUNet, self).__init__()
     # Store boundary supervision weight.
@@ -3454,6 +4942,20 @@ class BoundaryAwareUNet(nn.Module):
 
     Returns:
       a sequence.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchUNetModelsZoo import BoundaryAwareUNet
+
+      # Execute ``forward``.
+      instance = BoundaryAwareUNet(inputChannels=3)
+
+      result = instance(x=torch.zeros(2, 4))
+      print(result)
+
     '''
 
     # Extract original spatial dimensions.
@@ -3580,6 +5082,20 @@ class VNet(nn.Module):
     baseChannels (int): Filters in the first stage. Default 16.
     noOfLevels (int): Number of encoder levels. Default 5.
     useConvTranspose2d (bool): Use ConvTranspose2d for learned upsampling when True.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchUNetModelsZoo import VNet
+
+    # V-Net style residual encoder-decoder adapted to 2D images.
+    instance = VNet(inputChannels=1)
+
+    result = instance(x=torch.zeros(2, 4))
+    print(result)
+
   '''
 
   def __init__(
@@ -3590,8 +5106,29 @@ class VNet(nn.Module):
     noOfLevels=5,
     useConvTranspose2d=True,
   ):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      inputChannels (Any, Optional): Value supplied by the caller. Default is 1.
+      numClasses (Any, Optional): Value supplied by the caller. Default is 1.
+      baseChannels (Any, Optional): Value supplied by the caller. Default is 16.
+      noOfLevels (Any, Optional): Value supplied by the caller. Default is 5.
+      useConvTranspose2d (Any, Optional): Value supplied by the caller. Default is True.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchUNetModelsZoo import VNet
+
+      # Initialize the v net instance.
+      instance = VNet()
+      print(instance)
+
+    '''
     super(VNet, self).__init__()
-    # Build encoder
+    # Build encoder.
     self.encs = nn.ModuleList()
     self.pools = nn.ModuleList()
     inCh = inputChannels
@@ -3602,10 +5139,10 @@ class VNet(nn.Module):
       inCh = channels
       channels = channels * 2
 
-    # Center
+    # Center.
     self.center = ResidualBlock(inCh, channels)
 
-    # Decoder
+    # Decoder.
     self.ups = nn.ModuleList()
     self.decs = nn.ModuleList()
     for i in range(noOfLevels):
@@ -3617,7 +5154,7 @@ class VNet(nn.Module):
       self.decs.append(ResidualBlock(channels, channels // 2))
       channels = channels // 2
 
-    # Final projection
+    # Final projection.
     self.finalConv = nn.Conv2d(channels, numClasses, kernel_size=1)
 
   def forward(self, x):
@@ -3631,6 +5168,20 @@ class VNet(nn.Module):
 
     Returns:
       the value of `logits`.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchUNetModelsZoo import VNet
+
+      # Execute ``forward``.
+      instance = VNet(inputChannels=1)
+
+      result = instance(x=torch.zeros(2, 4))
+      print(result)
+
     '''
 
     features = []
@@ -3643,7 +5194,7 @@ class VNet(nn.Module):
 
     for up, dec, feat in zip(self.ups, self.decs, reversed(features)):
       x = up(x)
-      # Align shapes if needed
+      # Align shapes if needed.
       if (x.size(2) != feat.size(2)) or (x.size(3) != feat.size(3)):
         x = F.interpolate(x, size=(feat.size(2), feat.size(3)), mode="bilinear", align_corners=True)
       x = torch.cat([x, feat], dim=1)
@@ -3683,7 +5234,19 @@ def CreateUNet(
     modelType (str): Case-insensitive model selection string, e.g. "dynamic".
 
   Returns:
-    torch.nn.Module: The configured U-Net model.'''
+    torch.nn.Module: The configured U-Net model.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.PyTorchUNetModelsZoo import CreateUNet
+
+    # Extended factory that supports a large set of UNet variants by modelType.
+    result = CreateUNet(inputChannels=3)
+    print(result)
+
+  '''
 
   # Keep the incoming modelType flexible and prepare lower-case matcher.
   mt = (modelType or "dynamic")
@@ -3854,7 +5417,22 @@ def GetUNetModel(modelName: str, inputChannels: int, numClasses: int, baseChanne
     baseChannels (int): Base number of channels for the model. Default is 64.
   Returns:
     Any: The computed result (type depends on the inputs).
-'''
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.PyTorchUNetModelsZoo import GetUNetModel
+
+    # Factory function to instantiate a UNet variant based on the provided model name.
+    result = GetUNetModel(
+      modelName="resnet18",
+      inputChannels=3,
+      numClasses=2,
+    )
+    print(result)
+
+  '''
 
   # Return UNet when the requested model name equals 'unet' exactly (case-sensitive); use ListAvailableUNetModels for the accepted names.
   if (modelName == "ResidualAttentionUNet"):
@@ -3912,7 +5490,7 @@ def GetUNetModel(modelName: str, inputChannels: int, numClasses: int, baseChanne
 if __name__ == "__main__":
   # Example to test all UNet variants.
   for unetType in AVAILABLE_UNETS:
-    for imgSize in [128]:  # , 224, 256, 512
+    for imgSize in [128]:  # , 224, 256, 512.
       print(f"Testing UNet variant: {unetType} with input size {imgSize}x{imgSize}")
       # Create model instance.
       model = CreateUNet(
@@ -3954,8 +5532,13 @@ def ListAvailableUNetModels():
   Returns:
     Any: The computed result (type depends on the inputs).
 
-  Examples:
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.PyTorchUNetModelsZoo import ListAvailableUNetModels
     ListAvailableUNetModels
+
   '''
 
   # Keep in sync with GetUNetModel's name dispatch.

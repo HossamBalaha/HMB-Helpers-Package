@@ -11,16 +11,18 @@ and cluster the lesions with MachineLearningHelper's KMeans. The audit: the
 top feature must separate the phenotypes (p < 0.01), the correlated twin
 feature must be detected (|r| > 0.9), and KMeans must recover the phenotype
 partition. Run: python -m HMB.Examples.Radiomics_Screening_Workflow
+
 '''
 
 # Import the numpy library.
 import numpy as np
+
 # Import the radiomic feature helpers.
 from HMB.HandCraftedFeatures import FirstOrderFeatures2D, CalculateGLCMCooccuranceMatrix, CalculateGLCMFeaturesOptimized
-# Import the Mann-Whitney U test and the correlation helper.
-from HMB.StatisticalAnalysisHelper import MannWhitneyUTest, CalculateCorrelation
 # Import the KMeans clustering routine.
 from HMB.MachineLearningHelper import PerformClustering
+# Import the Mann-Whitney U test and the correlation helper.
+from HMB.StatisticalAnalysisHelper import MannWhitneyUTest, CalculateCorrelation
 
 
 def MakePhantom(rng, heterogeneous):
@@ -69,14 +71,15 @@ def Main():
     # Extract the first-order statistics.
     first, _hist = FirstOrderFeatures2D(member["image"], member["mask"], isNorm=True, ignoreZeros=True)
     # Extract the GLCM matrix.
-    glcm = CalculateGLCMCooccuranceMatrix(member["image"], d=1, theta=0, isSymmetric=True, isNorm=True, ignoreZeros=True)
+    glcm = CalculateGLCMCooccuranceMatrix(member["image"], d=1, theta=0, isSymmetric=True, isNorm=True,
+                                          ignoreZeros=True)
     # Extract the GLCM features.
     texture = CalculateGLCMFeaturesOptimized(glcm)
     # Store the scalar features of interest (energy + entropy family).
     member["features"] = {
-      "first_Variance": float(first["Variance"]),
-      "first_StdDev": float(first["Standard Deviation"]),
-      "glcm_Entropy": float(texture["Entropy"]),
+      "first_Variance"  : float(first["Variance"]),
+      "first_StdDev"    : float(first["Standard Deviation"]),
+      "glcm_Entropy"    : float(texture["Entropy"]),
       "glcm_Homogeneity": float(texture["Homogeneity"]),
     }
   # Print the extraction summary.
@@ -101,7 +104,8 @@ def Main():
     # Print one screening row.
     print(f"  {k:<16} p={uRes['pValue']:.6f}")
   # Check redundancy: entropy pair should be strongly correlated across the cohort.
-  corrRecord = CalculateCorrelation([m["features"]["glcm_Entropy"] for m in cohort], [m["features"]["glcm_Homogeneity"] for m in cohort], method="pearson")
+  corrRecord = CalculateCorrelation([m["features"]["glcm_Entropy"] for m in cohort],
+                                    [m["features"]["glcm_Homogeneity"] for m in cohort], method="pearson")
   # Read the Pearson coefficient from the record.
   rEntropy = float(corrRecord["coefficient"])
   # Print the redundancy finding.
@@ -133,7 +137,8 @@ def Main():
   # Aggregate the verdict.
   ok = (bestP < 0.01) and (abs(rEntropy) > 0.9) and consistent and (len(mapping) == 2)
   # Print the final verdict.
-  print(f"Radiomics screening audit: {'PASS' if (ok) else 'FAIL'} (best p={bestP:.6f}, redundancy |r|={abs(rEntropy):.3f}, partition recovered={consistent})")
+  print(
+    f"Radiomics screening audit: {'PASS' if (ok) else 'FAIL'} (best p={bestP:.6f}, redundancy |r|={abs(rEntropy):.3f}, partition recovered={consistent})")
 
   # Return the artifacts for inspection.
   return {"pvals": pvals, "correlation": rEntropy, "consistent": consistent}

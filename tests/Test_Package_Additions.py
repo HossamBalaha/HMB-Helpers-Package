@@ -6,6 +6,20 @@ import pytest
 
 
 class TestDatasetsHelperAdditions:
+  r'''
+  Represent the test datasets helper additions component.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.Test_Package_Additions import TestDatasetsHelperAdditions
+
+    # Construct the test datasets helper additions component.
+    instance = TestDatasetsHelperAdditions()
+    print(instance)
+
+  '''
   # Tests of the leakage-safe tabular hygiene additions.
 
   def testFitColumnScreenDropsConstantAndMissing(self):
@@ -131,6 +145,20 @@ class TestDatasetsHelperAdditions:
 
 
 class TestStatisticalAnalysisAdditions:
+  r'''
+  Represent the test statistical analysis additions component.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.Test_Package_Additions import TestStatisticalAnalysisAdditions
+
+    # Construct the test statistical analysis additions component.
+    instance = TestStatisticalAnalysisAdditions()
+    print(instance)
+
+  '''
   # Tests of the power audit and standalone paired tests.
 
   def testComputeAchievedPowerTMatchesReference(self):
@@ -179,6 +207,20 @@ class TestStatisticalAnalysisAdditions:
 
 
 class TestPerformanceMetricsAdditions:
+  r'''
+  Represent the test performance metrics additions component.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.Test_Package_Additions import TestPerformanceMetricsAdditions
+
+    # Construct the test performance metrics additions component.
+    instance = TestPerformanceMetricsAdditions()
+    print(instance)
+
+  '''
   # Tests of the calibration diagnostics and multiclass metrics.
 
   def testComputeEqualWidthEce(self):
@@ -273,6 +315,20 @@ class TestPerformanceMetricsAdditions:
 
 
 class TestLossesAndModelsAdditions:
+  r'''
+  Represent the test losses and models additions component.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.Test_Package_Additions import TestLossesAndModelsAdditions
+
+    # Construct the test losses and models additions component.
+    instance = TestLossesAndModelsAdditions()
+    print(instance)
+
+  '''
   # Tests of the class-balanced losses and the new model architectures.
 
   def testComputeEffectiveNumberOfSamples(self):
@@ -333,6 +389,20 @@ class TestLossesAndModelsAdditions:
     from HMB.PyTorchTrainingPipeline import PredictLearnerProba
 
     class Diverged(torch.nn.Module):
+      r'''
+      Represent the diverged component.
+
+      Examples
+      --------
+      .. code-block:: python
+
+        from HMB.Test_Package_Additions import Diverged
+
+        # Construct the diverged component.
+        instance = Diverged()
+        print(instance)
+
+      '''
       def forward(self, x):
         return torch.full((x.shape[0], 2), float("nan"))
 
@@ -394,6 +464,20 @@ class TestLossesAndModelsAdditions:
 
 
 class TestExplainabilityAdditions:
+  r'''
+  Represent the test explainability additions component.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.Test_Package_Additions import TestExplainabilityAdditions
+
+    # Construct the test explainability additions component.
+    instance = TestExplainabilityAdditions()
+    print(instance)
+
+  '''
   # Tests of the tabular MI and SHAP utilities.
 
   def testBinnedMutualInformationRanking(self):
@@ -446,20 +530,34 @@ class TestExplainabilityAdditions:
 
 
 class TestUtilsAndLaTeXAdditions:
+  r'''
+  Represent the test utils and la te x additions component.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.Test_Package_Additions import TestUtilsAndLaTeXAdditions
+
+    # Construct the test utils and la te x additions component.
+    instance = TestUtilsAndLaTeXAdditions()
+    print(instance)
+
+  '''
   # Tests of the content-addressed cache and the LaTeX exporters.
 
   def testComputeArrayDigest(self):
-    from HMB.Utils import ComputeArrayDigest
+    from HMB.SerializationHelper import ComputeArrayDigest
     a = np.zeros((100, 10), dtype=np.float32)
     assert (ComputeArrayDigest(a) == ComputeArrayDigest(np.zeros((100, 10), dtype=np.float32)))
     assert (ComputeArrayDigest(a) != ComputeArrayDigest(np.ones((100, 10), dtype=np.float32)))
 
   def testBuildCacheKeyOrderInsensitive(self):
-    from HMB.Utils import BuildCacheKey
+    from HMB.SerializationHelper import BuildCacheKey
     assert (BuildCacheKey({"A": 1, "B": 2}) == BuildCacheKey({"B": 2, "A": 1}))
 
   def testCachedArrayRoundTripAndCorruptMiss(self, tmp_path):
-    from HMB.Utils import SaveCachedArray, LoadCachedArray
+    from HMB.SerializationHelper import SaveCachedArray, LoadCachedArray
     arr = np.arange(10.0)
     SaveCachedArray(str(tmp_path), "key1", arr, metadata={"V": "1"})
     loaded, meta = LoadCachedArray(str(tmp_path), "key1")
@@ -468,18 +566,18 @@ class TestUtilsAndLaTeXAdditions:
     assert (LoadCachedArray(str(tmp_path), "missing") == (None, None))
 
   def testLatestPointer(self, tmp_path):
-    from HMB.Utils import WriteLatestPointer, ReadLatestPointer
+    from HMB.SerializationHelper import WriteLatestPointer, ReadLatestPointer
     WriteLatestPointer(str(tmp_path), "Exp-001")
     assert (ReadLatestPointer(str(tmp_path)) == "Exp-001")
     assert (ReadLatestPointer(str(tmp_path / "absent")) is None)
 
   def testResolvePath(self):
-    from HMB.Utils import ResolvePath
+    from HMB.SerializationHelper import ResolvePath
     assert (ResolvePath("/etc/hostname", rootPath="/x") == "/etc/hostname")
     assert (ResolvePath("r/a", rootPath="/x") == os.path.join("/x", "r/a"))
 
   def testFindLatestDirWith(self, tmp_path):
-    from HMB.Utils import FindLatestDirWith
+    from HMB.SerializationHelper import FindLatestDirWith
     os.makedirs(tmp_path / "Exp-001")
     os.makedirs(tmp_path / "Exp-002")
     (tmp_path / "Exp-001" / "summary.json").write_text("{}")
@@ -518,6 +616,20 @@ class TestUtilsAndLaTeXAdditions:
 
 
 class TestSequenceStackAdditions:
+  r'''
+  Represent the test sequence stack additions component.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.Test_Package_Additions import TestSequenceStackAdditions
+
+    # Construct the test sequence stack additions component.
+    instance = TestSequenceStackAdditions()
+    print(instance)
+
+  '''
   # Tests of the TensorFlow sequence models and the signal features.
 
   @pytest.mark.parametrize("cellType", ["LSTM", "GRU", "BiLSTM", "SimpleRNN"])
@@ -560,6 +672,20 @@ class TestSequenceStackAdditions:
 
 
 class TestServingAndSpatialAdditions:
+  r'''
+  Represent the test serving and spatial additions component.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.Test_Package_Additions import TestServingAndSpatialAdditions
+
+    # Construct the test serving and spatial additions component.
+    instance = TestServingAndSpatialAdditions()
+    print(instance)
+
+  '''
   # Tests of the inference server atoms, the FastAPI app, and the spatial helpers.
 
   def testValidateAndLoadImage(self, tmp_path):
@@ -587,6 +713,20 @@ class TestServingAndSpatialAdditions:
     from HMB.InferenceServerHelper import BuildInferenceApp
 
     class FlatModel(torch.nn.Module):
+      r'''
+      Represent the flat model component.
+
+      Examples
+      --------
+      .. code-block:: python
+
+        from HMB.Test_Package_Additions import FlatModel
+
+        # Construct the flat model component.
+        instance = FlatModel()
+        print(instance)
+
+      '''
       def __init__(self):
         super().__init__()
         self.net = torch.nn.Linear(3 * 64 * 64, 3)
@@ -657,6 +797,20 @@ class TestServingAndSpatialAdditions:
     assert (abs(effects["Feature_1"]) < 0.3)
 
 class TestTFHelperAdditions:
+  r'''
+  Represent the test tf helper additions component.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.Test_Package_Additions import TestTFHelperAdditions
+
+    # Construct the test tf helper additions component.
+    instance = TestTFHelperAdditions()
+    print(instance)
+
+  '''
   # Tests of the TFHelper additions.
 
   def testPlotPredictionDistribution(self, tmp_path):

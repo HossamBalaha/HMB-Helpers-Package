@@ -1,9 +1,11 @@
-import torch, pandas
+import pandas
+import torch
 from pathlib import Path
+
 from HMB.PlotsHelper import EfficiencyPlotter
-from HMB.PyTorchModelMemoryProfiler import PyTorchModelMemoryProfiler
-from HMB.Initializations import UpdateMatplotlibSettings
+from HMB.PlotsHelper import UpdateMatplotlibSettings
 from HMB.PyTorchClassificationModelsZoo import BuildViTModel
+from HMB.PyTorchModelMemoryProfiler import PyTorchModelMemoryProfiler
 
 
 def ProfileModelEfficiency(
@@ -18,6 +20,30 @@ def ProfileModelEfficiency(
   trainingMultiplier=3.0,
   runMicroBenchmark=True
 ):
+  r'''
+  Extract the input shape from the tensor excluding the batch dimension.
+
+  Parameters:
+    model (Any): Value supplied by the caller.
+    inputTensor (Any): Value supplied by the caller.
+    device (Any): Value supplied by the caller.
+    optimizerType (Any, Optional): Value supplied by the caller. Default is 'Adam'.
+    isTransformer (Any, Optional): Value supplied by the caller. Default is False.
+    checkpointing (Any, Optional): Value supplied by the caller. Default is False.
+    deviceFLOPSGFLOPS (Any, Optional): Value supplied by the caller. Default is None.
+    datasetSize (Any, Optional): Value supplied by the caller. Default is None.
+    trainingMultiplier (Any, Optional): Value supplied by the caller. Default is 3.0.
+    runMicroBenchmark (Any, Optional): Value supplied by the caller. Default is True.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    # Extract the input shape from the tensor excluding the batch dimension (called inside its enclosing scope).
+    result = ProfileModelEfficiency(model=None, inputTensor=None, device=None)
+    print(result)
+
+  '''
   # Extract the input shape from the tensor excluding the batch dimension.
   inputShape = tuple(inputTensor.shape[1:])
 

@@ -11,6 +11,7 @@ event families (low thumps vs high chimes) separate significantly. The
 audit: the Mann-Whitney test on the top descriptor must reject the null of
 identical distributions, and every clip's events must be recovered. Run:
 python -m HMB.Examples.Audio_Event_Tagging_Workflow
+
 '''
 
 # Import the numpy library.
@@ -19,6 +20,7 @@ import numpy as np
 import os
 # Import the standard-library WAV writer.
 import wave
+
 # Import the audio segmenter and the AudiosHelper descriptor class.
 from HMB.AudioHelper import SplitAudio, AudiosHelper
 # Import the Mann-Whitney U test.
@@ -79,7 +81,8 @@ def Main():
   # Iterate over the chime family.
   for i in range(4):
     # Make a chime clip.
-    clips.append(("chime", MakeClip(rng, os.path.join(workDir, f"chime_{i}.wav"), eventFreq=900, numEvents=2 + (i % 2))))
+    clips.append(
+      ("chime", MakeClip(rng, os.path.join(workDir, f"chime_{i}.wav"), eventFreq=900, numEvents=2 + (i % 2))))
   # Print the stage summary.
   print(f"Stage 1 - synthesized {len(clips)} clips (4 thump ~90 Hz, 4 chime ~900 Hz)")
 
@@ -112,7 +115,8 @@ def Main():
       # Extract the mean zero-crossing rate.
       zcr = helper.GetMeanZCR(ys, sr)
       # Collect the descriptor row.
-      rows.append({"label": label, "duration": seg["duration"], "centroid": centroid, "bandwidth": bandwidth, "zcr": zcr})
+      rows.append(
+        {"label": label, "duration": seg["duration"], "centroid": centroid, "bandwidth": bandwidth, "zcr": zcr})
   # Print the extraction summary.
   print(f"Stage 2 - extracted {len(rows)} event descriptors from the segmented clips")
 
@@ -121,7 +125,8 @@ def Main():
   # Resolve the chime family.
   chime = [r for r in rows if (r["label"] == "chime")]
   # Print the family means of the top descriptor.
-  print(f"Stage 3 - mean spectral centroid: thump={np.mean([r['centroid'] for r in thump]):.0f} Hz, chime={np.mean([r['centroid'] for r in chime]):.0f} Hz")
+  print(
+    f"Stage 3 - mean spectral centroid: thump={np.mean([r['centroid'] for r in thump]):.0f} Hz, chime={np.mean([r['centroid'] for r in chime]):.0f} Hz")
   # Run the Mann-Whitney U test on the centroid column.
   uRes = MannWhitneyUTest([r["centroid"] for r in thump], [r["centroid"] for r in chime], alternative="two-sided")
   # Print the test result.
@@ -149,7 +154,8 @@ def Main():
   # Audit: the Mann-Whitney test must reject the null (p < 0.01) and tagging must be perfect.
   ok = (float(uRes["pValue"]) < 0.01) and (accuracy == 1.0)
   # Print the final verdict.
-  print(f"Audio tagging audit: {'PASS' if (ok) else 'FAIL'} (separation p={uRes['pValue']:.6f}, accuracy={accuracy:.2%})")
+  print(
+    f"Audio tagging audit: {'PASS' if (ok) else 'FAIL'} (separation p={uRes['pValue']:.6f}, accuracy={accuracy:.2%})")
 
   # Return the artifacts for inspection.
   return {"rows": rows, "pValue": float(uRes["pValue"]), "accuracy": accuracy}

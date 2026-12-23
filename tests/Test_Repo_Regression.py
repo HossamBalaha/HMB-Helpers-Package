@@ -200,7 +200,8 @@ class TestWheelPackaging(unittest.TestCase):
     with zipfile.ZipFile(self.wheels[0]) as wheel:
       names = wheel.namelist()
     self.assertTrue(any(n == "HMB/__init__.py" for n in names), "HMB/__init__.py missing from wheel")
-    self.assertTrue(any(n == "HMB/Utils.py" for n in names), "HMB/Utils.py missing from wheel")
+    # The retired umbrella module must stay out of the wheel.
+    self.assertFalse(any(n == "HMB/Utils.py" for n in names), "HMB/Utils.py must not ship in the wheel")
 
   def test_wheel_contains_examples_with_spaces(self):
     # The Examples subfolders with spaces must be packaged (G5).

@@ -1,3 +1,8 @@
+r'''
+Helper module of the HMB Helpers Package covering streamlit helper.
+
+'''
+
 def RenderMatplotlibExport(fig, baseFileName, resetKey=""):
   r'''
   Render a Streamlit format dropdown and download button for a Matplotlib figure.
@@ -24,9 +29,10 @@ def RenderMatplotlibExport(fig, baseFileName, resetKey=""):
     from HMB.StreamlitHelper import RenderMatplotlibExport
 
     # Inside a Streamlit script:
-    fig, ax = plt.subplots
+    fig, ax = plt.subplots()
     ax.plot([1, 2, 3], [2, 1, 3])
     RenderMatplotlibExport(fig, "my-plot")
+
   '''
 
   # Import the streamlit framework lazily.
@@ -82,6 +88,7 @@ def RenderPlotlyExport(fig, baseFileName, resetKey=""):
     # Inside a Streamlit script:
     fig = go.Figure(go.Scatter(x=[1, 2, 3], y=[2, 1, 3]))
     RenderPlotlyExport(fig, "my-plot")
+
   '''
 
   # Import the streamlit framework lazily.

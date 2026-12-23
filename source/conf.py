@@ -19,7 +19,7 @@ author = "Hossam Magdy Balaha"
 # Define the default version string for fallback purposes.
 version = "0.7"
 # Define the default release string for fallback purposes.
-release = "0.7.0"
+release = "0.8.0"
 # Construct the absolute path to the external version source file.
 versionFile = os.path.join(os.path.dirname(__file__), "..", "HMB", "version.py")
 # Check if the external version source file exists in the filesystem.
@@ -594,8 +594,31 @@ def setup(app):
   r'''Register the conf-level customizations with the Sphinx application.'''
   # Register the card-footer fallback when sphinx-design is too old.
   _RegisterCardFooterFallback(app)
+  # Broadcast the analytics tag onto every generated HTML page.
+  app.connect("html-page-context", _InjectAnalyticsHead)
   # Declare safe parallel reading.
   return {"parallel_read_safe": True}
+
+
+# The Google tag snippet broadcast into the <head> of every generated page.
+# Furo's base.html renders the "metatags" context variable inside <head>
+# (verified in the theme source), so appending here reaches every page.
+_ANALYTICS_HEAD = (
+  '<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WLS2GCJ8"></script>\n'
+  "<script>\n"
+  "  window.dataLayer = window.dataLayer || [];\n"
+  "  function gtag(){dataLayer.push(arguments);}\n"
+  "  gtag('js', new Date());\n"
+  "</script>\n"
+)
+
+
+def _InjectAnalyticsHead(app, pagename, templatename, context, doctree):
+  r'''Append the analytics tag to the metatags of each generated HTML page.'''
+  # Append so any existing meta tags are preserved and keep the snippet last.
+  context["metatags"] = context.get("metatags", "") + _ANALYTICS_HEAD
+  # Never alter non-HTML templates (search, RSS, or plain-text pages keep their own shape).
+  return None
 
 # -- Build instructions ------------------------------------------------------
 # Install required dependencies including the Furo theme:

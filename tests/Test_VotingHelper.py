@@ -7,6 +7,7 @@ class TestVotingHelper(unittest.TestCase):
   r'''
   Unit tests for the VotingHelper class.
   Tests cover all voting and aggregation methods including edge cases.
+
   '''
 
   def setUp(self):

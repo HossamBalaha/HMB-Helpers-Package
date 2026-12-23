@@ -25,7 +25,7 @@ Usage (from the repository root):
 '''
 
 import re
-import re
+import ast
 import sys
 from pathlib import Path
 
@@ -42,6 +42,11 @@ REQUIRED_FILES = [
   "DISCLAIMER.md",
   "ARCHITECTURE.md",
   "ATTRIBUTION.md",
+  "KNOWN-ISSUES.md",
+  "IP_NOTICE.md",
+  "FEATURE-MATRIX.md",
+  "NOTICE",
+  "COPYRIGHT",
   ".gitignore",
   ".env.example",
   ".lint-warning-budget",
@@ -221,38 +226,47 @@ def CheckCitationDate(errors):
 def CheckSiteFreshnessFacts(errors):
   r'''E5: the static site must not carry stale test-count or module-count figures.
 
-  The test count on the page must at least match the tests/ inventory (>=)
-  and never regress below it; the modules figure must equal the user-facing
-  module count (HMB/*.py minus version.py and __init__.py).
+  The visible test-case figure must equal the real test-case inventory
+  (test functions plus parametrize expansions across tests/ and HeavyTests/),
+  and the modules figure must equal the user-facing module count
+  (HMB/*.py minus version.py and __init__.py).
   '''
   siteText = (REPO_ROOT / "docs" / "index.html").read_text(encoding="utf-8")
   import re as _re
-  testCount = len(list((REPO_ROOT / "tests").glob("Test_*.py")))
-  heavyFiles = len(list((REPO_ROOT / "HeavyTests").glob("Test_*.py")))
+  # Count the real test-case inventory: test functions plus parametrize expansions.
+  actualCases = 0
+  for pattern in ("tests/Test_*.py", "HeavyTests/Test_*.py"):
+    for testFile in REPO_ROOT.glob(pattern):
+      tree = ast.parse(testFile.read_text(encoding="utf-8"))
+      for node in ast.walk(tree):
+        if (isinstance(node, ast.FunctionDef) and node.name.startswith("test")):
+          actualCases += 1
+          for dec in node.decorator_list:
+            if ("parametrize" in ast.unparse(dec) and dec.args[1:] and isinstance(dec.args[-1], (ast.List, ast.Tuple))):
+              actualCases += len(dec.args[-1].elts) - 1
   moduleCount = len([
     f for f in (REPO_ROOT / "HMB").glob("*.py")
     if (f.name not in ("__init__.py", "version.py"))
   ])
-  m = _re.search(r"<b>(\d+)\+</b><span>Tests passing", siteText)
+  m = _re.search(r"<b>(\d+)</b><span>Test cases", siteText)
   if (not m):
-    errors.append("docs/index.html: 'Tests passing' figure not found")
+    errors.append("docs/index.html: 'Test cases' figure not found")
   else:
     pageCount = int(m.group(1))
-    if (pageCount < 100):
-      errors.append(f"docs/index.html test figure {pageCount} implausibly low")
+    if (pageCount != actualCases):
+      errors.append(f"docs/index.html test-case figure {pageCount} != actual {actualCases}")
   mMod = _re.search(r"<b>(\d+)</b><span>Helper modules", siteText)
   if (not mMod):
     errors.append("docs/index.html: 'Helper modules' figure not found")
   elif (int(mMod.group(1)) != moduleCount):
     errors.append(f"docs/index.html modules figure {mMod.group(1)} != actual {moduleCount}")
-  # og:description must not carry a stale test figure (the 731+ regression).
+  # og:description must not carry a stale test figure.
   og = _re.search(r'og:description[^>]*content="([^"]*)"', siteText)
-  if (og and _re.search(r"(\d+)\+ tests", og.group(1))):
-    ogCount = int(_re.search(r"(\d+)\+ tests", og.group(1)).group(1))
-    # The og description is a summary; it must not lag the visible figure.
-    mVisible = _re.search(r"<b>(\d+)\+</b><span>Tests passing", siteText)
-    if (mVisible and ogCount < int(mVisible.group(1))):
-      errors.append(f"og:description test figure {ogCount} < visible figure {mVisible.group(1)}")
+  if (og and _re.search(r"(\d+) test cases", og.group(1))):
+    ogCount = int(_re.search(r"(\d+) test cases", og.group(1)).group(1))
+    mVisible = _re.search(r"<b>(\d+)</b><span>Test cases", siteText)
+    if (mVisible and ogCount != int(mVisible.group(1))):
+      errors.append(f"og:description test figure {ogCount} != visible figure {mVisible.group(1)}")
 
 
 def CheckReadmeBibtexMatchesCitation(errors):
@@ -303,6 +317,43 @@ def CheckHeavyTestsExcluded(errors):
     errors.append("ci.yml must not run the HeavyTests suite in the main jobs")
 
 
+def CheckGlossaryFreshness(errors):
+  r'''G7: the SymbolsGlossary header must carry the real public-symbol count.
+
+  The glossary header claims how many public symbols it covers; when symbols
+  are added, removed, or relocated, the header drifts silently. This check
+  recomputes the count from the code and fails the build on drift, so the
+  glossary can never carry stale figures again.
+  '''
+  # Count the public top-level symbols directly from the package code.
+  actualSymbols = 0
+  for moduleFile in sorted((REPO_ROOT / "HMB").glob("*.py")):
+    if (moduleFile.name in ("__init__.py", "version.py")):
+      continue
+    tree = ast.parse(moduleFile.read_text(encoding="utf-8"))
+    for node in tree.body:
+      if (isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)) and not node.name.startswith("_")):
+        actualSymbols += 1
+      elif (isinstance(node, ast.Assign)):
+        for target in node.targets:
+          if (isinstance(target, ast.Name) and not target.id.startswith("_") and target.id.isupper()):
+            actualSymbols += 1
+  glossary = (REPO_ROOT / "source" / "SymbolsGlossary.rst").read_text(encoding="utf-8")
+  m = re.search(r"covers \*\*(\d+) public symbols\*\*", glossary)
+  if (not m):
+    errors.append("source/SymbolsGlossary.rst: public-symbol count not found in the header")
+    return
+  if (int(m.group(1)) != actualSymbols):
+    errors.append(f"source/SymbolsGlossary.rst symbol count {m.group(1)} != actual {actualSymbols}")
+  # The README links to the glossary and carries the same figure.
+  readme = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
+  m2 = re.search(r"Symbols glossary \(([\d,]+) names\)", readme)
+  if (m2):
+    readmeCount = int(m2.group(1).replace(",", ""))
+    if (readmeCount != actualSymbols):
+      errors.append(f"README.md glossary figure {readmeCount} != actual {actualSymbols}")
+
+
 def main():
   errors = []
   CheckRequiredFiles(errors)
@@ -316,6 +367,7 @@ def main():
   CheckSiteFreshnessFacts(errors)
   CheckHeavyTestsExcluded(errors)
   CheckReadmeBibtexMatchesCitation(errors)
+  CheckGlossaryFreshness(errors)
 
   if (errors):
     print("Repository structure check FAILED:")

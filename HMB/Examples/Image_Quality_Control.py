@@ -9,6 +9,7 @@ with BRISQUE-style no-reference statistics and a SSIM-style comparison
 against its clean twin, ending with a PASS/REVIEW/REJECT verdict per tile
 and a rejection summary table. Run:
 python -m HMB.Examples.Image_Quality_Control
+
 '''
 
 # Import the numpy library.
@@ -17,12 +18,12 @@ import numpy as np
 import os
 # Import the PIL image interface.
 from PIL import Image, ImageFilter
+
+# Import the image-comparison metrics (SSIM + full summary table).
+from HMB.ImagesComparisonMetrics import StructuralSimilarity, SummaryTable
 # Import the image readers and writers.
-from HMB.ImagesHelper import ReadImage, SaveFigureRGBA
 # Import the degradation operators used to synthesize the broken tiles.
 from HMB.ImagesHelper import AddGaussianNoise, ApplyJPEGCompression, ChangeBrightness, DownscaleImage
-# Import the image-comparison metrics (SSIM + full summary table).
-from HMB.ImagesComparisonMetrics import StructuralSimilarity, SummaryTable, ComputeAllMetrics
 
 
 def Main():
@@ -46,11 +47,11 @@ def Main():
   # Synthesize the QC archive: the clean tile plus degraded variants.
   tiles = {
     "clean_000": cleanImg,
-    "blur_001": cleanImg.filter(ImageFilter.GaussianBlur(radius=6)),
-    "jpeg_002": ApplyJPEGCompression(cleanImg, quality=12),
-    "dark_003": ChangeBrightness(cleanImg, factor=0.35),
+    "blur_001" : cleanImg.filter(ImageFilter.GaussianBlur(radius=6)),
+    "jpeg_002" : ApplyJPEGCompression(cleanImg, quality=12),
+    "dark_003" : ChangeBrightness(cleanImg, factor=0.35),
     "noisy_004": AddGaussianNoise(cleanImg, sigma=28.0, seed=3),
-    "tiny_005": DownscaleImage(cleanImg, level=4.0),
+    "tiny_005" : DownscaleImage(cleanImg, level=4.0),
     "clean_006": cleanImg.rotate(0.01),
     "clean_007": cleanImg,
   }

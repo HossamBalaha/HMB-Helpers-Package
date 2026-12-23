@@ -1,7 +1,7 @@
 # PyTorch UNet Segmentation (`PyTorch_UNet_Segmentation.py`)
 
 > **Companion example:** [`HMB/Examples/PyTorch_UNet_Segmentation.py`](https://github.com/HossamBalaha/HMB-Helpers-Package/blob/main/HMB/Examples/PyTorch_UNet_Segmentation.py)
-> **Modules used:** `HMB.PyTorchHelper`, `HMB.DatasetsHelper`, `HMB.PyTorchUNetModelsZoo`, `HMB.Initializations`, `HMB.Utils`
+> **Modules used:** `HMB.PyTorchHelper`, `HMB.DatasetsHelper`, `HMB.PyTorchUNetModelsZoo`, `HMB.Initializations`, `HMB.LoggingHelper`
 > **Audience:** anyone training medical-image segmentation models without writing a training loop.
 
 ---

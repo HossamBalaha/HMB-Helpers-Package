@@ -1,6 +1,38 @@
 Tutorials
 =========
 
+Learning tracks
+---------------
+
+.. list-table::
+   :header-rows: 1
+   :widths: 26 40 34
+
+   * - Track
+     - Tutorials
+     - Install extra
+   * - Imaging foundations
+     - 1 (preprocessing, statistics, similarity)
+     - none
+   * - Model evaluation
+     - 2-3 (segmentation scoring, statistical analysis)
+     - ``[scientific]`` for the advanced tests
+   * - Deep-learning workflows
+     - 4 (end-to-end PyTorch classifier)
+     - ``[pytorch]``
+   * - Text and documents
+     - 5 (text mining and PDF utilities)
+     - ``[nlp]`` / ``[pdf]``
+
+.. mermaid::
+
+   flowchart LR
+     S["SeedEverything(42)"] --> T1["Tutorial 1<br/>image basics"]
+     T1 --> T2["Tutorial 2<br/>segmentation scoring"]
+     T2 --> T3["Tutorial 3<br/>statistical analysis"]
+     T3 --> T4["Tutorial 4<br/>PyTorch classifier"]
+     T4 --> T5["Tutorial 5<br/>text & PDF utilities"]
+
 Learn the HMB Helpers Package by building something. Each tutorial is
 self-contained, runnable as-is on the core install (only the training
 tutorial needs an optional framework extra), and ends with a working

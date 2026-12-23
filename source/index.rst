@@ -27,7 +27,7 @@
 HMB Helpers Package
 ===================
 
-**49 helper modules — 96,000+ lines — one import away.**
+**55 helper modules — 110,000+ lines — one import away.**
 
 Welcome to the documentation of the HMB Helpers Package, a comprehensive,
 research-tested suite of helper modules for imaging, deep learning, and
@@ -36,7 +36,7 @@ production pipeline keeps rewriting — image preprocessing and comparison,
 segmentation metrics, whole-slide-image tiling, PyTorch and TensorFlow
 training scaffolding, hand-crafted feature extraction, statistical analysis,
 PDF handling, and text normalization — behind one consistent, fully
-documented API with **893 passing tests** (main suite + heavy lane).
+documented API with **936 test cases** (main suite + heavy lane).
 
 .. note::
    The documentation covers all modules and utilities included in the HMB package.
@@ -79,12 +79,12 @@ Get started in seconds
    .. tab-item:: Jump to an API
 
       Open the grouped :doc:`APIIndex` or search with the box in the
-      sidebar — every public callable of all 49 modules is documented.
+      sidebar — every public callable of all 55 modules is documented.
 
 Why HMB
 -------
 
-One consistent API over 49 modules means one mental model: parameters are
+One consistent API over 55 modules means one mental model: parameters are
 keyword-first and validated, every module degrades gracefully when optional
 dependencies are missing, and heavy frameworks never leak into the core
 install.
@@ -154,7 +154,7 @@ install.
       :link: Changelog.html
       :class-title: hmb-card-title
 
-      893 tests in the main suite plus a 30-test heavy lane, 96k+ lines,
+      924 tests in the main suite plus a 12-test heavy lane, 110k+ lines,
       zero undefined names under pyflakes, branch-coverage ratchet, and a
       citable Zenodo DOI for every release.
 
@@ -175,7 +175,7 @@ install.
 
          :doc:`Datasets <DatasetsHelper>` ·
          :doc:`Plots <PlotsHelper>` ·
-         :doc:`Utils <Utils>`
+         :doc:`Timing <TimingHelper>`
 
 The package at a glance
 -----------------------
@@ -188,11 +188,11 @@ The package at a glance
    * - Fact
      - Value
    * - Modules
-     - 49 helper modules, grouped into 10 domains (see the map below)
+     - 55 helper modules, grouped into 10 domains (see the map below)
    * - Code base
-     - 96,000+ lines, fully documented with type hints (``py.typed``)
+     - 135,000+ lines, fully documented with type hints (``py.typed``)
    * - Tests
-     - 893 tests in the main suite plus a 30-test heavy lane
+     - 924 tests in the main suite plus a 12-test heavy lane
    * - Frameworks
      - PyTorch, TensorFlow/Keras, scikit-learn — all opt-in extras
    * - Core install
@@ -203,11 +203,11 @@ The package at a glance
      - Versioned Zenodo DOI per release — see the :ref:`Citation` section
 
 .. figure:: _static/ModulesByDomain.png
-   :alt: Horizontal bar chart of the 49 HMB modules grouped by domain
+   :alt: Horizontal bar chart of the 55 HMB modules grouped by domain
    :align: center
    :width: 640px
 
-   The 49 modules of the package grouped by domain (v0.7.0).
+   The 55 modules of the package grouped by domain.
 
 .. list-table:: The domain map — what lives where, with one flagship callable per domain.
    :header-rows: 1
@@ -218,8 +218,8 @@ The package at a glance
      - Modules
      - Flagship entry points
    * - 🧱 Core utilities
-     - Utils, Initializations, CompressionsHelper, ResourceMonitorHelper, MetaheuristicsHelper, VotingHelper
-     - :doc:`SeedEverything <Initializations>`, ``ComputeArrayDigest``, :doc:`GreyWolfOptimizer <MetaheuristicsHelper>`
+     - Initializations, GPUHelper, CompressionsHelper, ResourceMonitorHelper, MetaheuristicsHelper, VotingHelper
+     - :doc:`SeedEverything <Initializations>`, :doc:`BuildCacheKey <SerializationHelper>`, :doc:`GreyWolfOptimizer <MetaheuristicsHelper>`
    * - 🖼️ Image processing
      - ImagesHelper, ImagesNormalization, ImagesComparisonMetrics, ImageSegmentationMetrics, ImagesToEmbeddings, DataAugmentationHelper, HandCraftedFeatures, AttentionMapsHelper
      - ``ComputeImageStatistics``, :doc:`ComputeDice <ImageSegmentationMetrics>`, :doc:`CalculateGLCMFeaturesOptimized <HandCraftedFeatures>`
@@ -253,8 +253,8 @@ How the layers fit together:
 .. mermaid::
 
    flowchart TB
-     U["Your research pipeline"] --> H["HMB Helpers Package — 49 modules"]
-     H --> C["Core utilities<br/>Utils · Initializations · Compressions<br/>Resources · Metaheuristics · Voting"]
+     U["Your research pipeline"] --> H["HMB Helpers Package — 55 modules"]
+     H --> C["Core utilities<br/>Initializations · GPU · Compressions<br/>Resources · Metaheuristics · Voting"]
      H --> I["Imaging and vision<br/>Images · metrics · WSI<br/>augmentation · features"]
      H --> D["Deep learning extras<br/>PyTorch and TensorFlow helpers<br/>model zoos · losses · pipelines"]
      H --> T["Text, PDF, audio, video<br/>TextHelper · Arabic · PDF<br/>Audio · Videos"]
@@ -315,7 +315,7 @@ Where to go next
 
    .. grid-item-card:: 📚 :doc:`APIIndex`
 
-      Every public callable of all 49 modules, grouped by domain, with one
+      Every public callable of all 55 modules, grouped by domain, with one
       documentation page per module.
 
    .. grid-item-card:: 🧭 :doc:`Architecture`
@@ -392,11 +392,13 @@ Where to go next
    ArabicTextHelper
    AttentionMapsHelper
    AudioHelper
+   CollectionsHelper
    CompressionsHelper
    DataAugmentationHelper
    DatasetsHelper
    EmbeddingsToTextHelper
    ExplainabilityHelper
+   FileSystemHelper
    HandCraftedFeatures
    ImageSegmentationMetrics
    ImagesComparisonMetrics
@@ -406,8 +408,10 @@ Where to go next
    Initializations
    InferenceServerHelper
    LaTeXHelper
+   LoggingHelper
    MachineLearningHelper
    MetaheuristicsHelper
+   NumericHelper
    PDFHelper
    PerformanceMetrics
    PlotsHelper
@@ -423,6 +427,8 @@ Where to go next
    SpatialAnalysisHelper
    StatisticalAnalysisHelper
    StreamlitHelper
+   GPUHelper
+   SerializationHelper
    StringsHelper
    TFAttentionBlocks
    TFHelper
@@ -431,7 +437,7 @@ Where to go next
    TFUNetHelper
    TextGenerationMetrics
    TextHelper
-   Utils
+   TimingHelper
    VectorsHelper
    VideosHelper
    VotingHelper

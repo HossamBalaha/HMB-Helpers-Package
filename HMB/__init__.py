@@ -1,3 +1,8 @@
+r'''
+Package root: exposes the version and the topical helper modules of the HMB Helpers Package.
+
+'''
+
 # Import the centralized version string from the dedicated version module.
 from HMB.version import __version__
 
@@ -7,11 +12,14 @@ __all__ = [
   "ArabicTextHelper",
   "AttentionMapsHelper",
   "AudioHelper",
+  "CollectionsHelper",
   "CompressionsHelper",
   "DataAugmentationHelper",
   "DatasetsHelper",
   "EmbeddingsToTextHelper",
   "ExplainabilityHelper",
+  "FileSystemHelper",
+  "GPUHelper",
   "HandCraftedFeatures",
   "ImageSegmentationMetrics",
   "ImagesComparisonMetrics",
@@ -21,8 +29,10 @@ __all__ = [
   "Initializations",
   "InferenceServerHelper",
   "LaTeXHelper",
+  "LoggingHelper",
   "MachineLearningHelper",
   "MetaheuristicsHelper",
+  "NumericHelper",
   "PDFHelper",
   "PerformanceMetrics",
   "PlotsHelper",
@@ -35,6 +45,7 @@ __all__ = [
   "PyTorchTrainingPipeline",
   "PyTorchUNetModelsZoo",
   "ResourceMonitorHelper",
+  "SerializationHelper",
   "SpatialAnalysisHelper",
   "StatisticalAnalysisHelper",
   "StreamlitHelper",
@@ -46,7 +57,7 @@ __all__ = [
   "TFUNetHelper",
   "TextGenerationMetrics",
   "TextHelper",
-  "Utils",
+  "TimingHelper",
   "VectorsHelper",
   "VideosHelper",
   "VotingHelper",

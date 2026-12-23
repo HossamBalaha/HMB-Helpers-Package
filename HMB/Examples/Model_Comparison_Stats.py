@@ -11,15 +11,16 @@ sizes, and builds the descriptive table of the fold scores. It audits that
 the planted significant gap (vs. the weak model) is detected and that the
 planted tie (two equal-strength models) is not called significant. Run:
 python -m HMB.Examples.Model_Comparison_Stats
+
 '''
 
 # Import the numpy library.
 import numpy as np
+
 # Import the statistical comparison machinery.
 from HMB.StatisticalAnalysisHelper import (
   PairedTTest,
   WilcoxonSignedRankTest,
-  BenjaminiHochberg,
   CohensDPaired,
   DescriptiveTable,
   MultipleComparisonCorrection,

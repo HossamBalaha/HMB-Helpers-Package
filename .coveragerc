@@ -14,4 +14,4 @@ show_missing = False
 # Ratchet floor: the suite must never measure BELOW this core coverage.
 # Lower only with justification; raise freely as tests are added.
 fail_under = 16
-# 2026-12-08 (improvement round): branch coverage 16.44% measured; ratchet 3 -> 16.
+# 2026-12-08: branch coverage 16.44% measured; ratchet 3 -> 16.

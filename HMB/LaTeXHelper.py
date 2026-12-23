@@ -1,5 +1,10 @@
-import os
+r'''
+Helper module of the HMB Helpers Package covering la te x helper.
+
+'''
+
 import numpy as np
+import os
 
 
 def FormatLatexNumber(value):
@@ -25,6 +30,7 @@ def FormatLatexNumber(value):
     print(FormatLatexNumber(0.123456))   # "0.1235".
     print(FormatLatexNumber(2.5e-6))     # "2.50e-06".
     print(FormatLatexNumber("n/a"))      # "n/a".
+
   '''
 
   # Try to render the value as a float.
@@ -56,6 +62,17 @@ def FlattenLatexRows(dataDict):
 
   Returns:
     list: Row records, each {"Name": str, "Value": scalar-or-dict}.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.LaTeXHelper import FlattenLatexRows
+
+    # Flatten a possibly nested metric dictionary into labelled scalar rows.
+    result = FlattenLatexRows(dataDict={"key": "value"})
+    print(result)
+
   '''
 
   # Initialise the flattened row list.
@@ -113,6 +130,7 @@ def SaveAsLatexTable(dataDict, outputPath, caption="Results", label="tab:results
     path = os.path.join(tempfile.mkdtemp, "metrics.tex")
     SaveAsLatexTable(metrics, path, caption="Main results", label="tab:main")
     print(open(path).read[:120])
+
   '''
 
   # Create the parent directory when needed.
@@ -224,6 +242,7 @@ def SaveMultiMetricLatexTable(dataRows, outputPath, caption="Results", label="ta
     path = os.path.join(tempfile.mkdtemp, "comparison.tex")
     SaveMultiMetricLatexTable(rows, path, caption="Method comparison", rowLabel="Approach")
     print(open(path).read[:100])
+
   '''
 
   # Create the parent directory when needed.
@@ -317,6 +336,7 @@ def WriteGeneratedMacros(macroValues, outputPath, headerComment="% Auto-generate
     path = os.path.join(tempfile.mkdtemp, "macros.tex")
     WriteGeneratedMacros({"MainAcc": 0.9312, "MainFone": 0.8821, "Dataset": "CIC-IDS"}, path)
     print(open(path).read)
+
   '''
 
   # Initialise the output lines.

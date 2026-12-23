@@ -1,5 +1,10 @@
-import os  # Standard library for file and directory operations.
+r'''
+Helper module of the HMB Helpers Package covering audio helper.
+
+'''
+
 import numpy as np
+import os  # Standard library for file and directory operations.
 
 
 class AudiosHelper(object):
@@ -15,6 +20,19 @@ class AudiosHelper(object):
     - Librosa is used for audio I/O and many feature extractions.
     - Spafe is used for additional feature extractions not covered by librosa.
     - You can install librosa and spafe via pip if not already installed: `pip install librosa spafe praat-parselmouth`
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.AudioHelper import AudiosHelper
+
+    # AudiosHelper: Convenience methods for audio I/O and feature extraction.
+    instance = AudiosHelper()
+
+    result = instance.GetDuration(filePath="path/to/input")
+    print(result)
+
   '''
 
   def GetDuration(self, filePath):
@@ -29,6 +47,19 @@ class AudiosHelper(object):
 
     References:
       - Librosa get_duration documentation: https://librosa.org/doc/latest/api/generated/librosa.get_duration.html
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.AudioHelper import AudiosHelper
+
+      # Get the duration (in seconds) of an audio file.
+      instance = AudiosHelper()
+
+      result = instance.GetDuration(filePath="path/to/input")
+      print(result)
+
     '''
 
     import librosa
@@ -51,6 +82,23 @@ class AudiosHelper(object):
 
     References:
       - Librosa get_duration documentation: https://librosa.org/doc/latest/api/generated/librosa.get_duration.html
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.AudioHelper import AudiosHelper
+
+      # Compute the duration of an audio signal array.
+      instance = AudiosHelper()
+
+      result = instance.GetSegmentDuration(
+      y=np.zeros((4, 4)),
+      sr=16000,
+      )
+      print(result)
+
     '''
 
     import librosa
@@ -77,6 +125,19 @@ class AudiosHelper(object):
 
     References:
       - Librosa load documentation: https://librosa.org/doc/latest/api/generated/librosa.load.html
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.AudioHelper import AudiosHelper
+
+      # Load an audio file segment using librosa.
+      instance = AudiosHelper()
+
+      result = instance.Load(filePath="path/to/input")
+      print(result)
+
     '''
 
     import librosa
@@ -108,6 +169,20 @@ class AudiosHelper(object):
     References:
       - Librosa STFT: https://librosa.org/doc/latest/api/generated/librosa.stft.html
       - General STFT description: short-time Fourier transform literature.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.AudioHelper import AudiosHelper
+
+      # Compute the short-time Fourier transform (STFT) of a signal.
+      instance = AudiosHelper()
+
+      result = instance.GetSTFT(y=np.zeros((4, 4)))
+      print(result)
+
     '''
 
     import librosa
@@ -128,6 +203,20 @@ class AudiosHelper(object):
 
     References:
       - STFT magnitude and spectrogram conversions (librosa).
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.AudioHelper import AudiosHelper
+
+      # Compute the magnitude (absolute value) spectrogram from the STFT.
+      instance = AudiosHelper()
+
+      result = instance.GetAbsoluteSTFT(y=np.zeros((4, 4)))
+      print(result)
+
     '''
 
     # Compute and return the magnitude spectrogram.
@@ -146,6 +235,20 @@ class AudiosHelper(object):
 
     References:
       - Librosa harmonic/percussive separation: https://librosa.org/doc/latest/api/generated/librosa.effects.harmonic.html
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.AudioHelper import AudiosHelper
+
+      # Extract the harmonic component of a signal using librosa.effects.harmonic.
+      instance = AudiosHelper()
+
+      result = instance.GetHarmonicEffect(y=np.zeros((4, 4)))
+      print(result)
+
     '''
 
     import librosa
@@ -166,6 +269,20 @@ class AudiosHelper(object):
 
     References:
       - Librosa harmonic/percussive separation: https://librosa.org/doc/latest/api/generated/librosa.effects.percussive.html
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.AudioHelper import AudiosHelper
+
+      # Extract the percussive component of a signal using librosa.effects.percussive.
+      instance = AudiosHelper()
+
+      result = instance.GetPercussiveEffect(y=np.zeros((4, 4)))
+      print(result)
+
     '''
 
     import librosa
@@ -190,6 +307,20 @@ class AudiosHelper(object):
       - MFCC background and Slaney implementation: Milner & Shao (2006) and Librosa MFCC docs.
       - Librosa mfcc: https://librosa.org/doc/latest/api/generated/librosa.feature.mfcc.html
       - Milner, B., & Shao, X. (2006). Clean speech reconstruction from MFCC vectors and fundamental frequency using an integrated front-end.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.AudioHelper import AudiosHelper
+
+      # Compute Slaney-style MFCCs using librosa.
+      instance = AudiosHelper()
+
+      result = instance.GetSlaneyMFCC(y=np.zeros((4, 4)))
+      print(result)
+
     '''
 
     import librosa.feature
@@ -215,6 +346,23 @@ class AudiosHelper(object):
 
     References:
       - Librosa MFCC and averaging practices: https://librosa.org/doc/latest/api/generated/librosa.feature.mfcc.html
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.AudioHelper import AudiosHelper
+
+      # Compute the mean (per-coefficient) Slaney MFCC over time.
+      instance = AudiosHelper()
+
+      result = instance.GetMeanSlaneyMFCC(
+      y=np.zeros((4, 4)),
+      sr=16000,
+      )
+      print(result)
+
     '''
 
     # Compute MFCCs and return their per-coefficient mean over time.
@@ -236,6 +384,23 @@ class AudiosHelper(object):
     References:
       - HTK MFCC conventions (DCT type 3) and Librosa MFCC settings.
       - Librosa mfcc: https://librosa.org/doc/latest/api/generated/librosa.feature.mfcc.html
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.AudioHelper import AudiosHelper
+
+      # Compute HTK-style MFCCs using librosa with dct_type=3.
+      instance = AudiosHelper()
+
+      result = instance.GetHtkMFCC(
+      y=np.zeros((4, 4)),
+      sr=16000,
+      )
+      print(result)
+
     '''
 
     import librosa.feature
@@ -261,6 +426,23 @@ class AudiosHelper(object):
 
     References:
       - HTK MFCC conventions and Librosa documentation.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.AudioHelper import AudiosHelper
+
+      # Return mean HTK MFCC coefficients across time.
+      instance = AudiosHelper()
+
+      result = instance.GetMeanHtkMFCC(
+      y=np.zeros((4, 4)),
+      sr=16000,
+      )
+      print(result)
+
     '''
 
     # Compute HTK MFCCs and return per-coefficient mean over time.
@@ -281,6 +463,23 @@ class AudiosHelper(object):
     References:
       - Chroma feature analysis: Ellis (2007). See Librosa chroma_stft docs.
       - Librosa chroma_stft: https://librosa.org/doc/latest/api/generated/librosa.feature.chroma_stft.html
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.AudioHelper import AudiosHelper
+
+      # Compute mean chroma_stft features across time.
+      instance = AudiosHelper()
+
+      result = instance.GetMeanChroma(
+      y=np.zeros((4, 4)),
+      sr=16000,
+      )
+      print(result)
+
     '''
 
     import librosa.feature
@@ -303,6 +502,23 @@ class AudiosHelper(object):
     References:
       - Chroma via STFT: Librosa documentation and chroma literature.
       - Librosa chroma_stft: https://librosa.org/doc/latest/api/generated/librosa.feature.chroma_stft.html
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.AudioHelper import AudiosHelper
+
+      # Compute mean chroma using the magnitude STFT as input.
+      instance = AudiosHelper()
+
+      result = instance.GetMeanChromaSTFT(
+      y=np.zeros((4, 4)),
+      sr=16000,
+      )
+      print(result)
+
     '''
 
     import librosa.feature
@@ -327,6 +543,23 @@ class AudiosHelper(object):
     References:
       - Chroma CQT implementation: Librosa chroma_cqt docs.
       - Muller, M. & Ewert, S. (2011) Chroma Toolbox reference.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.AudioHelper import AudiosHelper
+
+      # Compute mean chroma from the constant-Q transform.
+      instance = AudiosHelper()
+
+      result = instance.GetMeanChromaCqt(
+      y=np.zeros((4, 4)),
+      sr=16000,
+      )
+      print(result)
+
     '''
 
     import librosa.feature
@@ -348,6 +581,23 @@ class AudiosHelper(object):
 
     References:
       - Chroma CENS method: Chroma Toolbox and related publications.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.AudioHelper import AudiosHelper
+
+      # Compute chroma CENS mean across frames.
+      instance = AudiosHelper()
+
+      result = instance.GetMeanChromaCens(
+      y=np.zeros((4, 4)),
+      sr=16000,
+      )
+      print(result)
+
     '''
 
     import librosa.feature
@@ -369,6 +619,23 @@ class AudiosHelper(object):
 
     References:
       - Librosa melspectrogram: https://librosa.org/doc/latest/api/generated/librosa.feature.melspectrogram.html
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.AudioHelper import AudiosHelper
+
+      # Compute mean Mel spectrogram across time.
+      instance = AudiosHelper()
+
+      result = instance.GetMeanMelSpectrogram(
+      y=np.zeros((4, 4)),
+      sr=16000,
+      )
+      print(result)
+
     '''
 
     import librosa.feature
@@ -391,6 +658,23 @@ class AudiosHelper(object):
     References:
       - Spectral contrast: Jiang et al. (2002). See Librosa spectral_contrast docs.
       - Librosa spectral_contrast: https://librosa.org/doc/latest/api/generated/librosa.feature.spectral_contrast.html
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.AudioHelper import AudiosHelper
+
+      # Compute mean spectral contrast across time.
+      instance = AudiosHelper()
+
+      result = instance.GetMeanSpectralContrast(
+      y=np.zeros((4, 4)),
+      sr=16000,
+      )
+      print(result)
+
     '''
 
     import librosa.feature
@@ -413,6 +697,23 @@ class AudiosHelper(object):
     References:
       - Tonnetz features: Harte et al. (2006). See Librosa tonnetz docs.
       - Librosa tonnetz: https://librosa.org/doc/latest/api/generated/librosa.feature.tonnetz.html
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.AudioHelper import AudiosHelper
+
+      # Compute mean Tonnetz on the harmonic component.
+      instance = AudiosHelper()
+
+      result = instance.GetMeanHarmonicTonnetz(
+      y=np.zeros((4, 4)),
+      sr=16000,
+      )
+      print(result)
+
     '''
 
     # Extract harmonic component.
@@ -434,6 +735,23 @@ class AudiosHelper(object):
 
     References:
       - Tonnetz: Harte et al. (2006) and Librosa documentation.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.AudioHelper import AudiosHelper
+
+      # Compute mean Tonnetz features across time.
+      instance = AudiosHelper()
+
+      result = instance.GetMeanTonnetz(
+      y=np.zeros((4, 4)),
+      sr=16000,
+      )
+      print(result)
+
     '''
 
     import librosa.feature
@@ -455,6 +773,23 @@ class AudiosHelper(object):
 
     References:
       - RMS energy and librosa RMS: https://librosa.org/doc/latest/api/generated/librosa.feature.rms.html
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.AudioHelper import AudiosHelper
+
+      # Compute mean root-mean-square energy across frames.
+      instance = AudiosHelper()
+
+      result = instance.GetMeanRMS(
+      y=np.zeros((4, 4)),
+      sr=16000,
+      )
+      print(result)
+
     '''
 
     import librosa.feature
@@ -477,6 +812,23 @@ class AudiosHelper(object):
     References:
       - Spectral centroid and bandwidth: Klapuri & Davy (2007). See Librosa docs.
       - Librosa spectral_centroid: https://librosa.org/doc/latest/api/generated/librosa.feature.spectral_centroid.html
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.AudioHelper import AudiosHelper
+
+      # Compute mean spectral centroid across frames.
+      instance = AudiosHelper()
+
+      result = instance.GetMeanSpectralCentroid(
+      y=np.zeros((4, 4)),
+      sr=16000,
+      )
+      print(result)
+
     '''
 
     import librosa.feature
@@ -499,6 +851,23 @@ class AudiosHelper(object):
     References:
       - Spectral bandwidth discussion and Librosa docs.
       - Librosa spectral_bandwidth: https://librosa.org/doc/latest/api/generated/librosa.feature.spectral_bandwidth.html
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.AudioHelper import AudiosHelper
+
+      # Compute mean spectral bandwidth across frames.
+      instance = AudiosHelper()
+
+      result = instance.GetMeanSpectralBandwidth(
+      y=np.zeros((4, 4)),
+      sr=16000,
+      )
+      print(result)
+
     '''
 
     import librosa.feature
@@ -521,6 +890,23 @@ class AudiosHelper(object):
     References:
       - Spectral rolloff: Librosa documentation.
       - Librosa spectral_rolloff: https://librosa.org/doc/latest/api/generated/librosa.feature.spectral_rolloff.html
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.AudioHelper import AudiosHelper
+
+      # Compute mean spectral rolloff across frames.
+      instance = AudiosHelper()
+
+      result = instance.GetMeanSpectralRolloff(
+      y=np.zeros((4, 4)),
+      sr=16000,
+      )
+      print(result)
+
     '''
 
     import librosa.feature
@@ -543,6 +929,23 @@ class AudiosHelper(object):
     References:
       - Spectral flatness literature and Librosa docs.
       - Dubnov et al. (2004) on spectral flatness.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.AudioHelper import AudiosHelper
+
+      # Compute mean spectral flatness across frames.
+      instance = AudiosHelper()
+
+      result = instance.GetMeanSpectralFlatness(
+      y=np.zeros((4, 4)),
+      sr=16000,
+      )
+      print(result)
+
     '''
 
     import librosa.feature
@@ -565,6 +968,23 @@ class AudiosHelper(object):
     References:
       - Zero-crossing Rate features and Librosa docs.
       - Librosa zero_crossing_rate: https://librosa.org/doc/latest/api/generated/librosa.feature.zero_crossing_rate.html
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.AudioHelper import AudiosHelper
+
+      # Compute mean zero-crossing rate across frames.
+      instance = AudiosHelper()
+
+      result = instance.GetMeanZCR(
+      y=np.zeros((4, 4)),
+      sr=16000,
+      )
+      print(result)
+
     '''
 
     import librosa.feature
@@ -591,6 +1011,23 @@ class AudiosHelper(object):
       - Mel spectrogram and power_to_db: Librosa documentation.
       - Librosa melspectrogram: https://librosa.org/doc/latest/api/generated/librosa.feature.melspectrogram.html
       - Librosa power_to_db: https://librosa.org/doc/latest/api/generated/librosa.power_to_db.html
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.AudioHelper import AudiosHelper
+
+      # Create a log-scaled Mel spectrogram (dB) suitable for visualization or model input.
+      instance = AudiosHelper()
+
+      result = instance.GenerateScaledMelSpectrogram(
+      y=np.zeros((4, 4)),
+      sr=16000,
+      )
+      print(result)
+
     '''
 
     import librosa.feature
@@ -621,6 +1058,23 @@ class AudiosHelper(object):
     References:
       - STFT and amplitude-to-db: Librosa documentation.
       - Librosa amplitude_to_db: https://librosa.org/doc/latest/api/generated/librosa.amplitude_to_db.html
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.AudioHelper import AudiosHelper
+
+      # Compute a log-amplitude STFT spectrogram.
+      instance = AudiosHelper()
+
+      result = instance.GenerateSTFT(
+      y=np.zeros((4, 4)),
+      sr=16000,
+      )
+      print(result)
+
     '''
 
     import librosa
@@ -648,6 +1102,20 @@ class AudiosHelper(object):
 
     References:
       - BFCC paper: https://asmp-eurasipjournals.springeropen.com/track/pdf/10.1186/s13636-017-0100-x
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.AudioHelper import AudiosHelper
+
+      # Compute BFCC (bark-frequency cepstral coefficients) using spafe.
+      instance = AudiosHelper()
+
+      result = instance.GetBFCC(y=np.zeros((4, 4)))
+      print(result)
+
     '''
 
     from spafe.features.bfcc import bfcc
@@ -669,6 +1137,20 @@ class AudiosHelper(object):
 
     References:
       - GFCC reference: https://www.researchgate.net/publication/309149564_Robust_Speaker_Verification_Using_GFCC_Based_i-Vectors
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.AudioHelper import AudiosHelper
+
+      # Compute GFCC (gammatone-frequency cepstral coefficients) using spafe.
+      instance = AudiosHelper()
+
+      result = instance.GetGFCC(y=np.zeros((4, 4)))
+      print(result)
+
     '''
 
     from spafe.features.gfcc import gfcc
@@ -690,6 +1172,20 @@ class AudiosHelper(object):
 
     References:
       - LFCC reference: http://citeseerx.ist.psu.edu/viewdoc/download?doi=10.1.1.63.8029&rep=rep1&type=pdf
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.AudioHelper import AudiosHelper
+
+      # Compute LFCC (linear-frequency cepstral coefficients) using spafe.
+      instance = AudiosHelper()
+
+      result = instance.GetLFCC(y=np.zeros((4, 4)))
+      print(result)
+
     '''
 
     from spafe.features.lfcc import lfcc
@@ -711,6 +1207,20 @@ class AudiosHelper(object):
 
     References:
       - Linear predictive coding (LPC) literature and implementations.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.AudioHelper import AudiosHelper
+
+      # Compute LPC coefficients using spafe.
+      instance = AudiosHelper()
+
+      result = instance.GetLPC(y=np.zeros((4, 4)))
+      print(result)
+
     '''
 
     from spafe.features.lpc import lpc
@@ -732,6 +1242,20 @@ class AudiosHelper(object):
 
     References:
       - LPCC and LP-based cepstral literature.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.AudioHelper import AudiosHelper
+
+      # Compute LPCC coefficients using spafe.
+      instance = AudiosHelper()
+
+      result = instance.GetLPCC(y=np.zeros((4, 4)))
+      print(result)
+
     '''
 
     from spafe.features.lpc import lpcc
@@ -753,6 +1277,20 @@ class AudiosHelper(object):
 
     References:
       - MFCC literature and implementations. See Milner & Shao (2006) and Librosa docs.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.AudioHelper import AudiosHelper
+
+      # Compute MFCC using spafe (not librosa's MFCC).
+      instance = AudiosHelper()
+
+      result = instance.GetMFCC(y=np.zeros((4, 4)))
+      print(result)
+
     '''
 
     from spafe.features.mfcc import mfcc
@@ -774,6 +1312,20 @@ class AudiosHelper(object):
 
     References:
       - IMFCC reference literature and spafe implementation.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.AudioHelper import AudiosHelper
+
+      # Compute IMFCC (inverse MFCC) using spafe.
+      instance = AudiosHelper()
+
+      result = instance.GetIMFCC(y=np.zeros((4, 4)))
+      print(result)
+
     '''
 
     from spafe.features.mfcc import imfcc
@@ -795,6 +1347,20 @@ class AudiosHelper(object):
 
     References:
       - MSRCC reference: http://www.apsipa.org/proceedings/2018/pdfs/0001945.pdf
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.AudioHelper import AudiosHelper
+
+      # Compute MSRCC features using spafe.
+      instance = AudiosHelper()
+
+      result = instance.GetMSRCC(y=np.zeros((4, 4)))
+      print(result)
+
     '''
 
     from spafe.features.msrcc import msrcc
@@ -816,6 +1382,20 @@ class AudiosHelper(object):
 
     References:
       - NGCC references and related publications.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.AudioHelper import AudiosHelper
+
+      # Compute NGCC features using spafe.
+      instance = AudiosHelper()
+
+      result = instance.GetNGCC(y=np.zeros((4, 4)))
+      print(result)
+
     '''
 
     from spafe.features.ngcc import ngcc
@@ -837,6 +1417,20 @@ class AudiosHelper(object):
 
     References:
       - PNCC implementation reference: https://github.com/supikiti/PNCC/blob/master/pncc.py
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.AudioHelper import AudiosHelper
+
+      # Compute PNCC features using spafe.
+      instance = AudiosHelper()
+
+      result = instance.GetPNCC(y=np.zeros((4, 4)))
+      print(result)
+
     '''
 
     from spafe.features.pncc import pncc
@@ -858,6 +1452,20 @@ class AudiosHelper(object):
 
     References:
       - PSRCC reference: http://www.apsipa.org/proceedings/2018/pdfs/0001945.pdf
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.AudioHelper import AudiosHelper
+
+      # Compute PSRCC features using spafe.
+      instance = AudiosHelper()
+
+      result = instance.GetPSRCC(y=np.zeros((4, 4)))
+      print(result)
+
     '''
 
     from spafe.features.psrcc import psrcc
@@ -879,6 +1487,23 @@ class AudiosHelper(object):
 
     References:
       - PLP literature and spafe usage notes.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.AudioHelper import AudiosHelper
+
+      # Compute PLP features using spafe.
+      instance = AudiosHelper()
+
+      result = instance.GetPLP(
+      y=np.zeros((4, 4)),
+      sr=16000,
+      )
+      print(result)
+
     '''
 
     from spafe.features.rplp import plp
@@ -900,6 +1525,23 @@ class AudiosHelper(object):
 
     References:
       - RPLP references and spafe implementation.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.AudioHelper import AudiosHelper
+
+      # Compute RPLP features using spafe.
+      instance = AudiosHelper()
+
+      result = instance.GetRPLP(
+      y=np.zeros((4, 4)),
+      sr=16000,
+      )
+      print(result)
+
     '''
 
     from spafe.features.rplp import rplp
@@ -921,6 +1563,20 @@ class AudiosHelper(object):
 
     References:
       - BFCC paper: https://asmp-eurasipjournals.springeropen.com/track/pdf/10.1186/s13636-017-0100-x
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.AudioHelper import AudiosHelper
+
+      # Return mean BFCC coefficients across time (per-coefficient mean).
+      instance = AudiosHelper()
+
+      result = instance.GetMeanBFCC(y=np.zeros((4, 4)))
+      print(result)
+
     '''
 
     from spafe.features.bfcc import bfcc
@@ -942,6 +1598,20 @@ class AudiosHelper(object):
 
     References:
       - GFCC reference: https://www.researchgate.net/publication/309149564_Robust_Speaker_Verification_Using_GFCC_Based_i-Vectors
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.AudioHelper import AudiosHelper
+
+      # Return mean GFCC coefficients across time.
+      instance = AudiosHelper()
+
+      result = instance.GetMeanGFCC(y=np.zeros((4, 4)))
+      print(result)
+
     '''
 
     from spafe.features.gfcc import gfcc
@@ -963,6 +1633,20 @@ class AudiosHelper(object):
 
     References:
       - LFCC reference: http://citeseerx.ist.psu.edu/viewdoc/download?doi=10.1.1.63.8029&rep=rep1&type=pdf
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.AudioHelper import AudiosHelper
+
+      # Return mean LFCC coefficients across time.
+      instance = AudiosHelper()
+
+      result = instance.GetMeanLFCC(y=np.zeros((4, 4)))
+      print(result)
+
     '''
 
     from spafe.features.lfcc import lfcc
@@ -984,6 +1668,20 @@ class AudiosHelper(object):
 
     References:
       - LPC refernece: https://superkogito.github.io/spafe/features/lpc.html
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.AudioHelper import AudiosHelper
+
+      # Return mean LPC coefficients across time.
+      instance = AudiosHelper()
+
+      result = instance.GetMeanLPC(y=np.zeros((4, 4)))
+      print(result)
+
     '''
 
     from spafe.features.lpc import lpc
@@ -1005,6 +1703,20 @@ class AudiosHelper(object):
 
     References:
       - LPCC literature on cepstral analysis.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.AudioHelper import AudiosHelper
+
+      # Return mean LPCC coefficients across time.
+      instance = AudiosHelper()
+
+      result = instance.GetMeanLPCC(y=np.zeros((4, 4)))
+      print(result)
+
     '''
 
     from spafe.features.lpc import lpcc
@@ -1027,6 +1739,20 @@ class AudiosHelper(object):
     References:
       - MFCC reference: https://spafe.readthedocs.io/en/latest/features/mfcc.html
       - Milner & Shao (2006) reference for MFCC reconstruction.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.AudioHelper import AudiosHelper
+
+      # Return mean MFCC coefficients (from spafe-mfcc) across time.
+      instance = AudiosHelper()
+
+      result = instance.GetMeanMFCC(y=np.zeros((4, 4)))
+      print(result)
+
     '''
 
     from spafe.features.mfcc import mfcc
@@ -1048,6 +1774,20 @@ class AudiosHelper(object):
 
     References:
       - IMFCC literature and spafe docs.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.AudioHelper import AudiosHelper
+
+      # Return mean IMFCC coefficients across time.
+      instance = AudiosHelper()
+
+      result = instance.GetMeanIMFCC(y=np.zeros((4, 4)))
+      print(result)
+
     '''
 
     from spafe.features.mfcc import imfcc
@@ -1069,6 +1809,20 @@ class AudiosHelper(object):
 
     References:
       - MSRCC reference: http://www.apsipa.org/proceedings/2018/pdfs/0001945.pdf
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.AudioHelper import AudiosHelper
+
+      # Return mean MSRCC coefficients across time.
+      instance = AudiosHelper()
+
+      result = instance.GetMeanMSRCC(y=np.zeros((4, 4)))
+      print(result)
+
     '''
 
     from spafe.features.msrcc import msrcc
@@ -1090,6 +1844,20 @@ class AudiosHelper(object):
 
     References:
       - NGCC references in the literature.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.AudioHelper import AudiosHelper
+
+      # Return mean NGCC coefficients across time.
+      instance = AudiosHelper()
+
+      result = instance.GetMeanNGCC(y=np.zeros((4, 4)))
+      print(result)
+
     '''
 
     from spafe.features.ngcc import ngcc
@@ -1111,6 +1879,20 @@ class AudiosHelper(object):
 
     References:
       - PNCC implementation: https://github.com/supikiti/PNCC/blob/master/pncc.py
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.AudioHelper import AudiosHelper
+
+      # Return mean PNCC coefficients across time.
+      instance = AudiosHelper()
+
+      result = instance.GetMeanPNCC(y=np.zeros((4, 4)))
+      print(result)
+
     '''
 
     from spafe.features.pncc import pncc
@@ -1132,6 +1914,20 @@ class AudiosHelper(object):
 
     References:
       - PSRCC reference: http://www.apsipa.org/proceedings/2018/pdfs/0001945.pdf
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.AudioHelper import AudiosHelper
+
+      # Return mean PSRCC coefficients across time.
+      instance = AudiosHelper()
+
+      result = instance.GetMeanPSRCC(y=np.zeros((4, 4)))
+      print(result)
+
     '''
 
     from spafe.features.psrcc import psrcc
@@ -1153,6 +1949,23 @@ class AudiosHelper(object):
 
     References:
       - PLP literature.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.AudioHelper import AudiosHelper
+
+      # Return mean PLP coefficients across time.
+      instance = AudiosHelper()
+
+      result = instance.GetMeanPLP(
+      y=np.zeros((4, 4)),
+      sr=16000,
+      )
+      print(result)
+
     '''
 
     from spafe.features.rplp import plp
@@ -1174,6 +1987,23 @@ class AudiosHelper(object):
 
     References:
       - RPLP and rasta-PLP references.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.AudioHelper import AudiosHelper
+
+      # Return mean RPLP coefficients across time.
+      instance = AudiosHelper()
+
+      result = instance.GetMeanRPLP(
+      y=np.zeros((4, 4)),
+      sr=16000,
+      )
+      print(result)
+
     '''
 
     from spafe.features.rplp import rplp
@@ -1192,6 +2022,20 @@ class AudiosHelper(object):
 
     Returns:
       dict: Dictionary with mean feature vectors for all available features.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.AudioHelper import AudiosHelper
+
+      # Compute all mean audio features available in this class.
+      instance = AudiosHelper()
+
+      result = instance.GetAllMeanAudioFeatures(y=np.zeros((4, 4)))
+      print(result)
+
     '''
 
     d = {
@@ -1216,7 +2060,7 @@ class AudiosHelper(object):
       "MeanLPC"              : self.GetMeanLPC(y, sr),
       "MeanLPCC"             : self.GetMeanLPCC(y, sr),
       "MeanMFCC"             : self.GetMeanMFCC(y, sr),
-    # "MeanIMFCC" : self.GetMeanIMFCC(y, sr),
+      # "MeanIMFCC" : self.GetMeanIMFCC(y, sr),
       "MeanMSRCC"            : self.GetMeanMSRCC(y, sr),
       "MeanNGCC"             : self.GetMeanNGCC(y, sr),
       "MeanPNCC"             : self.GetMeanPNCC(y, sr),
@@ -1241,6 +2085,25 @@ class AudiosHelper(object):
 
     References:
       - Parselmouth (Praat bindings) documentation: https://parselmouth.readthedocs.io/en/stable/
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.AudioHelper import AudiosHelper
+
+      # Extract voice features (pitch, jitter, shimmer, HNR, MFCC means) using parselmouth (Praat bindin...
+      instance = AudiosHelper()
+
+      result = instance.ExtractAudioFeaturesViaParselmouth(
+      voiceSample=np.zeros((4, 4)),
+      f0Min=0.5,
+      f0Max=0.5,
+      unit="example",
+      )
+      print(result)
+
     '''
 
     import parselmouth
@@ -1329,8 +2192,17 @@ class AudiosHelper(object):
     Returns:
       str: The path the audio was written to.
 
-    Examples:
-      AudiosHelper.SaveAudio(waveform, 16000, "out/sample.wav")
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.AudioHelper import AudiosHelper
+
+      audio = AudiosHelper()
+      waveform = np.sin(np.linspace(0, 2 * np.pi, 16000))
+      audio.SaveAudio(waveform, 16000, "out/sample.wav")
+
     '''
 
     # Import the writer lazily so the module imports without soundfile.
@@ -1369,8 +2241,17 @@ class AudiosHelper(object):
     Returns:
       matplotlib.figure.Figure: The generated figure (closed after saving when outputPath is given).
 
-    Examples:
-      AudiosHelper.PlotWaveform(y, sr=22050, outputPath="figs/")
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.AudioHelper import AudiosHelper
+
+      audio = AudiosHelper()
+      y = np.sin(np.linspace(0, 2 * np.pi, 16000))
+      audio.PlotWaveform(y, sr=22050, outputPath="figs/waveform.png")
+
     '''
 
     # Import matplotlib lazily to keep module import light.
@@ -1416,8 +2297,18 @@ class AudiosHelper(object):
     Raises:
       ValueError: If either sample rate is not positive.
 
-    Examples:
-      resampled = AudiosHelper.ResampleAudio(y, 48000, 16000)
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.AudioHelper import AudiosHelper
+
+      audio = AudiosHelper()
+      y = np.sin(np.linspace(0, 2 * np.pi, 16000))
+      resampled = audio.ResampleAudio(y, 48000, 16000)
+      print(resampled.shape)
+
     '''
 
     # Import librosa lazily (optional dependency).
@@ -1450,8 +2341,19 @@ class AudiosHelper(object):
     Raises:
       ValueError: If either input is empty.
 
-    Examples:
-      snr = AudiosHelper.CalculateAudioSNR(clean, clean - noisy)
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.AudioHelper import AudiosHelper
+
+      audio = AudiosHelper()
+      clean = np.sin(np.linspace(0, 2 * np.pi, 16000))
+      noisy = clean + 0.01
+      snr = audio.CalculateAudioSNR(clean, clean - noisy)
+      print(snr)
+
     '''
 
     # Validate the inputs.
@@ -1487,6 +2389,20 @@ class AudiosHelper(object):
 
     Returns:
       numpy.ndarray: Mel spectrogram image with shape (numMels, outFrames, 3) if axisLast is True, else (3, numMels, outFrames).
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import numpy as np
+      from HMB.AudioHelper import AudiosHelper
+
+      # Generate a Mel spectrogram image (2D numpy array) from audio time series.
+      instance = AudiosHelper()
+
+      result = instance.GetMelImage(y=np.zeros((4, 4)))
+      print(result)
+
     '''
 
     import librosa.feature
@@ -1514,10 +2430,6 @@ class AudiosHelper(object):
     return melImage
 
 
-# ---------------------------------------------------------------------------
-# additions: segmentation, spectrograms, and metadata. librosa stays
-# optional; the pure-numpy paths cover the basics.
-# ---------------------------------------------------------------------------
 def SplitAudio(audioPath, method="silence", minSilence=0.4, minSegment=0.5, topDb=30):
   r'''
   Silence-based segmentation of an audio file.
@@ -1539,7 +2451,17 @@ def SplitAudio(audioPath, method="silence", minSilence=0.4, minSegment=0.5, topD
   Raises:
     ValueError: When the file cannot be read or librosa is unavailable.
 
-  Examples:'''
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.AudioHelper import SplitAudio
+
+    # Silence-based segmentation of an audio file.
+    result = SplitAudio(audioPath="path/to/input")
+    print(result)
+
+  '''
   try:
     import librosa
   except ImportError:
@@ -1575,8 +2497,13 @@ def ComputeSpectrogram(audioPath, nFFT=2048, hopLength=512, kind="mel"):
   Raises:
     ValueError: When the file cannot be read or librosa is unavailable.
 
-  Examples:
-    >>> ComputeSpectrogram("missing.wav")  # doctest: +SKIP
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.AudioHelper import ComputeSpectrogram
+    ComputeSpectrogram("missing.wav")
+
   '''
   try:
     import librosa
@@ -1607,7 +2534,17 @@ def AudioFileInfo(audioPath):
   Raises:
     ValueError: When the file cannot be read (WAV via the wave module; other formats need librosa).
 
-  Examples:'''
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.AudioHelper import AudioFileInfo
+
+    # Duration, channels, and sample rate of an audio file.
+    result = AudioFileInfo(audioPath="path/to/input")
+    print(result)
+
+  '''
   import wave
   if (audioPath.lower().endswith(".wav")):
     with wave.open(str(audioPath), "rb") as handle:
@@ -1626,4 +2563,5 @@ def AudioFileInfo(audioPath):
     raise ValueError("AudioFileInfo needs librosa for non-WAV files (pip install hmb-helpers[audio]).")
   waveform, sampleRate = librosa.load(audioPath, sr=None, mono=False)
   channels = 1 if (waveform.ndim == 1) else waveform.shape[0]
-  return {"duration": round(waveform.shape[-1] / sampleRate, 3), "channels": channels, "sampleRate": sampleRate, "frames": int(waveform.shape[-1])}
+  return {"duration": round(waveform.shape[-1] / sampleRate, 3), "channels": channels, "sampleRate": sampleRate,
+          "frames"  : int(waveform.shape[-1])}

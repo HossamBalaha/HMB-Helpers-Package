@@ -1,20 +1,37 @@
-import argparse, splitfolders, os, torch, timm
+import argparse
 import numpy as np
+import os
 import pandas as pd
+import splitfolders
+import timm
+import torch
 import torch.nn as nn
-from torchvision import transforms
-from torch.utils.data import DataLoader
 from torch.optim.lr_scheduler import CosineAnnealingLR
-from HMB.Utils import DumpJsonFile
-from HMB.PyTorchHelper import GetOptimizer, LoadPyTorchDict
-from HMB.Initializations import IgnoreWarnings, DoRandomSeeding
-from HMB.PyTorchTrainingPipeline import TrainEvaluateClassificationModel, GenericImageryEvaluatePredictPlotSubset
+from torch.utils.data import DataLoader
+from torchvision import transforms
+
 from HMB.DatasetsHelper import PyTorchCustomDataset
-from HMB.Utils import fprint
+from HMB.Initializations import DoRandomSeeding
+from HMB.LoggingHelper import fprint
+from HMB.PyTorchHelper import GetOptimizer, LoadPyTorchDict
+from HMB.PyTorchTrainingPipeline import TrainEvaluateClassificationModel, GenericImageryEvaluatePredictPlotSubset
+from HMB.SerializationHelper import DumpJsonFile
 
 
 # Define a function to parse command line arguments for training configuration.
 def GetArgs():
+  r'''
+  Create an argument parser with a short description.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    # Create an argument parser with a short description (called inside its enclosing scope).
+    result = GetArgs()
+    print(result)
+
+  '''
   # Create an argument parser with a short description.
   parser = argparse.ArgumentParser(description="Fine-tune on custom dataset")
   # Add argument for dataset directory path.
@@ -197,6 +214,7 @@ def ValidateArgs(args):
   Raises informative exceptions for invalid values and adjusts a couple of
   settings (for example falling back to CPU if CUDA isn't available).
   Returns the (possibly modified) args object.
+
   '''
 
   # Ensure dataDir is a string and not empty.
@@ -376,6 +394,23 @@ def CreateTimmDataLoaders(
   splitTrainFolder=None,
   splitValFolder=None
 ):
+  r'''
+  Create a timm model instance to query its data configuration.
+
+  Parameters:
+    args (Any): Value supplied by the caller.
+    splitTrainFolder (Any, Optional): Value supplied by the caller. Default is None.
+    splitValFolder (Any, Optional): Value supplied by the caller. Default is None.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    # Create a timm model instance to query its data configuration (called inside its enclosing scope).
+    result = CreateTimmDataLoaders(args=None)
+    print(result)
+
+  '''
   # Create a timm model instance to query its data configuration.
   model = timm.create_model(args.modelName, pretrained=True)
   # Resolve the model-specific data configuration from timm.
@@ -442,6 +477,21 @@ def CreateTimmDataLoaders(
 
 # Create and configure the timm model for the current task.
 def CreateModel(args):
+  r'''
+  Notify that model creation has started.
+
+  Parameters:
+    args (Any): Value supplied by the caller.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    # Notify that model creation has started (called inside its enclosing scope).
+    result = CreateModel(args=None)
+    print(result)
+
+  '''
   # Notify that model creation has started.
   fprint("Creating model...")
   # Instantiate the timm model with the requested number of classes.
@@ -453,6 +503,18 @@ def CreateModel(args):
 
 # Main entry point for script execution.
 def MainTrain():
+  r'''
+  Parse command line arguments into the args variable.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    # Parse command line arguments into the args variable (called inside its enclosing scope).
+    result = MainTrain()
+    print(result)
+
+  '''
   # Parse command line arguments into the args variable.
   args = GetArgs()
   # Validate and possibly normalize args early.
@@ -552,7 +614,7 @@ def MainTrain():
     trainLoader=trainLoader,  # DataLoader for training data.
     valLoader=valLoader,  # DataLoader for validation data.
     resumeFromCheckpoint=args.resumeFromCheckpoint,  # Whether to resume training from a checkpoint.
-  # Path to save the final model after training.
+    # Path to save the final model after training.
     finalModelStoragePath=os.path.join(args.outputDir, "LastModel.pth"),
     verbose=args.verbose,  # Verbosity flag to control logging.
     judgeBy=args.judgeBy,  # Criterion to judge the best model (val_loss, val_accuracy, or both).
@@ -582,6 +644,23 @@ def CreateTimmPredictCallable(model, transform, device, imageSize):
     imagePath=None,
     trueClassName=None
   ):
+    r'''
+    Convert the input HWC numpy image to a PIL Image for transformation.
+
+    Parameters:
+      img (Any): Value supplied by the caller.
+      imagePath (Any, Optional): Value supplied by the caller. Default is None.
+      trueClassName (Any, Optional): Value supplied by the caller. Default is None.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      # Convert the input HWC numpy image to a PIL Image for transformation (called inside its enclosing scope).
+      result = PredictCallable(img=None)
+      print(result)
+
+    '''
     # Convert the input HWC numpy image to a PIL Image for transformation.
     # Resize the image to the expected input size for the model using the provided transform.
     from PIL import Image
@@ -598,6 +677,18 @@ def CreateTimmPredictCallable(model, transform, device, imageSize):
 
 
 def MainTest():
+  r'''
+  Parse and validate arguments as in MainTrain.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    # Parse and validate arguments as in MainTrain (called inside its enclosing scope).
+    result = MainTest()
+    print(result)
+
+  '''
   # Parse and validate arguments as in MainTrain.
   args = GetArgs()
   args = ValidateArgs(args)

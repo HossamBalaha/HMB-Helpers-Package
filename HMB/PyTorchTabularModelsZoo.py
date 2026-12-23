@@ -1,35 +1,36 @@
+r'''
+Helper module of the HMB Helpers Package covering py torch tabular models zoo.
+
+'''
+
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
 # PyTorchTabularModelsZoo: Models for Tabular Data Classification.
 #
-# This module provides a collection of neural network architectures specifically designed
+# This module provides a collection of neural network architectures specifically designed.
 # for tabular data classification tasks, such as phishing detection, fraud analysis,
-# and structured data prediction. All models accept 2D feature tensors and produce
+# and structured data prediction. All models accept 2D feature tensors and produce.
 # classification logits with a consistent interface.
 #
-# ================================================================================
-# TABULAR DATA COMPATIBILITY
-# ================================================================================
+# TABULAR DATA COMPATIBILITY.
 #
 # All models in this zoo are designed for tabular data with the following contract:
 #
-# Input: torch.Tensor of shape (batch_size, inputSize)
+# Input: torch.Tensor of shape (batch_size, inputSize).
 # - Each row represents one sample (e.g., one URL, one transaction).
 # - Each column represents one numeric feature (e.g., URL length, domain age).
 # - Features should be preprocessed: normalized, encoded, and missing values handled.
 #
-# Output: torch.Tensor of shape (batch_size, numClasses)
+# Output: torch.Tensor of shape (batch_size, numClasses).
 # - Raw logits (unnormalized scores) for each class.
 # - Apply torch.softmax(logits, dim=1) to obtain class probabilities.
 # - Apply torch.argmax(logits, dim=1) to obtain predicted class indices.
 #
-# ================================================================================
-# MODEL CATEGORIES
-# ================================================================================
+# MODEL CATEGORIES.
 #
-# 1. NATIVE TABULAR MODELS (Recommended for most tasks)
+# 1. NATIVE TABULAR MODELS (Recommended for most tasks).
 # These architectures were explicitly designed for feature-vector inputs:
 #
 # - MLPModel: Baseline multi-layer perceptron with BatchNorm and Dropout.
@@ -42,7 +43,7 @@ import torch.nn.functional as F
 # - DeepCrossNetwork: Polynomial feature crossing via cross layers + deep MLP.
 # - ResNetTabularModel: Residual blocks enable deeper tabular networks without vanishing gradients.
 #
-# 2. ADAPTED MODELS (Tabular via sequence/graph interpretation)
+# 2. ADAPTED MODELS (Tabular via sequence/graph interpretation).
 # These models were originally designed for other domains but work with tabular data:
 #
 # - TCNModel: Treats feature vector as 1D sequence; uses causal convolutions.
@@ -58,7 +59,7 @@ import torch.nn.functional as F
 # - Option B: Construct feature-graph using correlation matrix: corr = np.corrcoef(X.T).
 # - Option C: Construct sample-graph using k-NN in feature space.
 #
-# 3. UTILITY MODELS (Specialized tabular workflows)
+# 3. UTILITY MODELS (Specialized tabular workflows).
 # These support advanced tabular learning paradigms:
 #
 # - VAEAnomalyDetector: Unsupervised anomaly detection via reconstruction error.
@@ -73,45 +74,41 @@ import torch.nn.functional as F
 # - ContrastiveClassifier: Two-stage workflow: pretrain encoder, then attach classification head.
 # Output: (batch_size, numClasses) logits for fine-tuning.
 #
-# ================================================================================
-# USAGE EXAMPLES FOR PHISHING DETECTION
-# ================================================================================
+# USAGE EXAMPLES FOR PHISHING DETECTION.
 #
 # # Basic classification workflow:
-# import torch
-# import torch.nn.functional as F
+# import torch.
+# import torch.nn.functional as F.
 #
-# # Load your tabular features (e.g., from CIC-Trap4Phish-2025 dataset)
-# # X: numpy array or pandas DataFrame of shape (num_samples, 100)
+# # Load your tabular features (e.g., from CIC-Trap4Phish-2025 dataset).
+# # X: numpy array or pandas DataFrame of shape (num_samples, 100).
 # # y: numpy array of shape (num_samples,) with class labels {0, 1}
 #
-# # Convert to PyTorch tensors
-# x = torch.tensor(X, dtype=torch.float32) # Shape: (num_samples, 100)
-# y = torch.tensor(y, dtype=torch.long) # Shape: (num_samples,)
+# # Convert to PyTorch tensors.
+# x = torch.tensor(X, dtype=torch.float32) # Shape: (num_samples, 100).
+# y = torch.tensor(y, dtype=torch.long) # Shape: (num_samples,).
 #
-# # Instantiate a model via factory
-# model = GetModel("TabTransformerModel", inputSize=100, numClasses=2)
+# # Instantiate a model via factory.
+# model = GetModel("TabTransformerModel", inputSize=100, numClasses=2).
 #
-# # Forward pass: get logits
-# logits = model(x) # Shape: (num_samples, 2)
+# # Forward pass: get logits.
+# logits = model(x) # Shape: (num_samples, 2).
 #
-# # Convert to probabilities and predictions
-# probs = F.softmax(logits, dim=1)
-# predictions = torch.argmax(probs, dim=1)
+# # Convert to probabilities and predictions.
+# probs = F.softmax(logits, dim=1).
+# predictions = torch.argmax(probs, dim=1).
 #
-# # Compute loss for training
-# loss = F.cross_entropy(logits, y)
+# # Compute loss for training.
+# loss = F.cross_entropy(logits, y).
 #
-# # For GNN models, provide adjacency matrix (optional for tabular fallback)
-# # Example: correlation-based feature graph
-# import numpy as np
-# corr = np.corrcoef(X.T) # Feature correlation matrix
-# adj = torch.tensor(np.abs(corr) > 0.3, dtype=torch.float32) # Thresholded adjacency
-# logits = model(x, adj=adj) # GNN forward pass with graph structure
+# # For GNN models, provide adjacency matrix (optional for tabular fallback).
+# # Example: correlation-based feature graph.
+# import numpy as np.
+# corr = np.corrcoef(X.T) # Feature correlation matrix.
+# adj = torch.tensor(np.abs(corr) > 0.3, dtype=torch.float32) # Thresholded adjacency.
+# logits = model(x, adj=adj) # GNN forward pass with graph structure.
 #
-# ================================================================================
-# TRAINING RECOMMENDATIONS
-# ================================================================================
+# TRAINING RECOMMENDATIONS.
 #
 # 1. Data Preprocessing:
 # - Normalize numeric features to zero mean, unit variance.
@@ -133,9 +130,7 @@ import torch.nn.functional as F
 # - Use stratified k-fold cross-validation for robust performance estimation.
 # - Monitor calibration error if probability thresholds matter for deployment.
 #
-# ================================================================================
-# EXTENDING THE MODEL ZOO
-# ================================================================================
+# EXTENDING THE MODEL ZOO.
 #
 # To add a new tabular model:
 #
@@ -157,7 +152,7 @@ import torch.nn.functional as F
 #
 # def __init__(self, inputSize: int, numClasses: int, customParam: float = 0.1):
 # if (inputSize <= 0):
-# raise ValueError(f"inputSize must be positive, got {inputSize}")
+# raise ValueError(f"inputSize must be positive, got {inputSize}").
 # super(NewTabularModel, self).__init__
 # # ... model definition ...
 #
@@ -165,11 +160,11 @@ import torch.nn.functional as F
 # # Expects x: Tensor of shape (batch_size, inputSize).
 # # Returns logits: Tensor of shape (batch_size, numClasses).
 # # ... forward implementation ...
-# return logits
+# return logits.
 #
 # # Then add to GetModel:
 # if (name == "NewTabular"):
-# return NewTabularModel(inputSize, numClasses)
+# return NewTabularModel(inputSize, numClasses).
 
 AVAILABLE_MODELS = [
   "MLPModel",  # Baseline multi-layer perceptron with BatchNorm and Dropout.
@@ -198,9 +193,46 @@ class MLPModel(nn.Module):
     numClasses (int): Number of output classes.
     hiddenSizes (list[int] or None): Hidden layer sizes. If None defaults are used.
     dropout (float): Dropout probability applied after activations.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchTabularModelsZoo import MLPModel
+
+    # Multi-layer perceptron for tabular classification.
+    instance = MLPModel(
+      inputSize=256,
+      numClasses=2,
+    )
+
+    result = instance(x=torch.zeros(2, 4))
+    print(result)
+
   '''
 
   def __init__(self, inputSize: int, numClasses: int, hiddenSizes=None, dropout: float = 0.2):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      inputSize (int): Value supplied by the caller.
+      numClasses (int): Value supplied by the caller.
+      hiddenSizes (Any, Optional): Value supplied by the caller. Default is None.
+      dropout (float, Optional): Value supplied by the caller. Default is 0.2.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchTabularModelsZoo import MLPModel
+
+      # Initialize the mlp model instance.
+      instance = MLPModel(inputSize=1, numClasses=1)
+      print(instance)
+
+    '''
     # Validate input parameters to prevent silent failures.
     if (inputSize <= 0):
       raise ValueError(f"inputSize must be positive, got {inputSize}")
@@ -246,6 +278,23 @@ class MLPModel(nn.Module):
 
     Returns:
       the result of `net(...)`.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchTabularModelsZoo import MLPModel
+
+      # Execute ``forward``.
+      instance = MLPModel(
+      inputSize=256,
+      numClasses=2,
+      )
+
+      result = instance(x=torch.zeros(2, 4))
+      print(result)
+
     '''
 
     # Ensure input is float tensor.
@@ -265,10 +314,48 @@ class TCNModel(nn.Module):
     channels (list[int] or None): Channel sizes for convolutional blocks.
     kernelSize (int): Kernel size for Conv1d layers.
     dropout (float): Dropout probability.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchTabularModelsZoo import TCNModel
+
+    # Temporal convolutional network style model for tabular data treated as a 1D sequence of features...
+    instance = TCNModel(
+      inputSize=256,
+      numClasses=2,
+    )
+
+    result = instance(x=torch.zeros(2, 4))
+    print(result)
+
   '''
 
   # Initialize the TCN with input size and number of classes.
   def __init__(self, inputSize: int, numClasses: int, channels=None, kernelSize: int = 3, dropout: float = 0.2):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      inputSize (int): Value supplied by the caller.
+      numClasses (int): Value supplied by the caller.
+      channels (Any, Optional): Value supplied by the caller. Default is None.
+      kernelSize (int, Optional): Value supplied by the caller. Default is 3.
+      dropout (float, Optional): Value supplied by the caller. Default is 0.2.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchTabularModelsZoo import TCNModel
+
+      # Initialize the tcn model instance.
+      instance = TCNModel(inputSize=1, numClasses=1)
+      print(instance)
+
+    '''
     # Call superclass constructor.
     super(TCNModel, self).__init__()
     # Set default channels when None.
@@ -313,6 +400,23 @@ class TCNModel(nn.Module):
 
     Returns:
       the result of `fc(...)`.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchTabularModelsZoo import TCNModel
+
+      # Execute ``forward``.
+      instance = TCNModel(
+      inputSize=256,
+      numClasses=2,
+      )
+
+      result = instance(x=torch.zeros(2, 4))
+      print(result)
+
     '''
 
     # Expects x: Tensor of shape (batch_size, inputSize).
@@ -338,11 +442,49 @@ class TabTransformerModel(nn.Module):
     embedDim (int): Embedding dimension for each feature token.
     numHeads (int): Number of attention heads.
     numLayers (int): Number of Transformer encoder layers.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchTabularModelsZoo import TabTransformerModel
+
+    # Transformer-based model that embeds each numeric feature as a token and applies a Transformer en...
+    instance = TabTransformerModel(
+      inputSize=256,
+      numClasses=2,
+    )
+
+    result = instance(x=torch.zeros(2, 4))
+    print(result)
+
   '''
 
   # Initialize the TabTransformer with input size and number of classes.
   # Each input feature is embedded separately and treated as a token.
   def __init__(self, inputSize: int, numClasses: int, embedDim: int = 64, numHeads: int = 4, numLayers: int = 2):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      inputSize (int): Value supplied by the caller.
+      numClasses (int): Value supplied by the caller.
+      embedDim (int, Optional): Value supplied by the caller. Default is 64.
+      numHeads (int, Optional): Value supplied by the caller. Default is 4.
+      numLayers (int, Optional): Value supplied by the caller. Default is 2.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchTabularModelsZoo import TabTransformerModel
+
+      # Initialize the tab transformer model instance.
+      instance = TabTransformerModel(inputSize=1, numClasses=1)
+      print(instance)
+
+    '''
     # Call superclass constructor.
     super(TabTransformerModel, self).__init__()
     # Embed each feature dimension independently into embedDim space.
@@ -370,6 +512,23 @@ class TabTransformerModel(nn.Module):
 
     Returns:
       the result of `classifier(...)`.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchTabularModelsZoo import TabTransformerModel
+
+      # Execute ``forward``.
+      instance = TabTransformerModel(
+      inputSize=256,
+      numClasses=2,
+      )
+
+      result = instance(x=torch.zeros(2, 4))
+      print(result)
+
     '''
 
     # Ensure input is float tensor.
@@ -402,12 +561,51 @@ class FTTransformerModel(nn.Module):
     numHeads (int): Number of attention heads.
     numLayers (int): Number of Transformer layers.
     dropout (float): Dropout probability inside Transformer layers.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchTabularModelsZoo import FTTransformerModel
+
+    # Lightweight FT-Transformer style model embedding each feature as a token.
+    instance = FTTransformerModel(
+      inputSize=256,
+      numClasses=2,
+    )
+
+    result = instance(x=torch.zeros(2, 4))
+    print(result)
+
   '''
 
   def __init__(
     self, inputSize: int, numClasses: int, embedDim: int = 64,
     numHeads: int = 4, numLayers: int = 2, dropout: float = 0.1
   ):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      inputSize (int): Value supplied by the caller.
+      numClasses (int): Value supplied by the caller.
+      embedDim (int, Optional): Value supplied by the caller. Default is 64.
+      numHeads (int, Optional): Value supplied by the caller. Default is 4.
+      numLayers (int, Optional): Value supplied by the caller. Default is 2.
+      dropout (float, Optional): Value supplied by the caller. Default is 0.1.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchTabularModelsZoo import FTTransformerModel
+
+      # Initialize the ft transformer model instance.
+      instance = FTTransformerModel(inputSize=1, numClasses=1)
+      print(instance)
+
+    '''
     super(FTTransformerModel, self).__init__()
     # Per-feature projection to token embeddings (treat each scalar as a token).
     self.feature_embed = nn.Linear(1, embedDim)
@@ -434,6 +632,23 @@ class FTTransformerModel(nn.Module):
 
     Returns:
       the result of `classifier(...)`.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchTabularModelsZoo import FTTransformerModel
+
+      # Execute ``forward``.
+      instance = FTTransformerModel(
+      inputSize=256,
+      numClasses=2,
+      )
+
+      result = instance(x=torch.zeros(2, 4))
+      print(result)
+
     '''
 
     # X: (batch, features).
@@ -465,9 +680,46 @@ class GANDALFModel(nn.Module):
     numClasses (int): Number of output classes.
     hidden (int): Hidden size of the shared encoder.
     gate_hidden (int): Hidden size of the gate network.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchTabularModelsZoo import GANDALFModel
+
+    # GANDALF-inspired gated feature learning model.
+    instance = GANDALFModel(
+      inputSize=256,
+      numClasses=2,
+    )
+
+    result = instance(x=torch.zeros(2, 4))
+    print(result)
+
   '''
 
   def __init__(self, inputSize: int, numClasses: int, hidden: int = 128, gate_hidden: int = 64):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      inputSize (int): Value supplied by the caller.
+      numClasses (int): Value supplied by the caller.
+      hidden (int, Optional): Value supplied by the caller. Default is 128.
+      gate_hidden (int, Optional): Value supplied by the caller. Default is 64.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchTabularModelsZoo import GANDALFModel
+
+      # Initialize the gandalf model instance.
+      instance = GANDALFModel(inputSize=1, numClasses=1)
+      print(instance)
+
+    '''
     super(GANDALFModel, self).__init__()
     # Per-feature gating network (applied to each scalar feature).
     self.gate = nn.Sequential(nn.Linear(1, gate_hidden), nn.ReLU(), nn.Linear(gate_hidden, 1), nn.Sigmoid())
@@ -487,6 +739,23 @@ class GANDALFModel(nn.Module):
 
     Returns:
       the result of `classifier(...)`.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchTabularModelsZoo import GANDALFModel
+
+      # Execute ``forward``.
+      instance = GANDALFModel(
+      inputSize=256,
+      numClasses=2,
+      )
+
+      result = instance(x=torch.zeros(2, 4))
+      print(result)
+
     '''
 
     # X: (batch, features).
@@ -514,6 +783,23 @@ class HybridCNNTransformerModel(nn.Module):
   Parameters:
     inputSize (int): Number of input features.
     numClasses (int): Number of output classes.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchTabularModelsZoo import HybridCNNTransformerModel
+
+    # Hybrid CNN + Transformer model for tabular inputs treated as feature sequences.
+    instance = HybridCNNTransformerModel(
+      inputSize=256,
+      numClasses=2,
+    )
+
+    result = instance(x=torch.zeros(2, 4))
+    print(result)
+
   '''
 
   def __init__(
@@ -521,6 +807,30 @@ class HybridCNNTransformerModel(nn.Module):
     kernelSize=3, embedDim=128, numHeads=4,
     numLayers=2, dropout=0.2
   ):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      inputSize (int): Value supplied by the caller.
+      numClasses (int): Value supplied by the caller.
+      cnnChannels (Any, Optional): Value supplied by the caller. Default is None.
+      kernelSize (Any, Optional): Value supplied by the caller. Default is 3.
+      embedDim (Any, Optional): Value supplied by the caller. Default is 128.
+      numHeads (Any, Optional): Value supplied by the caller. Default is 4.
+      numLayers (Any, Optional): Value supplied by the caller. Default is 2.
+      dropout (Any, Optional): Value supplied by the caller. Default is 0.2.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchTabularModelsZoo import HybridCNNTransformerModel
+
+      # Initialize the hybrid cnn transformer model instance.
+      instance = HybridCNNTransformerModel(inputSize=1, numClasses=1)
+      print(instance)
+
+    '''
     super(HybridCNNTransformerModel, self).__init__()
     # Convolutional front-end.
     if (cnnChannels is None):
@@ -557,6 +867,23 @@ class HybridCNNTransformerModel(nn.Module):
 
     Returns:
       the result of `classifier(...)`.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchTabularModelsZoo import HybridCNNTransformerModel
+
+      # Execute ``forward``.
+      instance = HybridCNNTransformerModel(
+      inputSize=256,
+      numClasses=2,
+      )
+
+      result = instance(x=torch.zeros(2, 4))
+      print(result)
+
     '''
 
     # Expects x: Tensor of shape (batch_size, inputSize).
@@ -590,9 +917,42 @@ class VAEAnomalyDetector(nn.Module):
     inputSize (int): Number of input features.
     latentDim (int): Dimensionality of latent representation.
     hiddenSizes (list[int] or None): Hidden sizes for encoder/decoder.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchTabularModelsZoo import VAEAnomalyDetector
+
+    # Variational autoencoder for anomaly detection on tabular features.
+    instance = VAEAnomalyDetector(inputSize=256)
+
+    result = instance(x=torch.zeros(2, 4))
+    print(result)
+
   '''
 
   def __init__(self, inputSize: int, latentDim: int = 32, hiddenSizes=None):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      inputSize (int): Value supplied by the caller.
+      latentDim (int, Optional): Value supplied by the caller. Default is 32.
+      hiddenSizes (Any, Optional): Value supplied by the caller. Default is None.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchTabularModelsZoo import VAEAnomalyDetector
+
+      # Initialize the vae anomaly detector instance.
+      instance = VAEAnomalyDetector(inputSize=1)
+      print(instance)
+
+    '''
     super(VAEAnomalyDetector, self).__init__()
     # Set default hidden sizes when not provided.
     if (hiddenSizes is None):
@@ -639,6 +999,23 @@ class VAEAnomalyDetector(nn.Module):
 
     Returns:
       torch.Tensor: Sampled latent tensor.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchTabularModelsZoo import VAEAnomalyDetector
+
+      # Reparameterization trick to sample z ~ N(mu, sigma^2) from parameters.
+      instance = VAEAnomalyDetector(inputSize=256)
+
+      result = instance.reparameterize(
+      mu=torch.zeros(2, 4),
+      logvar=torch.zeros(2, 4),
+      )
+      print(result)
+
     '''
     # Compute standard deviation from log-variance.
     std = (0.5 * logvar).exp()
@@ -659,6 +1036,20 @@ class VAEAnomalyDetector(nn.Module):
 
     Returns:
       a sequence.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchTabularModelsZoo import VAEAnomalyDetector
+
+      # Execute ``forward``.
+      instance = VAEAnomalyDetector(inputSize=256)
+
+      result = instance(x=torch.zeros(2, 4))
+      print(result)
+
     '''
 
     # Ensure input is float tensor.
@@ -686,6 +1077,20 @@ class VAEAnomalyDetector(nn.Module):
 
     Returns:
       torch.Tensor: Per-sample MSE reconstruction error of shape (batch,).
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchTabularModelsZoo import VAEAnomalyDetector
+
+      # Compute per-sample reconstruction error used for anomaly scoring.
+      instance = VAEAnomalyDetector(inputSize=256)
+
+      result = instance.reconstruction_error(x=torch.zeros(2, 4))
+      print(result)
+
     '''
     # Execute forward pass to obtain reconstruction.
     recon, mu, logvar = self.forward(x)
@@ -703,9 +1108,45 @@ class VAEClassifier(nn.Module):
     inputSize (int): Number of input features.
     numClasses (int): Number of output classes.
     latentDim (int): Dimensionality of the VAE latent space.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchTabularModelsZoo import VAEClassifier
+
+    # Hybrid model combining a VAE for feature learning with a classifier head.
+    instance = VAEClassifier(
+      inputSize=256,
+      numClasses=2,
+    )
+
+    result = instance(x=torch.zeros(2, 4))
+    print(result)
+
   '''
 
   def __init__(self, inputSize: int, numClasses: int, latentDim: int = 32):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      inputSize (int): Value supplied by the caller.
+      numClasses (int): Value supplied by the caller.
+      latentDim (int, Optional): Value supplied by the caller. Default is 32.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchTabularModelsZoo import VAEClassifier
+
+      # Initialize the vae classifier instance.
+      instance = VAEClassifier(inputSize=1, numClasses=1)
+      print(instance)
+
+    '''
     super(VAEClassifier, self).__init__()
     self.vae = VAEAnomalyDetector(inputSize, latentDim)
     self.classifier = nn.Linear(inputSize, numClasses)
@@ -721,6 +1162,23 @@ class VAEClassifier(nn.Module):
 
     Returns:
       the result of `classifier(...)`.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchTabularModelsZoo import VAEClassifier
+
+      # Execute ``forward``.
+      instance = VAEClassifier(
+      inputSize=256,
+      numClasses=2,
+      )
+
+      result = instance(x=torch.zeros(2, 4))
+      print(result)
+
     '''
 
     recon, mu, logvar = self.vae(x)
@@ -728,10 +1186,46 @@ class VAEClassifier(nn.Module):
 
 
 class ContrastiveEncoder(nn.Module):
-  '''Lightweight encoder + projection head for contrastive pretraining (SimCLR style).
-  Outputs normalized embeddings and a projection vector suitable for contrastive loss.'''
+  r'''
+  Lightweight encoder + projection head for contrastive pretraining (SimCLR style).
+  Outputs normalized embeddings and a projection vector suitable for contrastive loss.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchTabularModelsZoo import ContrastiveEncoder
+
+    # Lightweight encoder + projection head for contrastive pretraining (SimCLR style).
+    instance = ContrastiveEncoder(inputSize=256)
+
+    result = instance(x=torch.zeros(2, 4))
+    print(result)
+
+  '''
 
   def __init__(self, inputSize: int, embDim: int = 128, projDim: int = 64, hiddenSizes=None):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      inputSize (int): Value supplied by the caller.
+      embDim (int, Optional): Value supplied by the caller. Default is 128.
+      projDim (int, Optional): Value supplied by the caller. Default is 64.
+      hiddenSizes (Any, Optional): Value supplied by the caller. Default is None.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchTabularModelsZoo import ContrastiveEncoder
+
+      # Initialize the contrastive encoder instance.
+      instance = ContrastiveEncoder(inputSize=1)
+      print(instance)
+
+    '''
     super(ContrastiveEncoder, self).__init__()
     # Set default hidden sizes when not provided.
     if (hiddenSizes is None):
@@ -767,6 +1261,20 @@ class ContrastiveEncoder(nn.Module):
 
     Returns:
       a sequence.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchTabularModelsZoo import ContrastiveEncoder
+
+      # Execute ``forward``.
+      instance = ContrastiveEncoder(inputSize=256)
+
+      result = instance(x=torch.zeros(2, 4))
+      print(result)
+
     '''
 
     # Ensure input is float tensor.
@@ -792,9 +1300,45 @@ class ContrastiveClassifier(nn.Module):
     inputSize (int): Number of input features.
     numClasses (int): Number of output classes.
     embDim (int): Embedding dimension from the ContrastiveEncoder.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchTabularModelsZoo import ContrastiveClassifier
+
+    # Simple classifier that uses the ContrastiveEncoder for feature extraction.
+    instance = ContrastiveClassifier(
+      inputSize=256,
+      numClasses=2,
+    )
+
+    result = instance(x=torch.zeros(2, 4))
+    print(result)
+
   '''
 
   def __init__(self, inputSize: int, numClasses: int, embDim: int = 128):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      inputSize (int): Value supplied by the caller.
+      numClasses (int): Value supplied by the caller.
+      embDim (int, Optional): Value supplied by the caller. Default is 128.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchTabularModelsZoo import ContrastiveClassifier
+
+      # Initialize the contrastive classifier instance.
+      instance = ContrastiveClassifier(inputSize=1, numClasses=1)
+      print(instance)
+
+    '''
     # Validate dimensions to prevent silent mismatches.
     if (inputSize <= 0):
       raise ValueError(f"inputSize must be positive, got {inputSize}")
@@ -818,6 +1362,23 @@ class ContrastiveClassifier(nn.Module):
 
     Returns:
       the value of `logits`.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchTabularModelsZoo import ContrastiveClassifier
+
+      # Execute ``forward``.
+      instance = ContrastiveClassifier(
+      inputSize=256,
+      numClasses=2,
+      )
+
+      result = instance(x=torch.zeros(2, 4))
+      print(result)
+
     '''
 
     # Ensure input is float tensor.
@@ -836,15 +1397,56 @@ class ContrastiveClassifier(nn.Module):
 
 
 class GNNModel(nn.Module):
-  '''Graph Neural Network for tabular data with graph structure.
+  r'''
+  Graph Neural Network for tabular data with graph structure.
   Supports both adjacency matrix and edge index formats.
   Implements basic message passing with optional residual connections.
-  For production use with complex graphs, consider PyTorch Geometric or DGL.'''
+  For production use with complex graphs, consider PyTorch Geometric or DGL.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchTabularModelsZoo import GNNModel
+
+    # Graph Neural Network for tabular data with graph structure.
+    instance = GNNModel(
+      inputSize=256,
+      numClasses=2,
+    )
+
+    result = instance(x=torch.zeros(2, 4))
+    print(result)
+
+  '''
 
   def __init__(
     self, inputSize: int, numClasses: int, hiddenDim: int = 128, numLayers: int = 2,
     dropout: float = 0.2, useResidual: bool = True
   ):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      inputSize (int): Value supplied by the caller.
+      numClasses (int): Value supplied by the caller.
+      hiddenDim (int, Optional): Value supplied by the caller. Default is 128.
+      numLayers (int, Optional): Value supplied by the caller. Default is 2.
+      dropout (float, Optional): Value supplied by the caller. Default is 0.2.
+      useResidual (bool, Optional): Value supplied by the caller. Default is True.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchTabularModelsZoo import GNNModel
+
+      # Initialize the gnn model instance.
+      instance = GNNModel(inputSize=1, numClasses=1)
+      print(instance)
+
+    '''
     # Validate input parameters to prevent silent failures.
     if (inputSize <= 0):
       raise ValueError(f"inputSize must be positive, got {inputSize}")
@@ -893,6 +1495,23 @@ class GNNModel(nn.Module):
 
     Returns:
       the result of `classifier(...)`.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchTabularModelsZoo import GNNModel
+
+      # Execute ``forward``.
+      instance = GNNModel(
+      inputSize=256,
+      numClasses=2,
+      )
+
+      result = instance(x=torch.zeros(2, 4))
+      print(result)
+
     '''
 
     # Ensure input is float tensor.
@@ -953,6 +1572,23 @@ class GNNModel(nn.Module):
 
     Returns:
       torch.Tensor: Symmetrically normalized adjacency matrix.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchTabularModelsZoo import GNNModel
+
+      # Symmetric normalization of an adjacency matrix with added self-loops.
+      instance = GNNModel(
+      inputSize=256,
+      numClasses=2,
+      )
+
+      result = instance._normalizeAdjacency(adj=torch.zeros(2, 4))
+      print(result)
+
     '''
 
     # Add self-loops to adjacency matrix for stability.
@@ -978,6 +1614,26 @@ class GNNModel(nn.Module):
 
     Returns:
       torch.Tensor: Pooled graph embeddings of shape (batchSize, hiddenDim).
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchTabularModelsZoo import GNNModel
+
+      # Global mean pooling of node embeddings into graph-level vectors.
+      instance = GNNModel(
+      inputSize=256,
+      numClasses=2,
+      )
+
+      result = instance._globalMeanPool(
+      x=torch.zeros(2, 4),
+      batch=torch.zeros(2, 4),
+      )
+      print(result)
+
     '''
 
     # Determine number of graphs in batch from batch vector.
@@ -1006,9 +1662,45 @@ class GraphConvLayer(nn.Module):
     inChannels (int): Input feature dimensionality per node.
     outChannels (int): Output feature dimensionality per node.
     dropout (float): Dropout probability applied after normalization.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchTabularModelsZoo import GraphConvLayer
+
+    # Single graph convolution layer with optional edge weights.
+    instance = GraphConvLayer(
+      inChannels=3,
+      outChannels=3,
+    )
+
+    result = instance(x=torch.zeros(2, 4))
+    print(result)
+
   '''
 
   def __init__(self, inChannels: int, outChannels: int, dropout: float = 0.2):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      inChannels (int): Value supplied by the caller.
+      outChannels (int): Value supplied by the caller.
+      dropout (float, Optional): Value supplied by the caller. Default is 0.2.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchTabularModelsZoo import GraphConvLayer
+
+      # Initialize the graph conv layer instance.
+      instance = GraphConvLayer(inChannels=1, outChannels=1)
+      print(instance)
+
+    '''
     # Validate channel dimensions.
     if (inChannels <= 0 or outChannels <= 0):
       raise ValueError(f"Channel dimensions must be positive, got in={inChannels}, out={outChannels}")
@@ -1038,6 +1730,23 @@ class GraphConvLayer(nn.Module):
 
     Returns:
       torch.Tensor: Updated node embeddings of shape (numNodes, outChannels).
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchTabularModelsZoo import GraphConvLayer
+
+      # Forward pass performing message passing with optional adjacency formats.
+      instance = GraphConvLayer(
+      inChannels=3,
+      outChannels=3,
+      )
+
+      result = instance(x=torch.zeros(2, 4))
+      print(result)
+
     '''
 
     # Compute transformed self features.
@@ -1083,6 +1792,26 @@ class GraphConvLayer(nn.Module):
 
     Returns:
       torch.Tensor: Aggregated neighbor features per node of shape (numNodes, inChannels).
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchTabularModelsZoo import GraphConvLayer
+
+      # Aggregate messages from sources to target nodes using scatter-add.
+      instance = GraphConvLayer(
+      inChannels=3,
+      outChannels=3,
+      )
+
+      result = instance._scatterAggregate(
+      x=torch.zeros(2, 4),
+      edgeIndex=torch.zeros(2, 4),
+      )
+      print(result)
+
     '''
 
     # Unpack source and destination index arrays from edgeIndex.
@@ -1111,9 +1840,45 @@ class ResidualBlock(nn.Module):
     inFeatures (int): Number of input features.
     outFeatures (int): Number of output features.
     dropout (float): Dropout probability applied after activation.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchTabularModelsZoo import ResidualBlock
+
+    # Residual block for tabular data with skip connection.
+    instance = ResidualBlock(
+      inFeatures=1,
+      outFeatures=1,
+    )
+
+    result = instance(x=torch.zeros(2, 4))
+    print(result)
+
   '''
 
   def __init__(self, inFeatures: int, outFeatures: int, dropout: float = 0.2):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      inFeatures (int): Value supplied by the caller.
+      outFeatures (int): Value supplied by the caller.
+      dropout (float, Optional): Value supplied by the caller. Default is 0.2.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchTabularModelsZoo import ResidualBlock
+
+      # Initialize the residual block instance.
+      instance = ResidualBlock(inFeatures=1, outFeatures=1)
+      print(instance)
+
+    '''
     # Validate feature dimensions.
     if (inFeatures <= 0 or outFeatures <= 0):
       raise ValueError(f"Feature dimensions must be positive, got in={inFeatures}, out={outFeatures}")
@@ -1147,6 +1912,23 @@ class ResidualBlock(nn.Module):
 
     Returns:
       the value of `out`.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchTabularModelsZoo import ResidualBlock
+
+      # Execute ``forward``.
+      instance = ResidualBlock(
+      inFeatures=1,
+      outFeatures=1,
+      )
+
+      result = instance(x=torch.zeros(2, 4))
+      print(result)
+
     '''
 
     # Expects x: Tensor of shape (batch_size, inFeatures).
@@ -1173,9 +1955,46 @@ class ResNetTabularModel(nn.Module):
     numClasses (int): Number of output classes.
     blockChannels (list[int]): Channel sizes for residual blocks.
     dropout (float): Dropout probability applied in residual blocks.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchTabularModelsZoo import ResNetTabularModel
+
+    # Residual network for tabular data with skip connections.
+    instance = ResNetTabularModel(
+      inputSize=256,
+      numClasses=2,
+    )
+
+    result = instance(x=torch.zeros(2, 4))
+    print(result)
+
   '''
 
   def __init__(self, inputSize: int, numClasses: int, blockChannels=None, dropout: float = 0.2):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      inputSize (int): Value supplied by the caller.
+      numClasses (int): Value supplied by the caller.
+      blockChannels (Any, Optional): Value supplied by the caller. Default is None.
+      dropout (float, Optional): Value supplied by the caller. Default is 0.2.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchTabularModelsZoo import ResNetTabularModel
+
+      # Initialize the res net tabular model instance.
+      instance = ResNetTabularModel(inputSize=1, numClasses=1)
+      print(instance)
+
+    '''
     # Validate input parameters.
     if (inputSize <= 0):
       raise ValueError(f"inputSize must be positive, got {inputSize}")
@@ -1212,6 +2031,23 @@ class ResNetTabularModel(nn.Module):
 
     Returns:
       the result of `classifier(...)`.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchTabularModelsZoo import ResNetTabularModel
+
+      # Execute ``forward``.
+      instance = ResNetTabularModel(
+      inputSize=256,
+      numClasses=2,
+      )
+
+      result = instance(x=torch.zeros(2, 4))
+      print(result)
+
     '''
 
     # Expects x: Tensor of shape (batch_size, inputSize).
@@ -1238,9 +2074,45 @@ class AutoIntAttentionLayer(nn.Module):
     embedDim (int): Embedding dimension per feature token.
     numHeads (int): Number of attention heads.
     dropout (float): Dropout probability applied after attention.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchTabularModelsZoo import AutoIntAttentionLayer
+
+    # Multi-head self-attention layer for feature interaction modeling.
+    instance = AutoIntAttentionLayer(
+      embedDim=3,
+      numHeads=2,
+    )
+
+    result = instance(x=torch.zeros(2, 4))
+    print(result)
+
   '''
 
   def __init__(self, embedDim: int, numHeads: int, dropout: float = 0.1):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      embedDim (int): Value supplied by the caller.
+      numHeads (int): Value supplied by the caller.
+      dropout (float, Optional): Value supplied by the caller. Default is 0.1.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchTabularModelsZoo import AutoIntAttentionLayer
+
+      # Initialize the auto int attention layer instance.
+      instance = AutoIntAttentionLayer(embedDim=1, numHeads=1)
+      print(instance)
+
+    '''
     # Validate attention parameters.
     if (embedDim % numHeads != 0):
       raise ValueError(f"embedDim {embedDim} must be divisible by numHeads {numHeads}")
@@ -1271,6 +2143,23 @@ class AutoIntAttentionLayer(nn.Module):
 
     Returns:
       the value of `out`.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchTabularModelsZoo import AutoIntAttentionLayer
+
+      # Execute ``forward``.
+      instance = AutoIntAttentionLayer(
+      embedDim=3,
+      numHeads=2,
+      )
+
+      result = instance(x=torch.zeros(2, 4))
+      print(result)
+
     '''
 
     # Expects x: Tensor of shape (batch_size, numFeatures, embedDim).
@@ -1313,12 +2202,51 @@ class AutoIntModel(nn.Module):
     numAttentionLayers (int): Number of attention interaction layers.
     numHeads (int): Number of attention heads per layer.
     dropout (float): Dropout probability in attention layers.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchTabularModelsZoo import AutoIntModel
+
+    # Attentional Interaction Network for explicit feature crossing.
+    instance = AutoIntModel(
+      inputSize=256,
+      numClasses=2,
+    )
+
+    result = instance(x=torch.zeros(2, 4))
+    print(result)
+
   '''
 
   def __init__(
     self, inputSize: int, numClasses: int, embedDim: int = 32,
     numAttentionLayers: int = 3, numHeads: int = 2, dropout: float = 0.1
   ):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      inputSize (int): Value supplied by the caller.
+      numClasses (int): Value supplied by the caller.
+      embedDim (int, Optional): Value supplied by the caller. Default is 32.
+      numAttentionLayers (int, Optional): Value supplied by the caller. Default is 3.
+      numHeads (int, Optional): Value supplied by the caller. Default is 2.
+      dropout (float, Optional): Value supplied by the caller. Default is 0.1.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchTabularModelsZoo import AutoIntModel
+
+      # Initialize the auto int model instance.
+      instance = AutoIntModel(inputSize=1, numClasses=1)
+      print(instance)
+
+    '''
     # Validate input parameters.
     if (inputSize <= 0):
       raise ValueError(f"inputSize must be positive, got {inputSize}")
@@ -1351,6 +2279,23 @@ class AutoIntModel(nn.Module):
 
     Returns:
       the result of `classifier(...)`.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchTabularModelsZoo import AutoIntModel
+
+      # Execute ``forward``.
+      instance = AutoIntModel(
+      inputSize=256,
+      numClasses=2,
+      )
+
+      result = instance(x=torch.zeros(2, 4))
+      print(result)
+
     '''
 
     # Expects x: Tensor of shape (batch_size, inputSize).
@@ -1382,9 +2327,45 @@ class SAINTIntersampleAttention(nn.Module):
     embedDim (int): Embedding dimension per feature token.
     numHeads (int): Number of attention heads.
     dropout (float): Dropout probability after attention.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchTabularModelsZoo import SAINTIntersampleAttention
+
+    # Intersample attention module for batch-level feature refinement.
+    instance = SAINTIntersampleAttention(
+      embedDim=3,
+      numHeads=2,
+    )
+
+    result = instance(x=torch.zeros(2, 4))
+    print(result)
+
   '''
 
   def __init__(self, embedDim: int, numHeads: int, dropout: float = 0.1):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      embedDim (int): Value supplied by the caller.
+      numHeads (int): Value supplied by the caller.
+      dropout (float, Optional): Value supplied by the caller. Default is 0.1.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchTabularModelsZoo import SAINTIntersampleAttention
+
+      # Initialize the saint intersample attention instance.
+      instance = SAINTIntersampleAttention(embedDim=1, numHeads=1)
+      print(instance)
+
+    '''
     # Validate attention parameters.
     if (embedDim % numHeads != 0):
       raise ValueError(f"embedDim {embedDim} must be divisible by numHeads {numHeads}")
@@ -1412,6 +2393,23 @@ class SAINTIntersampleAttention(nn.Module):
 
     Returns:
       the value of `out`.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchTabularModelsZoo import SAINTIntersampleAttention
+
+      # Execute ``forward``.
+      instance = SAINTIntersampleAttention(
+      embedDim=3,
+      numHeads=2,
+      )
+
+      result = instance(x=torch.zeros(2, 4))
+      print(result)
+
     '''
 
     # Expects x: Tensor of shape (batch_size, numFeatures, embedDim).
@@ -1460,6 +2458,23 @@ class SAINTModel(nn.Module):
     numIntersampleLayers (int): Number of inter-sample attention layers.
     useIntersampleAttention (bool): Enable batch-level attention.
     dropout (float): Dropout probability in attention layers.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchTabularModelsZoo import SAINTModel
+
+    # SAINT: Self-Attention and Intersample Attention Transformer.
+    instance = SAINTModel(
+      inputSize=256,
+      numClasses=2,
+    )
+
+    result = instance(x=torch.zeros(2, 4))
+    print(result)
+
   '''
 
   def __init__(
@@ -1467,6 +2482,30 @@ class SAINTModel(nn.Module):
     numHeads: int = 2, numFeatureLayers: int = 2, numIntersampleLayers: int = 1,
     useIntersampleAttention: bool = True, dropout: float = 0.1
   ):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      inputSize (int): Value supplied by the caller.
+      numClasses (int): Value supplied by the caller.
+      embedDim (int, Optional): Value supplied by the caller. Default is 32.
+      numHeads (int, Optional): Value supplied by the caller. Default is 2.
+      numFeatureLayers (int, Optional): Value supplied by the caller. Default is 2.
+      numIntersampleLayers (int, Optional): Value supplied by the caller. Default is 1.
+      useIntersampleAttention (bool, Optional): Value supplied by the caller. Default is True.
+      dropout (float, Optional): Value supplied by the caller. Default is 0.1.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchTabularModelsZoo import SAINTModel
+
+      # Initialize the saint model instance.
+      instance = SAINTModel(inputSize=1, numClasses=1)
+      print(instance)
+
+    '''
     # Validate input parameters.
     if (inputSize <= 0):
       raise ValueError(f"inputSize must be positive, got {inputSize}")
@@ -1504,6 +2543,23 @@ class SAINTModel(nn.Module):
 
     Returns:
       the result of `classifier(...)`.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchTabularModelsZoo import SAINTModel
+
+      # Execute ``forward``.
+      instance = SAINTModel(
+      inputSize=256,
+      numClasses=2,
+      )
+
+      result = instance(x=torch.zeros(2, 4))
+      print(result)
+
     '''
 
     # Expects x: Tensor of shape (batch_size, inputSize).
@@ -1535,9 +2591,42 @@ class ShapeFunctionNet(nn.Module):
     hiddenSize (int): Hidden dimension of the shape function network.
     outputDim (int): Output dimension (typically 1 for additive models).
     dropout (float): Dropout probability.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchTabularModelsZoo import ShapeFunctionNet
+
+    # Small subnetwork that processes a single feature for additive modeling.
+    instance = ShapeFunctionNet(hiddenSize=1)
+
+    result = instance(x=torch.zeros(2, 4))
+    print(result)
+
   '''
 
   def __init__(self, hiddenSize: int, outputDim: int = 1, dropout: float = 0.1):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      hiddenSize (int): Value supplied by the caller.
+      outputDim (int, Optional): Value supplied by the caller. Default is 1.
+      dropout (float, Optional): Value supplied by the caller. Default is 0.1.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchTabularModelsZoo import ShapeFunctionNet
+
+      # Initialize the shape function net instance.
+      instance = ShapeFunctionNet(hiddenSize=1)
+      print(instance)
+
+    '''
     # Validate dimensions.
     if (hiddenSize <= 0 or outputDim <= 0):
       raise ValueError(f"Dimensions must be positive, got hidden={hiddenSize}, out={outputDim}")
@@ -1564,6 +2653,20 @@ class ShapeFunctionNet(nn.Module):
 
     Returns:
       the result of `net(...)`.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchTabularModelsZoo import ShapeFunctionNet
+
+      # Execute ``forward``.
+      instance = ShapeFunctionNet(hiddenSize=1)
+
+      result = instance(x=torch.zeros(2, 4))
+      print(result)
+
     '''
 
     # Expects x: Tensor of shape (batch_size, 1).
@@ -1583,9 +2686,46 @@ class NeuralAdditiveModel(nn.Module):
     numClasses (int): Number of output classes.
     shapeFunctionHidden (int): Hidden size per feature subnetwork.
     dropout (float): Dropout probability in shape functions.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchTabularModelsZoo import NeuralAdditiveModel
+
+    # Interpretable neural additive model for tabular data.
+    instance = NeuralAdditiveModel(
+      inputSize=256,
+      numClasses=2,
+    )
+
+    result = instance(x=torch.zeros(2, 4))
+    print(result)
+
   '''
 
   def __init__(self, inputSize: int, numClasses: int, shapeFunctionHidden: int = 32, dropout: float = 0.1):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      inputSize (int): Value supplied by the caller.
+      numClasses (int): Value supplied by the caller.
+      shapeFunctionHidden (int, Optional): Value supplied by the caller. Default is 32.
+      dropout (float, Optional): Value supplied by the caller. Default is 0.1.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchTabularModelsZoo import NeuralAdditiveModel
+
+      # Initialize the neural additive model instance.
+      instance = NeuralAdditiveModel(inputSize=1, numClasses=1)
+      print(instance)
+
+    '''
     # Validate input parameters.
     if (inputSize <= 0):
       raise ValueError(f"inputSize must be positive, got {inputSize}")
@@ -1614,6 +2754,23 @@ class NeuralAdditiveModel(nn.Module):
 
     Returns:
       a computed value.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchTabularModelsZoo import NeuralAdditiveModel
+
+      # Execute ``forward``.
+      instance = NeuralAdditiveModel(
+      inputSize=256,
+      numClasses=2,
+      )
+
+      result = instance(x=torch.zeros(2, 4))
+      print(result)
+
     '''
 
     # Expects x: Tensor of shape (batch_size, inputSize).
@@ -1644,9 +2801,43 @@ class CrossLayer(nn.Module):
 
   Parameters:
     inputSize (int): Number of input features (must match original input).
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchTabularModelsZoo import CrossLayer
+
+    # Cross network layer for explicit polynomial feature crossing.
+    instance = CrossLayer(inputSize=256)
+
+    result = instance(
+      x0=torch.zeros(2, 4),
+      xl=torch.zeros(2, 4),
+    )
+    print(result)
+
   '''
 
   def __init__(self, inputSize: int):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      inputSize (int): Value supplied by the caller.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchTabularModelsZoo import CrossLayer
+
+      # Initialize the cross layer instance.
+      instance = CrossLayer(inputSize=1)
+      print(instance)
+
+    '''
     # Validate input size.
     if (inputSize <= 0):
       raise ValueError(f"inputSize must be positive, got {inputSize}")
@@ -1670,6 +2861,23 @@ class CrossLayer(nn.Module):
 
     Returns:
       a computed value.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchTabularModelsZoo import CrossLayer
+
+      # Execute ``forward``.
+      instance = CrossLayer(inputSize=256)
+
+      result = instance(
+      x0=torch.zeros(2, 4),
+      xl=torch.zeros(2, 4),
+      )
+      print(result)
+
     '''
 
     # Expects x0: Original input (batch, inputSize).
@@ -1696,12 +2904,50 @@ class DeepCrossNetwork(nn.Module):
     crossLayers (int): Number of cross network layers.
     deepHiddenSizes (list[int]): Hidden sizes for deep network branch.
     dropout (float): Dropout probability in deep network.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchTabularModelsZoo import DeepCrossNetwork
+
+    # Deep Cross Network for explicit low- and high-order feature crossing.
+    instance = DeepCrossNetwork(
+      inputSize=256,
+      numClasses=2,
+    )
+
+    result = instance(x=torch.zeros(2, 4))
+    print(result)
+
   '''
 
   def __init__(
     self, inputSize: int, numClasses: int, crossLayers: int = 3,
     deepHiddenSizes=None, dropout: float = 0.2
   ):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      inputSize (int): Value supplied by the caller.
+      numClasses (int): Value supplied by the caller.
+      crossLayers (int, Optional): Value supplied by the caller. Default is 3.
+      deepHiddenSizes (Any, Optional): Value supplied by the caller. Default is None.
+      dropout (float, Optional): Value supplied by the caller. Default is 0.2.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchTabularModelsZoo import DeepCrossNetwork
+
+      # Initialize the deep cross network instance.
+      instance = DeepCrossNetwork(inputSize=1, numClasses=1)
+      print(instance)
+
+    '''
     # Validate input parameters.
     if (inputSize <= 0):
       raise ValueError(f"inputSize must be positive, got {inputSize}")
@@ -1739,6 +2985,23 @@ class DeepCrossNetwork(nn.Module):
 
     Returns:
       the result of `classifier(...)`.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchTabularModelsZoo import DeepCrossNetwork
+
+      # Execute ``forward``.
+      instance = DeepCrossNetwork(
+      inputSize=256,
+      numClasses=2,
+      )
+
+      result = instance(x=torch.zeros(2, 4))
+      print(result)
+
     '''
 
     # Expects x: Tensor of shape (batch_size, inputSize).
@@ -1803,6 +3066,7 @@ class HierarchicalMultiTaskHead(nn.Module):
     }
     # Compute the hierarchical loss.
     totalLoss = multiTaskHead.ComputeHierarchicalLoss(outputDict, labelDict)
+
   '''
 
   def __init__(self, inputDim: int, hierarchySpec: list[dict], dropout: float = 0.1):
@@ -1813,6 +3077,19 @@ class HierarchicalMultiTaskHead(nn.Module):
       inputDim (int): Dimension of the incoming shared representation.
       hierarchySpec (list of dict): Each dict must contain the keys "Name", "NumClasses", and "Alpha" (the per-level task weight).
       dropout (float): Dropout probability applied before each classifier.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchTabularModelsZoo import HierarchicalMultiTaskHead
+
+      # Initialize the per-level linear classifiers and buffers.
+      instance = HierarchicalMultiTaskHead(
+      inputDim=1,
+      hierarchySpec=[1, 2, 3],
+      )
+
     '''
 
     # Call the parent constructor.
@@ -1845,6 +3122,23 @@ class HierarchicalMultiTaskHead(nn.Module):
 
     Returns:
       dict[str, torch.Tensor]: Dictionary mapping level names to logits tensors.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchTabularModelsZoo import HierarchicalMultiTaskHead
+
+      # Compute per-level logits from the shared representation.
+      instance = HierarchicalMultiTaskHead(
+      inputDim=1,
+      hierarchySpec=[1, 2, 3],
+      )
+
+      result = instance(sharedEmbedding=torch.zeros(2, 4))
+      print(result)
+
     '''
 
     # Apply dropout to the shared representation.
@@ -1873,6 +3167,26 @@ class HierarchicalMultiTaskHead(nn.Module):
 
     Returns:
       torch.Tensor: Scalar tensor representing the total weighted loss.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchTabularModelsZoo import HierarchicalMultiTaskHead
+
+      # Compute the weighted hierarchical cross-entropy loss.
+      instance = HierarchicalMultiTaskHead(
+      inputDim=1,
+      hierarchySpec=[1, 2, 3],
+      )
+
+      result = instance.ComputeHierarchicalLoss(
+      outputDict=torch.zeros(2, 4),
+      labelDict=torch.zeros(2, 4),
+      )
+      print(result)
+
     '''
 
     # Initialize the total loss.
@@ -1928,6 +3242,7 @@ class AttentionFusionGate(nn.Module):
     # Check the shapes of the outputs.
     print(f"Fused tensor shape: {fusedTensor.shape}")  # Expected: (32, 60).
     print(f"Gate weights shape: {gateWeights.shape}")  # Expected: (32, 60).
+
   '''
 
   def __init__(self, branchDims: list[int], hiddenDim: int):
@@ -1937,6 +3252,19 @@ class AttentionFusionGate(nn.Module):
     Parameters:
       branchDims (list[int]): Per-branch embedding dimensions.
       hiddenDim (int): MLP hidden dimension.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchTabularModelsZoo import AttentionFusionGate
+
+      # Initialize the gate MLP.
+      instance = AttentionFusionGate(
+      branchDims=[1, 2, 3],
+      hiddenDim=3,
+      )
+
     '''
 
     # Call the parent constructor.
@@ -1947,13 +3275,13 @@ class AttentionFusionGate(nn.Module):
     self.totalDim = sum(branchDims)
     # Build the gate MLP.
     self.gateMlp = nn.Sequential(
-    # First linear layer.
+      # First linear layer.
       nn.Linear(self.totalDim, hiddenDim),
-    # ReLU activation.
+      # ReLU activation.
       nn.ReLU(),
-    # Second linear layer.
+      # Second linear layer.
       nn.Linear(hiddenDim, self.totalDim),
-    # Sigmoid gate.
+      # Sigmoid gate.
       nn.Sigmoid(),
     )
 
@@ -1967,6 +3295,23 @@ class AttentionFusionGate(nn.Module):
     Returns:
       tuple[torch.Tensor, torch.Tensor]: Tuple of (fusedTensor, gateWeights) where fusedTensor
       has shape (batchSize, totalDim) and gateWeights has shape (batchSize, totalDim).
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchTabularModelsZoo import AttentionFusionGate
+
+      # Fuse branch embeddings through an attention gate.
+      instance = AttentionFusionGate(
+      branchDims=[1, 2, 3],
+      hiddenDim=3,
+      )
+
+      result = instance(branchEmbeddings=torch.zeros(2, 4))
+      print(result)
+
     '''
 
     # Concatenate the branch embeddings.
@@ -1989,7 +3334,23 @@ def GetModel(name: str, inputSize: int, numClasses: int) -> nn.Module:
     numClasses (int): Number of output classes for classification models.
 
   Returns:
-    torch.nn.Module: The instantiated model. (A PyTorch module ready for training.)'''
+    torch.nn.Module: The instantiated model. (A PyTorch module ready for training.)
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.PyTorchTabularModelsZoo import GetModel
+
+    # Factory that returns a model instance by its CamelCase name key.
+    result = GetModel(
+      name="example",
+      inputSize=256,
+      numClasses=2,
+    )
+    print(result)
+
+  '''
 
   # Select and instantiate a model by its CamelCase name key.
   if (name == "MLPModel"):
@@ -2080,9 +3441,32 @@ class ResidualCNN1DModel(nn.Module):
     x = torch.randn(16, 64)
     print(model(x).shape)          # (16, 5) logits.
     print(model.ForwardEmbed(x).shape)  # (16, 64) contrastive embeddings.
+
   '''
 
   def __init__(self, inputSize, numClasses, numChannels=32, numBlocks=3, dropout=0.1, embeddingDim=64):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      inputSize (Any): Value supplied by the caller.
+      numClasses (Any): Value supplied by the caller.
+      numChannels (Any, Optional): Value supplied by the caller. Default is 32.
+      numBlocks (Any, Optional): Value supplied by the caller. Default is 3.
+      dropout (Any, Optional): Value supplied by the caller. Default is 0.1.
+      embeddingDim (Any, Optional): Value supplied by the caller. Default is 64.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchTabularModelsZoo import ResidualCNN1DModel
+
+      # Initialize the residual cnn 1 d model instance.
+      instance = ResidualCNN1DModel(inputSize=1, numClasses=1)
+      print(instance)
+
+    '''
     # Call the parent constructor.
     super().__init__()
     # Store the input width.
@@ -2117,6 +3501,24 @@ class ResidualCNN1DModel(nn.Module):
     self.projHead = nn.Linear(numChannels, embeddingDim)
 
   def _MakeBlock(self, channels):
+    r'''
+    Build the residual transformation as a sequential stack.
+
+    Parameters:
+      channels (Any): Value supplied by the caller.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchTabularModelsZoo import ResidualCNN1DModel
+
+      # Build the residual transformation as a sequential stack.
+      instance = ResidualCNN1DModel()
+      result = instance._MakeBlock(channels=None)
+      print(result)
+
+    '''
     # Build the residual transformation as a sequential stack.
     return nn.Sequential(
       nn.Conv1d(channels, channels, kernel_size=3, padding=1),
@@ -2128,6 +3530,24 @@ class ResidualCNN1DModel(nn.Module):
     )
 
   def ForwardFeatures(self, x):
+    r'''
+    Project the input row into the channel space.
+
+    Parameters:
+      x (Any): Value supplied by the caller.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchTabularModelsZoo import ResidualCNN1DModel
+
+      # Project the input row into the channel space.
+      instance = ResidualCNN1DModel()
+      result = instance.ForwardFeatures(x=None)
+      print(result)
+
+    '''
     # Project the input row into the channel space.
     h = self.inputProj(x.unsqueeze(1))
     # Iterate over the residual blocks with additive skips.
@@ -2138,6 +3558,24 @@ class ResidualCNN1DModel(nn.Module):
     return self.globalPool(h).squeeze(-1)
 
   def forward(self, x):
+    r'''
+    Compute the pooled representation.
+
+    Parameters:
+      x (Any): Value supplied by the caller.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchTabularModelsZoo import ResidualCNN1DModel
+
+      # Compute the pooled representation.
+      instance = ResidualCNN1DModel()
+      result = instance.forward(x=None)
+      print(result)
+
+    '''
     # Compute the pooled representation.
     h = self.ForwardFeatures(x)
     # Apply dropout to the pooled representation.
@@ -2146,6 +3584,24 @@ class ResidualCNN1DModel(nn.Module):
     return self.classHead(h)
 
   def ForwardEmbed(self, x):
+    r'''
+    Compute the pooled representation.
+
+    Parameters:
+      x (Any): Value supplied by the caller.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchTabularModelsZoo import ResidualCNN1DModel
+
+      # Compute the pooled representation.
+      instance = ResidualCNN1DModel()
+      result = instance.ForwardEmbed(x=None)
+      print(result)
+
+    '''
     # Compute the pooled representation.
     h = self.ForwardFeatures(x)
     # Return the projection head output for contrastive objectives.
@@ -2190,9 +3646,35 @@ class LSTMClassifierModel(nn.Module):
     model = GetModel("LSTM", inputSize=6, numClasses=3)
     x = torch.randn(16, 30, 6)
     print(model(x).shape)  # (16, 3) logits.
+
   '''
 
-  def __init__(self, inputSize, numClasses, cellType="LSTM", hiddenSize=128, numLayers=2, bidirectional=True, dropout=0.3, denseSize=64):
+  def __init__(self, inputSize, numClasses, cellType="LSTM", hiddenSize=128, numLayers=2, bidirectional=True,
+               dropout=0.3, denseSize=64):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      inputSize (Any): Value supplied by the caller.
+      numClasses (Any): Value supplied by the caller.
+      cellType (Any, Optional): Value supplied by the caller. Default is 'LSTM'.
+      hiddenSize (Any, Optional): Value supplied by the caller. Default is 128.
+      numLayers (Any, Optional): Value supplied by the caller. Default is 2.
+      bidirectional (Any, Optional): Value supplied by the caller. Default is True.
+      dropout (Any, Optional): Value supplied by the caller. Default is 0.3.
+      denseSize (Any, Optional): Value supplied by the caller. Default is 64.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchTabularModelsZoo import LSTMClassifierModel
+
+      # Initialize the lstm classifier model instance.
+      instance = LSTMClassifierModel(inputSize=1, numClasses=1)
+      print(instance)
+
+    '''
     # Call the parent constructor.
     super().__init__()
     # Store the input feature width.
@@ -2238,6 +3720,24 @@ class LSTMClassifierModel(nn.Module):
     self.classHead = nn.Linear(denseSize, numClasses)
 
   def forward(self, x):
+    r'''
+    Run the recurrent stack over the temporal axis.
+
+    Parameters:
+      x (Any): Value supplied by the caller.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchTabularModelsZoo import LSTMClassifierModel
+
+      # Run the recurrent stack over the temporal axis.
+      instance = LSTMClassifierModel()
+      result = instance.forward(x=None)
+      print(result)
+
+    '''
     # Run the recurrent stack over the temporal axis.
     outputs, _ = self.recurrent(x)
     # Take the final hidden state of the last layer.
@@ -2256,6 +3756,7 @@ class LSTMClassifierModel(nn.Module):
     # Return the class logits.
     return self.classHead(h)
 
+
 if (__name__ == "__main__"):
   # Run comprehensive validation of all models.
   print("\n" + "=" * 60)
@@ -2268,14 +3769,14 @@ if (__name__ == "__main__"):
   # Format: (modelName, inputSize, numClasses, forwardFn, expectedOutputShape, extraArgs).
   # All models tested with 100 features and 10 classes for consistency.
   testConfigs = [
-  # Standard classification models.
+    # Standard classification models.
     ("MLPModel", 100, 10, lambda m, x: m(x), (32, 10), {}),
     ("TCNModel", 100, 10, lambda m, x: m(x), (32, 10), {}),
     ("TabTransformerModel", 100, 10, lambda m, x: m(x), (32, 10), {}),
     ("FTTransformer", 100, 10, lambda m, x: m(x), (32, 10), {}),
     ("GANDALF", 100, 10, lambda m, x: m(x), (32, 10), {}),
     ("HybridCNNTransformer", 100, 10, lambda m, x: m(x), (32, 10), {}),
-  # New architecture additions.
+    # New architecture additions.
     ("ResNetTabular", 100, 10, lambda m, x: m(x), (32, 10), {}),
     ("AutoInt", 100, 10, lambda m, x: m(x), (32, 10), {}),
     ("SAINT", 100, 10, lambda m, x: m(x), (32, 10), {}),
@@ -2283,7 +3784,7 @@ if (__name__ == "__main__"):
     ("DeepCross", 100, 10, lambda m, x: m(x), (32, 10), {}),
     ("VAEClassifier", 100, 10, lambda m, x: m(x), (32, 10), {}),
     ("ContrastiveClassifier", 100, 10, lambda m, x: m(x), (32, 10), {}),
-  # GNN model with adjacency matrix (node classification: output per node).
+    # GNN model with adjacency matrix (node classification: output per node).
     ("GNNModel", 100, 10, lambda m, x: m(x, adj=torch.randint(0, 2, (100, 100)).float()), (100, 10), {}),
   ]
 
@@ -2370,8 +3871,13 @@ def ListAvailableModels():
   Returns:
     list: Sorted model names usable with the factory.
 
-  Examples:
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.PyTorchClassificationModelsZoo import ListAvailableModels
     ListAvailableModels
+
   '''
 
   # Keep in sync with GetModel's name dispatch.
@@ -2380,3 +3886,676 @@ def ListAvailableModels():
     "GANDALF", "HybridCNNTransformer", "VAEAnomalyDetector", "ContrastiveEncoder",
     "ResidualCNN1D", "LSTM", "GRU", "BiLSTM", "SimpleRNN",
   ])
+
+
+class SwiGLUFeedForward(torch.nn.Module):
+  r'''
+  Gated linear unit feed-forward block: out((W1 x) * SiLU(W2 x)).
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.PyTorchTabularModelsZoo import SwiGLUFeedForward
+
+    # Gated linear unit feed-forward block: out((W1 x) * SiLU(W2 x)).
+    instance = SwiGLUFeedForward(dim=256)
+
+  '''
+
+  def __init__(self, dim, hidden=None):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      dim (Any): Value supplied by the caller.
+      hidden (Any, Optional): Value supplied by the caller. Default is None.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchTabularModelsZoo import SwiGLUFeedForward
+
+      # Initialize the swi glu feed forward instance.
+      instance = SwiGLUFeedForward(dim=None)
+      print(instance)
+
+    '''
+    # Call the parent constructor.
+    super().__init__()
+    # Resolve the hidden width (double the input width by default).
+    hidden = hidden or (dim * 2)
+    # Define the first projection.
+    self.w1 = torch.nn.Linear(dim, hidden)
+    # Define the gate projection.
+    self.w2 = torch.nn.Linear(dim, hidden)
+    # Define the output projection.
+    self.out = torch.nn.Linear(hidden, dim)
+
+  def forward(self, x):
+    r'''
+    Compute the gated feed-forward output.
+
+    Parameters:
+      x (Any): Value supplied by the caller.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchTabularModelsZoo import SwiGLUFeedForward
+
+      # Compute the gated feed-forward output.
+      instance = SwiGLUFeedForward()
+      result = instance.forward(x=None)
+      print(result)
+
+    '''
+    # Compute the gated feed-forward output.
+    return self.out(self.w1(x) * torch.nn.functional.silu(self.w2(x)))
+
+
+class FiLMConditioning(torch.nn.Module):
+  r'''
+  Feature-wise linear modulation: y = gamma(cond) * x + beta(cond).
+
+  Initialized as the identity so enabling the conditioning never destabilizes
+  the first optimization steps.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.PyTorchTabularModelsZoo import FiLMConditioning
+
+    # Feature-wise linear modulation: y = gamma(cond) * x + beta(cond).
+    instance = FiLMConditioning(
+      condDim=None,
+      featDim=None,
+    )
+
+  '''
+
+  def __init__(self, condDim, featDim):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      condDim (Any): Value supplied by the caller.
+      featDim (Any): Value supplied by the caller.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchTabularModelsZoo import FiLMConditioning
+
+      # Initialize the fi lm conditioning instance.
+      instance = FiLMConditioning(condDim=None, featDim=None)
+      print(instance)
+
+    '''
+    # Call the parent constructor.
+    super().__init__()
+    # Define the gamma head.
+    self.toGamma = torch.nn.Linear(condDim, featDim)
+    # Define the beta head.
+    self.toBeta = torch.nn.Linear(condDim, featDim)
+    # Initialize gamma to the identity.
+    torch.nn.init.zeros_(self.toGamma.weight)
+    torch.nn.init.ones_(self.toGamma.bias)
+    # Initialize beta to zero.
+    torch.nn.init.zeros_(self.toBeta.weight)
+    torch.nn.init.zeros_(self.toBeta.bias)
+
+  def forward(self, x, cond):
+    r'''
+    Resolve the modulation parameters from the conditioning vector.
+
+    Parameters:
+      x (Any): Value supplied by the caller.
+      cond (Any): Value supplied by the caller.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchTabularModelsZoo import FiLMConditioning
+
+      # Resolve the modulation parameters from the conditioning vector.
+      instance = FiLMConditioning()
+      result = instance.forward(x=None, cond=None)
+      print(result)
+
+    '''
+    # Resolve the modulation parameters from the conditioning vector.
+    gamma = self.toGamma(cond)
+    beta = self.toBeta(cond)
+    # Broadcast the parameters over sequence positions when needed.
+    if ((x.dim() == 3) and (gamma.dim() == 2)):
+      # Unsqueeze the modulation parameters.
+      gamma = gamma.unsqueeze(1)
+      beta = beta.unsqueeze(1)
+    # Apply the affine modulation.
+    return gamma * x + beta
+
+
+class CrossAttentionFusion(torch.nn.Module):
+  r'''
+  Fusion block where tokens of modality A query tokens of modality B.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.PyTorchTabularModelsZoo import CrossAttentionFusion
+
+    # Fusion block where tokens of modality A query tokens of modality B.
+    instance = CrossAttentionFusion(dim=256)
+
+  '''
+
+  def __init__(self, dim, numHeads=4, dropout=0.1):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      dim (Any): Value supplied by the caller.
+      numHeads (Any, Optional): Value supplied by the caller. Default is 4.
+      dropout (Any, Optional): Value supplied by the caller. Default is 0.1.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchTabularModelsZoo import CrossAttentionFusion
+
+      # Initialize the cross attention fusion instance.
+      instance = CrossAttentionFusion(dim=None)
+      print(instance)
+
+    '''
+    # Call the parent constructor.
+    super().__init__()
+    # Keep the head count compatible with the width.
+    numHeads = max(1, numHeads)
+    while ((dim % numHeads != 0) and (numHeads > 1)):
+      # Decrease the head count until it divides the width.
+      numHeads -= 1
+    # Define the multi-head attention core.
+    self.attn = torch.nn.MultiheadAttention(dim, numHeads, dropout=dropout, batch_first=True)
+    # Define the normalization of the query stream.
+    self.normA = torch.nn.LayerNorm(dim)
+    # Define the normalization of the key/value stream.
+    self.normB = torch.nn.LayerNorm(dim)
+
+  def forward(self, a, b):
+    r'''
+    Apply cross attention with a residual connection.
+
+    Parameters:
+      a (Any): Value supplied by the caller.
+      b (Any): Value supplied by the caller.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchTabularModelsZoo import CrossAttentionFusion
+
+      # Apply cross attention with a residual connection.
+      instance = CrossAttentionFusion()
+      result = instance.forward(a=None, b=None)
+      print(result)
+
+    '''
+    # Apply cross attention with a residual connection.
+    out, _ = self.attn(self.normA(a), self.normB(b), self.normB(b), need_weights=False)
+    # Return the fused stream.
+    return a + out
+
+
+class GatedFusion(torch.nn.Module):
+  r'''
+  Learned convex gate between two pooled modality embeddings.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.PyTorchTabularModelsZoo import GatedFusion
+
+    # Learned convex gate between two pooled modality embeddings.
+    instance = GatedFusion(dim=256)
+
+  '''
+
+  def __init__(self, dim):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      dim (Any): Value supplied by the caller.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchTabularModelsZoo import GatedFusion
+
+      # Initialize the gated fusion instance.
+      instance = GatedFusion(dim=None)
+      print(instance)
+
+    '''
+    # Call the parent constructor.
+    super().__init__()
+    # Define the sigmoid gate over the concatenation.
+    self.gate = torch.nn.Sequential(torch.nn.Linear(dim * 2, dim), torch.nn.Sigmoid())
+
+  def forward(self, a, b):
+    r'''
+    Resolve the gate value from the concatenated embeddings.
+
+    Parameters:
+      a (Any): Value supplied by the caller.
+      b (Any): Value supplied by the caller.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchTabularModelsZoo import GatedFusion
+
+      # Resolve the gate value from the concatenated embeddings.
+      instance = GatedFusion()
+      result = instance.forward(a=None, b=None)
+      print(result)
+
+    '''
+    # Resolve the gate value from the concatenated embeddings.
+    g = self.gate(torch.cat([a, b], dim=-1))
+    # Mix the two modalities by the gate.
+    return g * a + (1.0 - g) * b
+
+
+class ModalityRelevanceGate(torch.nn.Module):
+  r'''
+  Per-modality relevance gate that learns whether a modality matters.
+
+  For every modality a scalar logit is learned from its pooled embedding; the
+  sigmoid of the logit scales that modality's token sequence. The last gate
+  values are registered on ``lastGates`` so interpretation code can report
+  modality importance directly.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.PyTorchTabularModelsZoo import ModalityRelevanceGate
+
+    # Per-modality relevance gate that learns whether a modality matters.
+    instance = ModalityRelevanceGate(
+      dim=256,
+      numModalities=None,
+    )
+
+  '''
+
+  def __init__(self, dim, numModalities):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      dim (Any): Value supplied by the caller.
+      numModalities (Any): Value supplied by the caller.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchTabularModelsZoo import ModalityRelevanceGate
+
+      # Initialize the modality relevance gate instance.
+      instance = ModalityRelevanceGate(dim=None, numModalities=1)
+      print(instance)
+
+    '''
+    # Call the parent constructor.
+    super().__init__()
+    # Define the scoring head of every modality.
+    self.score = torch.nn.Sequential(torch.nn.Linear(dim, dim // 2), torch.nn.SiLU(), torch.nn.Linear(dim // 2, 1))
+    # Store the modality count.
+    self.numModalities = numModalities
+    # Initialize the last gate values holder.
+    self.lastGates = None
+
+  def forward(self, pooledEmbeddings):
+    r'''
+    Stack the per-modality logits.
+
+    Parameters:
+      pooledEmbeddings (Any): Value supplied by the caller.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchTabularModelsZoo import ModalityRelevanceGate
+
+      # Stack the per-modality logits.
+      instance = ModalityRelevanceGate()
+      result = instance.forward(pooledEmbeddings=None)
+      print(result)
+
+    '''
+    # Stack the per-modality logits.
+    logits = torch.stack([self.score(pool).squeeze(-1) for pool in pooledEmbeddings], dim=-1)
+    # Resolve the sigmoid gates.
+    gates = torch.sigmoid(logits)
+    # Register the detached gates for interpretation.
+    self.lastGates = gates.detach().cpu().numpy()
+    # Return the raw logits.
+    return logits
+
+
+class FeatureBlockTokenizer(torch.nn.Module):
+  r'''
+  Split a flat feature vector into contiguous blocks and embed each one.
+
+  When ``cumulativeEnds`` is provided (cumulative column ends, last equal to
+  ``inDim``) the blocks follow those semantic boundaries instead of equal-width
+  chunks; ``numTokens`` is then ignored.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.PyTorchTabularModelsZoo import FeatureBlockTokenizer
+
+    # Split a flat feature vector into contiguous blocks and embed each one.
+    instance = FeatureBlockTokenizer(
+      inDim=None,
+      numTokens=None,
+      dModel=None,
+    )
+
+  '''
+
+  def __init__(self, inDim, numTokens, dModel, dropout=0.1, cumulativeEnds=None):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      inDim (Any): Value supplied by the caller.
+      numTokens (Any): Value supplied by the caller.
+      dModel (Any): Value supplied by the caller.
+      dropout (Any, Optional): Value supplied by the caller. Default is 0.1.
+      cumulativeEnds (Any, Optional): Value supplied by the caller. Default is None.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchTabularModelsZoo import FeatureBlockTokenizer
+
+      # Initialize the feature block tokenizer instance.
+      instance = FeatureBlockTokenizer(inDim=None, numTokens=1, dModel=None)
+      print(instance)
+
+    '''
+    # Call the parent constructor.
+    super().__init__()
+    # Resolve the block boundaries from the semantic ends when provided.
+    if (cumulativeEnds):
+      # Build the sorted boundary set.
+      cumulative = sorted({0} | {int(end) for end in cumulativeEnds} | {inDim})
+      # Derive the (low, high) bounds of every block.
+      self.bounds = [(cumulative[i], cumulative[i + 1]) for i in range(len(cumulative) - 1) if
+                     (cumulative[i + 1] > cumulative[i])]
+      # Derive the block sizes.
+      self.sizes = [high - low for low, high in self.bounds]
+    else:
+      # Clamp the requested token count to the input width.
+      numTokens = max(1, min(numTokens, inDim))
+      # Resolve the base width and remainder of the equal split.
+      base, remainder = divmod(inDim, numTokens)
+      # Derive the equal-ish block sizes.
+      self.sizes = [base + (1 if (i < remainder) else 0) for i in range(numTokens)]
+      # Initialize the boundary list.
+      self.bounds = []
+      # Initialize the running cursor.
+      cursor = 0
+      # Iterate the block sizes.
+      for size in self.sizes:
+        # Append the current block boundary.
+        self.bounds.append((cursor, cursor + size))
+        # Advance the cursor.
+        cursor += size
+    # Define the per-block projections.
+    self.projs = torch.nn.ModuleList([torch.nn.Linear(size, dModel) for size in self.sizes])
+    # Store the resolved token count.
+    self.numTokens = len(self.sizes)
+    # Define the learnable positional embedding.
+    self.pos = torch.nn.Parameter(torch.zeros(1, self.numTokens, dModel))
+    # Define the dropout layer.
+    self.drop = torch.nn.Dropout(dropout)
+
+  def forward(self, x):
+    r'''
+    Project every feature block into the model width.
+
+    Parameters:
+      x (Any): Value supplied by the caller.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchTabularModelsZoo import FeatureBlockTokenizer
+
+      # Project every feature block into the model width.
+      instance = FeatureBlockTokenizer()
+      result = instance.forward(x=None)
+      print(result)
+
+    '''
+    # Project every feature block into the model width.
+    tokens = torch.stack([proj(x[:, low:high]) for (low, high), proj in zip(self.bounds, self.projs)], dim=1)
+    # Add the positional embedding and apply dropout.
+    return self.drop(tokens + self.pos)
+
+
+class MaskedFeatureReconstructionHead(torch.nn.Module):
+  r'''
+  Temporary head for masked-feature pre-training: pooled representation to raw features.
+
+  The head is built and trained during the self-supervised pre-training stage
+  only and discarded afterwards; the encoder weights it warmed up carry over
+  to the downstream task.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.PyTorchTabularModelsZoo import MaskedFeatureReconstructionHead
+
+    # Temporary head for masked-feature pre-training: pooled representation to raw features.
+    instance = MaskedFeatureReconstructionHead(
+      dModel=None,
+      inDim=None,
+    )
+
+  '''
+
+  def __init__(self, dModel, inDim, inDim2=0, dropout=0.1):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      dModel (Any): Value supplied by the caller.
+      inDim (Any): Value supplied by the caller.
+      inDim2 (Any, Optional): Value supplied by the caller. Default is 0.
+      dropout (Any, Optional): Value supplied by the caller. Default is 0.1.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchTabularModelsZoo import MaskedFeatureReconstructionHead
+
+      # Initialize the masked feature reconstruction head instance.
+      instance = MaskedFeatureReconstructionHead(dModel=None, inDim=None)
+      print(instance)
+
+    '''
+    # Call the parent constructor.
+    super().__init__()
+    # Define the reconstruction network.
+    self.net = torch.nn.Sequential(
+      torch.nn.LayerNorm(dModel),
+      torch.nn.Linear(dModel, dModel // 2),
+      torch.nn.SiLU(),
+      torch.nn.Dropout(dropout),
+      torch.nn.Linear(dModel // 2, inDim + inDim2),
+    )
+
+  def forward(self, z):
+    r'''
+    Reconstruct the raw feature vector from the pooled representation.
+
+    Parameters:
+      z (Any): Value supplied by the caller.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchTabularModelsZoo import MaskedFeatureReconstructionHead
+
+      # Reconstruct the raw feature vector from the pooled representation.
+      instance = MaskedFeatureReconstructionHead()
+      result = instance.forward(z=None)
+      print(result)
+
+    '''
+    # Reconstruct the raw feature vector from the pooled representation.
+    return self.net(z)
+
+
+def MaskFeatureColumns(x, maskFraction, generator=None, secondaryX=None):
+  r'''
+  Apply masked-feature (MAE/VIME-style) corruption to the columns of a batch.
+
+  A fraction of the feature columns is zeroed per row; the encoder must then
+  reconstruct the missing values from the remaining columns, which is a
+  self-supervised pretext task that needs no external pretrained weights.
+
+  Parameters:
+    x (torch.Tensor): Batch of shape (batch, features).
+    maskFraction (float): Fraction of columns to hide per row (0-1).
+    generator (numpy.random.Generator | None): Seeded generator; created unseeded when None.
+    secondaryX (torch.Tensor | None): Optional second modality batch masked the same way.
+
+  Returns:
+    tuple: (maskedX, maskedSecondaryX, mask1, mask2) where a mask value of True marks a hidden column.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchTabularModelsZoo import MaskFeatureColumns
+
+    # Apply masked-feature (MAE/VIME-style) corruption to the columns of a batch.
+    result = MaskFeatureColumns(
+      x=torch.zeros(2, 4),
+      maskFraction=0.5,
+    )
+    print(result)
+
+  '''
+
+  # Import numpy lazily.
+  import numpy as np
+  # Default the generator when absent.
+  generator = generator if (generator is not None) else np.random.default_rng()
+  # Resolve the column count of the primary batch.
+  numColumns = x.shape[1]
+  # Initialize the primary mask.
+  mask1 = torch.zeros((x.shape[0], numColumns), dtype=torch.bool, device=x.device)
+  # Iterate the rows of the primary batch.
+  for i in range(x.shape[0]):
+    # Resolve the number of hidden columns of the row.
+    k = max(1, int(round(maskFraction * numColumns)))
+    # Draw the hidden column indices without replacement.
+    columns = generator.choice(numColumns, size=k, replace=False)
+    # Flag the hidden columns.
+    mask1[i, columns] = True
+  # Clone the primary batch before masking.
+  maskedX = x.clone()
+  # Zero the hidden columns.
+  maskedX[mask1] = 0.0
+  # Default the secondary outputs.
+  maskedSecondaryX = secondaryX
+  mask2 = None
+  # Mask the secondary modality when provided.
+  if ((secondaryX is not None) and (secondaryX.shape[1] > 0)):
+    # Resolve the column count of the secondary batch.
+    numColumns2 = secondaryX.shape[1]
+    # Initialize the secondary mask.
+    mask2 = torch.zeros((secondaryX.shape[0], numColumns2), dtype=torch.bool, device=secondaryX.device)
+    # Iterate the rows of the secondary batch.
+    for i in range(secondaryX.shape[0]):
+      # Resolve the number of hidden columns of the row.
+      k2 = max(1, int(round(maskFraction * numColumns2)))
+      # Draw the hidden column indices without replacement.
+      columns2 = generator.choice(numColumns2, size=k2, replace=False)
+      # Flag the hidden columns.
+      mask2[i, columns2] = True
+    # Clone the secondary batch before masking.
+    maskedSecondaryX = secondaryX.clone()
+    # Zero the hidden columns.
+    maskedSecondaryX[mask2] = 0.0
+  # Return the masked batches and their masks.
+  return maskedX, maskedSecondaryX, mask1, mask2
+
+
+def MaskedReconstructionLoss(pred, x, mask):
+  r'''
+  Compute the reconstruction mean squared error restricted to the masked columns.
+
+  Parameters:
+    pred (torch.Tensor): Reconstructed features aligned with x.
+    x (torch.Tensor): Original features.
+    mask (torch.Tensor): Boolean mask where True marks the hidden columns to score.
+
+  Returns:
+    torch.Tensor: The scalar reconstruction loss (zero when the mask is empty).
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchTabularModelsZoo import MaskedReconstructionLoss
+
+    # Compute the reconstruction mean squared error restricted to the masked columns.
+    result = MaskedReconstructionLoss(
+      pred=torch.zeros(2, 4),
+      x=torch.zeros(2, 4),
+      mask=torch.zeros(2, 4),
+    )
+    print(result)
+
+  '''
+
+  # Return a zero tensor when the mask is empty.
+  if ((mask is None) or (not bool(mask.any()))):
+    # Return the zero scalar on the prediction device.
+    return torch.zeros((), device=pred.device)
+  # Compute the squared error.
+  error = (pred - x) ** 2
+  # Average the error over the masked entries.
+  return error[mask].mean()

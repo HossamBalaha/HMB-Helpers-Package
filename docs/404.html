@@ -3,8 +3,9 @@
   The 404 page for the HMB Helpers Package GitHub Pages site.
 
   Rules this file follows (the kit's own lessons):
-    - Self-contained: no external assets, no framework, no tracking — the
-      error page must render even if everything else is broken.
+    - Self-contained: no external assets, no framework — the error page must
+      render even if everything else is broken. The shared analytics tag is
+      the single deliberate exception (disclosed in DISCLAIMER.md).
     - The "back to the site" link is relative ("./") because the site is
       served under /HMB-Helpers-Package/ and the 404 can surface at any depth.
     - robots: noindex — an error page must never enter search indexes.
@@ -13,9 +14,17 @@
 -->
 <html lang="en">
 <head>
+  <!-- Google tag (GTM-WLS2GCJ8): analytics broadcast across every site page; disclosed in the footer and DISCLAIMER.md. -->
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WLS2GCJ8"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+  </script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
+  <meta name="msapplication-config" content="/HMB-Helpers-Package/browserconfig.xml">
   <meta name="theme-color" content="#111827" media="(prefers-color-scheme: dark)">
   <meta name="theme-color" content="#f8fafc" media="(prefers-color-scheme: light)">
   <title>404 — Page not found | HMB Helpers Package</title>

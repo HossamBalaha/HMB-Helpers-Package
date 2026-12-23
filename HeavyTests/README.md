@@ -13,8 +13,8 @@ TensorFlow, timm, or Ultralytics and therefore dominate the runtime of a full ru
 The split is a hard rule for `tests/`: **no file under `tests/` may import
 torch, TensorFlow, or a framework helper module at collection time**, so the
 main suite always collects on a runner without the deep-learning stack. The
-framework-dependent tests of the improvement and migration batches live in
-`Test_Framework_Improvements.py` and `Test_Migration_Heavy.py` here.
+framework-dependent tests live here in `Test_PyTorchHeavy.py`,
+`Test_TensorFlowHeavy.py`, and `Test_VisionStacksHeavy.py`.
 
 ## What ships and what runs
 
@@ -29,11 +29,11 @@ executed by the main test run**:
 Run this lane explicitly when the full `requirements.txt` stack is installed:
 
 ```bash
-pytest -q HeavyTests/Test_Framework_Improvements.py HeavyTests/Test_Migration_Heavy.py
+pytest -q HeavyTests/
 ```
 
 Most modules below degrade to *skipped* (not failed) when their framework is
-missing; the two extracted files above import their frameworks at module level,
+missing; the three heavy files above import their frameworks at module level,
 so they error rather than skip on a box without them — run them only in the
 heavy lane.
 

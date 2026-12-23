@@ -1,3 +1,8 @@
+r'''
+Helper module of the HMB Helpers Package covering py torch segmentation losses.
+
+'''
+
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
@@ -15,14 +20,49 @@ class DiceLoss(nn.Module):
   Parameters:
     weight (optional): Not used, for compatibility.
     size_average (optional): Not used, for compatibility.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchSegmentationLosses import DiceLoss
+
+    # Implements Dice Loss for binary segmentation tasks.
+    instance = DiceLoss(weight=0.1)
+
+    result = instance(
+      inputs=torch.zeros(2, 4),
+      targets=torch.zeros(2, 4),
+    )
+    print(result)
+
   '''
 
   def __init__(self, weight=None, size_average=True):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      weight (Any, Optional): Value supplied by the caller. Default is None.
+      size_average (Any, Optional): Value supplied by the caller. Default is True.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchSegmentationLosses import DiceLoss
+
+      # Initialize the dice loss instance.
+      instance = DiceLoss()
+      print(instance)
+
+    '''
     # Call the parent class constructor to initialize the module.
     super(DiceLoss, self).__init__()
 
   def forward(self, inputs, targets, smooth=1):
-    '''
+    r'''
     Computes the Dice loss between predictions and targets for binary segmentation.
 
     Parameters:
@@ -32,6 +72,23 @@ class DiceLoss(nn.Module):
 
     Returns:
       torch.Tensor: Dice loss value.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchSegmentationLosses import DiceLoss
+
+      # Computes the Dice loss between predictions and targets for binary segmentation.
+      instance = DiceLoss(weight=0.1)
+
+      result = instance(
+      inputs=torch.zeros(2, 4),
+      targets=torch.zeros(2, 4),
+      )
+      print(result)
+
     '''
 
     # Apply sigmoid activation to convert logits to probabilities.
@@ -63,14 +120,49 @@ class DiceBCELoss(nn.Module):
 
   Note:
     For best practice and autocasting safety, use raw logits as inputs.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchSegmentationLosses import DiceBCELoss
+
+    # Implements Dice + BCE Loss for binary segmentation tasks.
+    instance = DiceBCELoss(weight=0.1)
+
+    result = instance(
+      inputs=torch.zeros(2, 4),
+      targets=torch.zeros(2, 4),
+    )
+    print(result)
+
   '''
 
   def __init__(self, weight=None, size_average=True):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      weight (Any, Optional): Value supplied by the caller. Default is None.
+      size_average (Any, Optional): Value supplied by the caller. Default is True.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchSegmentationLosses import DiceBCELoss
+
+      # Initialize the dice bce loss instance.
+      instance = DiceBCELoss()
+      print(instance)
+
+    '''
     # Call the parent class constructor to initialize the module.
     super(DiceBCELoss, self).__init__()
 
   def forward(self, inputs, targets, smooth=1):
-    '''
+    r'''
     Computes the sum of Dice loss and BCE loss for binary segmentation.
 
     Parameters:
@@ -80,6 +172,23 @@ class DiceBCELoss(nn.Module):
 
     Returns:
       torch.Tensor: Combined Dice + BCE loss value.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchSegmentationLosses import DiceBCELoss
+
+      # Computes the sum of Dice loss and BCE loss for binary segmentation.
+      instance = DiceBCELoss(weight=0.1)
+
+      result = instance(
+      inputs=torch.zeros(2, 4),
+      targets=torch.zeros(2, 4),
+      )
+      print(result)
+
     '''
 
     # Compute BCE loss directly from logits for autocasting safety.
@@ -110,14 +219,49 @@ class JaccardLoss(nn.Module):
   Parameters:
     weight (optional): Not used, for compatibility.
     size_average (optional): Not used, for compatibility.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchSegmentationLosses import JaccardLoss
+
+    # Implements Jaccard Loss (IoU Loss) for binary segmentation tasks.
+    instance = JaccardLoss(weight=0.1)
+
+    result = instance(
+      inputs=torch.zeros(2, 4),
+      targets=torch.zeros(2, 4),
+    )
+    print(result)
+
   '''
 
   def __init__(self, weight=None, size_average=True):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      weight (Any, Optional): Value supplied by the caller. Default is None.
+      size_average (Any, Optional): Value supplied by the caller. Default is True.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchSegmentationLosses import JaccardLoss
+
+      # Initialize the jaccard loss instance.
+      instance = JaccardLoss()
+      print(instance)
+
+    '''
     # Call the parent class constructor to initialize the module.
     super(JaccardLoss, self).__init__()
 
   def forward(self, inputs, targets, smooth=1):
-    '''
+    r'''
     Computes the Jaccard loss (1 - IoU) between predictions and targets for binary segmentation.
 
     Parameters:
@@ -127,6 +271,23 @@ class JaccardLoss(nn.Module):
 
     Returns:
       torch.Tensor: Jaccard loss value.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchSegmentationLosses import JaccardLoss
+
+      # Computes the Jaccard loss (1 - IoU) between predictions and targets for binary segmentation.
+      instance = JaccardLoss(weight=0.1)
+
+      result = instance(
+      inputs=torch.zeros(2, 4),
+      targets=torch.zeros(2, 4),
+      )
+      print(result)
+
     '''
 
     # Apply sigmoid activation to convert logits to probabilities.
@@ -160,16 +321,53 @@ class TverskyLoss(nn.Module):
     beta (float): Weight for false negatives.
     weight (optional): Not used, for compatibility.
     size_average (optional): Not used, for compatibility.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchSegmentationLosses import TverskyLoss
+
+    # Implements Tversky Loss for binary segmentation tasks.
+    instance = TverskyLoss(alpha=0.5)
+
+    result = instance(
+      inputs=torch.zeros(2, 4),
+      targets=torch.zeros(2, 4),
+    )
+    print(result)
+
   '''
 
   def __init__(self, alpha=0.5, beta=0.5, weight=None, size_average=True):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      alpha (Any, Optional): Value supplied by the caller. Default is 0.5.
+      beta (Any, Optional): Value supplied by the caller. Default is 0.5.
+      weight (Any, Optional): Value supplied by the caller. Default is None.
+      size_average (Any, Optional): Value supplied by the caller. Default is True.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchSegmentationLosses import TverskyLoss
+
+      # Initialize the tversky loss instance.
+      instance = TverskyLoss()
+      print(instance)
+
+    '''
     # Store alpha and beta parameters for loss calculation.
     super(TverskyLoss, self).__init__()
     self.alpha = alpha
     self.beta = beta
 
   def forward(self, inputs, targets, smooth=1):
-    '''
+    r'''
     Computes the Tversky loss between predictions and targets for binary segmentation.
 
     Parameters:
@@ -179,6 +377,23 @@ class TverskyLoss(nn.Module):
 
     Returns:
       torch.Tensor: Tversky loss value.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchSegmentationLosses import TverskyLoss
+
+      # Computes the Tversky loss between predictions and targets for binary segmentation.
+      instance = TverskyLoss(alpha=0.5)
+
+      result = instance(
+      inputs=torch.zeros(2, 4),
+      targets=torch.zeros(2, 4),
+      )
+      print(result)
+
     '''
 
     # Apply sigmoid activation to convert logits to probabilities.
@@ -215,9 +430,45 @@ class FocalLoss(nn.Module):
 
   Note:
     For autocasting safety, this implementation uses binary_cross_entropy_with_logits directly on logits.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchSegmentationLosses import FocalLoss
+
+    # Implements Focal Loss for binary segmentation tasks.
+    instance = FocalLoss(alpha=0.25)
+
+    result = instance(
+      inputs=torch.zeros(2, 4),
+      targets=torch.zeros(2, 4),
+    )
+    print(result)
+
   '''
 
   def __init__(self, alpha=0.25, gamma=2.0, reduction="mean"):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      alpha (Any, Optional): Value supplied by the caller. Default is 0.25.
+      gamma (Any, Optional): Value supplied by the caller. Default is 2.0.
+      reduction (Any, Optional): Value supplied by the caller. Default is 'mean'.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchSegmentationLosses import FocalLoss
+
+      # Initialize the focal loss instance.
+      instance = FocalLoss()
+      print(instance)
+
+    '''
     # Store alpha parameter for weighting the rare class.
     self.alpha = alpha
     # Store gamma parameter for focusing on hard examples.
@@ -228,7 +479,7 @@ class FocalLoss(nn.Module):
     super(FocalLoss, self).__init__()
 
   def forward(self, inputs, targets):
-    '''
+    r'''
     Computes the Focal loss between predictions and targets for binary segmentation.
 
     Parameters:
@@ -237,6 +488,23 @@ class FocalLoss(nn.Module):
 
     Returns:
       torch.Tensor: Focal loss value.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchSegmentationLosses import FocalLoss
+
+      # Computes the Focal loss between predictions and targets for binary segmentation.
+      instance = FocalLoss(alpha=0.25)
+
+      result = instance(
+      inputs=torch.zeros(2, 4),
+      targets=torch.zeros(2, 4),
+      )
+      print(result)
+
     '''
 
     # Compute the binary cross-entropy loss with logits for autocasting safety.
@@ -274,15 +542,49 @@ class GeneralizedDiceLoss(nn.Module):
 
     \text{Generalized\ Dice} = 1 - \frac{2 \times \sum_c w_c \sum_i p_{ci} \times g_{ci}}{\sum_c w_c \sum_i (p_{ci} + g_{ci})}
     \quad \text{where} \quad w_c = \frac{1}{(\sum_i g_{ci})^2}
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchSegmentationLosses import GeneralizedDiceLoss
+
+    # Implements Generalized Dice Loss for multi-class segmentation tasks.
+    instance = GeneralizedDiceLoss(epsilon=1e-06)
+
+    result = instance(
+      inputs=torch.zeros(2, 4),
+      targets=torch.zeros(2, 4),
+    )
+    print(result)
+
   '''
 
   def __init__(self, epsilon=1e-6):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      epsilon (Any, Optional): Value supplied by the caller. Default is 1e-06.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchSegmentationLosses import GeneralizedDiceLoss
+
+      # Initialize the generalized dice loss instance.
+      instance = GeneralizedDiceLoss()
+      print(instance)
+
+    '''
     # Store epsilon for numerical stability.
     super(GeneralizedDiceLoss, self).__init__()
     self.epsilon = epsilon
 
   def forward(self, inputs, targets):
-    '''
+    r'''
     Computes the Generalized Dice loss for multi-class segmentation.
 
     Parameters:
@@ -291,6 +593,23 @@ class GeneralizedDiceLoss(nn.Module):
 
     Returns:
       torch.Tensor: Generalized Dice loss value.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchSegmentationLosses import GeneralizedDiceLoss
+
+      # Computes the Generalized Dice loss for multi-class segmentation.
+      instance = GeneralizedDiceLoss(epsilon=1e-06)
+
+      result = instance(
+      inputs=torch.zeros(2, 4),
+      targets=torch.zeros(2, 4),
+      )
+      print(result)
+
     '''
 
     # Apply softmax activation to convert logits to probabilities.
@@ -361,15 +680,25 @@ def GetLossByName(lossName, **kwargs):
   Raises:
     ValueError: If the loss name is unknown.
 
-  Examples:'''
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.PyTorchSegmentationLosses import GetLossByName
+
+    # Instantiate a segmentation loss class by its friendly name.
+    result = GetLossByName(lossName="auto")
+    print(result)
+
+  '''
 
   # Name registry: friendly lowercase key -> class.
   registry = {
-    "dice": DiceLoss,
-    "dicebce": DiceBCELoss,
-    "jaccard": JaccardLoss,
-    "tversky": TverskyLoss,
-    "focal": FocalLoss,
+    "dice"           : DiceLoss,
+    "dicebce"        : DiceBCELoss,
+    "jaccard"        : JaccardLoss,
+    "tversky"        : TverskyLoss,
+    "focal"          : FocalLoss,
     "generalizeddice": GeneralizedDiceLoss,
   }
   # Also accept the exact class name.
@@ -389,8 +718,13 @@ def ListAvailableLosses():
   Returns:
     list: Sorted friendly names usable with the factory.
 
-  Examples:
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.PyTorchClassificationLosses import ListAvailableLosses
     ListAvailableLosses
+
   '''
 
   # Keep in sync with GetLossByName's registry.

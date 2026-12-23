@@ -1,25 +1,42 @@
-import argparse, os, timm, torch, json
-import numpy as np
-import pandas as pd
+import argparse
+import json
 import matplotlib.pyplot as plt
+import numpy as np
+import os
+import pandas as pd
+import timm
+import torch
 from sklearn.metrics import confusion_matrix
-from HMB.Initializations import IgnoreWarnings, DoRandomSeeding
+
+from HMB.ExplainabilityHelper import CAMExplainerPyTorch
+from HMB.Initializations import DoRandomSeeding
+from HMB.Initializations import IMAGE_SUFFIXES
+from HMB.LoggingHelper import fprint
 from HMB.PerformanceMetrics import (
   CalculatePerformanceMetrics, PlotMultiTrialROCAUC, PlotMultiTrialPRCurve,
   PlotCalibrationCurve, SampleMonteCarloDirichletFromProbs,
   ComputeMonteCarloUncertaintyMeasures,
   ComputeECEPlotReliability
 )
-from HMB.StatisticalAnalysisHelper import ExtractDataFromSummaryFile, PlotMetrics, StatisticalAnalysis
-from HMB.ExplainabilityHelper import CAMExplainerPyTorch
 from HMB.PyTorchHelper import LoadPyTorchDict, EvaluateModelOnPerturbations
-from HMB.Initializations import IMAGE_SUFFIXES
 from HMB.PyTorchModelMemoryProfiler import PyTorchModelMemoryProfiler
-from HMB.Utils import fprint
+from HMB.StatisticalAnalysisHelper import ExtractDataFromSummaryFile, PlotMetrics, StatisticalAnalysis
 
 
 # Define a function to parse command line arguments for this statistics analysis script.
 def GetArgs():
+  r'''
+  Run the get args step.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    # Run the get args step (called inside its enclosing scope).
+    result = GetArgs()
+    print(result)
+
+  '''
   parser = argparse.ArgumentParser(
     description="Aggregate trial predictions and plot performance metrics across systems")
   parser.add_argument(
@@ -112,6 +129,21 @@ def GetArgs():
 
 # Validate and normalize command-line arguments for this script.
 def ValidateArgs(args):
+  r'''
+  Normalize subset names to the expected capitalization (first letter uppercase)
+
+  Parameters:
+    args (Any): Value supplied by the caller.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    # Normalize subset names to the expected capitalization (first letter uppercase) (called inside its enclosing scope).
+    result = ValidateArgs(args=None)
+    print(result)
+
+  '''
   if (not isinstance(args.baseExpDir, str) or not args.baseExpDir):
     raise ValueError("--baseExpDir must be a non-empty string path to the experiments folder")
   if (not os.path.exists(args.baseExpDir) or not os.path.isdir(args.baseExpDir)):
@@ -172,6 +204,22 @@ def ValidateArgs(args):
 
 # Create and configure the model for the current task.
 def CreateModel(modelName, numClasses):
+  r'''
+  Notify that model creation has started.
+
+  Parameters:
+    modelName (Any): Value supplied by the caller.
+    numClasses (Any): Value supplied by the caller.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    # Notify that model creation has started (called inside its enclosing scope).
+    result = CreateModel(modelName="value", numClasses=1)
+    print(result)
+
+  '''
   # Notify that model creation has started.
   fprint("Creating model...")
   # Instantiate the timm model with the requested number of classes.
@@ -197,6 +245,7 @@ def VerifyExperimentStructure(baseExpDir, predCSVFileFix, subsets, verbose=False
 
   Prints detailed issues found and returns a boolean indicating whether the
   structure is valid (True) or problems were detected (False).
+
   '''
 
   issues = {}
@@ -258,8 +307,23 @@ def VerifyExperimentStructure(baseExpDir, predCSVFileFix, subsets, verbose=False
 
 
 def CereateModelTransforms(model):
-# Prepare a prediction transform for the model and return the transform plus the
-# model's expected square input size (height/width). This helper prefers the
+  r'''
+  Prepare a prediction transform for the model and return the transform plus the
+
+  Parameters:
+    model (Any): Value supplied by the caller.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    # Prepare a prediction transform for the model and return the transform plus the (called inside its enclosing scope).
+    result = CereateModelTransforms(model=None)
+    print(result)
+
+  '''
+  # Prepare a prediction transform for the model and return the transform plus the
+  # model's expected square input size (height/width). This helper prefers the
   # model's own data config (via timm) so callers can adapt preprocessing to the
   # model's required input shape instead of blindly resizing to a user-specified
   # image size.
@@ -295,9 +359,27 @@ def CereateModelTransforms(model):
 def CreatePredictCallable(model, transform, device, imageSize):
   '''
   Return a callable(imageNp, imagePath=None, trueClassName=None) -> 1D numpy prob vector.
+
   '''
 
   def PredictCallable(img, imagePath=None, trueClassName=None):
+    r'''
+    Convert the input HWC numpy image to a PIL Image for transformation.
+
+    Parameters:
+      img (Any): Value supplied by the caller.
+      imagePath (Any, Optional): Value supplied by the caller. Default is None.
+      trueClassName (Any, Optional): Value supplied by the caller. Default is None.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      # Convert the input HWC numpy image to a PIL Image for transformation (called inside its enclosing scope).
+      result = PredictCallable(img=None)
+      print(result)
+
+    '''
     # Convert the input HWC numpy image to a PIL Image for transformation.
     from PIL import Image
     imgPIL = Image.fromarray(img).convert("RGB")
@@ -331,6 +413,18 @@ def CreatePredictCallable(model, transform, device, imageSize):
 
 # Execute the script when run directly.
 def Main():
+  r'''
+  Suppress noisy warnings early in execution.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    # Suppress noisy warnings early in execution (called inside its enclosing scope).
+    result = Main()
+    print(result)
+
+  '''
   # Suppress noisy warnings early in execution.
   # IgnoreWarnings
   # Set random seeds for reproducibility.
@@ -356,6 +450,34 @@ def Main():
     device="cuda",
     maxPerturbImages=0,
   ):
+    r'''
+    Merge predictions from all trials into a single DataFrame for analysis.
+
+    Parameters:
+      subsets (Any): Value supplied by the caller.
+      predCSVFileFix (Any): Value supplied by the caller.
+      baseOutputDir (Any): Value supplied by the caller.
+      verbose (Any): Value supplied by the caller.
+      actualColName (Any): Value supplied by the caller.
+      actualColIDColName (Any): Value supplied by the caller.
+      predictionColName (Any): Value supplied by the caller.
+      probabilityColName (Any): Value supplied by the caller.
+      dpi (Any): Value supplied by the caller.
+      explainMethods (Any, Optional): Value supplied by the caller. Default is None.
+      maxExplainImages (Any, Optional): Value supplied by the caller. Default is 0.
+      explainDatasetDir (Any, Optional): Value supplied by the caller. Default is None.
+      device (Any, Optional): Value supplied by the caller. Default is 'cuda'.
+      maxPerturbImages (Any, Optional): Value supplied by the caller. Default is 0.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      # Merge predictions from all trials into a single DataFrame for analysis (called inside its enclosing scope).
+      result = ProcessSystem(subsets=None, predCSVFileFix="path/to/input", baseOutputDir="path/to/input", verbose=None, actualColName="value", actualColIDColName="value", predictionColName="value", probabilityColName="value", dpi=None)
+      print(result)
+
+    '''
     trials = [
       el for el in os.listdir(baseOutputDir)
       if (os.path.isdir(os.path.join(baseOutputDir, el)) and el != "PerformanceMetricsPlots")
@@ -1124,26 +1246,26 @@ def Main():
 
 
 if (__name__ == "__main__"):
-# Structure of the experiments folder should be (if Train and Test subsets are used and you have multiple systems and trials):
-# Experiments/
-# System A/
-# Trial 1/
-# Train_[predCSVFileFix].csv (e.g. Train_Predictions.csv)
-# Test_[predCSVFileFix].csv (e.g. Test_Predictions.csv)
-#...
-# Trial 2/
-# Train_[predCSVFileFix].csv (e.g. Train_Predictions.csv)
-# Test_[predCSVFileFix].csv (e.g. Test_Predictions.csv)
-#...
-#...
-# System B/
-# Trial 1/
-# Train_[predCSVFileFix].csv (e.g. Train_Predictions.csv)
-# Test_[predCSVFileFix].csv (e.g. Test_Predictions.csv)
-# Trial 2/
-# Train_[predCSVFileFix].csv (e.g. Train_Predictions.csv)
-# Test_[predCSVFileFix].csv (e.g. Test_Predictions.csv)
-  #...
-  #...
+  # Structure of the experiments folder should be (if Train and Test subsets are used and you have multiple systems and trials):
+  # Experiments/
+  # System A/
+  # Trial 1/
+  # Train_[predCSVFileFix].csv (e.g. Train_Predictions.csv)
+  # Test_[predCSVFileFix].csv (e.g. Test_Predictions.csv)
+  # ...
+  # Trial 2/
+  # Train_[predCSVFileFix].csv (e.g. Train_Predictions.csv)
+  # Test_[predCSVFileFix].csv (e.g. Test_Predictions.csv)
+  # ...
+  # ...
+  # System B/
+  # Trial 1/
+  # Train_[predCSVFileFix].csv (e.g. Train_Predictions.csv)
+  # Test_[predCSVFileFix].csv (e.g. Test_Predictions.csv)
+  # Trial 2/
+  # Train_[predCSVFileFix].csv (e.g. Train_Predictions.csv)
+  # Test_[predCSVFileFix].csv (e.g. Test_Predictions.csv)
+  # ...
+  # ...
 
   Main()

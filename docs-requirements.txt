@@ -7,12 +7,12 @@ pandas
 matplotlib
 scikit-learn
 # Theme and extensions (see source/conf.py).
-sphinx>=7.0
+sphinx>=8.1.3
 furo>=2024.1.29
 myst-parser>=2.0
 sphinx-copybutton>=0.5.2
 sphinx-design>=0.8  # card-header/card-footer directives used by the index page
-sphinx-autodoc-typehints>=2.0
+sphinx-autodoc-typehints>=3.0.1
 # Renders the mermaid pipeline diagrams in the example guides (source/guides/).
 sphinxcontrib-mermaid>=1.0
 # Lint tool shared with the CI lint job so documentation environments can run

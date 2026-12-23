@@ -1,7 +1,7 @@
 # Examples — HMB/Examples
 
 <!-- Badges -->
-[![Python](https://img.shields.io/badge/python-3.8%2B-blue.svg)](https://www.python.org/)
+[![Python](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/)
 [![PyPI](https://img.shields.io/pypi/v/hmb-helpers?label=PyPI)](https://pypi.org/project/hmb-helpers/)
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](https://github.com/HossamBalaha/HMB-Helpers-Package/blob/main/LICENSE)
 [![Documentation](https://img.shields.io/badge/docs-Sphinx-blue.svg)](https://hmb-helpers-package.readthedocs.io/en/latest/)
@@ -73,7 +73,7 @@ remains authoritative.
 
 ### Prerequisites
 
-- Python 3.8 or later.
+- Python 3.10 or later.
 - `pip` (or your preferred package manager).
 - Recommended: Create and use a virtual environment (`venv` or `conda`).
 - For GPU work: Appropriate CUDA/cuDNN and drivers installed for your PyTorch/TensorFlow build.
@@ -525,8 +525,8 @@ constants.
 
 ## Deep-Dive Examples with Full Guides
 
-Twenty-two additional self-contained examples demonstrate real-problem workflows
-(audio segmentation, image QC, spatial surveillance, causal screening, calibration,
+Twenty-two additional self-contained examples demonstrate real-problem workflows (audio segmentation, image QC, spatial
+surveillance, causal screening, calibration,
 radiomics, document digestion, and more). Unlike the training scripts above, these:
 
 - build synthetic inputs in memory (no downloads, CPU-only, fixed seeds),
@@ -535,29 +535,32 @@ radiomics, document digestion, and more). Unlike the training scripts above, the
   pipeline diagram, an exact API table (signatures *and* return shapes), annotated
   expected output, and the pitfalls the code deliberately encodes.
 
-The guides live in the documentation tree: **[`source/guides/`](https://github.com/HossamBalaha/HMB-Helpers-Package/blob/main/source/guides/)**,
+The guides live in the documentation tree: **[
+`source/guides/`](https://github.com/HossamBalaha/HMB-Helpers-Package/blob/main/source/guides/)**,
 one per script, named after it. The complete catalog of all 36 examples with
-difficulty ratings, a curriculum map, and suggested study paths is
-**[`source/EXAMPLES_GUIDE.md`](https://github.com/HossamBalaha/HMB-Helpers-Package/blob/main/source/EXAMPLES_GUIDE.md)**.
+difficulty ratings, a curriculum map, and suggested study paths is **[
+`source/EXAMPLES_GUIDE.md`](https://github.com/HossamBalaha/HMB-Helpers-Package/blob/main/source/EXAMPLES_GUIDE.md)**.
 
 ### Catalog and study paths
 
 The catalog, the mermaid curriculum map, and per-audience study paths live in
-[`source/EXAMPLES_GUIDE.md`](https://github.com/HossamBalaha/HMB-Helpers-Package/blob/main/source/EXAMPLES_GUIDE.md). Quick orientation:
+[`source/EXAMPLES_GUIDE.md`](https://github.com/HossamBalaha/HMB-Helpers-Package/blob/main/source/EXAMPLES_GUIDE.md).
+Quick orientation:
 
-| Domain | Examples (guides in `source/guides/`) |
-|---|---|
-| Multi-helper workflows | [Image Folder Triage](https://github.com/HossamBalaha/HMB-Helpers-Package/blob/main/source/guides/Image_Folder_Triage_Workflow.md) · [Audio Event Tagging](https://github.com/HossamBalaha/HMB-Helpers-Package/blob/main/source/guides/Audio_Event_Tagging_Workflow.md) · [Document Digest](https://github.com/HossamBalaha/HMB-Helpers-Package/blob/main/source/guides/Document_Digest_Workflow.md) · [Radiomics Screening](https://github.com/HossamBalaha/HMB-Helpers-Package/blob/main/source/guides/Radiomics_Screening_Workflow.md) · [Video Event Detection](https://github.com/HossamBalaha/HMB-Helpers-Package/blob/main/source/guides/Video_Event_Detection_Workflow.md) · [Bilingual Corpus](https://github.com/HossamBalaha/HMB-Helpers-Package/blob/main/source/guides/Bilingual_Corpus_Report_Workflow.md) |
-| Audio / video | [Audio VAD](https://github.com/HossamBalaha/HMB-Helpers-Package/blob/main/source/guides/Audio_VAD_Segmentation.md) · [Video Sampling](https://github.com/HossamBalaha/HMB-Helpers-Package/blob/main/source/guides/Video_Frame_Sampling.md) |
-| Image QA / retrieval / segmentation | [Image QC](https://github.com/HossamBalaha/HMB-Helpers-Package/blob/main/source/guides/Image_Quality_Control.md) · [Image Similarity](https://github.com/HossamBalaha/HMB-Helpers-Package/blob/main/source/guides/Image_Similarity.md) · [Segmentation Evaluation](https://github.com/HossamBalaha/HMB-Helpers-Package/blob/main/source/guides/Segmentation_Evaluation.md) |
-| Text / documents | [Text Mining](https://github.com/HossamBalaha/HMB-Helpers-Package/blob/main/source/guides/Text_Mining.md) · [Arabic Corpus](https://github.com/HossamBalaha/HMB-Helpers-Package/blob/main/source/guides/Arabic_Corpus.md) · [PDF Forensics](https://github.com/HossamBalaha/HMB-Helpers-Package/blob/main/source/guides/PDF_Forensics.md) |
-| Statistics / evaluation practice | [Model Comparison](https://github.com/HossamBalaha/HMB-Helpers-Package/blob/main/source/guides/Model_Comparison_Stats.md) · [Calibration](https://github.com/HossamBalaha/HMB-Helpers-Package/blob/main/source/guides/Probability_Calibration.md) · [Ensemble Voting](https://github.com/HossamBalaha/HMB-Helpers-Package/blob/main/source/guides/Ensemble_Voting_Strategies.md) |
-| Science workflows | [Spatial Clusters](https://github.com/HossamBalaha/HMB-Helpers-Package/blob/main/source/guides/Spatial_Cluster_Detection.md) · [Metaheuristics](https://github.com/HossamBalaha/HMB-Helpers-Package/blob/main/source/guides/Metaheuristic_Tuning.md) · [Causal IPW](https://github.com/HossamBalaha/HMB-Helpers-Package/blob/main/source/guides/Causal_IPW_Effects.md) · [Radiomics](https://github.com/HossamBalaha/HMB-Helpers-Package/blob/main/source/guides/Radiomics_Feature_Study.md) |
-| Publication | [LaTeX Report](https://github.com/HossamBalaha/HMB-Helpers-Package/blob/main/source/guides/Latex_Results_Report.md) |
+| Domain                              | Examples (guides in `source/guides/`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+|-------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Multi-helper workflows              | [Image Folder Triage](https://github.com/HossamBalaha/HMB-Helpers-Package/blob/main/source/guides/Image_Folder_Triage_Workflow.md) · [Audio Event Tagging](https://github.com/HossamBalaha/HMB-Helpers-Package/blob/main/source/guides/Audio_Event_Tagging_Workflow.md) · [Document Digest](https://github.com/HossamBalaha/HMB-Helpers-Package/blob/main/source/guides/Document_Digest_Workflow.md) · [Radiomics Screening](https://github.com/HossamBalaha/HMB-Helpers-Package/blob/main/source/guides/Radiomics_Screening_Workflow.md) · [Video Event Detection](https://github.com/HossamBalaha/HMB-Helpers-Package/blob/main/source/guides/Video_Event_Detection_Workflow.md) · [Bilingual Corpus](https://github.com/HossamBalaha/HMB-Helpers-Package/blob/main/source/guides/Bilingual_Corpus_Report_Workflow.md) |
+| Audio / video                       | [Audio VAD](https://github.com/HossamBalaha/HMB-Helpers-Package/blob/main/source/guides/Audio_VAD_Segmentation.md) · [Video Sampling](https://github.com/HossamBalaha/HMB-Helpers-Package/blob/main/source/guides/Video_Frame_Sampling.md)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| Image QA / retrieval / segmentation | [Image QC](https://github.com/HossamBalaha/HMB-Helpers-Package/blob/main/source/guides/Image_Quality_Control.md) · [Image Similarity](https://github.com/HossamBalaha/HMB-Helpers-Package/blob/main/source/guides/Image_Similarity.md) · [Segmentation Evaluation](https://github.com/HossamBalaha/HMB-Helpers-Package/blob/main/source/guides/Segmentation_Evaluation.md)                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| Text / documents                    | [Text Mining](https://github.com/HossamBalaha/HMB-Helpers-Package/blob/main/source/guides/Text_Mining.md) · [Arabic Corpus](https://github.com/HossamBalaha/HMB-Helpers-Package/blob/main/source/guides/Arabic_Corpus.md) · [PDF Forensics](https://github.com/HossamBalaha/HMB-Helpers-Package/blob/main/source/guides/PDF_Forensics.md)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| Statistics / evaluation practice    | [Model Comparison](https://github.com/HossamBalaha/HMB-Helpers-Package/blob/main/source/guides/Model_Comparison_Stats.md) · [Calibration](https://github.com/HossamBalaha/HMB-Helpers-Package/blob/main/source/guides/Probability_Calibration.md) · [Ensemble Voting](https://github.com/HossamBalaha/HMB-Helpers-Package/blob/main/source/guides/Ensemble_Voting_Strategies.md)                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| Science workflows                   | [Spatial Clusters](https://github.com/HossamBalaha/HMB-Helpers-Package/blob/main/source/guides/Spatial_Cluster_Detection.md) · [Metaheuristics](https://github.com/HossamBalaha/HMB-Helpers-Package/blob/main/source/guides/Metaheuristic_Tuning.md) · [Causal IPW](https://github.com/HossamBalaha/HMB-Helpers-Package/blob/main/source/guides/Causal_IPW_Effects.md) · [Radiomics](https://github.com/HossamBalaha/HMB-Helpers-Package/blob/main/source/guides/Radiomics_Feature_Study.md)                                                                                                                                                                                                                                                                                                                             |
+| Publication                         | [LaTeX Report](https://github.com/HossamBalaha/HMB-Helpers-Package/blob/main/source/guides/Latex_Results_Report.md)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 
 Every training/deployment script above also has a companion guide in
 [`source/guides/`](https://github.com/HossamBalaha/HMB-Helpers-Package/blob/main/source/guides/) named after it (e.g.
-[`PyTorch_UNet_Segmentation.md`](https://github.com/HossamBalaha/HMB-Helpers-Package/blob/main/source/guides/PyTorch_UNet_Segmentation.md)).
+[
+`PyTorch_UNet_Segmentation.md`](https://github.com/HossamBalaha/HMB-Helpers-Package/blob/main/source/guides/PyTorch_UNet_Segmentation.md)).
 
 ### Audio_VAD_Segmentation.py
 
@@ -569,37 +572,41 @@ Every training/deployment script above also has a companion guide in
   spectrogram array artifact. **Self-audit:** both recovered windows must overlap the
   planted beats.
 - **Example run:** `python -m HMB.Examples.Audio_VAD_Segmentation`
-- **Full guide:** [`docs/guides/Audio_VAD_Segmentation.md`](https://github.com/HossamBalaha/HMB-Helpers-Package/blob/main/source/guides/Audio_VAD_Segmentation.md)
+- **Full guide:** [
+  `docs/guides/Audio_VAD_Segmentation.md`](https://github.com/HossamBalaha/HMB-Helpers-Package/blob/main/source/guides/Audio_VAD_Segmentation.md)
 
 ### Image_Quality_Control.py
 
 - **Purpose:** Batch image QC before training: score a synthetic tile archive (clean +
   blurred / JPEG-crushed / exposure-failed / noisy / upscaled variants) against a clean
   reference with SSIM and route each tile to PASS / REVIEW / REJECT.
-- **Inputs:** None (synthesizes the tiles). **Outputs:** QC table + verdict summary.
-  **Self-audit:** clean tiles pass and harsh degradations reject.
+- **Inputs:** None (synthesizes the tiles). **Outputs:** QC table + verdict summary. **Self-audit:** clean tiles pass
+  and harsh degradations reject.
 - **Example run:** `python -m HMB.Examples.Image_Quality_Control`
-- **Full guide:** [`docs/guides/Image_Quality_Control.md`](https://github.com/HossamBalaha/HMB-Helpers-Package/blob/main/source/guides/Image_Quality_Control.md)
+- **Full guide:** [
+  `docs/guides/Image_Quality_Control.md`](https://github.com/HossamBalaha/HMB-Helpers-Package/blob/main/source/guides/Image_Quality_Control.md)
 
 ### Segmentation_Evaluation.py
 
 - **Purpose:** Evaluate three flawed segmentation predictions (eroded, boundary-jittered,
   hole-riddled) beyond a single Dice score using the metrics table, Hausdorff distance,
   and boundary F1 — showing how identical-looking Dice values hide different failures.
-- **Inputs:** None (synthetic masks). **Outputs:** metric comparison table.
-  **Self-audit:** high-Dice masks separate in Hausdorff; the eroded mask is worst.
+- **Inputs:** None (synthetic masks). **Outputs:** metric comparison table. **Self-audit:** high-Dice masks separate in
+  Hausdorff; the eroded mask is worst.
 - **Example run:** `python -m HMB.Examples.Segmentation_Evaluation`
-- **Full guide:** [`docs/guides/Segmentation_Evaluation.md`](https://github.com/HossamBalaha/HMB-Helpers-Package/blob/main/source/guides/Segmentation_Evaluation.md)
+- **Full guide:** [
+  `docs/guides/Segmentation_Evaluation.md`](https://github.com/HossamBalaha/HMB-Helpers-Package/blob/main/source/guides/Segmentation_Evaluation.md)
 
 ### Image_Similarity.py
 
 - **Purpose:** Perceptual near-duplicate search: rank five candidates (copy, rotated,
   JPEG-crushed, brightened, noise) against a master with SSIM, mutual information,
   perceptual hash, and ORB matching — and see where the metric families disagree.
-- **Inputs:** None (synthetic images). **Outputs:** metric matrix + SSIM ranking.
-  **Self-audit:** the exact copy ranks first and noise last.
+- **Inputs:** None (synthetic images). **Outputs:** metric matrix + SSIM ranking. **Self-audit:** the exact copy ranks
+  first and noise last.
 - **Example run:** `python -m HMB.Examples.Image_Similarity`
-- **Full guide:** [`docs/guides/Image_Similarity.md`](https://github.com/HossamBalaha/HMB-Helpers-Package/blob/main/source/guides/Image_Similarity.md)
+- **Full guide:** [
+  `docs/guides/Image_Similarity.md`](https://github.com/HossamBalaha/HMB-Helpers-Package/blob/main/source/guides/Image_Similarity.md)
 
 ### Text_Mining.py
 
@@ -610,7 +617,8 @@ Every training/deployment script above also has a companion guide in
   lists. **Self-audit:** planted topical keywords recovered; same-topic similarity
   beats cross-topic.
 - **Example run:** `python -m HMB.Examples.Text_Mining`
-- **Full guide:** [`docs/guides/Text_Mining.md`](https://github.com/HossamBalaha/HMB-Helpers-Package/blob/main/source/guides/Text_Mining.md)
+- **Full guide:** [
+  `docs/guides/Text_Mining.md`](https://github.com/HossamBalaha/HMB-Helpers-Package/blob/main/source/guides/Text_Mining.md)
 
 ### Arabic_Corpus.py
 
@@ -621,7 +629,8 @@ Every training/deployment script above also has a companion guide in
   counts. **Self-audit:** four orthographic variants collapse to one form; digits
   convert; stop-words shrink the tokens.
 - **Example run:** `python -m HMB.Examples.Arabic_Corpus`
-- **Full guide:** [`docs/guides/Arabic_Corpus.md`](https://github.com/HossamBalaha/HMB-Helpers-Package/blob/main/source/guides/Arabic_Corpus.md)
+- **Full guide:** [
+  `docs/guides/Arabic_Corpus.md`](https://github.com/HossamBalaha/HMB-Helpers-Package/blob/main/source/guides/Arabic_Corpus.md)
 
 ### PDF_Forensics.py
 
@@ -631,7 +640,8 @@ Every training/deployment script above also has a companion guide in
 - **Inputs:** None (builds its own PDFs). **Outputs:** PDF artifacts in a scratch
   folder. **Self-audit:** the page count survives every step of the round trip.
 - **Example run:** `python -m HMB.Examples.PDF_Forensics`
-- **Full guide:** [`docs/guides/PDF_Forensics.md`](https://github.com/HossamBalaha/HMB-Helpers-Package/blob/main/source/guides/PDF_Forensics.md)
+- **Full guide:** [
+  `docs/guides/PDF_Forensics.md`](https://github.com/HossamBalaha/HMB-Helpers-Package/blob/main/source/guides/PDF_Forensics.md)
 
 ### Video_Frame_Sampling.py
 
@@ -642,7 +652,8 @@ Every training/deployment script above also has a companion guide in
   displacement audit, a re-synthesized thumbnail video. **Self-audit:** all three
   sampling counts exact and the object moves between probes.
 - **Example run:** `python -m HMB.Examples.Video_Frame_Sampling`
-- **Full guide:** [`docs/guides/Video_Frame_Sampling.md`](https://github.com/HossamBalaha/HMB-Helpers-Package/blob/main/source/guides/Video_Frame_Sampling.md)
+- **Full guide:** [
+  `docs/guides/Video_Frame_Sampling.md`](https://github.com/HossamBalaha/HMB-Helpers-Package/blob/main/source/guides/Video_Frame_Sampling.md)
 
 ### Spatial_Cluster_Detection.py
 
@@ -653,7 +664,8 @@ Every training/deployment script above also has a companion guide in
   foci. **Self-audit:** Moran's I flags clustering and the detector recovers exactly
   the planted tiles.
 - **Example run:** `python -m HMB.Examples.Spatial_Cluster_Detection`
-- **Full guide:** [`docs/guides/Spatial_Cluster_Detection.md`](https://github.com/HossamBalaha/HMB-Helpers-Package/blob/main/source/guides/Spatial_Cluster_Detection.md)
+- **Full guide:** [
+  `docs/guides/Spatial_Cluster_Detection.md`](https://github.com/HossamBalaha/HMB-Helpers-Package/blob/main/source/guides/Spatial_Cluster_Detection.md)
 
 ### Metaheuristic_Tuning.py
 
@@ -664,7 +676,8 @@ Every training/deployment script above also has a companion guide in
   a convergence-curve image. **Self-audit:** every optimizer lands near the global
   minimum and the plot is written.
 - **Example run:** `python -m HMB.Examples.Metaheuristic_Tuning`
-- **Full guide:** [`docs/guides/Metaheuristic_Tuning.md`](https://github.com/HossamBalaha/HMB-Helpers-Package/blob/main/source/guides/Metaheuristic_Tuning.md)
+- **Full guide:** [
+  `docs/guides/Metaheuristic_Tuning.md`](https://github.com/HossamBalaha/HMB-Helpers-Package/blob/main/source/guides/Metaheuristic_Tuning.md)
 
 ### Model_Comparison_Stats.py
 
@@ -675,7 +688,8 @@ Every training/deployment script above also has a companion guide in
   with p-values, effect sizes, corrected decisions. **Self-audit:** the planted gap is
   detected and the planted tie is respected after correction.
 - **Example run:** `python -m HMB.Examples.Model_Comparison_Stats`
-- **Full guide:** [`docs/guides/Model_Comparison_Stats.md`](https://github.com/HossamBalaha/HMB-Helpers-Package/blob/main/source/guides/Model_Comparison_Stats.md)
+- **Full guide:** [
+  `docs/guides/Model_Comparison_Stats.md`](https://github.com/HossamBalaha/HMB-Helpers-Package/blob/main/source/guides/Model_Comparison_Stats.md)
 
 ### Probability_Calibration.py
 
@@ -686,18 +700,20 @@ Every training/deployment script above also has a companion guide in
 - **Inputs:** None (synthetic over-confident logits). **Outputs:** calibration table +
   reliability-diagram PDF. **Self-audit:** both ECE and Brier improve on held-out data.
 - **Example run:** `python -m HMB.Examples.Probability_Calibration`
-- **Full guide:** [`docs/guides/Probability_Calibration.md`](https://github.com/HossamBalaha/HMB-Helpers-Package/blob/main/source/guides/Probability_Calibration.md)
+- **Full guide:** [
+  `docs/guides/Probability_Calibration.md`](https://github.com/HossamBalaha/HMB-Helpers-Package/blob/main/source/guides/Probability_Calibration.md)
 
 ### Causal_IPW_Effects.py
 
 - **Purpose:** Make confounding visible: a synthetic observational study where the
   naive contrast is biased by indication; run the per-feature IPW scan and compare
   with the naive estimate against a planted ground-truth coefficient.
-- **Inputs:** None (simulated cohort). **Outputs:** naive vs IPW effects per column.
-  **Self-audit:** IPW beats the naive estimate, nuisance columns stay near zero, and
+- **Inputs:** None (simulated cohort). **Outputs:** naive vs IPW effects per column. **Self-audit:** IPW beats the naive
+  estimate, nuisance columns stay near zero, and
   the causal column ranks first.
 - **Example run:** `python -m HMB.Examples.Causal_IPW_Effects`
-- **Full guide:** [`docs/guides/Causal_IPW_Effects.md`](https://github.com/HossamBalaha/HMB-Helpers-Package/blob/main/source/guides/Causal_IPW_Effects.md)
+- **Full guide:** [
+  `docs/guides/Causal_IPW_Effects.md`](https://github.com/HossamBalaha/HMB-Helpers-Package/blob/main/source/guides/Causal_IPW_Effects.md)
 
 ### Ensemble_Voting_Strategies.py
 
@@ -708,7 +724,8 @@ Every training/deployment script above also has a companion guide in
   ranking. **Self-audit:** confidence-aware strategies beat majority and everything
   beats chance.
 - **Example run:** `python -m HMB.Examples.Ensemble_Voting_Strategies`
-- **Full guide:** [`docs/guides/Ensemble_Voting_Strategies.md`](https://github.com/HossamBalaha/HMB-Helpers-Package/blob/main/source/guides/Ensemble_Voting_Strategies.md)
+- **Full guide:** [
+  `docs/guides/Ensemble_Voting_Strategies.md`](https://github.com/HossamBalaha/HMB-Helpers-Package/blob/main/source/guides/Ensemble_Voting_Strategies.md)
 
 ### Radiomics_Feature_Study.py
 
@@ -718,7 +735,8 @@ Every training/deployment script above also has a companion guide in
 - **Inputs:** None (synthetic phantoms). **Outputs:** feature ranking + a single-feature
   AUC. **Self-audit:** the top feature is a GLCM texture feature with AUC >= 0.9.
 - **Example run:** `python -m HMB.Examples.Radiomics_Feature_Study`
-- **Full guide:** [`docs/guides/Radiomics_Feature_Study.md`](https://github.com/HossamBalaha/HMB-Helpers-Package/blob/main/source/guides/Radiomics_Feature_Study.md)
+- **Full guide:** [
+  `docs/guides/Radiomics_Feature_Study.md`](https://github.com/HossamBalaha/HMB-Helpers-Package/blob/main/source/guides/Radiomics_Feature_Study.md)
 
 ### Latex_Results_Report.py
 
@@ -729,7 +747,8 @@ Every training/deployment script above also has a companion guide in
   `generated_macros.tex`. **Self-audit:** all methods present, table structure valid,
   and the flagship macro encodes the exact winning value.
 - **Example run:** `python -m HMB.Examples.Latex_Results_Report`
-- **Full guide:** [`docs/guides/Latex_Results_Report.md`](https://github.com/HossamBalaha/HMB-Helpers-Package/blob/main/source/guides/Latex_Results_Report.md)
+- **Full guide:** [
+  `docs/guides/Latex_Results_Report.md`](https://github.com/HossamBalaha/HMB-Helpers-Package/blob/main/source/guides/Latex_Results_Report.md)
 
 ---
 
@@ -740,11 +759,12 @@ Every training/deployment script above also has a companion guide in
   PASS/REVIEW verdicts for blur / over-exposure / noise, and KMeans style clustering
   of the accepted images by quality fingerprint.
 - **Inputs:** None (synthesizes an 18-image archive with two styles and six planted
-  defects). **Outputs:** the triage table, review queue, and per-image style clusters.
-  **Self-audit:** all six planted defects flagged for REVIEW and the two visual styles
+  defects). **Outputs:** the triage table, review queue, and per-image style clusters. **Self-audit:** all six planted
+  defects flagged for REVIEW and the two visual styles
   cluster exactly by parity.
 - **Example run:** `python -m HMB.Examples.Image_Folder_Triage_Workflow`
-- **Full guide:** [`docs/guides/Image_Folder_Triage_Workflow.md`](https://github.com/HossamBalaha/HMB-Helpers-Package/blob/main/source/guides/Image_Folder_Triage_Workflow.md)
+- **Full guide:** [
+  `docs/guides/Image_Folder_Triage_Workflow.md`](https://github.com/HossamBalaha/HMB-Helpers-Package/blob/main/source/guides/Image_Folder_Triage_Workflow.md)
 
 ### Audio_Event_Tagging_Workflow.py
 
@@ -752,23 +772,24 @@ Every training/deployment script above also has a companion guide in
   silence-segment each clip, extract per-event spectral descriptors (centroid,
   bandwidth, ZCR), test family separation with the Mann-Whitney U test, and tag each
   event by nearest family mean.
-- **Inputs:** None (synthesizes two clip families: low thumps vs high chimes).
-  **Outputs:** the descriptor table, the separation test, and the tagging accuracy.
-  **Self-audit:** separation p < 0.01 and 100% tagging accuracy.
+- **Inputs:** None (synthesizes two clip families: low thumps vs high chimes). **Outputs:** the descriptor table, the
+  separation test, and the tagging accuracy. **Self-audit:** separation p < 0.01 and 100% tagging accuracy.
 - **Example run:** `python -m HMB.Examples.Audio_Event_Tagging_Workflow`
-- **Full guide:** [`docs/guides/Audio_Event_Tagging_Workflow.md`](https://github.com/HossamBalaha/HMB-Helpers-Package/blob/main/source/guides/Audio_Event_Tagging_Workflow.md)
+- **Full guide:** [
+  `docs/guides/Audio_Event_Tagging_Workflow.md`](https://github.com/HossamBalaha/HMB-Helpers-Package/blob/main/source/guides/Audio_Event_Tagging_Workflow.md)
 
 ### Document_Digest_Workflow.py
 
-- **Purpose:** Document intake loop: build/read a PDF's text layer, mine planted facts
-  (study ID, sites, dates, counts) with patterns, mine the semantic layer
-  (keywords, named entities), and re-emit a digest PDF whose text layer is re-read to
+- **Purpose:** Document intake loop: build/read a PDF's text layer, mine planted facts (study ID, sites, dates, counts)
+  with patterns, mine the semantic layer (keywords, named entities), and re-emit a digest PDF whose text layer is
+  re-read to
   verify the facts round-tripped.
 - **Inputs:** None (builds its own source report). **Outputs:** the digest PDF plus
   the mined-facts narrative. **Self-audit:** every planted fact recovered AND present
   in the digest's text layer.
 - **Example run:** `python -m HMB.Examples.Document_Digest_Workflow`
-- **Full guide:** [`docs/guides/Document_Digest_Workflow.md`](https://github.com/HossamBalaha/HMB-Helpers-Package/blob/main/source/guides/Document_Digest_Workflow.md)
+- **Full guide:** [
+  `docs/guides/Document_Digest_Workflow.md`](https://github.com/HossamBalaha/HMB-Helpers-Package/blob/main/source/guides/Document_Digest_Workflow.md)
 
 ### Radiomics_Screening_Workflow.py
 
@@ -776,11 +797,12 @@ Every training/deployment script above also has a companion guide in
   redundancy detection with Pearson correlation, and phenotype recovery with KMeans —
   run in that order on a two-phenotype phantom cohort.
 - **Inputs:** None (20 synthetic lesions: smooth vs textured). **Outputs:** the
-  screening table, the redundancy finding, and the cluster-partition check.
-  **Self-audit:** best feature p < 0.01, redundancy |r| > 0.9 detected, and KMeans
+  screening table, the redundancy finding, and the cluster-partition check. **Self-audit:** best feature p < 0.01,
+  redundancy |r| > 0.9 detected, and KMeans
   recovers the phenotype partition.
 - **Example run:** `python -m HMB.Examples.Radiomics_Screening_Workflow`
-- **Full guide:** [`docs/guides/Radiomics_Screening_Workflow.md`](https://github.com/HossamBalaha/HMB-Helpers-Package/blob/main/source/guides/Radiomics_Screening_Workflow.md)
+- **Full guide:** [
+  `docs/guides/Radiomics_Screening_Workflow.md`](https://github.com/HossamBalaha/HMB-Helpers-Package/blob/main/source/guides/Radiomics_Screening_Workflow.md)
 
 ### Video_Event_Detection_Workflow.py
 
@@ -788,24 +810,26 @@ Every training/deployment script above also has a companion guide in
   median background reference, detect the event window from the bimodal SSIM series,
   and quantify it with descriptive statistics.
 - **Inputs:** None (writes a 144-frame clip with a passing object). **Outputs:** the
-  detected event window, the event-sample count, and the SSIM descriptive stats.
-  **Self-audit:** the detected window overlaps the object's true passage, with quiet
+  detected event window, the event-sample count, and the SSIM descriptive stats. **Self-audit:** the detected window
+  overlaps the object's true passage, with quiet
   frames clean.
 - **Example run:** `python -m HMB.Examples.Video_Event_Detection_Workflow`
-- **Full guide:** [`docs/guides/Video_Event_Detection_Workflow.md`](https://github.com/HossamBalaha/HMB-Helpers-Package/blob/main/source/guides/Video_Event_Detection_Workflow.md)
+- **Full guide:** [
+  `docs/guides/Video_Event_Detection_Workflow.md`](https://github.com/HossamBalaha/HMB-Helpers-Package/blob/main/source/guides/Video_Event_Detection_Workflow.md)
 
 ### Bilingual_Corpus_Report_Workflow.py
 
 - **Purpose:** Handle a mixed English/Arabic corpus correctly: route every document
   by measured Arabic character ratio, clean the Arabic branch through the full
-  normalization chain (with a variant-collapse check), mine the English branch
-  (keywords + pair similarities), and report per-branch statistics.
+  normalization chain (with a variant-collapse check), mine the English branch (keywords + pair similarities), and
+  report per-branch statistics.
 - **Inputs:** None (6-document bilingual corpus). **Outputs:** routing decisions,
   variant canonicalization, keyword rankings, and branch statistics. **Self-audit:**
   routing 6/6 correct, Arabic variants collapse to one form, and topical keywords
   outrank generic tokens.
 - **Example run:** `python -m HMB.Examples.Bilingual_Corpus_Report_Workflow`
-- **Full guide:** [`docs/guides/Bilingual_Corpus_Report_Workflow.md`](https://github.com/HossamBalaha/HMB-Helpers-Package/blob/main/source/guides/Bilingual_Corpus_Report_Workflow.md)
+- **Full guide:** [
+  `docs/guides/Bilingual_Corpus_Report_Workflow.md`](https://github.com/HossamBalaha/HMB-Helpers-Package/blob/main/source/guides/Bilingual_Corpus_Report_Workflow.md)
 
 ---
 

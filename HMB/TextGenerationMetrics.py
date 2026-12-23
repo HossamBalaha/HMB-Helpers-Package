@@ -1,7 +1,15 @@
+r'''
+Helper module of the HMB Helpers Package covering text generation metrics.
+
+'''
+
 # Import all required libraries for metrics computation.
-import torch, re, math
 import numpy as np  # For numerical operations.
-from HMB.Initializations import IncreaseSysRecursionLimit, DownloadNLTKPackages
+import re
+import torch
+
+from HMB.Initializations import IncreaseSysRecursionLimit
+from HMB.TextHelper import DownloadNLTKPackages
 
 # Increase system recursion limit to handle deep recursion in metrics calculations.
 IncreaseSysRecursionLimit(10 ** 6)
@@ -29,14 +37,25 @@ class TextGenerationMetrics(object):
 
     bleuScore = metrics.CalculateBLEU(generatedText, referenceText)
     print(f"BLEU Score: {bleuScore:.4f}")
+
   '''
 
   def __init__(self, tokenizer=None):
-    '''
+    r'''
     Initializes the metrics class with an optional tokenizer.
 
     Parameters:
       tokenizer (Optional): A tokenizer object for text preprocessing. If not provided, default tokenization methods will be used.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TextGenerationMetrics import TextGenerationMetrics
+
+      # Initializes the metrics class with an optional tokenizer.
+      instance = TextGenerationMetrics(tokenizer=None)
+
     '''
 
     from rouge import Rouge  # For ROUGE metric computation.
@@ -69,6 +88,22 @@ class TextGenerationMetrics(object):
 
     Returns:
       float: BLEU score.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TextGenerationMetrics import TextGenerationMetrics
+
+      # Calculates BLEU score for generated text against reference text.
+      instance = TextGenerationMetrics(tokenizer=None)
+
+      result = instance.CalculateBLEU(
+      generatedText="example",
+      referenceText="example",
+      )
+      print(result)
+
     '''
 
     from nltk.translate.bleu_score import sentence_bleu
@@ -103,11 +138,39 @@ class TextGenerationMetrics(object):
 
     Returns:
       dict: ROUGE scores.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TextGenerationMetrics import TextGenerationMetrics
+
+      # Calculates ROUGE scores (ROUGE-1, ROUGE-2, ROUGE-L) for generated text against reference text.
+      instance = TextGenerationMetrics(tokenizer=None)
+
+      result = instance.CalculateROUGE(
+      generatedText="example",
+      referenceText="example",
+      )
+      print(result)
+
     '''
 
     # Clean text for ROUGE calculation.
     def _CleanTextForRouge(text):
-      '''Removes extra whitespace and ensures minimum length for ROUGE.'''
+      r'''
+      Removes extra whitespace and ensures minimum length for ROUGE.
+
+      Examples
+      --------
+      .. code-block:: python
+
+        from HMB.TextGenerationMetrics import _CleanTextForRouge
+
+        # Removes extra whitespace and ensures minimum length for ROUGE.
+        _CleanTextForRouge(text="A short example text.")
+
+      '''
       # Remove extra whitespace and ensure minimum length.
       cleaned = re.sub(r"\s+", " ", text.strip())
       # Return cleaned text or a single space if empty.
@@ -143,11 +206,42 @@ class TextGenerationMetrics(object):
 
     Returns:
       float: METEOR score.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TextGenerationMetrics import TextGenerationMetrics
+
+      # Calculates METEOR score for generated text against reference text.
+      instance = TextGenerationMetrics(tokenizer=None)
+
+      result = instance.CalculateMETEOR(
+      generatedText="example",
+      referenceText="example",
+      )
+      print(result)
+
     '''
 
     # Approximate METEOR using F1 of unigram overlap.
     def _ApproximateMETEOR(genText, refText):
-      '''Approximates METEOR using F1 of unigram overlap.'''
+      r'''
+      Approximates METEOR using F1 of unigram overlap.
+
+      Examples
+      --------
+      .. code-block:: python
+
+        from HMB.TextGenerationMetrics import _ApproximateMETEOR
+
+        # Approximates METEOR using F1 of unigram overlap.
+        _ApproximateMETEOR(
+        genText=None,
+        refText=None,
+        )
+
+      '''
       # Get sets of words.
       genWords = set(genText.lower().split())
       refWords = set(refText.lower().split())
@@ -189,6 +283,22 @@ class TextGenerationMetrics(object):
 
     Returns:
       float: Similarity score (1.0 identical, 0.0 completely different).
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TextGenerationMetrics import TextGenerationMetrics
+
+      # Calculates normalized edit distance similarity between generated and reference text.
+      instance = TextGenerationMetrics(tokenizer=None)
+
+      result = instance.CalculateEditDistance(
+      generatedText="example",
+      referenceText="example",
+      )
+      print(result)
+
     '''
 
     # Tokenize texts.
@@ -264,6 +374,7 @@ class TextGenerationMetrics(object):
       similarity = obj.CalculateJaccardSimilarity(text1, text2)
       # Expected output: Jaccard Similarity: 0.1200 (example value, actual may vary).
       print(f"Jaccard Similarity: {similarity:.4f}")
+
     '''
 
     # Get sets of words.
@@ -324,6 +435,7 @@ class TextGenerationMetrics(object):
       similarity = obj.CalculateSemanticSimilarity(model, text1, text2)
       # Expected output: Semantic Similarity: 0.7649 (example value, actual may vary).
       print(f"Semantic Similarity: {similarity:.4f}")
+
     '''
 
     # Validate that the semantic model is available for inference.
@@ -383,6 +495,22 @@ class TextGenerationMetrics(object):
 
     Returns:
       float: Length ratio (1.0 if equal, < 1.0 if generated is shorter, > 1.0 if longer).
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TextGenerationMetrics import TextGenerationMetrics
+
+      # Calculates the ratio of generated text length to reference text length.
+      instance = TextGenerationMetrics(tokenizer=None)
+
+      result = instance.CalculateLengthRatio(
+      generatedText="example",
+      referenceText="example",
+      )
+      print(result)
+
     '''
 
     # Get lengths.
@@ -436,6 +564,7 @@ class TextGenerationMetrics(object):
       # Calculate perplexity.
       perplexity = obj.CalculatePerplexity(generatedTokens, referenceTokens)
       print(f"Statistical Perplexity: {perplexity:.4f}")
+
     '''
 
     from collections import Counter  # For token counting.
@@ -545,6 +674,7 @@ class TextGenerationMetrics(object):
       neuralPPL = obj.CalculateNeuralPerplexity(critTokenizer, critModel, text, context)
 
       print(f"Neural Context-Aware Perplexity: {neuralPPL:.4f}")
+
     '''
 
     # Validate that the target text is not empty or purely whitespace.
@@ -677,6 +807,7 @@ class TextGenerationMetrics(object):
       contextText = "In the living room, the cat was very comfortable."
       fluencyScore = metrics.CalculateFluencyScore(tokenizer, model, candidateText, contextText)
       print(f"Fluency Score: {fluencyScore:.4f}")
+
     '''
 
     # Validate that the input text is a non-empty string.
@@ -767,12 +898,12 @@ class TextGenerationMetrics(object):
 
       # --- Scoring Formula ---
       # Base Score: Linear inversion mapped to a 0-250 perplexity range.
-      # Good text PPL: ~20-50 -> Score ~0.8-0.9
-      # Moderate text PPL: ~100 -> Score ~0.6
-      # Gibberish PPL: ~250+ -> Score ~0.0
+      # Good text PPL: ~20-50 -> Score ~0.8-0.9.
+      # Moderate text PPL: ~100 -> Score ~0.6.
+      # Gibberish PPL: ~250+ -> Score ~0.0.
       baseScore = max(0.0, 1.0 - (perplexity / 250.0))
 
-      # Length Penalty & Capping
+      # Length Penalty & Capping.
       # Problem: Short gibberish (3-4 words) often has artificially low PPL.
       # Solution: Cap the maximum possible score for very short texts, but allow normal sentences to score well.
       if (wordCount < 6):
@@ -856,6 +987,22 @@ class TextGenerationMetrics(object):
 
     Returns:
       float: Accuracy score (1.0 perfect match, 0.0 no match).
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TextGenerationMetrics import TextGenerationMetrics
+
+      # Calculates accuracy of generated text against reference text.
+      instance = TextGenerationMetrics(tokenizer=None)
+
+      result = instance.CalculateAccuracy(
+      generatedText="example",
+      referenceText="example",
+      )
+      print(result)
+
     '''
 
     # Tokenize texts.
@@ -888,6 +1035,22 @@ class TextGenerationMetrics(object):
 
     Returns:
       float: F1 score.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TextGenerationMetrics import TextGenerationMetrics
+
+      # Calculates F1 score of generated text against reference text.
+      instance = TextGenerationMetrics(tokenizer=None)
+
+      result = instance.CalculateF1Score(
+      generatedText="example",
+      referenceText="example",
+      )
+      print(result)
+
     '''
 
     # Tokenize texts.
@@ -925,6 +1088,22 @@ class TextGenerationMetrics(object):
 
     Returns:
       float: CHRF score.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TextGenerationMetrics import TextGenerationMetrics
+
+      # Calculates CHRF score for generated text against reference text.
+      instance = TextGenerationMetrics(tokenizer=None)
+
+      result = instance.CalculateCHRF(
+      generatedText="example",
+      referenceText="example",
+      )
+      print(result)
+
     '''
 
     from nltk.translate.chrf_score import sentence_chrf  # CHRF metric.
@@ -952,6 +1131,19 @@ class TextGenerationMetrics(object):
 
     Returns:
       float: Repetition rate (0.0 no repetition, 1.0 all n-grams repeated).
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TextGenerationMetrics import TextGenerationMetrics
+
+      # Calculates the repetition rate of n-grams in the generated text.
+      instance = TextGenerationMetrics(tokenizer=None)
+
+      result = instance.CalculateRepetitionRate(generatedText="example")
+      print(result)
+
     '''
 
     # Tokenize text.
@@ -985,6 +1177,19 @@ class TextGenerationMetrics(object):
 
     Returns:
       float: Lexical diversity (0.0 no diversity, 1.0 all unique words).
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TextGenerationMetrics import TextGenerationMetrics
+
+      # Calculates lexical diversity of the generated text.
+      instance = TextGenerationMetrics(tokenizer=None)
+
+      result = instance.CalculateLexicalDiversity(generatedText="example")
+      print(result)
+
     '''
 
     # Tokenize text.
@@ -1014,6 +1219,19 @@ class TextGenerationMetrics(object):
 
     Returns:
       float: Flesch-Kincaid grade level (lower is easier).
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TextGenerationMetrics import TextGenerationMetrics
+
+      # Calculates the Flesch-Kincaid grade level of the generated text.
+      instance = TextGenerationMetrics(tokenizer=None)
+
+      result = instance.CalculateReadabilityScore(generatedText="example")
+      print(result)
+
     '''
 
     import textstat
@@ -1035,10 +1253,22 @@ class TextGenerationMetrics(object):
 
     Parameters:
       generatedText (str): Generated text.
-      referenceText (str): Reference text (not used here, but could be for comparison).
 
     Returns:
       float: Information density (0.0 no content words, 1.0 all content words).
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TextGenerationMetrics import TextGenerationMetrics
+
+      # Calculates information density of the generated text.
+      instance = TextGenerationMetrics(tokenizer=None)
+
+      result = instance.CalculateInformationDensity(generatedText="example")
+      print(result)
+
     '''
 
     import nltk
@@ -1072,6 +1302,22 @@ class TextGenerationMetrics(object):
 
     Returns:
       float: Hallucination rate (0.0 no hallucination, 1.0 all hallucination).
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TextGenerationMetrics import TextGenerationMetrics
+
+      # Calculates hallucination rate of generated text against reference text.
+      instance = TextGenerationMetrics(tokenizer=None)
+
+      result = instance.CalculateHallucinationRate(
+      generatedText="example",
+      referenceText="example",
+      )
+      print(result)
+
     '''
 
     # Get sets of words.
@@ -1102,6 +1348,22 @@ class TextGenerationMetrics(object):
 
     Returns:
       float: Omission rate (0.0 no omissions, 1.0 all words omitted).
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TextGenerationMetrics import TextGenerationMetrics
+
+      # Calculates omission rate of generated text against reference text.
+      instance = TextGenerationMetrics(tokenizer=None)
+
+      result = instance.CalculateOmissionRate(
+      generatedText="example",
+      referenceText="example",
+      )
+      print(result)
+
     '''
 
     # Get sets of words.
@@ -1133,6 +1395,22 @@ class TextGenerationMetrics(object):
 
     Returns:
       float: Factuality score (1.0 perfect factuality).
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TextGenerationMetrics import TextGenerationMetrics
+
+      # Calculates factuality score based on hallucination and omission rates.
+      instance = TextGenerationMetrics(tokenizer=None)
+
+      result = instance.CalculateFactualityScore(
+      generatedText="example",
+      referenceText="example",
+      )
+      print(result)
+
     '''
 
     # Calculate hallucination and omission rates.
@@ -1158,6 +1436,22 @@ class TextGenerationMetrics(object):
 
     Returns:
       dict: Dictionary containing all computed metrics.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TextGenerationMetrics import TextGenerationMetrics
+
+      # Calculates all metrics for generated text against reference text.
+      instance = TextGenerationMetrics(tokenizer=None)
+
+      result = instance.CalculateAllMetrics(
+      generatedText="example",
+      referenceText="example",
+      )
+      print(result)
+
     '''
 
     # Compute all metrics and return as dictionary.
@@ -1191,7 +1485,7 @@ if __name__ == "__main__":
     ("Invasive ductal carcinoma grade 2", "Invasive ductal carcinoma grade 2"),  # Identical texts.
     ("Invasive ductal carcinoma grade 2", "Invasive ductal carcinoma grade 3"),  # Slightly different texts.
     ("The quick brown fox jumps over the lazy dog.", "The quick brown fox jumps over the lazy dog."),
-  # Identical texts.
+    # Identical texts.
   ]
   # Iterate over each pair and compute all metrics.
   for genText, refText in results:

@@ -16,6 +16,7 @@ from HMB.ImagesHelper import (
 class TestImagesHelper(unittest.TestCase):
   '''
   Unit tests for ImagesHelper focusing on pure functions that accept numpy arrays.
+
   '''
 
   def setUp(self):

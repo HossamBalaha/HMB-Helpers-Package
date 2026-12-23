@@ -1,18 +1,18 @@
+r'''
+Helper module of the HMB Helpers Package covering py torch classification models zoo.
+
+'''
+
 import clip  # Import the clip library for CLIP models.
 import numpy  # Import the numpy module for numerical operations.
 import pennylane as qml  # Import the PennyLane library for quantum machine learning.
-import time  # Import the time module for timing operations.
-import timm  # Import the timm library for Swin Transformer.
 import torch  # Import the torch module for deep learning.
 import torch.nn  # Import the neural network module from torch.
 import torch.nn.functional as F  # Import the functional module from torch.
 import torch.optim  # Import the optim module from torch.
 import torchvision  # Import the torchvision module for models and datasets.
-from pathlib import Path  # Import the Path class from pathlib.
 from pennylane import numpy as qNumpy  # Import PennyLane's numpy for quantum operations.
-from sklearn.metrics import *  # Import metric functions from sklearn.
-from tqdm import tqdm  # Import tqdm for progress bars.
-from typing import Any, Dict, List, Optional, Tuple, Union  # Import type hints for function signatures.
+from typing import Any, Tuple  # Import type hints for function signatures.
 
 from HMB.PyTorchHelper import LoadPretrainedViTWeights
 
@@ -25,10 +25,46 @@ class KANLayer(torch.nn.Module):
     inputDim (int): dimension of the input features.
     outputDim (int): dimension of the output features.
     gridPoints (int): number of grid points for the activation functions.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchClassificationModelsZoo import KANLayer
+
+    # Kolmogorov-Arnold Network (KAN) layer implementation.
+    instance = KANLayer(
+      inputDim=None,
+      outputDim=None,
+    )
+
+    result = instance(x=torch.zeros(2, 4))
+    print(result)
+
   '''
 
   # Define the initialization method for the KAN layer.
   def __init__(self, inputDim, outputDim, gridPoints=10):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      inputDim (Any): Value supplied by the caller.
+      outputDim (Any): Value supplied by the caller.
+      gridPoints (Any, Optional): Value supplied by the caller. Default is 10.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchClassificationModelsZoo import KANLayer
+
+      # Initialize the kan layer instance.
+      instance = KANLayer(inputDim=None, outputDim=None)
+      print(instance)
+
+    '''
     # Call the parent class initialization method.
     super(KANLayer, self).__init__()
     # Store the input dimension as an instance variable.
@@ -55,6 +91,23 @@ class KANLayer(torch.nn.Module):
 
     Returns:
       torch.Tensor: output tensor of shape (N, outputDim) or (B, N, outputDim).
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchClassificationModelsZoo import KANLayer
+
+      # Compute the forward pass for the KAN layer.
+      instance = KANLayer(
+      inputDim=None,
+      outputDim=None,
+      )
+
+      result = instance(x=torch.zeros(2, 4))
+      print(result)
+
     '''
 
     # Store the original shape to reshape back if necessary.
@@ -100,10 +153,47 @@ class VisionKANBlock(torch.nn.Module):
     numHeads (int): number of attention heads.
     mlpRatio (float): ratio for the hidden dimension in the KAN layers.
     gridPoints (int): number of grid points for the KAN activations.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchClassificationModelsZoo import VisionKANBlock
+
+    # Vision KAN block combining multi-head self-attention and KAN feed-forward networks.
+    instance = VisionKANBlock(
+      embedDim=3,
+      numHeads=2,
+    )
+
+    result = instance(x=torch.zeros(2, 4))
+    print(result)
+
   '''
 
   # Define the initialization method for the Vision KAN block.
   def __init__(self, embedDim, numHeads, mlpRatio=2.0, gridPoints=10):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      embedDim (Any): Value supplied by the caller.
+      numHeads (Any): Value supplied by the caller.
+      mlpRatio (Any, Optional): Value supplied by the caller. Default is 2.0.
+      gridPoints (Any, Optional): Value supplied by the caller. Default is 10.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchClassificationModelsZoo import VisionKANBlock
+
+      # Initialize the vision kan block instance.
+      instance = VisionKANBlock(embedDim=None, numHeads=1)
+      print(instance)
+
+    '''
     # Call the parent class initialization method.
     super(VisionKANBlock, self).__init__()
     # Define the first layer normalization module.
@@ -130,6 +220,23 @@ class VisionKANBlock(torch.nn.Module):
 
     Returns:
       torch.Tensor: output tensor of shape (B, N, embedDim).
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchClassificationModelsZoo import VisionKANBlock
+
+      # Compute the forward pass for the Vision KAN block.
+      instance = VisionKANBlock(
+      embedDim=3,
+      numHeads=2,
+      )
+
+      result = instance(x=torch.zeros(2, 4))
+      print(result)
+
     '''
 
     # Store the residual connection for the attention block.
@@ -163,10 +270,44 @@ class VisionKANModel(torch.nn.Module):
     embedDim (int): embedding dimension.
     numHeads (int): number of attention heads.
     depth (int): number of Vision KAN blocks.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchClassificationModelsZoo import VisionKANModel
+
+    # Vision KAN model for image classification using KAN-based transformer blocks.
+    instance = VisionKANModel(numClasses=2)
+
+    result = instance(x=torch.zeros(2, 4))
+    print(result)
+
   '''
 
   # Define the initialization method for the Vision KAN model.
   def __init__(self, numClasses=2, embedDim=128, numHeads=4, depth=4):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      numClasses (Any, Optional): Value supplied by the caller. Default is 2.
+      embedDim (Any, Optional): Value supplied by the caller. Default is 128.
+      numHeads (Any, Optional): Value supplied by the caller. Default is 4.
+      depth (Any, Optional): Value supplied by the caller. Default is 4.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchClassificationModelsZoo import VisionKANModel
+
+      # Initialize the vision kan model instance.
+      instance = VisionKANModel()
+      print(instance)
+
+    '''
     # Call the parent class initialization method.
     super(VisionKANModel, self).__init__()
     # Define the patch embedding layer.
@@ -193,6 +334,20 @@ class VisionKANModel(torch.nn.Module):
 
     Returns:
       torch.Tensor: classification logits of shape (B, numClasses).
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchClassificationModelsZoo import VisionKANModel
+
+      # Compute the forward pass for the Vision KAN model.
+      instance = VisionKANModel(numClasses=2)
+
+      result = instance(x=torch.zeros(2, 4))
+      print(result)
+
     '''
 
     # Apply the patch embedding to the input.
@@ -221,21 +376,55 @@ class NeuralODEBlock(torch.nn.Module):
 
   Parameters:
     dim (int): dimension of the hidden state.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchClassificationModelsZoo import NeuralODEBlock
+
+    # Neural ODE block defining the continuous-time dynamics.
+    instance = NeuralODEBlock(dim=256)
+
+    result = instance(
+      t=torch.zeros(2, 4),
+      x=torch.zeros(2, 4),
+    )
+    print(result)
+
   '''
 
   # Define the initialization method for the Neural ODE block.
   def __init__(self, dim):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      dim (Any): Value supplied by the caller.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchClassificationModelsZoo import NeuralODEBlock
+
+      # Initialize the neural ode block instance.
+      instance = NeuralODEBlock(dim=None)
+      print(instance)
+
+    '''
     # Call the parent class initialization method.
     super(NeuralODEBlock, self).__init__()
     # Define the underlying neural network for the ODE dynamics.
     self.net = torch.nn.Sequential(
-    # Add the first layer normalization.
+      # Add the first layer normalization.
       torch.nn.LayerNorm(dim),
-    # Add the first linear layer.
+      # Add the first linear layer.
       torch.nn.Linear(dim, dim * 2),
-    # Add the GELU activation function.
+      # Add the GELU activation function.
       torch.nn.GELU(),
-    # Add the second linear layer.
+      # Add the second linear layer.
       torch.nn.Linear(dim * 2, dim),
     )
 
@@ -251,6 +440,23 @@ class NeuralODEBlock(torch.nn.Module):
 
     Returns:
       torch.Tensor: derivative of the hidden state of shape (B, dim).
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchClassificationModelsZoo import NeuralODEBlock
+
+      # Compute the derivative of the hidden state for the ODE solver.
+      instance = NeuralODEBlock(dim=256)
+
+      result = instance(
+      t=torch.zeros(2, 4),
+      x=torch.zeros(2, 4),
+      )
+      print(result)
+
     '''
 
     # Compute and return the derivative of the hidden state.
@@ -266,10 +472,44 @@ class NeuralODEViTModel(torch.nn.Module):
     embedDim (int): embedding dimension.
     numHeads (int): number of attention heads.
     depth (int): number of standard transformer blocks before the ODE block.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchClassificationModelsZoo import NeuralODEViTModel
+
+    # Neural ODE Vision Transformer model combining discrete and continuous depth.
+    instance = NeuralODEViTModel(numClasses=2)
+
+    result = instance(x=torch.zeros(2, 4))
+    print(result)
+
   '''
 
   # Define the initialization method for the Neural ODE ViT model.
   def __init__(self, numClasses=2, embedDim=128, numHeads=4, depth=4):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      numClasses (Any, Optional): Value supplied by the caller. Default is 2.
+      embedDim (Any, Optional): Value supplied by the caller. Default is 128.
+      numHeads (Any, Optional): Value supplied by the caller. Default is 4.
+      depth (Any, Optional): Value supplied by the caller. Default is 4.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchClassificationModelsZoo import NeuralODEViTModel
+
+      # Initialize the neural ode vi t model instance.
+      instance = NeuralODEViTModel()
+      print(instance)
+
+    '''
     # Call the parent class initialization method.
     super(NeuralODEViTModel, self).__init__()
     # Define the patch embedding layer.
@@ -300,6 +540,20 @@ class NeuralODEViTModel(torch.nn.Module):
 
     Returns:
       torch.Tensor: classification logits of shape (B, numClasses).
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchClassificationModelsZoo import NeuralODEViTModel
+
+      # Compute the forward pass for the Neural ODE ViT model.
+      instance = NeuralODEViTModel(numClasses=2)
+
+      result = instance(x=torch.zeros(2, 4))
+      print(result)
+
     '''
 
     # Apply the patch embedding to the input.
@@ -335,10 +589,42 @@ class LIFNeuron(torch.nn.Module):
   Parameters:
     threshold (float): firing threshold for the membrane potential.
     decay (float): membrane potential decay factor.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchClassificationModelsZoo import LIFNeuron
+
+    # Leaky Integrate-and-Fire (LIF) neuron model for spiking neural networks.
+    instance = LIFNeuron(threshold=1.0)
+
+    result = instance(x=torch.zeros(2, 4))
+    print(result)
+
   '''
 
   # Define the initialization method for the LIF neuron.
   def __init__(self, threshold=1.0, decay=0.5):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      threshold (Any, Optional): Value supplied by the caller. Default is 1.0.
+      decay (Any, Optional): Value supplied by the caller. Default is 0.5.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchClassificationModelsZoo import LIFNeuron
+
+      # Initialize the lif neuron instance.
+      instance = LIFNeuron()
+      print(instance)
+
+    '''
     # Call the parent class initialization method.
     super(LIFNeuron, self).__init__()
     # Store the firing threshold.
@@ -359,6 +645,20 @@ class LIFNeuron(torch.nn.Module):
 
     Returns:
       torch.Tensor: generated spikes tensor of the same shape as input.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchClassificationModelsZoo import LIFNeuron
+
+      # Compute the forward pass for the LIF neuron.
+      instance = LIFNeuron(threshold=1.0)
+
+      result = instance(x=torch.zeros(2, 4))
+      print(result)
+
     '''
 
     # Initialize the membrane potential if it does not match the input shape.
@@ -382,10 +682,42 @@ class SpikingViTBlock(torch.nn.Module):
   Parameters:
     dim (int): embedding dimension.
     numHeads (int): number of attention heads.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchClassificationModelsZoo import SpikingViTBlock
+
+    # Spiking Vision Transformer block combining attention and spiking feed-forward networks.
+    instance = SpikingViTBlock(dim=256)
+
+    result = instance(x=torch.zeros(2, 4))
+    print(result)
+
   '''
 
   # Define the initialization method for the Spiking ViT block.
   def __init__(self, dim, numHeads=4):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      dim (Any): Value supplied by the caller.
+      numHeads (Any, Optional): Value supplied by the caller. Default is 4.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchClassificationModelsZoo import SpikingViTBlock
+
+      # Initialize the spiking vi t block instance.
+      instance = SpikingViTBlock(dim=None)
+      print(instance)
+
+    '''
     # Call the parent class initialization method.
     super(SpikingViTBlock, self).__init__()
     # Define the first layer normalization.
@@ -398,11 +730,11 @@ class SpikingViTBlock(torch.nn.Module):
     self.norm2 = torch.nn.LayerNorm(dim)
     # Define the feed-forward network.
     self.mlp = torch.nn.Sequential(
-    # Add the first linear layer.
+      # Add the first linear layer.
       torch.nn.Linear(dim, dim * 2),
-    # Add the LIF neuron for activation.
+      # Add the LIF neuron for activation.
       LIFNeuron(),
-    # Add the second linear layer.
+      # Add the second linear layer.
       torch.nn.Linear(dim * 2, dim),
     )
     # Define the LIF neuron for MLP output.
@@ -419,6 +751,20 @@ class SpikingViTBlock(torch.nn.Module):
 
     Returns:
       torch.Tensor: output tensor of shape (B, N, dim).
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchClassificationModelsZoo import SpikingViTBlock
+
+      # Compute the forward pass for the Spiking ViT block.
+      instance = SpikingViTBlock(dim=256)
+
+      result = instance(x=torch.zeros(2, 4))
+      print(result)
+
     '''
 
     # Store the residual connection.
@@ -454,10 +800,44 @@ class SpikingViTModel(torch.nn.Module):
     embedDim (int): embedding dimension.
     numHeads (int): number of attention heads.
     depth (int): number of Spiking ViT blocks.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchClassificationModelsZoo import SpikingViTModel
+
+    # Spiking Vision Transformer model for image classification.
+    instance = SpikingViTModel(numClasses=2)
+
+    result = instance(x=torch.zeros(2, 4))
+    print(result)
+
   '''
 
   # Define the initialization method for the Spiking ViT model.
   def __init__(self, numClasses=2, embedDim=128, numHeads=4, depth=4):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      numClasses (Any, Optional): Value supplied by the caller. Default is 2.
+      embedDim (Any, Optional): Value supplied by the caller. Default is 128.
+      numHeads (Any, Optional): Value supplied by the caller. Default is 4.
+      depth (Any, Optional): Value supplied by the caller. Default is 4.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchClassificationModelsZoo import SpikingViTModel
+
+      # Initialize the spiking vi t model instance.
+      instance = SpikingViTModel()
+      print(instance)
+
+    '''
     # Call the parent class initialization method.
     super(SpikingViTModel, self).__init__()
     # Define the patch embedding layer.
@@ -484,6 +864,20 @@ class SpikingViTModel(torch.nn.Module):
 
     Returns:
       torch.Tensor: classification logits of shape (B, numClasses).
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchClassificationModelsZoo import SpikingViTModel
+
+      # Compute the forward pass for the Spiking ViT model.
+      instance = SpikingViTModel(numClasses=2)
+
+      result = instance(x=torch.zeros(2, 4))
+      print(result)
+
     '''
 
     # Apply the patch embedding to the input.
@@ -513,19 +907,54 @@ class HypernetworkGenerator(torch.nn.Module):
   Parameters:
     inputDim (int): dimension of the input context vector.
     weightDim (int): dimension of the generated weight vector.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchClassificationModelsZoo import HypernetworkGenerator
+
+    # Hypernetwork generator for producing dynamic weights.
+    instance = HypernetworkGenerator(
+      inputDim=None,
+      weightDim=None,
+    )
+
+    result = instance(z=torch.zeros(2, 4))
+    print(result)
+
   '''
 
   # Define the initialization method for the Hypernetwork generator.
   def __init__(self, inputDim, weightDim):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      inputDim (Any): Value supplied by the caller.
+      weightDim (Any): Value supplied by the caller.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchClassificationModelsZoo import HypernetworkGenerator
+
+      # Initialize the hypernetwork generator instance.
+      instance = HypernetworkGenerator(inputDim=None, weightDim=None)
+      print(instance)
+
+    '''
     # Call the parent class initialization method.
     super(HypernetworkGenerator, self).__init__()
     # Define the sequential network for weight generation.
     self.net = torch.nn.Sequential(
-    # Add the first linear layer.
+      # Add the first linear layer.
       torch.nn.Linear(inputDim, inputDim * 2),
-    # Add the ReLU activation function.
+      # Add the ReLU activation function.
       torch.nn.ReLU(),
-    # Add the second linear layer to output the target weight dimension.
+      # Add the second linear layer to output the target weight dimension.
       torch.nn.Linear(inputDim * 2, weightDim),
     )
 
@@ -540,6 +969,23 @@ class HypernetworkGenerator(torch.nn.Module):
 
     Returns:
       torch.Tensor: generated weights tensor of shape (B, weightDim).
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchClassificationModelsZoo import HypernetworkGenerator
+
+      # Compute the forward pass for the Hypernetwork generator.
+      instance = HypernetworkGenerator(
+      inputDim=None,
+      weightDim=None,
+      )
+
+      result = instance(z=torch.zeros(2, 4))
+      print(result)
+
     '''
 
     # Generate and return the dynamic weights.
@@ -553,10 +999,45 @@ class HypernetworkViTBlock(torch.nn.Module):
   Parameters:
     dim (int): embedding dimension.
     numHeads (int): number of attention heads.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchClassificationModelsZoo import HypernetworkViTBlock
+
+    # Hypernetwork Vision Transformer block with dynamically generated MLP weights.
+    instance = HypernetworkViTBlock(dim=256)
+
+    result = instance(
+      x=torch.zeros(2, 4),
+      z=torch.zeros(2, 4),
+    )
+    print(result)
+
   '''
 
   # Define the initialization method for the Hypernetwork ViT block.
   def __init__(self, dim, numHeads=4):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      dim (Any): Value supplied by the caller.
+      numHeads (Any, Optional): Value supplied by the caller. Default is 4.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchClassificationModelsZoo import HypernetworkViTBlock
+
+      # Initialize the hypernetwork vi t block instance.
+      instance = HypernetworkViTBlock(dim=None)
+      print(instance)
+
+    '''
     # Call the parent class initialization method.
     super(HypernetworkViTBlock, self).__init__()
     # Store the embedding dimension.
@@ -584,6 +1065,23 @@ class HypernetworkViTBlock(torch.nn.Module):
 
     Returns:
       torch.Tensor: output tensor of shape (B, N, dim).
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchClassificationModelsZoo import HypernetworkViTBlock
+
+      # Compute the forward pass for the Hypernetwork ViT block.
+      instance = HypernetworkViTBlock(dim=256)
+
+      result = instance(
+      x=torch.zeros(2, 4),
+      z=torch.zeros(2, 4),
+      )
+      print(result)
+
     '''
 
     # Store the residual connection.
@@ -627,10 +1125,44 @@ class HypernetworkViTModel(torch.nn.Module):
     embedDim (int): embedding dimension.
     numHeads (int): number of attention heads.
     depth (int): number of Hypernetwork ViT blocks.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchClassificationModelsZoo import HypernetworkViTModel
+
+    # Hypernetwork Vision Transformer model for image classification.
+    instance = HypernetworkViTModel(numClasses=2)
+
+    result = instance(x=torch.zeros(2, 4))
+    print(result)
+
   '''
 
   # Define the initialization method for the Hypernetwork ViT model.
   def __init__(self, numClasses=2, embedDim=128, numHeads=4, depth=4):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      numClasses (Any, Optional): Value supplied by the caller. Default is 2.
+      embedDim (Any, Optional): Value supplied by the caller. Default is 128.
+      numHeads (Any, Optional): Value supplied by the caller. Default is 4.
+      depth (Any, Optional): Value supplied by the caller. Default is 4.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchClassificationModelsZoo import HypernetworkViTModel
+
+      # Initialize the hypernetwork vi t model instance.
+      instance = HypernetworkViTModel()
+      print(instance)
+
+    '''
     # Call the parent class initialization method.
     super(HypernetworkViTModel, self).__init__()
     # Define the patch embedding layer.
@@ -659,6 +1191,20 @@ class HypernetworkViTModel(torch.nn.Module):
 
     Returns:
       torch.Tensor: classification logits of shape (B, numClasses).
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchClassificationModelsZoo import HypernetworkViTModel
+
+      # Compute the forward pass for the Hypernetwork ViT model.
+      instance = HypernetworkViTModel(numClasses=2)
+
+      result = instance(x=torch.zeros(2, 4))
+      print(result)
+
     '''
 
     # Apply the patch embedding to the input.
@@ -690,10 +1236,42 @@ class LiquidSSMBlock(torch.nn.Module):
   Parameters:
     hiddenDim (int): hidden dimension of the block.
     stateDim (int): state dimension for the SSM.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchClassificationModelsZoo import LiquidSSMBlock
+
+    # Liquid State Space Model block combining ODE dynamics and gating.
+    instance = LiquidSSMBlock(hiddenDim=3)
+
+    result = instance(x=torch.zeros(2, 4))
+    print(result)
+
   '''
 
   # Define the initialization method for the block.
   def __init__(self, hiddenDim, stateDim=16):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      hiddenDim (Any): Value supplied by the caller.
+      stateDim (Any, Optional): Value supplied by the caller. Default is 16.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchClassificationModelsZoo import LiquidSSMBlock
+
+      # Initialize the liquid ssm block instance.
+      instance = LiquidSSMBlock(hiddenDim=None)
+      print(instance)
+
+    '''
     # Call the parent class initialization method.
     super(LiquidSSMBlock, self).__init__()
     # Store the hidden dimension as an instance variable.
@@ -724,6 +1302,20 @@ class LiquidSSMBlock(torch.nn.Module):
 
     Returns:
       torch.Tensor: output tensor of shape (B, N, hiddenDim).
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchClassificationModelsZoo import LiquidSSMBlock
+
+      # Compute the forward pass for the Liquid SSM block.
+      instance = LiquidSSMBlock(hiddenDim=3)
+
+      result = instance(x=torch.zeros(2, 4))
+      print(result)
+
     '''
 
     # Store the residual connection.
@@ -758,10 +1350,43 @@ class LiquidSSMViTModel(torch.nn.Module):
     numClasses (int): number of output classes.
     embedDim (int): embedding dimension.
     depth (int): number of Liquid SSM blocks.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchClassificationModelsZoo import LiquidSSMViTModel
+
+    # Liquid State Space Model Vision Transformer for image classification.
+    instance = LiquidSSMViTModel(numClasses=2)
+
+    result = instance(x=torch.zeros(2, 4))
+    print(result)
+
   '''
 
   # Define the initialization method for the model.
   def __init__(self, numClasses=2, embedDim=128, depth=4):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      numClasses (Any, Optional): Value supplied by the caller. Default is 2.
+      embedDim (Any, Optional): Value supplied by the caller. Default is 128.
+      depth (Any, Optional): Value supplied by the caller. Default is 4.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchClassificationModelsZoo import LiquidSSMViTModel
+
+      # Initialize the liquid ssm vi t model instance.
+      instance = LiquidSSMViTModel()
+      print(instance)
+
+    '''
     # Call the parent class initialization method.
     super(LiquidSSMViTModel, self).__init__()
     # Define the patch embedding convolutional layer.
@@ -788,6 +1413,20 @@ class LiquidSSMViTModel(torch.nn.Module):
 
     Returns:
       torch.Tensor: classification logits of shape (B, numClasses).
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchClassificationModelsZoo import LiquidSSMViTModel
+
+      # Compute the forward pass for the Liquid SSM ViT model.
+      instance = LiquidSSMViTModel(numClasses=2)
+
+      result = instance(x=torch.zeros(2, 4))
+      print(result)
+
     '''
 
     # Apply the patch embedding to the input.
@@ -817,10 +1456,42 @@ class TestTimeEvolvingBlock(torch.nn.Module):
   Parameters:
     dim (int): embedding dimension.
     numHeads (int): number of attention heads.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchClassificationModelsZoo import TestTimeEvolvingBlock
+
+    # Test-time evolving transformer block with auxiliary projection.
+    instance = TestTimeEvolvingBlock(dim=256)
+
+    result = instance(x=torch.zeros(2, 4))
+    print(result)
+
   '''
 
   # Define the initialization method for the block.
   def __init__(self, dim, numHeads=4):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      dim (Any): Value supplied by the caller.
+      numHeads (Any, Optional): Value supplied by the caller. Default is 4.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchClassificationModelsZoo import TestTimeEvolvingBlock
+
+      # Initialize the test time evolving block instance.
+      instance = TestTimeEvolvingBlock(dim=None)
+      print(instance)
+
+    '''
     # Call the parent class initialization method.
     super(TestTimeEvolvingBlock, self).__init__()
     # Define the first layer normalization.
@@ -831,11 +1502,11 @@ class TestTimeEvolvingBlock(torch.nn.Module):
     self.norm2 = torch.nn.LayerNorm(dim)
     # Define the feed-forward network.
     self.mlp = torch.nn.Sequential(
-    # Add the first linear layer.
+      # Add the first linear layer.
       torch.nn.Linear(dim, dim * 2),
-    # Add the GELU activation function.
+      # Add the GELU activation function.
       torch.nn.GELU(),
-    # Add the second linear layer.
+      # Add the second linear layer.
       torch.nn.Linear(dim * 2, dim),
     )
     # Define the self-supervised auxiliary projection for test-time adaptation.
@@ -852,6 +1523,20 @@ class TestTimeEvolvingBlock(torch.nn.Module):
 
     Returns:
       torch.Tensor: output tensor of shape (B, N, dim).
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchClassificationModelsZoo import TestTimeEvolvingBlock
+
+      # Compute the forward pass for the test-time evolving block.
+      instance = TestTimeEvolvingBlock(dim=256)
+
+      result = instance(x=torch.zeros(2, 4))
+      print(result)
+
     '''
 
     # Store the residual connection.
@@ -884,10 +1569,43 @@ class TestTimeEvolvingViTModel(torch.nn.Module):
     numClasses (int): number of output classes.
     embedDim (int): embedding dimension.
     depth (int): number of test-time evolving blocks.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchClassificationModelsZoo import TestTimeEvolvingViTModel
+
+    # Test-time evolving Vision Transformer model for image classification.
+    instance = TestTimeEvolvingViTModel(numClasses=2)
+
+    result = instance(x=torch.zeros(2, 4))
+    print(result)
+
   '''
 
   # Define the initialization method for the model.
   def __init__(self, numClasses=2, embedDim=128, depth=4):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      numClasses (Any, Optional): Value supplied by the caller. Default is 2.
+      embedDim (Any, Optional): Value supplied by the caller. Default is 128.
+      depth (Any, Optional): Value supplied by the caller. Default is 4.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchClassificationModelsZoo import TestTimeEvolvingViTModel
+
+      # Initialize the test time evolving vi t model instance.
+      instance = TestTimeEvolvingViTModel()
+      print(instance)
+
+    '''
     # Call the parent class initialization method.
     super(TestTimeEvolvingViTModel, self).__init__()
     # Define the patch embedding convolutional layer.
@@ -914,6 +1632,20 @@ class TestTimeEvolvingViTModel(torch.nn.Module):
 
     Returns:
       torch.Tensor: classification logits of shape (B, numClasses).
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchClassificationModelsZoo import TestTimeEvolvingViTModel
+
+      # Compute the forward pass for the test-time evolving ViT model.
+      instance = TestTimeEvolvingViTModel(numClasses=2)
+
+      result = instance(x=torch.zeros(2, 4))
+      print(result)
+
     '''
 
     # Apply the patch embedding to the input.
@@ -944,10 +1676,43 @@ class TensorNetworkEntangledAttention(torch.nn.Module):
     dim (int): embedding dimension.
     numHeads (int): number of attention heads.
     bondDim (int): bond dimension for the MPS core tensor.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchClassificationModelsZoo import TensorNetworkEntangledAttention
+
+    # Tensor network entangled attention using Matrix Product State core.
+    instance = TensorNetworkEntangledAttention(dim=256)
+
+    result = instance(x=torch.zeros(2, 4))
+    print(result)
+
   '''
 
   # Define the initialization method for the attention.
   def __init__(self, dim, numHeads=4, bondDim=8):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      dim (Any): Value supplied by the caller.
+      numHeads (Any, Optional): Value supplied by the caller. Default is 4.
+      bondDim (Any, Optional): Value supplied by the caller. Default is 8.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchClassificationModelsZoo import TensorNetworkEntangledAttention
+
+      # Initialize the tensor network entangled attention instance.
+      instance = TensorNetworkEntangledAttention(dim=None)
+      print(instance)
+
+    '''
     # Call the parent class initialization method.
     super(TensorNetworkEntangledAttention, self).__init__()
     # Store the dimension.
@@ -978,6 +1743,20 @@ class TensorNetworkEntangledAttention(torch.nn.Module):
 
     Returns:
       torch.Tensor: output tensor of shape (B, N, dim).
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchClassificationModelsZoo import TensorNetworkEntangledAttention
+
+      # Compute the forward pass for the tensor network entangled attention.
+      instance = TensorNetworkEntangledAttention(dim=256)
+
+      result = instance(x=torch.zeros(2, 4))
+      print(result)
+
     '''
 
     # Get the batch size and sequence length.
@@ -1007,10 +1786,42 @@ class TensorNetworkEntangledBlock(torch.nn.Module):
   Parameters:
     dim (int): embedding dimension.
     numHeads (int): number of attention heads.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchClassificationModelsZoo import TensorNetworkEntangledBlock
+
+    # Tensor network entangled transformer block.
+    instance = TensorNetworkEntangledBlock(dim=256)
+
+    result = instance(x=torch.zeros(2, 4))
+    print(result)
+
   '''
 
   # Define the initialization method for the block.
   def __init__(self, dim, numHeads=4):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      dim (Any): Value supplied by the caller.
+      numHeads (Any, Optional): Value supplied by the caller. Default is 4.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchClassificationModelsZoo import TensorNetworkEntangledBlock
+
+      # Initialize the tensor network entangled block instance.
+      instance = TensorNetworkEntangledBlock(dim=None)
+      print(instance)
+
+    '''
     # Call the parent class initialization method.
     super(TensorNetworkEntangledBlock, self).__init__()
     # Define the first layer normalization.
@@ -1021,11 +1832,11 @@ class TensorNetworkEntangledBlock(torch.nn.Module):
     self.norm2 = torch.nn.LayerNorm(dim)
     # Define the feed-forward network.
     self.mlp = torch.nn.Sequential(
-    # Add the first linear layer.
+      # Add the first linear layer.
       torch.nn.Linear(dim, dim * 2),
-    # Add the GELU activation function.
+      # Add the GELU activation function.
       torch.nn.GELU(),
-    # Add the second linear layer.
+      # Add the second linear layer.
       torch.nn.Linear(dim * 2, dim),
     )
 
@@ -1040,6 +1851,20 @@ class TensorNetworkEntangledBlock(torch.nn.Module):
 
     Returns:
       torch.Tensor: output tensor of shape (B, N, dim).
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchClassificationModelsZoo import TensorNetworkEntangledBlock
+
+      # Compute the forward pass for the tensor network entangled block.
+      instance = TensorNetworkEntangledBlock(dim=256)
+
+      result = instance(x=torch.zeros(2, 4))
+      print(result)
+
     '''
 
     # Store the residual connection.
@@ -1070,10 +1895,43 @@ class TensorNetworkEntangledViTModel(torch.nn.Module):
     numClasses (int): number of output classes.
     embedDim (int): embedding dimension.
     depth (int): number of tensor network entangled blocks.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchClassificationModelsZoo import TensorNetworkEntangledViTModel
+
+    # Tensor network entangled Vision Transformer model for image classification.
+    instance = TensorNetworkEntangledViTModel(numClasses=2)
+
+    result = instance(x=torch.zeros(2, 4))
+    print(result)
+
   '''
 
   # Define the initialization method for the model.
   def __init__(self, numClasses=2, embedDim=128, depth=4):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      numClasses (Any, Optional): Value supplied by the caller. Default is 2.
+      embedDim (Any, Optional): Value supplied by the caller. Default is 128.
+      depth (Any, Optional): Value supplied by the caller. Default is 4.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchClassificationModelsZoo import TensorNetworkEntangledViTModel
+
+      # Initialize the tensor network entangled vi t model instance.
+      instance = TensorNetworkEntangledViTModel()
+      print(instance)
+
+    '''
     # Call the parent class initialization method.
     super(TensorNetworkEntangledViTModel, self).__init__()
     # Define the patch embedding convolutional layer.
@@ -1100,6 +1958,20 @@ class TensorNetworkEntangledViTModel(torch.nn.Module):
 
     Returns:
       torch.Tensor: classification logits of shape (B, numClasses).
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchClassificationModelsZoo import TensorNetworkEntangledViTModel
+
+      # Compute the forward pass for the tensor network entangled ViT model.
+      instance = TensorNetworkEntangledViTModel(numClasses=2)
+
+      result = instance(x=torch.zeros(2, 4))
+      print(result)
+
     '''
 
     # Apply the patch embedding to the input.
@@ -1129,10 +2001,42 @@ class DiffusionPriorEnergyBlock(torch.nn.Module):
   Parameters:
     dim (int): embedding dimension.
     numHeads (int): number of attention heads.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchClassificationModelsZoo import DiffusionPriorEnergyBlock
+
+    # Diffusion prior energy transformer block with energy-based denoising score projection.
+    instance = DiffusionPriorEnergyBlock(dim=256)
+
+    result = instance(x=torch.zeros(2, 4))
+    print(result)
+
   '''
 
   # Define the initialization method for the block.
   def __init__(self, dim, numHeads=4):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      dim (Any): Value supplied by the caller.
+      numHeads (Any, Optional): Value supplied by the caller. Default is 4.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchClassificationModelsZoo import DiffusionPriorEnergyBlock
+
+      # Initialize the diffusion prior energy block instance.
+      instance = DiffusionPriorEnergyBlock(dim=None)
+      print(instance)
+
+    '''
     # Call the parent class initialization method.
     super(DiffusionPriorEnergyBlock, self).__init__()
     # Define the first layer normalization.
@@ -1143,11 +2047,11 @@ class DiffusionPriorEnergyBlock(torch.nn.Module):
     self.norm2 = torch.nn.LayerNorm(dim)
     # Define the feed-forward network.
     self.mlp = torch.nn.Sequential(
-    # Add the first linear layer.
+      # Add the first linear layer.
       torch.nn.Linear(dim, dim * 2),
-    # Add the GELU activation function.
+      # Add the GELU activation function.
       torch.nn.GELU(),
-    # Add the second linear layer.
+      # Add the second linear layer.
       torch.nn.Linear(dim * 2, dim),
     )
     # Define the energy-based denoising score projection.
@@ -1164,6 +2068,20 @@ class DiffusionPriorEnergyBlock(torch.nn.Module):
 
     Returns:
       torch.Tensor: output tensor of shape (B, N, dim).
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchClassificationModelsZoo import DiffusionPriorEnergyBlock
+
+      # Compute the forward pass for the diffusion prior energy block.
+      instance = DiffusionPriorEnergyBlock(dim=256)
+
+      result = instance(x=torch.zeros(2, 4))
+      print(result)
+
     '''
 
     # Store the residual connection.
@@ -1196,10 +2114,43 @@ class DiffusionPriorEnergyViTModel(torch.nn.Module):
     numClasses (int): number of output classes.
     embedDim (int): embedding dimension.
     depth (int): number of diffusion prior energy blocks.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchClassificationModelsZoo import DiffusionPriorEnergyViTModel
+
+    # Diffusion prior energy Vision Transformer model for image classification.
+    instance = DiffusionPriorEnergyViTModel(numClasses=2)
+
+    result = instance(x=torch.zeros(2, 4))
+    print(result)
+
   '''
 
   # Define the initialization method for the model.
   def __init__(self, numClasses=2, embedDim=128, depth=4):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      numClasses (Any, Optional): Value supplied by the caller. Default is 2.
+      embedDim (Any, Optional): Value supplied by the caller. Default is 128.
+      depth (Any, Optional): Value supplied by the caller. Default is 4.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchClassificationModelsZoo import DiffusionPriorEnergyViTModel
+
+      # Initialize the diffusion prior energy vi t model instance.
+      instance = DiffusionPriorEnergyViTModel()
+      print(instance)
+
+    '''
     # Call the parent class initialization method.
     super(DiffusionPriorEnergyViTModel, self).__init__()
     # Define the patch embedding convolutional layer.
@@ -1228,6 +2179,20 @@ class DiffusionPriorEnergyViTModel(torch.nn.Module):
 
     Returns:
       torch.Tensor: classification logits of shape (B, numClasses).
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchClassificationModelsZoo import DiffusionPriorEnergyViTModel
+
+      # Compute the forward pass for the diffusion prior energy ViT model.
+      instance = DiffusionPriorEnergyViTModel(numClasses=2)
+
+      result = instance(x=torch.zeros(2, 4))
+      print(result)
+
     '''
 
     # Apply the patch embedding to the input.
@@ -1261,10 +2226,42 @@ class FractalResonanceBlock(torch.nn.Module):
   Parameters:
     hiddenDim (int): hidden dimension of the block.
     fractalDepth (int): number of fractal iteration depths.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchClassificationModelsZoo import FractalResonanceBlock
+
+    # Fractal resonance transformer block with harmonic projection.
+    instance = FractalResonanceBlock(hiddenDim=3)
+
+    result = instance(x=torch.zeros(2, 4))
+    print(result)
+
   '''
 
   # Define the initialization method for the block.
   def __init__(self, hiddenDim, fractalDepth=3):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      hiddenDim (Any): Value supplied by the caller.
+      fractalDepth (Any, Optional): Value supplied by the caller. Default is 3.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchClassificationModelsZoo import FractalResonanceBlock
+
+      # Initialize the fractal resonance block instance.
+      instance = FractalResonanceBlock(hiddenDim=None)
+      print(instance)
+
+    '''
     # Call the parent class initialization method.
     super(FractalResonanceBlock, self).__init__()
     # Store the hidden dimension as an instance variable.
@@ -1287,6 +2284,20 @@ class FractalResonanceBlock(torch.nn.Module):
 
     Returns:
       torch.Tensor: output tensor of shape (B, N, hiddenDim).
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchClassificationModelsZoo import FractalResonanceBlock
+
+      # Compute the forward pass for the fractal resonance block.
+      instance = FractalResonanceBlock(hiddenDim=3)
+
+      result = instance(x=torch.zeros(2, 4))
+      print(result)
+
     '''
 
     # Store the residual connection.
@@ -1317,10 +2328,43 @@ class FractalResonanceViTModel(torch.nn.Module):
     numClasses (int): number of output classes.
     embedDim (int): embedding dimension.
     depth (int): number of fractal resonance blocks.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchClassificationModelsZoo import FractalResonanceViTModel
+
+    # Fractal resonance Vision Transformer model for image classification.
+    instance = FractalResonanceViTModel(numClasses=2)
+
+    result = instance(x=torch.zeros(2, 4))
+    print(result)
+
   '''
 
   # Define the initialization method for the model.
   def __init__(self, numClasses=2, embedDim=128, depth=4):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      numClasses (Any, Optional): Value supplied by the caller. Default is 2.
+      embedDim (Any, Optional): Value supplied by the caller. Default is 128.
+      depth (Any, Optional): Value supplied by the caller. Default is 4.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchClassificationModelsZoo import FractalResonanceViTModel
+
+      # Initialize the fractal resonance vi t model instance.
+      instance = FractalResonanceViTModel()
+      print(instance)
+
+    '''
     # Call the parent class initialization method.
     super(FractalResonanceViTModel, self).__init__()
     # Define the patch embedding convolutional layer.
@@ -1347,6 +2391,20 @@ class FractalResonanceViTModel(torch.nn.Module):
 
     Returns:
       torch.Tensor: classification logits of shape (B, numClasses).
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchClassificationModelsZoo import FractalResonanceViTModel
+
+      # Compute the forward pass for the fractal resonance ViT model.
+      instance = FractalResonanceViTModel(numClasses=2)
+
+      result = instance(x=torch.zeros(2, 4))
+      print(result)
+
     '''
 
     # Apply the patch embedding to the input.
@@ -1376,10 +2434,42 @@ class TopologicalQuantumAttention(torch.nn.Module):
   Parameters:
     dim (int): embedding dimension.
     numHeads (int): number of attention heads.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchClassificationModelsZoo import TopologicalQuantumAttention
+
+    # Topological quantum attention using Betti number scaling.
+    instance = TopologicalQuantumAttention(dim=256)
+
+    result = instance(x=torch.zeros(2, 4))
+    print(result)
+
   '''
 
   # Define the initialization method for the attention.
   def __init__(self, dim, numHeads=4):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      dim (Any): Value supplied by the caller.
+      numHeads (Any, Optional): Value supplied by the caller. Default is 4.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchClassificationModelsZoo import TopologicalQuantumAttention
+
+      # Initialize the topological quantum attention instance.
+      instance = TopologicalQuantumAttention(dim=None)
+      print(instance)
+
+    '''
     # Call the parent class initialization method.
     super(TopologicalQuantumAttention, self).__init__()
     # Store the dimension.
@@ -1408,6 +2498,20 @@ class TopologicalQuantumAttention(torch.nn.Module):
 
     Returns:
       torch.Tensor: output tensor of shape (B, N, dim).
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchClassificationModelsZoo import TopologicalQuantumAttention
+
+      # Compute the forward pass for the topological quantum attention.
+      instance = TopologicalQuantumAttention(dim=256)
+
+      result = instance(x=torch.zeros(2, 4))
+      print(result)
+
     '''
 
     # Get the batch size and sequence length.
@@ -1439,10 +2543,42 @@ class TopologicalQuantumBlock(torch.nn.Module):
   Parameters:
     dim (int): embedding dimension.
     numHeads (int): number of attention heads.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchClassificationModelsZoo import TopologicalQuantumBlock
+
+    # Topological quantum transformer block.
+    instance = TopologicalQuantumBlock(dim=256)
+
+    result = instance(x=torch.zeros(2, 4))
+    print(result)
+
   '''
 
   # Define the initialization method for the block.
   def __init__(self, dim, numHeads=4):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      dim (Any): Value supplied by the caller.
+      numHeads (Any, Optional): Value supplied by the caller. Default is 4.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchClassificationModelsZoo import TopologicalQuantumBlock
+
+      # Initialize the topological quantum block instance.
+      instance = TopologicalQuantumBlock(dim=None)
+      print(instance)
+
+    '''
     # Call the parent class initialization method.
     super(TopologicalQuantumBlock, self).__init__()
     # Define the first layer normalization.
@@ -1453,11 +2589,11 @@ class TopologicalQuantumBlock(torch.nn.Module):
     self.norm2 = torch.nn.LayerNorm(dim)
     # Define the feed-forward network.
     self.mlp = torch.nn.Sequential(
-    # Add the first linear layer.
+      # Add the first linear layer.
       torch.nn.Linear(dim, dim * 2),
-    # Add the GELU activation function.
+      # Add the GELU activation function.
       torch.nn.GELU(),
-    # Add the second linear layer.
+      # Add the second linear layer.
       torch.nn.Linear(dim * 2, dim),
     )
 
@@ -1472,6 +2608,20 @@ class TopologicalQuantumBlock(torch.nn.Module):
 
     Returns:
       torch.Tensor: output tensor of shape (B, N, dim).
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchClassificationModelsZoo import TopologicalQuantumBlock
+
+      # Compute the forward pass for the topological quantum block.
+      instance = TopologicalQuantumBlock(dim=256)
+
+      result = instance(x=torch.zeros(2, 4))
+      print(result)
+
     '''
 
     # Store the residual connection.
@@ -1502,10 +2652,43 @@ class TopologicalQuantumViTModel(torch.nn.Module):
     numClasses (int): number of output classes.
     embedDim (int): embedding dimension.
     depth (int): number of topological quantum blocks.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchClassificationModelsZoo import TopologicalQuantumViTModel
+
+    # Topological quantum Vision Transformer model for image classification.
+    instance = TopologicalQuantumViTModel(numClasses=2)
+
+    result = instance(x=torch.zeros(2, 4))
+    print(result)
+
   '''
 
   # Define the initialization method for the model.
   def __init__(self, numClasses=2, embedDim=128, depth=4):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      numClasses (Any, Optional): Value supplied by the caller. Default is 2.
+      embedDim (Any, Optional): Value supplied by the caller. Default is 128.
+      depth (Any, Optional): Value supplied by the caller. Default is 4.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchClassificationModelsZoo import TopologicalQuantumViTModel
+
+      # Initialize the topological quantum vi t model instance.
+      instance = TopologicalQuantumViTModel()
+      print(instance)
+
+    '''
     # Call the parent class initialization method.
     super(TopologicalQuantumViTModel, self).__init__()
     # Define the patch embedding convolutional layer.
@@ -1532,6 +2715,20 @@ class TopologicalQuantumViTModel(torch.nn.Module):
 
     Returns:
       torch.Tensor: classification logits of shape (B, numClasses).
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchClassificationModelsZoo import TopologicalQuantumViTModel
+
+      # Compute the forward pass for the topological quantum ViT model.
+      instance = TopologicalQuantumViTModel(numClasses=2)
+
+      result = instance(x=torch.zeros(2, 4))
+      print(result)
+
     '''
 
     # Apply the patch embedding to the input.
@@ -1561,10 +2758,42 @@ class HolographicInterferenceBlock(torch.nn.Module):
   Parameters:
     dim (int): embedding dimension.
     numHeads (int): number of attention heads.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchClassificationModelsZoo import HolographicInterferenceBlock
+
+    # Holographic interference transformer block with phase shift encoding.
+    instance = HolographicInterferenceBlock(dim=256)
+
+    result = instance(x=torch.zeros(2, 4))
+    print(result)
+
   '''
 
   # Define the initialization method for the block.
   def __init__(self, dim, numHeads=4):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      dim (Any): Value supplied by the caller.
+      numHeads (Any, Optional): Value supplied by the caller. Default is 4.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchClassificationModelsZoo import HolographicInterferenceBlock
+
+      # Initialize the holographic interference block instance.
+      instance = HolographicInterferenceBlock(dim=None)
+      print(instance)
+
+    '''
     # Call the parent class initialization method.
     super(HolographicInterferenceBlock, self).__init__()
     # Define the first layer normalization.
@@ -1577,11 +2806,11 @@ class HolographicInterferenceBlock(torch.nn.Module):
     self.norm2 = torch.nn.LayerNorm(dim)
     # Define the feed-forward network.
     self.mlp = torch.nn.Sequential(
-    # Add the first linear layer.
+      # Add the first linear layer.
       torch.nn.Linear(dim, dim * 2),
-    # Add the GELU activation function.
+      # Add the GELU activation function.
       torch.nn.GELU(),
-    # Add the second linear layer.
+      # Add the second linear layer.
       torch.nn.Linear(dim * 2, dim),
     )
 
@@ -1596,6 +2825,20 @@ class HolographicInterferenceBlock(torch.nn.Module):
 
     Returns:
       torch.Tensor: output tensor of shape (B, N, dim).
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchClassificationModelsZoo import HolographicInterferenceBlock
+
+      # Compute the forward pass for the holographic interference block.
+      instance = HolographicInterferenceBlock(dim=256)
+
+      result = instance(x=torch.zeros(2, 4))
+      print(result)
+
     '''
 
     # Store the residual connection.
@@ -1632,10 +2875,43 @@ class HolographicInterferenceViTModel(torch.nn.Module):
     numClasses (int): number of output classes.
     embedDim (int): embedding dimension.
     depth (int): number of holographic interference blocks.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchClassificationModelsZoo import HolographicInterferenceViTModel
+
+    # Holographic interference Vision Transformer model for image classification.
+    instance = HolographicInterferenceViTModel(numClasses=2)
+
+    result = instance(x=torch.zeros(2, 4))
+    print(result)
+
   '''
 
   # Define the initialization method for the model.
   def __init__(self, numClasses=2, embedDim=128, depth=4):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      numClasses (Any, Optional): Value supplied by the caller. Default is 2.
+      embedDim (Any, Optional): Value supplied by the caller. Default is 128.
+      depth (Any, Optional): Value supplied by the caller. Default is 4.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchClassificationModelsZoo import HolographicInterferenceViTModel
+
+      # Initialize the holographic interference vi t model instance.
+      instance = HolographicInterferenceViTModel()
+      print(instance)
+
+    '''
     # Call the parent class initialization method.
     super(HolographicInterferenceViTModel, self).__init__()
     # Define the patch embedding convolutional layer.
@@ -1662,6 +2938,20 @@ class HolographicInterferenceViTModel(torch.nn.Module):
 
     Returns:
       torch.Tensor: classification logits of shape (B, numClasses).
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchClassificationModelsZoo import HolographicInterferenceViTModel
+
+      # Compute the forward pass for the holographic interference ViT model.
+      instance = HolographicInterferenceViTModel(numClasses=2)
+
+      result = instance(x=torch.zeros(2, 4))
+      print(result)
+
     '''
 
     # Apply the patch embedding to the input.
@@ -1691,10 +2981,42 @@ class NeuromorphicLiquidStateBlock(torch.nn.Module):
   Parameters:
     dim (int): embedding dimension.
     reservoirSize (int): size of the recurrent reservoir.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchClassificationModelsZoo import NeuromorphicLiquidStateBlock
+
+    # Neuromorphic liquid state block for temporal dynamics processing.
+    instance = NeuromorphicLiquidStateBlock(dim=256)
+
+    result = instance(x=torch.zeros(2, 4))
+    print(result)
+
   '''
 
   # Define the initialization method for the block.
   def __init__(self, dim, reservoirSize=64):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      dim (Any): Value supplied by the caller.
+      reservoirSize (Any, Optional): Value supplied by the caller. Default is 64.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchClassificationModelsZoo import NeuromorphicLiquidStateBlock
+
+      # Initialize the neuromorphic liquid state block instance.
+      instance = NeuromorphicLiquidStateBlock(dim=None)
+      print(instance)
+
+    '''
     # Call the parent class initialization method.
     super(NeuromorphicLiquidStateBlock, self).__init__()
     # Define the input projection to reservoir.
@@ -1719,6 +3041,20 @@ class NeuromorphicLiquidStateBlock(torch.nn.Module):
 
     Returns:
       torch.Tensor: output tensor of shape (B, N, dim).
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchClassificationModelsZoo import NeuromorphicLiquidStateBlock
+
+      # Compute the forward pass for the neuromorphic liquid state block.
+      instance = NeuromorphicLiquidStateBlock(dim=256)
+
+      result = instance(x=torch.zeros(2, 4))
+      print(result)
+
     '''
 
     # Store the residual connection.
@@ -1755,10 +3091,43 @@ class NeuromorphicLiquidStateViTModel(torch.nn.Module):
     numClasses (int): number of output classes.
     embedDim (int): embedding dimension.
     depth (int): number of neuromorphic liquid state blocks.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchClassificationModelsZoo import NeuromorphicLiquidStateViTModel
+
+    # Neuromorphic liquid state Vision Transformer model for image classification.
+    instance = NeuromorphicLiquidStateViTModel(numClasses=2)
+
+    result = instance(x=torch.zeros(2, 4))
+    print(result)
+
   '''
 
   # Define the initialization method for the model.
   def __init__(self, numClasses=2, embedDim=128, depth=4):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      numClasses (Any, Optional): Value supplied by the caller. Default is 2.
+      embedDim (Any, Optional): Value supplied by the caller. Default is 128.
+      depth (Any, Optional): Value supplied by the caller. Default is 4.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchClassificationModelsZoo import NeuromorphicLiquidStateViTModel
+
+      # Initialize the neuromorphic liquid state vi t model instance.
+      instance = NeuromorphicLiquidStateViTModel()
+      print(instance)
+
+    '''
     # Call the parent class initialization method.
     super(NeuromorphicLiquidStateViTModel, self).__init__()
     # Define the patch embedding convolutional layer.
@@ -1785,6 +3154,20 @@ class NeuromorphicLiquidStateViTModel(torch.nn.Module):
 
     Returns:
       torch.Tensor: classification logits of shape (B, numClasses).
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchClassificationModelsZoo import NeuromorphicLiquidStateViTModel
+
+      # Compute the forward pass for the neuromorphic liquid state ViT model.
+      instance = NeuromorphicLiquidStateViTModel(numClasses=2)
+
+      result = instance(x=torch.zeros(2, 4))
+      print(result)
+
     '''
 
     # Apply the patch embedding to the input.
@@ -1819,7 +3202,25 @@ def QuantumCircuit(qInputFeatures, qWeightsFlat, nQubits, qDepth):
 
 
   Returns:
-    torch.Tensor: The quantum circuit output features.'''
+    torch.Tensor: The quantum circuit output features.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchClassificationModelsZoo import QuantumCircuit
+
+    # Define the quantum circuit for the dressed quantum network.
+    result = QuantumCircuit(
+      qInputFeatures=torch.zeros(2, 4),
+      qWeightsFlat=torch.zeros(2, 4),
+      nQubits=1,
+      qDepth=1,
+    )
+    print(result)
+
+  '''
 
   # Reshape the flat weights into a depth by qubits matrix.
   qWeights = qWeightsFlat.reshape(qDepth, nQubits)
@@ -1860,10 +3261,44 @@ class DressedQuantumNet(torch.nn.Module):
     nQubits (int): number of qubits in the quantum circuit.
     qDepth (int): depth of the quantum circuit.
     qDelta (float): initial spread of random quantum weights.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchClassificationModelsZoo import DressedQuantumNet
+
+    # Torch module implementing the dressed quantum net.
+    instance = DressedQuantumNet(numClasses=2)
+
+    result = instance(inputFeatures=torch.zeros(2, 4))
+    print(result)
+
   '''
 
   # Initialize the dressed quantum network.
   def __init__(self, numClasses, nQubits=4, qDepth=10, qDelta=0.01):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      numClasses (Any): Value supplied by the caller.
+      nQubits (Any, Optional): Value supplied by the caller. Default is 4.
+      qDepth (Any, Optional): Value supplied by the caller. Default is 10.
+      qDelta (Any, Optional): Value supplied by the caller. Default is 0.01.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchClassificationModelsZoo import DressedQuantumNet
+
+      # Initialize the dressed quantum net instance.
+      instance = DressedQuantumNet(numClasses=1)
+      print(instance)
+
+    '''
     # Call the parent module constructor.
     super().__init__()
     # Store the number of output classes.
@@ -1896,6 +3331,20 @@ class DressedQuantumNet(torch.nn.Module):
 
     Returns:
       torch.Tensor: classification logits of shape (B, numClasses).
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchClassificationModelsZoo import DressedQuantumNet
+
+      # Compute the forward pass of the dressed quantum network.
+      instance = DressedQuantumNet(numClasses=2)
+
+      result = instance(inputFeatures=torch.zeros(2, 4))
+      print(result)
+
     '''
 
     # Obtain the input features for the quantum circuit via pre-processing.
@@ -1926,7 +3375,21 @@ def BuildQuantumResNetModel(numClasses, device):
 
   Returns:
     Any: The computed result (type depends on the inputs).
-'''
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.PyTorchClassificationModelsZoo import BuildQuantumResNetModel
+
+    # Build a hybrid quantum-classical ResNet model.
+    result = BuildQuantumResNetModel(
+      numClasses=2,
+      device="cpu",
+    )
+    print(result)
+
+  '''
 
   # Load the pre-trained ResNet152 model from torchvision.
   baseModel = torchvision.models.resnet152(weights=torchvision.models.ResNet152_Weights.DEFAULT)
@@ -1936,25 +3399,25 @@ def BuildQuantumResNetModel(numClasses, device):
     param.requires_grad = False
   # Replace the final fully connected layer with a custom sequential block.
   baseModel.fc = torch.nn.Sequential(
-  # Add the first linear layer to reduce dimensions.
+    # Add the first linear layer to reduce dimensions.
     torch.nn.Linear(2048, 512),
-  # Add a ReLU activation function.
+    # Add a ReLU activation function.
     torch.nn.ReLU(inplace=True),
-  # Add the second linear layer.
+    # Add the second linear layer.
     torch.nn.Linear(512, 256),
-  # Add another ReLU activation function.
+    # Add another ReLU activation function.
     torch.nn.ReLU(inplace=True),
-  # Add the third linear layer.
+    # Add the third linear layer.
     torch.nn.Linear(256, 128),
-  # Add the fourth linear layer.
+    # Add the fourth linear layer.
     torch.nn.Linear(128, 64),
-  # Add a ReLU activation function.
+    # Add a ReLU activation function.
     torch.nn.ReLU(inplace=True),
-  # Add the fifth linear layer.
+    # Add the fifth linear layer.
     torch.nn.Linear(64, 16),
-  # Add the sixth linear layer to match quantum input size.
+    # Add the sixth linear layer to match quantum input size.
     torch.nn.Linear(16, 8),
-  # Add the dressed quantum network for quantum classification.
+    # Add the dressed quantum network for quantum classification.
     DressedQuantumNet(numClasses=numClasses, nQubits=4, qDepth=10, qDelta=0.01)
   )
   # Move the model to the specified device.
@@ -1972,10 +3435,44 @@ class SoftSplit(torch.nn.Module):
     patchSize (int): size of the patch.
     stride (int): stride of the convolution.
     projDim (int): projection dimension.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchClassificationModelsZoo import SoftSplit
+
+    # Soft split module for tokenizing images.
+    instance = SoftSplit(inChannels=3)
+
+    result = instance(x=torch.zeros(2, 4))
+    print(result)
+
   '''
 
   # Initialize the soft split module.
   def __init__(self, inChannels=3, patchSize=7, stride=4, projDim=64):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      inChannels (Any, Optional): Value supplied by the caller. Default is 3.
+      patchSize (Any, Optional): Value supplied by the caller. Default is 7.
+      stride (Any, Optional): Value supplied by the caller. Default is 4.
+      projDim (Any, Optional): Value supplied by the caller. Default is 64.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchClassificationModelsZoo import SoftSplit
+
+      # Initialize the soft split instance.
+      instance = SoftSplit()
+      print(instance)
+
+    '''
     # Call the parent initialization.
     super().__init__()
     # Define the convolutional projection layer.
@@ -1992,6 +3489,20 @@ class SoftSplit(torch.nn.Module):
 
     Returns:
       torch.Tensor: flattened and transposed tensor of shape (B, N, projDim).
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchClassificationModelsZoo import SoftSplit
+
+      # Compute the forward pass for the soft split module.
+      instance = SoftSplit(inChannels=3)
+
+      result = instance(x=torch.zeros(2, 4))
+      print(result)
+
     '''
 
     # Apply the projection layer.
@@ -2010,10 +3521,43 @@ class TokenTransformerBlock(torch.nn.Module):
     dim (int): embedding dimension.
     numHeads (int): number of attention heads.
     mlpRatio (float): ratio for the MLP hidden dimension.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchClassificationModelsZoo import TokenTransformerBlock
+
+    # Transformer block for token processing.
+    instance = TokenTransformerBlock(dim=256)
+
+    result = instance(x=torch.zeros(2, 4))
+    print(result)
+
   '''
 
   # Initialize the transformer block.
   def __init__(self, dim, numHeads=4, mlpRatio=2.0):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      dim (Any): Value supplied by the caller.
+      numHeads (Any, Optional): Value supplied by the caller. Default is 4.
+      mlpRatio (Any, Optional): Value supplied by the caller. Default is 2.0.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchClassificationModelsZoo import TokenTransformerBlock
+
+      # Initialize the token transformer block instance.
+      instance = TokenTransformerBlock(dim=None)
+      print(instance)
+
+    '''
     # Call the parent initialization.
     super().__init__()
     # Define the first layer normalization.
@@ -2040,6 +3584,20 @@ class TokenTransformerBlock(torch.nn.Module):
 
     Returns:
       torch.Tensor: output tensor of shape (B, N, dim).
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchClassificationModelsZoo import TokenTransformerBlock
+
+      # Compute the forward pass for the transformer block.
+      instance = TokenTransformerBlock(dim=256)
+
+      result = instance(x=torch.zeros(2, 4))
+      print(result)
+
     '''
 
     # Store the residual connection.
@@ -2063,10 +3621,42 @@ class T2TModule(torch.nn.Module):
   Parameters:
     inChannels (int): number of input channels.
     tokenDim (int): output token dimension.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchClassificationModelsZoo import T2TModule
+
+    # Tokens-to-Token module for hierarchical tokenization.
+    instance = T2TModule(inChannels=3)
+
+    result = instance(x=torch.zeros(2, 4))
+    print(result)
+
   '''
 
   # Initialize the T2T module.
   def __init__(self, inChannels=3, tokenDim=64):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      inChannels (Any, Optional): Value supplied by the caller. Default is 3.
+      tokenDim (Any, Optional): Value supplied by the caller. Default is 64.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchClassificationModelsZoo import T2TModule
+
+      # Initialize the t 2 t module instance.
+      instance = T2TModule()
+      print(instance)
+
+    '''
     # Call the parent initialization.
     super().__init__()
     # Define the first soft split.
@@ -2087,6 +3677,20 @@ class T2TModule(torch.nn.Module):
 
     Returns:
       torch.Tensor: output tokens of shape (B, N, tokenDim).
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchClassificationModelsZoo import T2TModule
+
+      # Compute the forward pass for the T2T module.
+      instance = T2TModule(inChannels=3)
+
+      result = instance(x=torch.zeros(2, 4))
+      print(result)
+
     '''
 
     # Apply the first soft split.
@@ -2113,10 +3717,43 @@ class T2TViT(torch.nn.Module):
     numClasses (int): number of output classes.
     tokenDim (int): token embedding dimension.
     depth (int): number of transformer blocks.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchClassificationModelsZoo import T2TViT
+
+    # Tokens-to-Token Vision Transformer model.
+    instance = T2TViT(numClasses=2)
+
+    result = instance(x=torch.zeros(2, 4))
+    print(result)
+
   '''
 
   # Initialize the T2T Vision Transformer.
   def __init__(self, numClasses=2, tokenDim=64, depth=4):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      numClasses (Any, Optional): Value supplied by the caller. Default is 2.
+      tokenDim (Any, Optional): Value supplied by the caller. Default is 64.
+      depth (Any, Optional): Value supplied by the caller. Default is 4.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchClassificationModelsZoo import T2TViT
+
+      # Initialize the t 2 t vi t instance.
+      instance = T2TViT()
+      print(instance)
+
+    '''
     # Call the parent initialization.
     super().__init__()
     # Define the T2T module.
@@ -2147,6 +3784,20 @@ class T2TViT(torch.nn.Module):
 
     Returns:
       torch.Tensor: classification logits of shape (B, numClasses).
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchClassificationModelsZoo import T2TViT
+
+      # Compute the forward pass for the T2T Vision Transformer.
+      instance = T2TViT(numClasses=2)
+
+      result = instance(x=torch.zeros(2, 4))
+      print(result)
+
     '''
 
     # Get the batch size.
@@ -2185,10 +3836,46 @@ class HierarchicalBlock(torch.nn.Module):
     dim (int): embedding dimension.
     numHeads (int): number of attention heads.
     mlpRatio (float): ratio for the MLP hidden dimension.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchClassificationModelsZoo import HierarchicalBlock
+
+    # Hierarchical transformer block.
+    instance = HierarchicalBlock(
+      dim=256,
+      numHeads=2,
+    )
+
+    result = instance(x=torch.zeros(2, 4))
+    print(result)
+
   '''
 
   # Initialize the hierarchical block.
   def __init__(self, dim, numHeads, mlpRatio=4.0):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      dim (Any): Value supplied by the caller.
+      numHeads (Any): Value supplied by the caller.
+      mlpRatio (Any, Optional): Value supplied by the caller. Default is 4.0.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchClassificationModelsZoo import HierarchicalBlock
+
+      # Initialize the hierarchical block instance.
+      instance = HierarchicalBlock(dim=None, numHeads=1)
+      print(instance)
+
+    '''
     # Call the parent initialization.
     super().__init__()
     # Define the first layer normalization.
@@ -2215,6 +3902,23 @@ class HierarchicalBlock(torch.nn.Module):
 
     Returns:
       torch.Tensor: output tensor of shape (B, N, dim).
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchClassificationModelsZoo import HierarchicalBlock
+
+      # Compute the forward pass for the hierarchical block.
+      instance = HierarchicalBlock(
+      dim=256,
+      numHeads=2,
+      )
+
+      result = instance(x=torch.zeros(2, 4))
+      print(result)
+
     '''
 
     # Store the residual connection.
@@ -2238,10 +3942,49 @@ class PatchMerging(torch.nn.Module):
   Parameters:
     inDim (int): input dimension.
     outDim (int): output dimension.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchClassificationModelsZoo import PatchMerging
+
+    # Patch merging module for hierarchical downsampling.
+    instance = PatchMerging(
+      inDim=None,
+      outDim=None,
+    )
+
+    result = instance(
+      x=torch.zeros(2, 4),
+      height=256,
+      width=256,
+    )
+    print(result)
+
   '''
 
   # Initialize the patch merging module.
   def __init__(self, inDim, outDim):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      inDim (Any): Value supplied by the caller.
+      outDim (Any): Value supplied by the caller.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchClassificationModelsZoo import PatchMerging
+
+      # Initialize the patch merging instance.
+      instance = PatchMerging(inDim=None, outDim=None)
+      print(instance)
+
+    '''
     # Call the parent initialization.
     super().__init__()
     # Define the reduction linear layer.
@@ -2262,6 +4005,27 @@ class PatchMerging(torch.nn.Module):
 
     Returns:
       tuple: merged tensor and new spatial dimensions (height, width).
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchClassificationModelsZoo import PatchMerging
+
+      # Compute the forward pass for the patch merging module.
+      instance = PatchMerging(
+      inDim=None,
+      outDim=None,
+      )
+
+      result = instance(
+      x=torch.zeros(2, 4),
+      height=256,
+      width=256,
+      )
+      print(result)
+
     '''
 
     # Get the tensor shape.
@@ -2299,10 +4063,42 @@ class HierarchicalViT(torch.nn.Module):
   Parameters:
     numClasses (int): number of output classes.
     embedDim (int): base embedding dimension.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchClassificationModelsZoo import HierarchicalViT
+
+    # Hierarchical Vision Transformer model.
+    instance = HierarchicalViT(numClasses=2)
+
+    result = instance(x=torch.zeros(2, 4))
+    print(result)
+
   '''
 
   # Initialize the hierarchical Vision Transformer.
   def __init__(self, numClasses=2, embedDim=64):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      numClasses (Any, Optional): Value supplied by the caller. Default is 2.
+      embedDim (Any, Optional): Value supplied by the caller. Default is 64.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchClassificationModelsZoo import HierarchicalViT
+
+      # Initialize the hierarchical vi t instance.
+      instance = HierarchicalViT()
+      print(instance)
+
+    '''
     # Call the parent initialization.
     super().__init__()
     # Define the patch embedding layer.
@@ -2333,6 +4129,20 @@ class HierarchicalViT(torch.nn.Module):
 
     Returns:
       torch.Tensor: classification logits of shape (B, numClasses).
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchClassificationModelsZoo import HierarchicalViT
+
+      # Compute the forward pass for the hierarchical Vision Transformer.
+      instance = HierarchicalViT(numClasses=2)
+
+      result = instance(x=torch.zeros(2, 4))
+      print(result)
+
     '''
 
     # Apply the patch embedding.
@@ -2374,10 +4184,44 @@ class PatchEmbedding(torch.nn.Module):
     patchSize (int): size of each patch.
     inChannels (int): number of input channels.
     embedDim (int): embedding dimension.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchClassificationModelsZoo import PatchEmbedding
+
+    # Patch embedding module for standard Vision Transformer.
+    instance = PatchEmbedding(imgSize=128)
+
+    result = instance(x=torch.zeros(2, 4))
+    print(result)
+
   '''
 
   # Initialize the patch embedding.
   def __init__(self, imgSize=128, patchSize=16, inChannels=3, embedDim=128):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      imgSize (Any, Optional): Value supplied by the caller. Default is 128.
+      patchSize (Any, Optional): Value supplied by the caller. Default is 16.
+      inChannels (Any, Optional): Value supplied by the caller. Default is 3.
+      embedDim (Any, Optional): Value supplied by the caller. Default is 128.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchClassificationModelsZoo import PatchEmbedding
+
+      # Initialize the patch embedding instance.
+      instance = PatchEmbedding()
+      print(instance)
+
+    '''
     # Call the parent initialization.
     super().__init__()
     # Define the convolutional projection.
@@ -2394,6 +4238,20 @@ class PatchEmbedding(torch.nn.Module):
 
     Returns:
       torch.Tensor: flattened and transposed tensor of shape (B, N, embedDim).
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchClassificationModelsZoo import PatchEmbedding
+
+      # Compute the forward pass for the patch embedding.
+      instance = PatchEmbedding(imgSize=128)
+
+      result = instance(x=torch.zeros(2, 4))
+      print(result)
+
     '''
 
     # Apply the projection and flatten.
@@ -2408,10 +4266,47 @@ class TransformerEncoderBlock(torch.nn.Module):
     embedDim (int): embedding dimension.
     numHeads (int): number of attention heads.
     mlpDim (int): MLP hidden dimension.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchClassificationModelsZoo import TransformerEncoderBlock
+
+    # Transformer encoder block for standard Vision Transformer.
+    instance = TransformerEncoderBlock(
+      embedDim=3,
+      numHeads=2,
+      mlpDim=None,
+    )
+
+    result = instance(x=torch.zeros(2, 4))
+    print(result)
+
   '''
 
   # Initialize the encoder block.
   def __init__(self, embedDim, numHeads, mlpDim):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      embedDim (Any): Value supplied by the caller.
+      numHeads (Any): Value supplied by the caller.
+      mlpDim (Any): Value supplied by the caller.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchClassificationModelsZoo import TransformerEncoderBlock
+
+      # Initialize the transformer encoder block instance.
+      instance = TransformerEncoderBlock(embedDim=None, numHeads=1, mlpDim=None)
+      print(instance)
+
+    '''
     # Call the parent initialization.
     super().__init__()
     # Define the first layer normalization.
@@ -2438,6 +4333,24 @@ class TransformerEncoderBlock(torch.nn.Module):
 
     Returns:
       torch.Tensor: output tensor of shape (B, N, embedDim).
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchClassificationModelsZoo import TransformerEncoderBlock
+
+      # Compute the forward pass for the transformer encoder block.
+      instance = TransformerEncoderBlock(
+      embedDim=3,
+      numHeads=2,
+      mlpDim=None,
+      )
+
+      result = instance(x=torch.zeros(2, 4))
+      print(result)
+
     '''
 
     # Compute the attention output.
@@ -2462,10 +4375,47 @@ class StandardViT(torch.nn.Module):
     numHeads (int): number of attention heads.
     depth (int): number of transformer blocks.
     mlpDim (int): MLP hidden dimension.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchClassificationModelsZoo import StandardViT
+
+    # Standard Vision Transformer model.
+    instance = StandardViT(imgSize=128)
+
+    result = instance(x=torch.zeros(2, 4))
+    print(result)
+
   '''
 
   # Initialize the standard Vision Transformer.
   def __init__(self, imgSize=128, patchSize=16, numClasses=2, embedDim=128, numHeads=4, depth=4, mlpDim=256):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      imgSize (Any, Optional): Value supplied by the caller. Default is 128.
+      patchSize (Any, Optional): Value supplied by the caller. Default is 16.
+      numClasses (Any, Optional): Value supplied by the caller. Default is 2.
+      embedDim (Any, Optional): Value supplied by the caller. Default is 128.
+      numHeads (Any, Optional): Value supplied by the caller. Default is 4.
+      depth (Any, Optional): Value supplied by the caller. Default is 4.
+      mlpDim (Any, Optional): Value supplied by the caller. Default is 256.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchClassificationModelsZoo import StandardViT
+
+      # Initialize the standard vi t instance.
+      instance = StandardViT()
+      print(instance)
+
+    '''
     # Call the parent initialization.
     super().__init__()
     # Define the patch embedding.
@@ -2493,6 +4443,20 @@ class StandardViT(torch.nn.Module):
 
     Returns:
       torch.Tensor: classification logits of shape (B, numClasses).
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchClassificationModelsZoo import StandardViT
+
+      # Compute the forward pass for the standard Vision Transformer.
+      instance = StandardViT(imgSize=128)
+
+      result = instance(x=torch.zeros(2, 4))
+      print(result)
+
     '''
 
     # Get the batch size.
@@ -2522,10 +4486,45 @@ class CLIPClassifier(torch.nn.Module):
   Parameters:
     embedDim (int): embedding dimension from CLIP.
     numClasses (int): number of output classes.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.PyTorchClassificationModelsZoo import CLIPClassifier
+
+    # Classifier module for CLIP visual embeddings.
+    instance = CLIPClassifier(
+      embedDim=3,
+      numClasses=2,
+    )
+
+    result = instance(x=torch.zeros(2, 4))
+    print(result)
+
   '''
 
   # Initialize the CLIP classifier.
   def __init__(self, embedDim, numClasses):
+    r'''
+    Initialize the instance.
+
+    Parameters:
+      embedDim (Any): Value supplied by the caller.
+      numClasses (Any): Value supplied by the caller.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.PyTorchClassificationModelsZoo import CLIPClassifier
+
+      # Initialize the clip classifier instance.
+      instance = CLIPClassifier(embedDim=None, numClasses=1)
+      print(instance)
+
+    '''
     # Call the parent initialization.
     super().__init__()
     # Define the fully connected layer.
@@ -2542,6 +4541,23 @@ class CLIPClassifier(torch.nn.Module):
 
     Returns:
       torch.Tensor: classification logits of shape (B, numClasses).
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.PyTorchClassificationModelsZoo import CLIPClassifier
+
+      # Compute the forward pass for the CLIP classifier.
+      instance = CLIPClassifier(
+      embedDim=3,
+      numClasses=2,
+      )
+
+      result = instance(x=torch.zeros(2, 4))
+      print(result)
+
     '''
 
     # Return the classification output.
@@ -2556,7 +4572,22 @@ def BuildCLIPModel(numClasses, device):
 
   Returns:
     Any: The computed result (type depends on the inputs).
-    numClasses (int): number of output classes.'''
+    numClasses (int): number of output classes.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.PyTorchClassificationModelsZoo import BuildCLIPModel
+
+    # Build a CLIP-based classification model.
+    result = BuildCLIPModel(
+      numClasses=2,
+      device="cpu",
+    )
+    print(result)
+
+  '''
 
   # Load the CLIP model and preprocessing.
   modelClip, preprocess = clip.load("ViT-B/16", device=device, jit=False)
@@ -2566,6 +4597,73 @@ def BuildCLIPModel(numClasses, device):
   classifier = CLIPClassifier(visualDim, numClasses).to(device)
   # Return the CLIP model and classifier.
   return modelClip, classifier
+
+
+# Canonical alias table mapping shortened experiment-folder model names to their full registry names.
+VIT_MODEL_NAME_ALIASES = {
+  "Standard"          : "StandardViT",
+  "Hierarchical"      : "HierarchicalViT",
+  "Swin"              : "SwinTransformer",
+  "SwinV2"            : "SwinTransformerV2",
+  "SwinLarge"         : "SwinTransformerLarge384",
+  "Fast"              : "FastViT",
+  "T2T"               : "T2TViT",
+  "Clip"              : "CLIPViT",
+  "ConvNeXtLargeCLIP" : "ConvNeXtLargeCLIP",
+  "EfficientNetV2"    : "EfficientNetV2Large",
+  "EVA02L"            : "EVA02Large",
+  "VisionKAN"         : "VisionKANModel",
+  "NeuralODE"         : "NeuralODEViTModel",
+  "Spiking"           : "SpikingViTModel",
+  "Hypernetwork"      : "HypernetworkViTModel",
+  "LiquidSSM"         : "LiquidSSMViTModel",
+  "TestTimeEvolving"  : "TestTimeEvolvingViTModel",
+  "TensorNetwork"     : "TensorNetworkEntangledViTModel",
+  "DiffusionPrior"    : "DiffusionPriorEnergyViTModel",
+  "FractalResonance"  : "FractalResonanceViTModel",
+  "TopologicalQuantum": "TopologicalQuantumViTModel",
+  "Holographic"       : "HolographicInterferenceViTModel",
+  "NeuromorphicLiquid": "NeuromorphicLiquidStateViTModel",
+}
+
+
+def ResolveViTModelName(modelName: str) -> str:
+  r'''
+  Resolve a possibly shortened model name into its canonical registry name.
+
+  Experiment folder names compress the full model names (for example the folder of
+  ``HierarchicalViT`` becomes ``Hierarchical`` and the folder of
+  ``SwinTransformerV2`` becomes ``SwinV2``). Downstream phases that read model
+  names back from those folders previously passed the shortened names straight
+  into ``BuildViTModel`` and crashed with ``Unsupported ViT model``. This
+  resolver maps the shortened aliases back to the full registry names, strips
+  surrounding whitespace, and preserves any unknown name unchanged so that the
+  registry error for a genuinely unsupported model stays actionable.
+
+  Parameters:
+    modelName (str): The model name as written in the experiment folder or configuration.
+
+  Returns:
+    str: The canonical model name accepted by the ``Build*Model`` factories.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.PyTorchClassificationModelsZoo import ResolveViTModelName
+
+    # Resolve a possibly shortened model name into its canonical registry name.
+    result = ResolveViTModelName(modelName="resnet18")
+    print(result)
+
+  '''
+
+  # Trim surrounding whitespace of the requested name.
+  cleanedName = str(modelName).strip()
+  # Resolve the canonical name from the alias table when present.
+  resolvedName = VIT_MODEL_NAME_ALIASES.get(cleanedName, cleanedName)
+  # Return the resolved canonical name.
+  return resolvedName
 
 
 def BuildViTModel(
@@ -2585,9 +4683,28 @@ def BuildViTModel(
 
   Returns:
       Tuple[torch.nn.Module, Any]: The computed result.
-    device (str): Device to place the model on (e.g., "cpu" or "cuda").'''
+    device (str): Device to place the model on (e.g., "cpu" or "cuda").
+
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.PyTorchClassificationModelsZoo import BuildViTModel
+
+    # Build a Vision Transformer (ViT) model based on the specified model name.
+    result = BuildViTModel(
+      modelName="resnet18",
+      numClasses=2,
+      device="cpu",
+    )
+    print(result)
+
+  '''
 
   from HMB.PyTorchHelper import CreateTimmModel
+
+  # Normalize the requested model name through the canonical alias table so shortened folder names resolve to their full registry names.
+  modelName = ResolveViTModelName(modelName)
 
   # Check if the model is T2TViT.
   if (modelName == "T2TViT"):
@@ -2680,26 +4797,26 @@ def BuildViTModel(
     # Return the model and None for the secondary model.
     return model, None
 
-  # Check if the model is EVA02 Large (High Resolution)
+  # Check if the model is EVA02 Large (High Resolution).
   elif (modelName == "EVA02Large"):
     # Build the EVA-02 Large model pre-trained with MIM at 448x448 resolution.
     model = CreateTimmModel("hf-hub:timm/eva02_large_patch14_448.mim_m38m_ft_in22k_in1k", numClasses)
     # Note: You must set effectiveImageSize = 448 in CreateFitViTModel for this.
     return model, None
 
-  # Check if the model is ConvNeXt Large CLIP
+  # Check if the model is ConvNeXt Large CLIP.
   elif (modelName == "ConvNeXtLargeCLIP"):
     # Build the ConvNeXt Large model with robust CLIP (LAION-2B) pre-training.
     model = CreateTimmModel("hf-hub:timm/convnext_large_mlp.clip_laion2b_augreg_ft_in1k", numClasses)
     return model, None
 
-  # Check if the model is SwinTransformer Large 384
+  # Check if the model is SwinTransformer Large 384.
   elif (modelName == "SwinTransformerLarge384"):
     # Build the Swin Large model optimized for 384x384 high-resolution input.
     model = CreateTimmModel("hf-hub:timm/swin_large_patch4_window12_384.ms_in22k_ft_in1k", numClasses)
     return model, None
 
-  # Check if the model is EfficientNetV2 Large
+  # Check if the model is EfficientNetV2 Large.
   elif (modelName == "EfficientNetV2Large"):
     # Build the EfficientNetV2 Large model for highly efficient, robust feature extraction.
     model = CreateTimmModel("hf-hub:timm/efficientnetv2_rw_t.ra2_in1k", numClasses)
@@ -2860,8 +4977,13 @@ def ListAvailableModels():
   The names correspond to the ``Build*Model`` factory functions; some families
   (ViT, ResNet, EfficientNet) additionally accept a ``variant`` argument.
 
-  Examples:
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.PyTorchClassificationModelsZoo import ListAvailableModels
     ListAvailableModels
+
   '''
 
   # Enumerate the module's public builder functions by reflection.

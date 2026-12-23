@@ -1,12 +1,13 @@
+import cv2  # Import the OpenCV library for image processing.
+import imageio  # Import the imageio library for saving standard images.
+import numpy  # Import the numpy library for numerical operations.
 import os  # Import the operating system module.
 import tqdm  # Import the tqdm library for progress bars.
-import cv2  # Import the OpenCV library for image processing.
-import numpy  # Import the numpy library for numerical operations.
-import imageio  # Import the imageio library for saving standard images.
 from pathlib import Path  # Import the Path class from pathlib.
+
 from HMB.ImagesHelper import MultiChannelFeatureExtractor
-from HMB.Utils import fprint  # Import custom print function from HMB utilities.
 from HMB.Initializations import IMAGE_SUFFIXES
+from HMB.LoggingHelper import fprint  # Import custom print function from HMB utilities.
 
 
 def ProcessDataset(
@@ -30,6 +31,7 @@ def ProcessDataset(
     featureList (list): A list of features to extract from each image (e.g., ["Hematoxylin", "Clustering", "B"]).
     referenceImage (str): Path to the reference image for feature extraction.
     newSize (tuple): A tuple specifying the new size (width, height) to resize images to. Default is (512, 512).
+
   '''
 
   # Instantiate the feature extractor.

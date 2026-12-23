@@ -4,19 +4,19 @@
 
 # 🧰 HMB Helpers Package
 
-**A comprehensive suite of 49 helper modules for image processing, deep learning, text/PDF utilities, and scientific computing — in PyTorch, TensorFlow, and beyond.**
+**A comprehensive suite of 55 helper modules for image processing, deep learning, text/PDF utilities, and scientific computing — in PyTorch, TensorFlow, and beyond.**
 
 [![Python](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/)
 [![PyPI](https://img.shields.io/pypi/v/hmb-helpers?label=PyPI)](https://pypi.org/project/hmb-helpers/)
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](https://github.com/HossamBalaha/HMB-Helpers-Package/blob/main/LICENSE)
-[![Tests](https://img.shields.io/badge/tests-860%2B%20passing-brightgreen.svg)](https://github.com/HossamBalaha/HMB-Helpers-Package/blob/main/tests/)
+[![Tests](https://img.shields.io/badge/tests-941%20passing-brightgreen.svg)](https://github.com/HossamBalaha/HMB-Helpers-Package/blob/main/tests/)
 [![CI](https://github.com/HossamBalaha/HMB-Helpers-Package/actions/workflows/ci.yml/badge.svg)](https://github.com/HossamBalaha/HMB-Helpers-Package/actions/workflows/ci.yml)
 [![Docs](https://readthedocs.org/projects/hmb-helpers-package/badge/?version=latest)](https://hmb-helpers-package.readthedocs.io/en/latest/)
 [![Pages](https://img.shields.io/badge/site-GitHub%20Pages-blue.svg)](https://hossambalaha.github.io/HMB-Helpers-Package/)
-[![Modules](https://img.shields.io/badge/modules-49-orange.svg)](https://github.com/HossamBalaha/HMB-Helpers-Package/tree/main/HMB)
+[![Modules](https://img.shields.io/badge/modules-55-orange.svg)](https://github.com/HossamBalaha/HMB-Helpers-Package/tree/main/HMB)
 [![Examples](https://img.shields.io/badge/examples-ready-brightgreen.svg)](https://github.com/HossamBalaha/HMB-Helpers-Package/tree/main/HMB/Examples)
 [![Contributions](https://img.shields.io/badge/contributions-welcome-brightgreen.svg)](https://github.com/HossamBalaha/HMB-Helpers-Package/blob/main/CONTRIBUTING.md)
-[![Release](https://img.shields.io/badge/release-v0.7.0-blue.svg)](https://github.com/HossamBalaha/HMB-Helpers-Package/releases)
+[![Release](https://img.shields.io/badge/release-v0.8.0-blue.svg)](https://github.com/HossamBalaha/HMB-Helpers-Package/releases)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.19860289.svg)](https://doi.org/10.5281/zenodo.19860289)
 [![PyTorch](https://img.shields.io/badge/PyTorch-2.0%2B-EE4C2C.svg?logo=pytorch&logoColor=white)](https://pytorch.org/)
 [![TensorFlow](https://img.shields.io/badge/TensorFlow-2.0%2B-FF6F00.svg?logo=tensorflow&logoColor=white)](https://www.tensorflow.org/)
@@ -50,9 +50,9 @@ HMB Helpers Package accelerates research and development in computer vision, dee
 
 | | |
 |---|---|
-| 🧮 **49 modules** | Imaging, segmentation, deep learning, text/PDF, scientific computing |
-| 🧪 **919 tests** | Main suite (889) + extracted heavy lane (30), all green |
-| 📏 **96k+ lines** | Single-sourced versioning, typed `Utils` pilot, lint ratchet |
+| 🧮 **55 modules** | Imaging, segmentation, deep learning, text/PDF, scientific computing |
+| 🧪 **936 tests** | Main suite (924) + extracted heavy lane (12) |
+| 📏 **110k+ lines** | Single-sourced versioning, fully typed core, lint ratchet |
 | 🏷 **MIT licensed** | DOI-minted releases via Zenodo for citability |
 
 ---
@@ -157,14 +157,37 @@ cp .env.example .env      # then edit the values you want
 
 ## 🧪 Features & Modules
 
-All 49 modules, grouped by domain. Each name links to its API documentation page.
+All 55 modules, grouped by domain. Each name links to its API documentation page.
+
+Not sure where to start? This decision map routes the most common tasks to the right module:
+
+```mermaid
+flowchart LR
+    Q1{"Images or<br/>signals?"}
+    Q1 -- Images --> Q2{"Classify, segment,<br/>or compare?"}
+    Q2 -- "Read, resize, augment" --> M1["ImagesHelper ·<br/>ImagesNormalization"]
+    Q2 -- "Compare two images" --> M2["ImagesComparisonMetrics"]
+    Q2 -- "Score a segmentation" --> M3["ImageSegmentationMetrics"]
+    Q2 -- "Radiomics features" --> M4["HandCraftedFeatures"]
+    Q1 -- "Text / PDF / audio" --> Q3{"What kind of data?"}
+    Q3 -- "Plain text cleaning & mining" --> M5["TextHelper ·<br/>StringsHelper"]
+    Q3 -- "Arabic text" --> M6["ArabicTextHelper"]
+    Q3 -- "PDF read / write / watermark" --> M7["PDFHelper"]
+    Q3 -- "Audio or video" --> M8["AudioHelper ·<br/>VideosHelper"]
+    Q1 -- "Train a model" --> Q4{"Deep learning or<br/>classical ML?"}
+    Q4 -- PyTorch --> M9["PyTorchHelper ·<br/>PyTorchTrainingPipeline"]
+    Q4 -- TensorFlow --> M10["TFHelper ·<br/>TFUNetHelper"]
+    Q4 -- "Classical ML" --> M11["MachineLearningHelper"]
+    Q1 -- "Statistics & plots" --> M12["StatisticalAnalysisHelper ·<br/>PerformanceMetrics · PlotsHelper"]
+    Q1 -- "Explainability" --> M13["ExplainabilityHelper"]
+```
 
 <details open>
 <summary><b>🖼 Imaging</b></summary>
 
 | Module | Description | Docs |
 |---|---|---|
-| `ImagesHelper` | Loading, saving, resizing, cropping, quality metrics, manipulation | [📖](https://hmb-helpers-package.readthedocs.io/en/latest/ImagesHelper.html) |
+| `ImagesHelper` | Image processing: reading, augmentation, SIFT/ORB matching, contour tests, class-balanced image selection, BRISQUE grouping | [📖](https://hmb-helpers-package.readthedocs.io/en/latest/ImagesHelper.html) |
 | `ImagesNormalization` | Normalization, standardization, color-space conversion | [📖](https://hmb-helpers-package.readthedocs.io/en/latest/ImagesNormalization.html) |
 | `DataAugmentationHelper` | Image/data augmentation pipelines | [📖](https://hmb-helpers-package.readthedocs.io/en/latest/DataAugmentationHelper.html) |
 | `ImagesComparisonMetrics` | SSIM, PSNR, MSE, ORB/FSIM/histogram similarity | [📖](https://hmb-helpers-package.readthedocs.io/en/latest/ImagesComparisonMetrics.html) |
@@ -222,10 +245,10 @@ All 49 modules, grouped by domain. Each name links to its API documentation page
 
 | Module | Description | Docs |
 |---|---|---|
-| `StatisticalAnalysisHelper` | Statistics, tests, descriptive tables | [📖](https://hmb-helpers-package.readthedocs.io/en/latest/StatisticalAnalysisHelper.html) |
+| `StatisticalAnalysisHelper` | Statistics, tests, descriptive tables, summary-cell parsing, formatted-value deltas | [📖](https://hmb-helpers-package.readthedocs.io/en/latest/StatisticalAnalysisHelper.html) |
 | `SpatialAnalysisHelper` | Spatial graphs, Moran's I, risk foci, diffusion | [📖](https://hmb-helpers-package.readthedocs.io/en/latest/SpatialAnalysisHelper.html) |
 | `PerformanceMetrics` | Classification/regression/calibration metrics | [📖](https://hmb-helpers-package.readthedocs.io/en/latest/PerformanceMetrics.html) |
-| `MachineLearningHelper` | Splits, leakage checks, CV, selection | [📖](https://hmb-helpers-package.readthedocs.io/en/latest/MachineLearningHelper.html) |
+| `MachineLearningHelper` | Splits, leakage checks, CV, selection, class-balanced weights, feature-matrix coercion | [📖](https://hmb-helpers-package.readthedocs.io/en/latest/MachineLearningHelper.html) |
 | `ExplainabilityHelper` | SHAP, permutation, PDP | [📖](https://hmb-helpers-package.readthedocs.io/en/latest/ExplainabilityHelper.html) |
 | `MetaheuristicsHelper` | GA, PSO, SA, DE optimizers | [📖](https://hmb-helpers-package.readthedocs.io/en/latest/MetaheuristicsHelper.html) |
 | `AgentsHelper` | RL training and replay buffers | [📖](https://hmb-helpers-package.readthedocs.io/en/latest/AgentsHelper.html) |
@@ -246,12 +269,18 @@ All 49 modules, grouped by domain. Each name links to its API documentation page
 
 | Module | Description | Docs |
 |---|---|---|
-| `Utils` | Safe I/O, hashing, retry, timing, YAML, verbosity, content cache | [📖](https://hmb-helpers-package.readthedocs.io/en/latest/Utils.html) |
+| `LoggingHelper` | Console output, verbosity levels, safe calls, file-backed `Logger` | [📖](https://hmb-helpers-package.readthedocs.io/en/latest/LoggingHelper.html) |
+| `FileSystemHelper` | Directory creation, file listing, sizes, downloads, filename sanitization, duplicate discovery | [📖](https://hmb-helpers-package.readthedocs.io/en/latest/FileSystemHelper.html) |
+| `NumericHelper` | Safe division, clamping, rescaling, normalization, rounding, smoothing | [📖](https://hmb-helpers-package.readthedocs.io/en/latest/NumericHelper.html) |
+| `CollectionsHelper` | Chunking, deep flattening, deep dictionary merges | [📖](https://hmb-helpers-package.readthedocs.io/en/latest/CollectionsHelper.html) |
+| `TimingHelper` | Timestamps, timers, retries, duration formatting | [📖](https://hmb-helpers-package.readthedocs.io/en/latest/TimingHelper.html) |
 | `LaTeXHelper` | Publication-ready LaTeX tables and macro files | [📖](https://hmb-helpers-package.readthedocs.io/en/latest/LaTeXHelper.html) |
 | `InferenceServerHelper` | FastAPI inference apps, image validation, ONNX export | [📖](https://hmb-helpers-package.readthedocs.io/en/latest/InferenceServerHelper.html) |
 | `StreamlitHelper` | Streamlit figure export widgets | [📖](https://hmb-helpers-package.readthedocs.io/en/latest/StreamlitHelper.html) |
 | `StringsHelper` | String manipulation, distances, brackets | [📖](https://hmb-helpers-package.readthedocs.io/en/latest/StringsHelper.html) |
-| `Initializations` | Environment/seeding configuration | [📖](https://hmb-helpers-package.readthedocs.io/en/latest/Initializations.html) |
+| `Initializations` | Environment/seeding configuration: warnings, threads, seeds, environment variables, recursion limit, media suffix sets, git/host environment reports | [📖](https://hmb-helpers-package.readthedocs.io/en/latest/Initializations.html) |
+| `GPUHelper` | GPU discovery, CUDA checks, cross-process GPU lease | [📖](https://hmb-helpers-package.readthedocs.io/en/latest/GPUHelper.html) |
+| `SerializationHelper` | Safe I/O: atomic writers, CSV ledgers, JSON/YAML/pickle, file hashing, content cache, run-directory atoms | [📖](https://hmb-helpers-package.readthedocs.io/en/latest/SerializationHelper.html) |
 
 </details>
 
@@ -259,18 +288,51 @@ All 49 modules, grouped by domain. Each name links to its API documentation page
 
 ## 🛠 Utility Highlights
 
-Beyond the module-specific helpers, `HMB.Utils` ships general-purpose utilities used throughout the package — and available to your projects:
+Beyond the module-specific helpers, the foundation modules ship general-purpose utilities used throughout the package — and available to your projects. Every symbol has exactly one canonical home in the table below.
 
-| Group | Functions |
-| --- | --- |
-| Safe file I/O | `AtomicWriteText`, `AtomicWriteJson`, `AtomicWriteYaml`, `WriteYamlFile`, `SaveImageSafe`, `EnsureDirectory`, `ListFiles`, `ReadFileWithFallbackEncodings`, `FindDuplicates` |
-| Hashing & identifiers | `GetFileHash`, `GetDirectorySize`, `GenerateRandomString`, `GetUUID`, `GetTimestamp`, `GetUniquePath`, `SanitizeFileName` |
-| Numeric helpers | `SafeDivide`, `IsClose`, `RoundToSignificantFigures`, `MovingAverage`, `Clamp`, `Rescale`, `NormalizeList` |
-| Text & data | `Slugify`, `TruncateText`, `FormatBytes`, `ParseSizeString`, `DeepMergeDicts`, `ConvertToCamelCase`, `Flatten` |
-| Control flow | `RetryCall`, `Retry`, `TimeIt`, `SafeCall`, `IsIterable`, `ChunkIterable`, `TimerContext`, `fprint` |
-| Verbosity | `SetVerbosity` (0 = silent, 1 = default, 2 = debug), `GetVerbosity` |
+| Group | Canonical home | Functions |
+| --- | --- | --- |
+| Console & logging | `HMB.LoggingHelper` | `fprint`, `SetVerbosity`, `GetVerbosity`, `SafeCall`, `Logger` |
+| File system | `HMB.FileSystemHelper` | `EnsureDirectory`, `ListFiles`, `GetDirectorySize`, `GetUniquePath`, `SanitizeFileName`, `DownloadFile`, `FindDuplicates`, `FormatBytes`, `ParseSizeString` |
+| Numeric | `HMB.NumericHelper` | `SafeDivide`, `IsClose`, `RoundToSignificantFigures`, `MovingAverage`, `Clamp`, `Rescale`, `NormalizeList`, `SafeTrapz` |
+| Collections | `HMB.CollectionsHelper` | `IsIterable`, `ChunkIterable`, `Flatten`, `DeepMergeDicts` |
+| Timing & retry | `HMB.TimingHelper` | `RetryCall`, `Retry`, `TimeIt`, `TimerContext`, `GetTimestamp`, `FormatTimeDelta` |
+| Text | `HMB.StringsHelper` | `Slugify`, `TruncateText`, `ConvertToCamelCase`, `NormalizeUnicode` (+ string distances and bracket tools) |
+| Identifiers & safe I/O | `HMB.SerializationHelper` | `GenerateRandomString`, `GetUUID`, `AtomicWriteJson`, `GetFileHash`, `BuildCacheKey` |
+| Environment | `HMB.Initializations` | `GetEnvVariable`, `GetSystemInfo`, `GetGitInfo`, `GetEnvironmentReport`, `SeedEverything`, `IgnoreWarnings` |
 
-Domain additions in v0.6.0 include: statistical tests (chi-square, ANOVA with Welch fallback, normality battery, bootstrap CIs, Fisher exact, effect sizes), metric layers (Cohen's kappa, balanced accuracy, calibration trio, top-k, detection-at-IoU, ROC arrays), image quality (sharpness/blur, dominant colors, adaptive thresholding, letterbox padding, auto-crop), comparison (ORB keypoints, color histograms, FSIM), boundary/instance segmentation metrics, ML hygiene (stratified split, leakage detection, cross-validation, feature selection), text analytics (keywords, summarization, similarity, entity extraction), and write paths for audio, video, PDF (text/watermark), and explainability (SHAP summary, permutation importance). The v0.6.0 completion round closed the remaining gaps: classic metaheuristics (Grey Wolf, Whale Optimization, Harris Hawks), PyTorch deployment utilities (ONNX export, warmup scheduler, gradient accumulation, test-time augmentation), DICOM series reading, multiple-comparison corrections (Bonferroni/Holm/BH), temperature scaling, Youden's J, HaarPSI, panoptic quality, PDF redaction and page rasterization, and one-call archive extraction.
+## 🏗 Package Architecture
+
+The package is layered by domain: the foundation utilities sit under every domain module, the framework stacks stay opt-in, and the governance surface (tests, docs, CI) wraps it all.
+
+```mermaid
+flowchart TB
+    subgraph Foundation["Foundation layer — no heavy frameworks"]
+        L["LoggingHelper<br/>console & logging"]
+        F["FileSystemHelper<br/>paths & downloads"]
+        N["NumericHelper<br/>safe numerics"]
+        C["CollectionsHelper<br/>chunk & flatten"]
+        T["TimingHelper<br/>timers & retries"]
+        S["SerializationHelper<br/>safe I/O & identifiers"]
+        I["Initializations<br/>seeds & environment"]
+    end
+    subgraph Domains["Domain modules"]
+        IMG["Imaging & spatial<br/>10 modules"]
+        TXT["Text, audio, video & documents<br/>9 modules"]
+        AN["Analysis & classical ML<br/>7 modules"]
+        UT["Utilities & serving<br/>9 modules"]
+    end
+    subgraph Frameworks["Framework stacks — opt-in extras"]
+        PT["PyTorch<br/>8 modules"]
+        TF["TensorFlow<br/>5 modules"]
+    end
+    Foundation --> Domains
+    Domains --> Frameworks
+```
+
+![Modules by domain](https://hmb-helpers-package.readthedocs.io/en/latest/_static/ModulesByDomain.png)
+
+The domain additions span statistical tests (chi-square, ANOVA with Welch fallback, normality battery, bootstrap CIs, Fisher exact, effect sizes), metric layers (Cohen's kappa, balanced accuracy, calibration trio, top-k, detection-at-IoU, ROC arrays), image quality (sharpness/blur, dominant colors, adaptive thresholding, letterbox padding, auto-crop), comparison (ORB keypoints, color histograms, FSIM), boundary/instance segmentation metrics, ML hygiene (stratified split, leakage detection, cross-validation, feature selection), text analytics (keywords, summarization, similarity, entity extraction), write paths for audio, video, and PDF (text/watermark), and explainability (SHAP summary, permutation importance); later completions added the classic metaheuristics (Grey Wolf, Whale Optimization, Harris Hawks), PyTorch deployment utilities (ONNX export, warmup scheduler, gradient accumulation, test-time augmentation), DICOM series reading, multiple-comparison corrections (Bonferroni/Holm/BH), temperature scaling, Youden's J, HaarPSI, panoptic quality, PDF redaction and page rasterization, and one-call archive extraction.
 
 ---
 
@@ -282,7 +344,7 @@ Everything lives on **Read the Docs**: <https://hmb-helpers-package.readthedocs.
 |---|---|
 | 🚀 Getting started | [GettingStarted](https://hmb-helpers-package.readthedocs.io/en/latest/GettingStarted.html) |
 | 🔍 API index (per module) | [APIIndex](https://hmb-helpers-package.readthedocs.io/en/latest/APIIndex.html) |
-| 🗂 Symbols glossary (848 names) | [SymbolsGlossary](https://hmb-helpers-package.readthedocs.io/en/latest/SymbolsGlossary.html) |
+| 🗂 Symbols glossary (1,019 names) | [SymbolsGlossary](https://hmb-helpers-package.readthedocs.io/en/latest/SymbolsGlossary.html) |
 | ❓ FAQ | [FAQ](https://hmb-helpers-package.readthedocs.io/en/latest/FAQ.html) |
 | 🏗 Architecture | [Architecture](https://hmb-helpers-package.readthedocs.io/en/latest/Architecture.html) |
 | 📋 Changelog | [Changelog](https://hmb-helpers-package.readthedocs.io/en/latest/Changelog.html) |
@@ -323,13 +385,19 @@ pytest -q HeavyTests/Test_Framework_Improvements.py HeavyTests/Test_Migration_He
 python tests/run_tests.py      # bundled runner writing TestResults.local.txt
 ```
 
-Coverage includes unit tests for all core modules, edge-case validation, integration workflows, and regression tests. Current status: **893 tests passing** in the main suite plus the 30-test extracted heavy lane (`Test_Framework_Improvements.py`, `Test_Migration_Heavy.py`) and 102 heavy tests across the framework-specific files when the frameworks are installed.
+| Lane | Location | Runs when | Frameworks needed |
+|---|---|---|---|
+| Main suite | `tests/` | Every push (seconds, CPU-only) | None |
+| Heavy lane | `HeavyTests/` | Explicitly invoked or in full-stack CI | PyTorch, TensorFlow, timm, Ultralytics |
+| Wheel regression | `tests/Test_Repo_Regression.py` | Main suite (builds a wheel in a temp dir) | None |
+
+Coverage includes unit tests for all core modules, edge-case validation, integration workflows, and regression tests. Current inventory: **941 test cases** — 929 in the framework-free main suite (`tests/`) plus 12 in the extracted heavy lane (`HeavyTests/Test_PyTorchHeavy.py`, `Test_TensorFlowHeavy.py`, `Test_VisionStacksHeavy.py`) that runs when the full framework stack is installed.
 
 ---
 
 ## 🤝 Contributing
 
-Contributions are welcome! See [CONTRIBUTING.md](https://github.com/HossamBalaha/HMB-Helpers-Package/blob/main/CONTRIBUTING.md) for the full guidelines (development setup, testing, linting ratchet, PR checklist, the `HMB/Utils.py` mypy typing pilot).
+Contributions are welcome! See [CONTRIBUTING.md](https://github.com/HossamBalaha/HMB-Helpers-Package/blob/main/CONTRIBUTING.md) for the full guidelines (development setup, testing, linting ratchet, PR checklist, the mypy typing checks).
 
 Quick summary: fork → `git checkout -b feature/amazing-feature` → commit → push → open a PR. Install the local hooks with `pip install pre-commit && pre-commit install` to run the same gates as CI before every push.
 
@@ -359,6 +427,17 @@ If you use this package in your research, please cite it. **Every release mints 
 ### Attribution requirement
 
 If you use this package in your work, please (1) include a copy of the LICENSE with any distribution and (2) credit the author in documentation or publications.
+
+The full legal and provenance surface of the project:
+
+| Document | Purpose |
+|---|---|
+| [LICENSE](LICENSE) / [COPYRIGHT](COPYRIGHT) | The MIT grant and the copyright statement |
+| [NOTICE](NOTICE) / [ATTRIBUTION.md](ATTRIBUTION.md) | Third-party dependency notices and author attribution |
+| [IP_NOTICE.md](IP_NOTICE.md) | Ownership, license scope, trademark, and derivative-work terms |
+| [DISCLAIMER.md](DISCLAIMER.md) | Liability limits, data-privacy and analytics disclosure |
+| [KNOWN-ISSUES.md](KNOWN-ISSUES.md) | Deliberate design decisions and platform limits |
+| [FEATURE-MATRIX.md](FEATURE-MATRIX.md) | The code-first inventory: every module mapped to files, tests, and docs |
 
 ---
 

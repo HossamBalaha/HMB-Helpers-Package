@@ -10,10 +10,12 @@ strategies are ranked by committee accuracy on the 200 simulated cases. The
 teaching point: naive majority voting ignores HOW SURE each voter is, while
 confidence- and calibration-aware strategies recover the strongest voters.
 Run: python -m HMB.Examples.Ensemble_Voting_Strategies
+
 '''
 
 # Import the numpy library.
 import numpy as np
+
 # Import the voting helper.
 from HMB.VotingHelper import VotingHelper
 
@@ -75,7 +77,9 @@ def Main():
   print(f"Average voting accuracy:         {accAverage:.4f}")
 
   # Stage 3: soft voting (probability averaging over the confidence payloads).
-  soft = np.array([helper.SoftVoting([{c: float(confidences[m][i][c]) for c in range(numClasses)} for m in range(len(skills))]) for i in range(n)])
+  soft = np.array(
+    [helper.SoftVoting([{c: float(confidences[m][i][c]) for c in range(numClasses)} for m in range(len(skills))]) for i
+     in range(n)])
   # Compute the accuracy.
   accSoft = float((soft == y).mean())
   # Print the result.
@@ -92,6 +96,21 @@ def Main():
 
   # Stage 5: Borda count over the per-case class rankings (derived from confidences).
   def RankFromConf(confRow):
+    r'''
+    Rank classes by descending confidence.
+
+    Parameters:
+      confRow (Any): Value supplied by the caller.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      # Rank classes by descending confidence (called inside its enclosing scope).
+      result = RankFromConf(confRow=None)
+      print(result)
+
+    '''
     # Rank classes by descending confidence.
     order = np.argsort(-np.asarray(confRow))
     # Build the rank vector: rank[class].
@@ -102,8 +121,10 @@ def Main():
       ranks[cls] = numClasses - 1 - pos
     # Return the ranks.
     return list(map(int, ranks))
+
   # Resolve the Borda winner per case.
-  borda = np.array([helper.BordaCountVoting([RankFromConf(confidences[m][i]) for m in range(len(skills))]) for i in range(n)])
+  borda = np.array(
+    [helper.BordaCountVoting([RankFromConf(confidences[m][i]) for m in range(len(skills))]) for i in range(n)])
   # Compute the accuracy.
   accBorda = float((borda == y).mean())
   # Print the result.
@@ -111,11 +132,11 @@ def Main():
 
   # Rank the strategies.
   results = {
-    "majority": accMajority,
-    "average": accAverage,
-    "soft": accSoft,
+    "majority"    : accMajority,
+    "average"     : accAverage,
+    "soft"        : accSoft,
     "confWeighted": accConfWeighted,
-    "borda": accBorda,
+    "borda"       : accBorda,
   }
   # Print the ranking.
   ranking = sorted(results, key=lambda k: -results[k])
@@ -124,7 +145,8 @@ def Main():
 
   # Audit: soft/confidence-aware voting must beat plain majority (it uses the
   # planted confidence signal), and every strategy must beat 1/3 chance.
-  ok = ((results["soft"] > accMajority) or (results["confWeighted"] > accMajority)) and all((v > 1.0 / numClasses) for v in results.values())
+  ok = ((results["soft"] > accMajority) or (results["confWeighted"] > accMajority)) and all(
+    (v > 1.0 / numClasses) for v in results.values())
   # Print the final verdict.
   print(f"Voting strategies audit: {'PASS' if (ok) else 'FAIL'}")
 

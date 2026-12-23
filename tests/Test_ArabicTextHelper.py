@@ -5,6 +5,7 @@ from HMB.ArabicTextHelper import ArabicTextHelper
 class TestArabicTextHelper(unittest.TestCase):
   '''
   Unit tests for ArabicTextHelper basic normalization/tokenization behavior.
+
   '''
 
   def test_basic_init_and_clean(self):

@@ -5,6 +5,7 @@ from HMB.StringsHelper import StringsHelper
 class TestStringsHelper(unittest.TestCase):
   r'''
   Unit tests for StringsHelper covering core methods.
+
   '''
 
   def setUp(self):

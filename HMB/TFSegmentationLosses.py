@@ -1,3 +1,8 @@
+r'''
+Helper module of the HMB Helpers Package covering tf segmentation losses.
+
+'''
+
 # Import TensorFlow for loss implementations.
 import tensorflow as tf
 
@@ -14,6 +19,16 @@ except AttributeError:
     ReductionEnum: building block of the HMB Helpers Package.
 
     This class implements one self-contained component. The class exposes its behavior through the framework's standard interface.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TFSegmentationLosses import ReductionEnum
+
+      # ReductionEnum: building block of the HMB Helpers Package.
+      instance = ReductionEnum()
+
     '''
 
     # Define SUM_OVER_BATCH_SIZE as mean.
@@ -32,6 +47,23 @@ class DiceLoss(LossBaseClass):
   .. math::
 
     \text{Dice} = 1 - \frac{2 \times |X \cap Y| + \text{smooth}}{|X| + |Y| + \text{smooth}}
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.TFSegmentationLosses import DiceLoss
+
+    # Implements Dice Loss for binary segmentation tasks.
+    instance = DiceLoss(smooth=1.0)
+
+    result = instance.call(
+      yTrue=torch.zeros(2, 4),
+      yPred=torch.zeros(2, 4),
+    )
+    print(result)
+
   '''
 
   def __init__(self, smooth=1.0, name="DiceLoss", **kwargs):
@@ -42,6 +74,16 @@ class DiceLoss(LossBaseClass):
       smooth (float): Smoothing constant to avoid division by zero. Default is 1.
       name (str): Name of the loss function. Default is "DiceLoss".
       **kwargs: Additional keyword arguments for the base class.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TFSegmentationLosses import DiceLoss
+
+      # Initialize the DiceLoss with a smoothing constant for numerical stability.
+      instance = DiceLoss(smooth=1.0)
+
     '''
 
     # Ensure name is a string to prevent lambda conversion errors.
@@ -63,6 +105,23 @@ class DiceLoss(LossBaseClass):
 
     Returns:
       tensorflow.Tensor: Scalar tensor representing the Dice loss.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.TFSegmentationLosses import DiceLoss
+
+      # Compute the Dice loss between ground truth and predictions.
+      instance = DiceLoss(smooth=1.0)
+
+      result = instance.call(
+      yTrue=torch.zeros(2, 4),
+      yPred=torch.zeros(2, 4),
+      )
+      print(result)
+
     '''
 
     # Cast the ground-truth tensor to float32 for numeric stability.
@@ -96,6 +155,23 @@ class DiceBCELoss(LossBaseClass):
 
   Note:
     For best practice and autocasting safety, use raw logits as inputs.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.TFSegmentationLosses import DiceBCELoss
+
+    # Implements Dice + BCE Loss for binary segmentation tasks.
+    instance = DiceBCELoss(smooth=1.0)
+
+    result = instance.call(
+      yTrue=torch.zeros(2, 4),
+      yPred=torch.zeros(2, 4),
+    )
+    print(result)
+
   '''
 
   def __init__(self, smooth=1.0, name="DiceBCELoss", **kwargs):
@@ -106,6 +182,16 @@ class DiceBCELoss(LossBaseClass):
       smooth (float): Smoothing constant to avoid division by zero. Default is 1.
       name (str): Name of the loss function. Default is "DiceBCELoss".
       **kwargs: Additional keyword arguments for the base class.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TFSegmentationLosses import DiceBCELoss
+
+      # Initialize the DiceBCELoss with a smoothing constant for numerical stability.
+      instance = DiceBCELoss(smooth=1.0)
+
     '''
 
     # Ensure name is a string to prevent lambda conversion errors.
@@ -127,6 +213,23 @@ class DiceBCELoss(LossBaseClass):
 
     Returns:
       tensorflow.Tensor: Scalar tensor representing the combined Dice + BCE loss.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.TFSegmentationLosses import DiceBCELoss
+
+      # Compute the combined Dice and Binary Cross-Entropy loss between ground truth and predictions.
+      instance = DiceBCELoss(smooth=1.0)
+
+      result = instance.call(
+      yTrue=torch.zeros(2, 4),
+      yPred=torch.zeros(2, 4),
+      )
+      print(result)
+
     '''
 
     # Cast ground-truth to float32.
@@ -161,6 +264,23 @@ class JaccardLoss(LossBaseClass):
   .. math::
 
     \text{Jaccard} = 1 - \frac{|X \cap Y| + \text{smooth}}{|X \cup Y| + \text{smooth}}
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.TFSegmentationLosses import JaccardLoss
+
+    # Implements Jaccard Loss (IoU Loss) for binary segmentation tasks.
+    instance = JaccardLoss(smooth=1.0)
+
+    result = instance.call(
+      yTrue=torch.zeros(2, 4),
+      yPred=torch.zeros(2, 4),
+    )
+    print(result)
+
   '''
 
   def __init__(self, smooth=1.0, name="JaccardLoss", **kwargs):
@@ -171,6 +291,16 @@ class JaccardLoss(LossBaseClass):
       smooth (float): Smoothing constant to avoid division by zero. Default is 1.
       name (str): Name of the loss function. Default is "JaccardLoss".
       **kwargs: Additional keyword arguments for the base class.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TFSegmentationLosses import JaccardLoss
+
+      # Initialize the JaccardLoss with a smoothing constant for numerical stability.
+      instance = JaccardLoss(smooth=1.0)
+
     '''
 
     # Ensure name is a string to prevent lambda conversion errors.
@@ -191,6 +321,23 @@ class JaccardLoss(LossBaseClass):
       yPred (tensorflow.Tensor): Predicted logits tensor.
     Returns:
       See the description above for the returned value(s).
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.TFSegmentationLosses import JaccardLoss
+
+      # Compute the Jaccard loss (IoU loss) between ground truth and predictions.
+      instance = JaccardLoss(smooth=1.0)
+
+      result = instance.call(
+      yTrue=torch.zeros(2, 4),
+      yPred=torch.zeros(2, 4),
+      )
+      print(result)
+
     '''
 
     # Cast ground-truth to float32.
@@ -223,6 +370,23 @@ class TverskyLoss(LossBaseClass):
   .. math::
 
     \text{Tversky} = 1 - \frac{|X \cap Y| + \text{smooth}}{|X \cap Y| + \alpha \times |X \setminus Y| + \beta \times |Y \setminus X| + \text{smooth}}
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.TFSegmentationLosses import TverskyLoss
+
+    # Implements Tversky Loss for binary segmentation tasks.
+    instance = TverskyLoss(alpha=0.5)
+
+    result = instance.call(
+      yTrue=torch.zeros(2, 4),
+      yPred=torch.zeros(2, 4),
+    )
+    print(result)
+
   '''
 
   def __init__(self, alpha=0.5, beta=0.5, smooth=1.0, name="TverskyLoss", **kwargs):
@@ -235,6 +399,16 @@ class TverskyLoss(LossBaseClass):
       smooth (float): Smoothing constant to avoid division by zero. Default is 1.
       name (str): Name of the loss function. Default is "TverskyLoss".
       **kwargs: Additional keyword arguments for the base class.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TFSegmentationLosses import TverskyLoss
+
+      # Initialize the TverskyLoss with alpha, beta and smoothing parameters.
+      instance = TverskyLoss(alpha=0.5)
+
     '''
 
     # Ensure name is a string to prevent lambda conversion errors.
@@ -260,6 +434,23 @@ class TverskyLoss(LossBaseClass):
 
     Returns:
       tensorflow.Tensor: Scalar tensor representing the Tversky loss.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.TFSegmentationLosses import TverskyLoss
+
+      # Compute the Tversky loss between ground truth and predictions.
+      instance = TverskyLoss(alpha=0.5)
+
+      result = instance.call(
+      yTrue=torch.zeros(2, 4),
+      yPred=torch.zeros(2, 4),
+      )
+      print(result)
+
     '''
 
     # Cast ground-truth to float32.
@@ -295,6 +486,23 @@ class FocalLoss(LossBaseClass):
 
   Note:
     For autocasting safety, this implementation uses binary_cross_entropy_with_logits directly on logits.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.TFSegmentationLosses import FocalLoss
+
+    # Implements Focal Loss for binary segmentation tasks.
+    instance = FocalLoss(alpha=0.25)
+
+    result = instance.call(
+      yTrue=torch.zeros(2, 4),
+      yPred=torch.zeros(2, 4),
+    )
+    print(result)
+
   '''
 
   def __init__(self, alpha=0.25, gamma=2.0, reduction="mean", name="FocalLoss", **kwargs):
@@ -307,6 +515,16 @@ class FocalLoss(LossBaseClass):
       reduction (str): Reduction method to apply to the loss. Options are "mean", "sum", or "none". Default is "mean".
       name (str): Name of the loss function. Default is "FocalLoss".
       **kwargs: Additional keyword arguments for the base class.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TFSegmentationLosses import FocalLoss
+
+      # Initialize the FocalLoss with alpha, gamma and reduction parameters.
+      instance = FocalLoss(alpha=0.25)
+
     '''
 
     # Ensure name is a string to prevent lambda conversion errors.
@@ -342,6 +560,23 @@ class FocalLoss(LossBaseClass):
 
     Returns:
       tensorflow.Tensor: Tensor representing the Focal loss, unreduced.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.TFSegmentationLosses import FocalLoss
+
+      # Compute the Focal loss between ground truth and predictions.
+      instance = FocalLoss(alpha=0.25)
+
+      result = instance.call(
+      yTrue=torch.zeros(2, 4),
+      yPred=torch.zeros(2, 4),
+      )
+      print(result)
+
     '''
 
     # Cast ground-truth to float32.
@@ -377,6 +612,23 @@ class GeneralizedDiceLoss(LossBaseClass):
 
     \text{Generalized\ Dice} = 1 - \frac{2 \times \sum_c w_c \sum_i p_{ci} \times g_{ci}}{\sum_c w_c \sum_i (p_{ci} + g_{ci})}
     \quad \text{where} \quad w_c = \frac{1}{(\sum_i g_{ci})^2}
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import torch
+    from HMB.TFSegmentationLosses import GeneralizedDiceLoss
+
+    # Implements Generalized Dice Loss for multi-class segmentation tasks.
+    instance = GeneralizedDiceLoss(epsilon=1e-06)
+
+    result = instance.call(
+      yTrue=torch.zeros(2, 4),
+      yPred=torch.zeros(2, 4),
+    )
+    print(result)
+
   '''
 
   def __init__(self, epsilon=1e-6, name="GeneralizedDiceLoss", dataFormat="channels_last", **kwargs):
@@ -388,6 +640,16 @@ class GeneralizedDiceLoss(LossBaseClass):
       name (str): Name of the loss function. Default is "GeneralizedDiceLoss".
       dataFormat (str): Data format, either "channels_first" or "channels_last".
       **kwargs: Additional keyword arguments for the base class.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      from HMB.TFSegmentationLosses import GeneralizedDiceLoss
+
+      # Initialize the GeneralizedDiceLoss with epsilon for numerical stability and data format.
+      instance = GeneralizedDiceLoss(epsilon=1e-06)
+
     '''
 
     # Ensure name is a string to prevent lambda conversion errors.
@@ -411,6 +673,23 @@ class GeneralizedDiceLoss(LossBaseClass):
 
     Returns:
       tensorflow.Tensor: Tensor representing the Generalized Dice loss, unreduced.
+
+    Examples
+    --------
+    .. code-block:: python
+
+      import torch
+      from HMB.TFSegmentationLosses import GeneralizedDiceLoss
+
+      # Compute the Generalized Dice loss between ground truth and predictions for multi-class segmentat...
+      instance = GeneralizedDiceLoss(epsilon=1e-06)
+
+      result = instance.call(
+      yTrue=torch.zeros(2, 4),
+      yPred=torch.zeros(2, 4),
+      )
+      print(result)
+
     '''
 
     # Cast ground-truth to float32 for numeric stability.
@@ -523,15 +802,25 @@ def GetLossByName(lossName, **kwargs):
   Raises:
     ValueError: If the loss name is unknown.
 
-  Examples:'''
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.TFSegmentationLosses import GetLossByName
+
+    # Instantiate a segmentation loss class by its friendly name.
+    result = GetLossByName(lossName="auto")
+    print(result)
+
+  '''
 
   # Name registry: friendly lowercase key -> class.
   registry = {
-    "dice": DiceLoss,
-    "dicebce": DiceBCELoss,
-    "jaccard": JaccardLoss,
-    "tversky": TverskyLoss,
-    "focal": FocalLoss,
+    "dice"           : DiceLoss,
+    "dicebce"        : DiceBCELoss,
+    "jaccard"        : JaccardLoss,
+    "tversky"        : TverskyLoss,
+    "focal"          : FocalLoss,
     "generalizeddice": GeneralizedDiceLoss,
   }
   # Also accept the exact class name.
@@ -551,8 +840,13 @@ def ListAvailableLosses():
   Returns:
     list: Sorted friendly names usable with the factory.
 
-  Examples:
+  Examples
+  --------
+  .. code-block:: python
+
+    from HMB.PyTorchClassificationLosses import ListAvailableLosses
     ListAvailableLosses
+
   '''
 
   # Keep in sync with GetLossByName's registry.
