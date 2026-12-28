@@ -19,7 +19,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       # Check out the repository sources.
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       # Set up the documentation build interpreter.
       - uses: actions/setup-python@v7
         with:
@@ -55,7 +55,7 @@ jobs:
     # Verify that every external link in the built docs resolves.
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"

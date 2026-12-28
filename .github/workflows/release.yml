@@ -30,7 +30,7 @@ jobs:
       contents: write
     steps:
       # Check out the repository sources at the tagged commit.
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       # Set up the build interpreter.
       - uses: actions/setup-python@v7
         with:
