@@ -58,7 +58,7 @@ grad-cam==1.5.7
 pydicom==3.0.2
 ptitprince==0.3.1
 squarify==0.4.5
-plotly==6.7.0
+plotly==7.3.0
 kaleido==1.5.2
 ultralytics==8.4.228
 tf-keras==2.22.0
