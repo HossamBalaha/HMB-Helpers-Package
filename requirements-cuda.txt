@@ -83,5 +83,5 @@ skfeature-chappers==1.2.1
 patchify==0.2.3
 codecarbon==3.3.3
 av==17.0.1
-language_tool_python==3.4.0
+language_tool_python==4.0.0
 imagecodecs==2026.11.11
